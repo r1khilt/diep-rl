@@ -83,6 +83,46 @@ node season3/branch.js
 
 [Branch replay](sim/branch.js) saves a seed, profile, joint input history and verification hash. Restoring a checkpoint replays the prefix, including queued packets, and warms fresh controllers on their own observations. Runtime grows with the prefix length. The [example](season3/branch.js) reproduces Relay's loss on selection seed 57005, then tries Sweep from tick 500. Both branches lost. The [dashboard](http://127.0.0.1:8765/#search) plots the paths. All simulations here use the local TypeScript engine on CPU.
 
+## Experiment 04 · Pick your fights (in progress)
+
+Paused on 2026-12-12 at 02:05. Everything so far used training seeds. **No fresh-seed evaluation has been run, so there is no result yet and Relay is still the default.** The [Series 04 page](http://127.0.0.1:8765/series4.html) shows the saved training log and duel lab.
+
+What the diagnosis found, on 210 games from seeds 91001–91030 on the small map:
+
+- Every Relay death was a knockout. 97% of the damage it took came from the opponent, none from shapes.
+- First sight came at a median of 14 seconds, near level 8. Seeing a rival flips Relay into a duel stance and its farming slows about five times. One mirror game held a standoff for 84 seconds.
+- In 1,428 [controlled duels](season4/lab.js) between two Relays below level 25, a two-level lead won about 85% of the time and a four-level lead about 97%. Duels at levels 1 to 3 never ended.
+
+What was built:
+
+- [Sentry](season4/sentry.js) is a rule-based controller, frozen in [models/sentry.json](models/sentry.json). It estimates the rival's level from its on-screen radius, attacks with a power edge, otherwise makes a fighting retreat, and tracks incoming bullets in its movement planner. On training seeds it went 30 wins, 3 losses, 7 draws against Relay on the small map and 10, 0, 2 on the full map. These numbers chose its settings and are not evidence.
+- [Commander](season4/commander.js) is a small network that picks one of Sentry's five skills every 10 ticks. It was [cloned](season4/imitate.js) from Sentry's rules with 99.7% agreement, then [trained](season4/train.js) with PPO against itself, frozen snapshots and the fixed players. This is reinforcement learning over hand-written skills. Movement, aim and dodging are not learned.
+- Training stopped at iteration 78 after 9,360 games and 39.6 million ticks in 1.2 hours on four workers. **It has not shown a gain over the cloned start.** Greedy checks against Relay stayed between 7 and 12 wins of 16 with no trend. Policy entropy rose from 0.55 to 1.27 of a possible 1.61, so the policy is drifting toward random skill choice. Lower the entropy bonus or lengthen the decision interval before resuming.
+- Leading shots with an exact constant-velocity intercept was tried and dropped. Even-level duels fell from 87 wins and 23 losses to 69 and 49.
+
+Development games so far, all on training seeds: about 5,100 in logged batches (210 diagnosis, 1,428 duel lab, 2,080 duel-lab sweeps, about 540 trials, 400 demonstrations, 320 trainer smoke test, 76 replay-bank smoke test) plus the 9,360 training games.
+
+To pick up again, from `rikhil/`:
+
+```sh
+node --test --test-concurrency=1 test/*.test.js   # 28 pass
+npm run dashboard                                 # then open /series4.html
+S4_WORKERS=4 node season4/train.js 400            # resumes; touch runs/s4/rl/STOP to stop
+```
+
+Training resumes from `runs/s4/rl/state.json`, or from the tracked [checkpoint](models/commander-training.json) on a fresh checkout. Run `node season4/backup.js` before committing so the checkpoint is current. Then freeze and evaluate once, in this order. Seed ranges are 92001+ for selection, 93001+ for the final comparison and 94001+ for verification, and none has been played.
+
+```sh
+node season4/freeze.js candidates
+node season4/evaluate.js selection runs/s4/rl/C*.json runs/s4/rl/clone.json
+node season4/freeze.js challenger
+node season4/evaluate.js final
+node season4/evaluate.js verify
+node season4/bank.js
+```
+
+Still to do: the three evaluation stages, the full replay bank, Episode 05 from a verification game, and the results section of the dashboard.
+
 ## Simulator
 
 The runner uses esbuild from that lockfile. It compiles trusted local TypeScript in memory and skips the HTTP entry point. Each episode gets fresh module state and a seeded random stream. It captures the server's interval callback and calls it once per step. Other wall-clock timers fail explicitly. Changes to upstream internals such as camera views and timers require rerunning the tests.

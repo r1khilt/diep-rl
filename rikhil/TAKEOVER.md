@@ -35,6 +35,10 @@ You are taking over my ongoing Penta Lab project. Act as the engineer running th
 - Sweep won the 1,000-XP race 24/40 vs Relay's 14/40 on the first matched panel, but its game record was 9 wins, 24 losses and 7 draws vs Relay's 25, 8 and 7. Pursuing shape clusters while the opponent is nearby was costly.
 - Shortening Sweep until first contact or 400 score qualified it on a separate mixed-opponent panel, 28 wins, 8 losses and 4 draws vs Relay's 21, 12 and 7. On a separate direct test against Relay it went 11, 11 and 2 under standard physics and 10, 12 and 2 with ±5% multipliers. **Keep Relay as default.** These are modest samples with paired seats. See `dashboard/search.json`, `openings.json` and `verification.json`. The JSON field `promote` only indicates qualification for the direct test.
 
+## Status on 2026-12-12
+
+Series 04 is under way and paused. Read the "Experiment 04" section of `README.md` for what exists, what was measured and the exact commands to resume. Two of my preferences changed that day. Long training runs are fine now, and I want real RL and self-play. Commit and push at each milestone. The five-worker ceiling still stands.
+
 ## Next assignment
 
 Start with a bounded Series 04 experiment on **contested farming without losing fights**. Use the following as a proposal and change it if the evidence points elsewhere.
