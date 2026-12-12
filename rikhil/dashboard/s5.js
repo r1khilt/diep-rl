@@ -97,7 +97,7 @@ let running = (await Promise.all([evolution(), captain()])).some(Boolean)
 $('status').textContent = (running ? '● TRAINING' : '● LOCAL') + '  /  SERIES 05'
 setInterval(async () => { if (running) running = (await Promise.all([evolution(), captain()])).some(Boolean) }, 20000)
 
-const stages = { final: await get('series5-final'), verify: await get('series5-verify'), selection: await get('series5-selection'), confirm: await get('series5-confirm') }
+const stages = { final: await get('series5-final'), verify: await get('series5-verify'), selection: await get('series5-selection'), confirm: await get('series5-confirm'), confirm2: await get('series5-confirm2') }
 const interval = s => signed(s.mean) + ' <span style="color:#7b8f8b">[' + signed(s.low) + ', ' + signed(s.high) + ']</span>'
 function results() {
   const mode = $('resultMode').value, d = stages[mode]
@@ -114,11 +114,12 @@ function results() {
   $('resultNote').textContent = mode === 'final'
     ? d.records.length + ' games on ' + seeds + ' fresh seeds (96001+). ' + d.challenger + ' and ' + d.incumbent + ' each play the same opponents on the same seeds, then each other.'
     : mode === 'confirm' ? d.records.length + ' games on ' + seeds + ' new seeds (99001+). Verification hinted that the learned gate, Captain, was stronger than Vanguard. This stage tested that under a rule written before its seeds were played.'
+    : mode === 'confirm2' ? d.records.length + ' games on ' + seeds + ' new seeds (100001+). The first Captain was weaker on the full map, having trained only on the small one. Captain2 was retrained on Vanguard’s own skills with larger maps and judged by the same rule.'
     : d.records.length + ' games on ' + seeds + ' further seeds (97001+) that nothing was chosen on. Charger, Sniper and Hunter are opponents nothing trained against. Learned and LearnedOnPick are the learned gate on two skill sets. Farmer is Vanguard with the faster full-map farming numbers.'
   $('resultTable').innerHTML = header(['Panel', 'Player', 'Opponent', 'W', 'L', 'D', 'Score per seed', 'First to 1k XP', 'XP margin', 'Penta Shot', 'Time limits']) +
     d.summary.map(s => row([labels[s.panel] ?? s.panel, '<b style="color:' + (['Commander', 'Relay'].includes(s.player) ? '#aa4429' : '#057257') + '">' + s.player + '</b>', s.opponent, s.win, s.loss, s.draw,
       interval(s.score), s.first1000 + '/' + s.games, signed(s.margin, 0), s.penta + '/' + s.games, s.timeout + '/' + s.games])).join('')
-  if (mode === 'final' || mode === 'confirm') $('pairedNote').innerHTML = d.paired.map(p => '<b>' + labels[p.panel] + '.</b> ' + d.challenger + ' minus ' + d.incumbent + ' against the same opponents on ' + p.result.seeds + ' seeds · ' + interval(p.result) + ' · head to head ' + interval(p.direct)).join('<br>') +
+  if (mode === 'final' || mode.startsWith('confirm')) $('pairedNote').innerHTML = d.paired.map(p => '<b>' + labels[p.panel] + '.</b> ' + d.challenger + ' minus ' + d.incumbent + ' against the same opponents on ' + p.result.seeds + ' seeds · ' + interval(p.result) + ' · head to head ' + interval(p.direct)).join('<br>') +
     '<br><span class="verdict ' + (d.promote ? 'green' : 'bad') + '">' + (d.promote ? d.challenger + ' cleared the bar set beforehand.' : d.challenger + ' did not clear the bar set beforehand. ' + d.incumbent + ' stays the pick.') + '</span> <span style="color:#7b8f8b">Rule · ' + d.rule + '</span>'
 }
 $('resultMode').onchange = results

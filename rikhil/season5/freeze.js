@@ -1,6 +1,7 @@
 // Freezes Series 05 candidates for selection, then names the challenger.
 // node season5/freeze.js candidates <generations…> [captain] [large]   writes runs/s5/cand/*.json and prints them
 // node season5/freeze.js challenger            writes models/vanguard.json and models/challenger5.json
+// node season5/freeze.js captain2              writes models/captain2.json from the second Captain run
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'
 
 const here = name => new URL('../' + name, import.meta.url)
@@ -49,4 +50,10 @@ if (action === 'candidates') {
   if (farmer) writeFileSync(here('models/vanguard-farmer.json'), JSON.stringify(farmer))
   writeFileSync(here('models/challenger5.json'), JSON.stringify({ name: 'Vanguard', pick: top, siblings: Object.keys(roster).slice(1), other: other?.player ?? null, roster, farmer }))
   console.log('challenger Vanguard is', top, '· siblings', Object.keys(roster).slice(1).join(', '))
-} else throw Error('Expected candidates or challenger')
+} else if (action === 'captain2') {
+  // The retrained learned gate on Vanguard's own skills, frozen for its confirmation stage.
+  const net = { hidden: 64, every: 15, theta: load('runs/s5/captain2.json').theta.map(v => Number(v.toPrecision(7))) }
+  const weights = { ...load('models/vanguard.json'), captain: net }
+  for (const file of ['models/captain2.json', 'dashboard/captain2.json']) writeFileSync(here(file), JSON.stringify(weights))
+  console.log('froze Captain2 at iteration', load('runs/s5/captain2.json').iteration)
+} else throw Error('Expected candidates, challenger or captain2')

@@ -3,7 +3,8 @@
 //   95001+ selection · 96001+ final comparison · 97001+ independent verification
 // The incumbent is Commander, the Series 04 pick. Relay is kept as a reference.
 // A fourth stage was added after verification, on 99001+: see `confirm` below.
-// node season5/evaluate.js selection <candidate files…> | final | verify | confirm
+// A fifth, `confirm2` on 100001+, tests the retrained Captain the same way.
+// node season5/evaluate.js selection <candidate files…> | final | verify | confirm | confirm2
 import { readFileSync, writeFileSync } from 'node:fs'
 import { withPool } from '../season4/pool.js'
 import { conditions, record, tally, bySeed, interval, paired } from '../season4/panel.js'
@@ -33,7 +34,7 @@ const add = (panel, player, opponent, map, first, seeds, condition = i => 'stand
   for (let i = 0; i < seeds; i++) for (const seat of [0, 1])
     plan.push({ stage, panel, player, opponent, map, seed: first + i, seat, condition: condition(i) })
 }
-let candidates = [], challenger
+let candidates = [], challenger, learner
 if (stage === 'selection') {
   for (const file of process.argv.slice(3)) roster[file.split('/').pop().replace('.json', '')] = load(file)
   candidates = Object.keys(roster).filter(name => !(name in unseen) && !league.includes(name) && name !== incumbent)
@@ -68,19 +69,23 @@ if (stage === 'selection') {
       roster.Farmer = chosen.farmer
       for (const player of [challenger, 'Farmer']) for (const opponent of ['Relay', incumbent]) add('full farming', player, opponent, 'full', 97601, 6)
     }
-  } else if (stage === 'confirm') {
+  } else if (stage === 'confirm' || stage === 'confirm2') {
     // Verification suggested the learned-gate sibling is stronger than the
     // challenger. That was not the question verification was set up to answer,
     // so it is tested here on seeds nothing has touched. Captain is the sibling
-    // that tied the challenger in selection.
-    roster.Captain = chosen.roster.Learned
-    for (const player of ['Captain', challenger]) {
-      for (const opponent of ['Relay', 'Sentry', 'Rusher', incumbent]) add('small', player, opponent, 'small', 99001, 36, i => kinds[i % 3])
-      for (const opponent of ['Relay', incumbent]) add('full', player, opponent, 'full', 99101, 10)
+    // that tied the challenger in selection. Captain2 is the learned gate
+    // retrained on the challenger's own skills with larger maps in training,
+    // after the first one proved weaker on the full map.
+    const second = stage === 'confirm2', [near, far] = second ? [100001, 100101] : [99001, 99101]
+    learner = second ? 'Captain2' : 'Captain'
+    roster[learner] = second ? load('models/captain2.json') : chosen.roster.Learned
+    for (const player of [learner, challenger]) {
+      for (const opponent of ['Relay', 'Sentry', 'Rusher', incumbent]) add('small', player, opponent, 'small', near, 36, i => kinds[i % 3])
+      for (const opponent of ['Relay', incumbent]) add('full', player, opponent, 'full', far, 10)
     }
-    add('small direct', 'Captain', challenger, 'small', 99001, 36, i => kinds[i % 3])
-    add('full direct', 'Captain', challenger, 'full', 99101, 10)
-  } else throw Error('Expected selection, final, verify or confirm')
+    add('small direct', learner, challenger, 'small', near, 36, i => kinds[i % 3])
+    add('full direct', learner, challenger, 'full', far, 10)
+  } else throw Error('Expected selection, final, verify, confirm or confirm2')
 }
 
 const jobs = plan.map(({ player, opponent, map, seed, seat, condition }) => {
@@ -132,21 +137,22 @@ if (stage === 'selection') {
     '· head-to-head', p.direct.mean.toFixed(2), '[' + p.direct.low.toFixed(2) + ', ' + p.direct.high.toFixed(2) + ']', 'on', p.result.seeds, 'seeds')
   console.log('promote', report.promote)
 }
-if (stage === 'confirm') {
+if (learner) {
   const of = (panel, player) => records.filter(r => r.panel === panel && r.player === player)
-  report.challenger = 'Captain'
+  report.challenger = learner
   report.incumbent = challenger
-  report.paired = ['small', 'full'].map(panel => ({ panel, result: paired(of(panel, 'Captain'), of(panel, challenger)),
-    margin: paired(of(panel, 'Captain'), of(panel, challenger), r => r.xp[0] - r.xp[1]), direct: interval([...bySeed(of(panel + ' direct', 'Captain')).values()]), conditions: [] }))
+  report.paired = ['small', 'full'].map(panel => ({ panel, result: paired(of(panel, learner), of(panel, challenger)),
+    margin: paired(of(panel, learner), of(panel, challenger), r => r.xp[0] - r.xp[1]), direct: interval([...bySeed(of(panel + ' direct', learner)).values()]), conditions: [] }))
   const [small, full] = report.paired
-  // Written before any 99001+ seed was played. Captain replaces the challenger
-  // as the pick only if it clearly wins head to head on the small map, is no
-  // worse against the same opponents, and does not lose on the full map.
+  // Written before any seed of the stage was played, and the same for both
+  // stages. The learned gate replaces the challenger as the pick only if it
+  // clearly wins head to head on the small map, is no worse against the same
+  // opponents, and does not lose on the full map.
   report.rule = 'small: head to head clearly above zero and paired gain not below zero · full: head to head not below zero and paired gain above -0.1'
   report.promote = small.direct.low > 0 && small.result.mean >= 0 && full.direct.mean >= 0 && full.result.mean > -.1
   for (const p of report.paired) console.log('paired', p.panel, 'gain', p.result.mean.toFixed(2), '[' + p.result.low.toFixed(2) + ', ' + p.result.high.toFixed(2) + ']',
     '· head-to-head', p.direct.mean.toFixed(2), '[' + p.direct.low.toFixed(2) + ', ' + p.direct.high.toFixed(2) + ']', 'on', p.result.seeds, 'seeds')
-  console.log('Captain replaces', challenger, ':', report.promote)
+  console.log(learner, 'replaces', challenger, ':', report.promote)
 }
 writeFileSync(here('dashboard/series5-' + stage + '.json'), JSON.stringify(report))
 console.log('games', records.length, 'ticks', usage.ticks, 'seconds', (usage.ms / 1000).toFixed(1), 'workers', usage.workers)

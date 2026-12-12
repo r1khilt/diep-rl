@@ -5,7 +5,9 @@
 //   gunner   fight control, in lab duels at chosen levels. Seeds from 3,000,000.
 //   captain  which skill to use, in full small-map games. Seeds from 7,000,000.
 //            Needs runs/s5/captain-skills.json, the Vanguard it sits on.
-// node season5/spar.js <gunner|captain> [iterations=600] [--fresh]   ·   touch runs/s5/STOP-<TASK> to finish early
+//   captain2 the same, with medium and full maps in training. Seeds from 9,000,000.
+//            Needs runs/s5/captain2-skills.json.
+// node season5/spar.js <gunner|captain|captain2> [iterations=600] [--fresh]   ·   touch runs/s5/STOP-<TASK> to finish early
 import { readFileSync, writeFileSync, renameSync, mkdirSync, existsSync, rmSync } from 'node:fs'
 import { withPool } from '../season4/pool.js'
 import { rng } from '../sim/engine.js'
@@ -44,21 +46,24 @@ const tasks = {
       checks: theta => ['Vanguard', 'Relay'].flatMap(name => [8, 16, 25, 37].flatMap(level => Array.from({ length: 8 }, (_, k) => ({ name, seat: k % 2,
         options: { seed: 91901 + (k >> 1), side: 3000, shapes: 18, startLevels: [level, level] } })))) }
   },
-  captain() {
-    const skills = load('runs/s5/captain-skills.json')
+  captain2: () => tasks.captain(true),
+  captain(wide) {
+    const skills = load(wide ? 'runs/s5/captain2-skills.json' : 'runs/s5/captain-skills.json')
     const fixed = { Vanguard: skills, Relay: relay, Legacy: load('dashboard/penta.json'), Sentry: load('models/sentry.json'), Commander: load('models/commander.json'), Rusher: rusher }
     const wrap = (theta, critic) => ({ ...skills, captain: { hidden: 64, every: 15, theta, critic } })
-    return { L: Captain.shape(64), inputs: summary, c: { ...base, gamma: .995, entropy: .002, games: 240, limit: 4500 }, kind: 'league', first: 7_000_000,
+    return { L: Captain.shape(64), inputs: summary, c: { ...base, gamma: .995, entropy: .002, games: 240, limit: 4500 }, kind: 'league', first: wide ? 9_000_000 : 7_000_000,
       teacher: { ...skills, captain: { every: 15 } }, fixed, wrap,
       world(seed) {
-        const options = noise({ seed, side: 7000, shapes: 100 })
-        if (random() < .2) options.startLevel = pick([30, 45]) // late starts, as in the evolution
+        // The first Captain saw only the small map and was weaker on the full one.
+        const size = wide ? random() : 0
+        const options = noise({ seed, ...(size < .8 ? { side: 7000, shapes: 100 } : size < .92 ? { side: 12000, shapes: 290 } : { side: 22300, shapes: 1000 }) })
+        if (options.side === 7000 && random() < .2) options.startLevel = pick([30, 45]) // late starts, as in the evolution
         return options
       },
       checks: theta => ['Vanguard', 'Commander', 'Rusher'].flatMap(name => Array.from({ length: 16 }, (_, k) => ({ name, seat: k % 2, options: conditions(91701 + (k >> 1), 'small', 'standard').options }))) }
   }
 }
-if (!tasks[name]) throw Error('Expected gunner or captain')
+if (!tasks[name]) throw Error('Expected gunner, captain or captain2')
 mkdirSync(here('runs/s5/'), { recursive: true })
 const file = here('runs/s5/' + name + '.json'), stop = here('runs/s5/STOP-' + name.toUpperCase())
 if (existsSync(stop)) rmSync(stop)
@@ -66,6 +71,8 @@ let state = !fresh && existsSync(file) ? load('runs/s5/' + name + '.json') : nul
 random = rng(7310 + (state?.iteration ?? 0))
 const { L, inputs, c, kind, first, teacher, fixed, wrap, world, checks } = tasks[name]()
 const plain = a => ({ m: [...a.m], v: [...a.v], t: a.t })
+// Larger maps get the longer limits used in evaluation.
+const limitOf = options => options.side > 20000 ? 24000 : options.side > 10000 ? 9000 : c.limit
 const save = () => {
   for (const [target, value] of [[file, { ...state, theta: [...state.theta], critic: [...state.critic], adam: plain(state.adam), judge: plain(state.judge) }],
     [here('dashboard/' + name + '-log.json'), { config: c, inputs, groups: L.groups, opponents: Object.keys(fixed), iteration: state.iteration, games: state.games,
@@ -81,7 +88,8 @@ await withPool(async (play, usage) => {
     const names = Object.keys(fixed)
     const demos = await play(Array.from({ length: 256 }, (_, i) => {
       const seats = [{ weights: teacher, teach: true }, { weights: fixed[names[i % names.length]] }]
-      return { kind, options: world(first - 100_000 + i), limit: c.limit, seats: i % 2 ? seats.reverse() : seats }
+      const options = world(first - 100_000 + i)
+      return { kind, options, limit: limitOf(options), seats: i % 2 ? seats.reverse() : seats }
     }))
     const parts = demos.flatMap(d => d.learners.filter(Boolean)), total = parts.reduce((s, p) => s + p.act.length, 0)
     const obs = new Float32Array(total * inputs), labels = new Uint8Array(total)
@@ -119,7 +127,8 @@ await withPool(async (play, usage) => {
         other = { weights: wrap(state.pool.find(p => 'snapshot ' + p.iteration === id).theta), sample: sample() }
       } else { id = weighted(Object.keys(fixed)); other = { weights: fixed[id] } }
       const seat = random() < .5 ? 0 : 1
-      jobs.push({ kind, options: world(first + state.games + g), limit: c.limit, seats: seat ? [other, me] : [me, other] })
+      const options = world(first + state.games + g)
+      jobs.push({ kind, options, limit: limitOf(options), seats: seat ? [other, me] : [me, other] })
       meta.push({ id, seat })
     }
     const games = await play(jobs)
@@ -192,7 +201,7 @@ await withPool(async (play, usage) => {
       usage: used.map(group => group.map(v => v / total)), entropy: loss.entropy, kl: loss.kl, valueLoss: loss.value }
     if (state.iteration % c.monitor === 0) {
       const list = checks(), greedy = wrap([...theta])
-      const results = await play(list.map(({ name, seat, options }) => ({ kind, options, limit: c.limit,
+      const results = await play(list.map(({ name, seat, options }) => ({ kind, options, limit: limitOf(options),
         seats: seat ? [{ weights: fixed[name] }, { weights: greedy }] : [{ weights: greedy }, { weights: fixed[name] }] })))
       row.monitor = {}
       results.forEach((game, i) => {
