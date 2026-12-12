@@ -130,3 +130,39 @@ test('distillation moves the policy toward measured preferences among tried opti
   const aimBefore = before.slice(moves), aimAfter = [...w.pi].slice(moves)
   assert.ok(Math.abs(aimAfter.reduce((a, b) => a + b, 0) - 1) < 1e-9 && aimBefore.length === aims)
 })
+
+const saved = name => JSON.parse(readFileSync(new URL('../' + name + '.json', import.meta.url)))
+test('Series 05 evaluation used new disjoint seeds, both seats and the frozen players', () => {
+  const ranges = { selection: [95001, 95999], final: [96001, 96999], verify: [97001, 97999], confirm: [99001, 99999] }, stages = {}
+  for (const [stage, [low, high]] of Object.entries(ranges)) {
+    const d = stages[stage] = saved('dashboard/series5-' + stage), pairs = new Map()
+    for (const r of d.records) {
+      assert.ok(r.seed >= low && r.seed <= high)
+      const key = [r.panel, r.player, r.opponent, r.seed].join()
+      pairs.set(key, [...(pairs.get(key) ?? []), r.seat])
+    }
+    for (const seats of pairs.values()) assert.deepEqual(seats, [0, 1])
+    for (const s of d.summary) assert.equal(s.win + s.loss + s.draw, s.games)
+  }
+  const chosen = saved('models/challenger5'), { selection, final, confirm } = stages
+  assert.equal(selection.ranking[0].player, chosen.pick)
+  assert.deepEqual(chosen.roster.Vanguard, saved('models/vanguard'))
+  assert.deepEqual(saved('dashboard/vanguard'), saved('models/vanguard'))
+  assert.equal(chosen.roster.Vanguard.captain, undefined)
+  assert.deepEqual(chosen.roster.Learned.captain, saved('models/captain'))
+  const [small, full] = final.paired, [again, wide] = confirm.paired
+  assert.equal(final.promote, small.result.low > 0 && small.direct.mean >= 0 && full.direct.mean >= 0 && full.result.mean > -.1)
+  assert.equal(confirm.promote, again.direct.low > 0 && again.result.mean >= 0 && wide.direct.mean >= 0 && wide.result.mean > -.1)
+  assert.equal(final.challenger, 'Vanguard')
+  assert.equal(confirm.incumbent, 'Vanguard')
+})
+
+test('a published Series 05 final game replays exactly', async () => {
+  const { play } = await import('../season4/jobs.js')
+  const record = saved('dashboard/series5-final').records.find(r => r.panel === 'small direct' && r.seat === 0 && r.condition === 'lag')
+  const game = play({ kind: 'play', options: { seed: record.seed, side: 7000, shapes: 100, inputTicks: 1, viewTicks: 1, jitterTicks: 1 },
+    policies: [saved('models/vanguard'), saved('models/commander')], limit: 4500 })
+  assert.equal(game.ticks, record.ticks)
+  assert.deepEqual(game.players.map(p => p.level), record.level)
+  assert.deepEqual(game.farming.map(f => f.polygonXP), record.xp)
+})

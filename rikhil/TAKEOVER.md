@@ -37,7 +37,11 @@ You are taking over my ongoing Penta Lab project. Act as the engineer running th
 
 ## Status on 2026-12-12
 
-Series 04 is finished and evaluated. Commander replaced Relay as the pick. Read the "Experiment 04" section of `README.md` for the results, the caveats and the commands. Two of my preferences changed that day. Long training runs are fine now, and I want real RL and self-play. Commit and push at each milestone. The five-worker ceiling stands by default, and I lifted it for one overnight run.
+Series 04 and 05 are finished and evaluated. Vanguard is the pick: it replaced Commander, which had replaced Relay. Read the "Experiment 04" and "Experiment 05" sections of `README.md` for results, caveats and commands. The simulator is about four times faster than before, with identical games.
+
+My preferences changed that day. Long training runs are fine, and I want real RL and self-play. Commit and push at each milestone. The five-worker ceiling stands by default. I lifted it for one overnight run while I slept.
+
+Open leads from Series 05: the learned gate (Captain) is level with Vanguard on the small map and worse on the full map, so train it on both. Learning the fight needs far more data or a different action space. Farmer reaches Penta Shot much sooner on the full map but gives up early knockouts. Nothing has been tried on public servers, and nothing should be without asking me first.
 
 ## Next assignment
 

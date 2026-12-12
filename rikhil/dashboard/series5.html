@@ -8,7 +8,7 @@ nav{gap:24px}nav .archive{color:#95f1bf}
 .labs{display:grid;grid-template-columns:1.55fr 1fr;gap:18px;margin:18px 0}
 .lab{background:#0f292f;border-color:#123940;color:#effff8}
 .lab small,.lab p{color:#acc5bf}.lab h3{color:#effff8}.lab td,.lab th{border-color:#1f3f46}.lab th{color:#8fa9a3}h3{font-size:16px;margin-top:18px}
-svg{width:100%;display:block}section.panel{margin:18px 0}
+svg{width:100%;display:block}section.panel{margin:18px 0}#film{grid-template-columns:1.55fr 1fr}
 .key{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:13px;color:#acc5bf}
 .key i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
 .live{color:#8cf2bf}.pending{color:#8a9a96;font-style:italic}.verdict{font-weight:700}
@@ -20,7 +20,7 @@ a:focus,button:focus-visible{outline:2px solid #32ad92}
 @media(max-width:1040px){.labs{grid-template-columns:1fr}}@media(max-width:620px){.status{display:none}}
 </style></head>
 <body>
-<header><nav><div class="brand"><i class="logo"></i>Penta Lab</div><a href="#evolution">Evolution</a><a href="#gunner">Learning</a><a href="#results">Results</a><a href="#notes">Notes</a><a class="archive" href="series4.html">Series 04 ↗</a><a class="archive" href="index.html">Series 02–03 ↗</a><span class="status mono" id="status">LOCAL / SERIES 05</span></nav></header>
+<header><nav><div class="brand"><i class="logo"></i>Penta Lab</div><a href="#evolution">Evolution</a><a href="#gunner">Learning</a><a href="#results">Results</a><a href="#episode">Film room</a><a href="#notes">Notes</a><a class="archive" href="series4.html">Series 04 ↗</a><a class="archive" href="index.html">Series 02–03 ↗</a><span class="status mono" id="status">LOCAL / SERIES 05</span></nav></header>
 <main>
 <div class="heading row"><div><small>Experiment 05 &nbsp; / &nbsp; Penta Shot &nbsp; / &nbsp; League self-play</small><h1>The overnight league</h1></div>
 <div class="links"><a class="btn" href="vanguard.json" download>↓ Vanguard weights</a><a class="btn dark" href="captain.json" download>↓ Captain network</a></div></div>
@@ -59,12 +59,20 @@ a:focus,button:focus-visible{outline:2px solid #32ad92}
 
 <section class="panel" id="results">
 <div class="row"><div><small>Fresh seeds · Both seats · Frozen players</small><h2 style="margin-top:6px">Does it beat the Series 04 pick?</h2></div>
-<select id="resultMode" aria-label="Evaluation stage"><option value="final">Final comparison</option><option value="verify">Independent verification</option><option value="selection">Selection</option></select></div>
+<select id="resultMode" aria-label="Evaluation stage"><option value="final">Final comparison</option><option value="verify">Independent verification</option><option value="confirm">Confirmation · learned gate</option><option value="selection">Selection</option></select></div>
 <p id="resultNote"></p>
 <div class="wrap"><table id="resultTable"></table></div>
 <p id="pairedNote"></p>
-<p style="margin-top:12px">Score is wins minus losses per game, averaged per seed over both seats. Intervals are 95% bootstrap ranges over seeds. Shape XP excludes crashers and knockout rewards. Penta Shot counts only a completed upgrade. <a class="green" href="series5-final.json" download>↓ Final games</a> &nbsp; <a class="green" href="series5-verify.json" download>↓ Verification games</a> &nbsp; <a class="green" href="series5-selection.json" download>↓ Selection games</a></p>
+<p style="margin-top:12px">Score is wins minus losses per game, averaged per seed over both seats. Intervals are 95% bootstrap ranges over seeds. Shape XP excludes crashers and knockout rewards. Penta Shot counts only a completed upgrade. <a class="green" href="series5-final.json" download>↓ Final games</a> &nbsp; <a class="green" href="series5-verify.json" download>↓ Verification games</a> &nbsp; <a class="green" href="series5-confirm.json" download>↓ Confirmation games</a> &nbsp; <a class="green" href="series5-selection.json" download>↓ Selection games</a></p>
 </section>
+
+<section id="episode" class="panel">
+<div class="row"><h2>Field notes · Episode 06</h2><a class="btn" href="series4.html#episode">Episode 05 ↗</a></div>
+<div class="labs" id="film">
+<video controls playsinline preload="none" poster="episodes/06.jpg" src="episodes/06.mp4"></video>
+<div style="align-self:center"><small id="filmMeta">Series 05</small><h2 style="margin-top:8px">Out-level, then strike</h2>
+<p id="filmNote">One recorded game, replayed from simulator logs.</p>
+<p style="margin:24px 0"><a class="btn dark" href="episodes/06.mp4" download>↓ Save MP4</a></p></div></div></section>
 
 <section class="panel" id="notes"><h2>What happened overnight</h2><ul id="story"></ul>
 <h3>What remains uncertain</h3><ul id="caveats"></ul>

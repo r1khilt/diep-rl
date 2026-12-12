@@ -85,7 +85,7 @@ node season3/branch.js
 
 ## Experiment 04 · Pick your fights
 
-**Commander replaces Relay as the pick.** It cleared the promotion bar on fresh seeds and held up on a further set that nothing was chosen on. Relay stays available and is still the default of `npm run play`. Open the [Series 04 page](http://127.0.0.1:8765/series4.html) after `npm run dashboard`.
+**Commander replaced Relay as the pick, and Vanguard has since replaced Commander (Experiment 05).** Commander cleared the promotion bar on fresh seeds and held up on a further set that nothing was chosen on. Relay stays available and is still the default of `npm run play`. Open the [Series 04 page](http://127.0.0.1:8765/series4.html) after `npm run dashboard`.
 
 ```sh
 npm run play -- 98001 small commander
@@ -156,6 +156,100 @@ node season4/publish.js
 ```
 
 The selection command needs the training snapshots under `runs/`, which are local. The other commands use tracked files. Workers default to five. `S4_MAX_WORKERS` raises the ceiling and `S4_WORKERS` sets the count.
+
+## Experiment 05 · The overnight league
+
+**Vanguard replaces Commander as the pick.** It cleared a bar set beforehand on fresh seeds and held up on a further set. Relay is still the default of `npm run play`. Open the [Series 05 page](http://127.0.0.1:8765/series5.html) after `npm run dashboard`.
+
+```sh
+npm run play -- 98001 small vanguard
+```
+
+### What was built
+
+- [Vanguard](season5/vanguard.js) is Sentry rebuilt for search. Every number that shapes a decision is a parameter, combat settings can differ per tank class, and bullets are dodged with a tick-by-tick model of the tank's own motion. That model includes the engine's two-tick input delay and an estimate of any added delay, measured from the tank's own response. In 288 even-level lab duels it beat Sentry's planner 82 to 40.
+- [The league evolution](season5/evolve.js) is a cross-entropy search over 71 of those numbers. Each generation, 40 variants play the same seeds and seats against six fixed players and up to four of Vanguard's own earlier champions. A quarter of the games start at level 30 or 45 so that late-game settings are exercised. It ran 97 generations and 136,000 games. The frozen player is generation 96, in [models/vanguard.json](models/vanguard.json).
+- What the search changed, in the chosen generation: it attacks with almost no edge (the threshold went from 0.25 to 0.01) but asks for 0.38 more at level 1, fading out by level 18, which removes the pointless low-level standoffs. It closes in when ahead, shoots back during a retreat only inside 468 px instead of 700, farms through weaker rivals more readily, and gives Twin shots about twice the lead.
+
+### Results on fresh seeds
+
+Seed ranges are new: 95001+ selection, 96001+ final, 97001+ verification, 99001+ confirmation. Players were frozen before each stage and every seed is played from both seats. Wins / losses / draws.
+
+| Selection, 16 seeds, 128 games each | Result | Score | First to 1,000 shape XP |
+| --- | --- | --- | --- |
+| Champion96, evolved rules at generation 96 | 100 / 6 / 22 | 0.648 | 57/128 |
+| Captain72, learned gate on generation 72 | 97 / 7 / 24 | 0.648 | 78/128 |
+| Captain, learned gate on its training skills (generation 56) | 98 / 7 / 23 | 0.637 | 84/128 |
+| Champion72, evolved rules at generation 72 | 83 / 17 / 28 | 0.461 | 56/128 |
+| Base, Vanguard before any search | 53 / 22 / 53 | 0.090 | 41/128 |
+
+The top two tied exactly. The code committed beforehand takes list order, so the evolved rules went forward as Vanguard. The generation that looked best on training seeds, 72, was the weaker one here.
+
+| Final comparison, seeds 96001+ | Vanguard | Commander | First to 1,000 shape XP |
+| --- | --- | --- | --- |
+| Small · vs Relay | 69 / 1 / 2 | 55 / 8 / 9 | 13/72 vs 19/72 |
+| Small · vs Legacy | 71 / 0 / 1 | 59 / 2 / 11 | 15/72 vs 17/72 |
+| Small · vs Opening | 68 / 0 / 4 | 55 / 4 / 13 | 16/72 vs 26/72 |
+| Small · vs Sentry | 40 / 5 / 27 | 14 / 15 / 43 | 46/72 vs 34/72 |
+| Small · vs Rusher | 61 / 10 / 1 | 45 / 16 / 11 | 23/72 vs 25/72 |
+| Full · vs Relay | 20 / 0 / 0 | 16 / 1 / 3 | 9/20 vs 10/20 |
+| Full · vs Sentry | 6 / 2 / 12 | 0 / 0 / 20 | 10/20 vs 10/20 |
+| Small · head to head | 32 / 8 / 32 | | 43/72 |
+| Full · head to head | 7 / 4 / 9 | | 9/20 |
+
+Against the same opponents on the same seeds, Vanguard's score per seed minus Commander's was **+0.31 [+0.22, +0.39]** on the small map (36 seeds) and **+0.23 [+0.05, +0.47]** on the full map (10 seeds). Head to head it was +0.33 [+0.19, +0.49] and +0.15 [-0.20, +0.50]. The rule, written before these seeds were played: clearly better against the same opponents on the small map, not behind head to head on either map, and no step back on the full map.
+
+| Independent verification, seeds 97001+ | Result |
+| --- | --- |
+| Vanguard vs Commander, small map, 36 seeds | 32 / 8 / 32, score +0.33 [+0.17, +0.49] |
+| Vanguard vs Commander, full map, 10 seeds | 4 / 2 / 14, score +0.10 [-0.15, +0.35] |
+| Vanguard vs Relay, 12 seeds | 24 / 0 / 0 |
+| vs Charger, unseen, closes to point-blank | Vanguard 21 / 2 / 1 · Commander 9 / 15 / 0 |
+| vs Sniper, unseen, holds long range | Vanguard 21 / 0 / 3 · Commander 11 / 0 / 13 |
+| vs Hunter, unseen, Sentry with no patience | Vanguard 12 / 4 / 8 · Commander 5 / 5 / 14 |
+| Vanguard vs the unsearched Base, 12 seeds | 10 / 1 / 13 |
+
+[A best-response probe](season5/exploit.js) then searched Relay's family of opponents for the one that does best against Vanguard, over 5,856 games. On fresh seeds that opponent went 6 / 36 / 6 against Vanguard and 13 / 28 / 7 against Commander. This says how a tuned opponent of that one kind does. It does not show Vanguard cannot be beaten.
+
+### What reinforcement learning did and did not do
+
+- **Learning the fight did not work.** Gunner is a network that replaces the scripted fighter's movement intent and aim choice during an attack, cloned from it with 100% agreement. PPO self-play left its checks flat over 81 iterations with a choice every 2 ticks. With a choice every 6 ticks the clone started behind the scripted fighter and drifted back to about level over 102 iterations, which proves nothing either way. [Policy iteration with paired rollouts](season5/iterate.js), which replays a duel from the identical moment with one choice changed, made it worse every round: 15 / 8 / 41, then 5 / 18 / 41, then 0 / 23 / 41 against the scripted fighter.
+- **Why.** [An offline test](season5/signal.js) fitted a network to predict each option's measured gain on 11,814 replayed fight moments. On held-out moments its predictions correlated 0.02 with the measurements and ordered pairs of options correctly 50.8% of the time. One choice moves the next 3.6 seconds by about 0.01 of a health bar against a spread of 0.28. The scripted aim was the best aim option on average.
+- **Learning when to fight did work, up to a point.** [Captain](season5/captain.js) picks one of Vanguard's skills every 15 ticks. It was cloned from the evolved rules with 97.7% agreement and trained for 201 iterations and 48,240 games. In sampled play it came to beat the rules it was cloned from about two to one. On selection seeds the learned gate turned generation 72 from 83 / 17 / 28 into 97 / 7 / 24.
+- **But it is not better than Vanguard.** Verification hinted that it was: the learned gate went 44 / 1 / 27 against Commander and beat Vanguard 11 to 4. That was not what verification was set up to answer, so it was tested on new seeds under a rule committed first. Head to head Captain went 17 / 19 / 36 on the small map and 3 / 3 / 14 on the full map. Against the same opponents it was level on the small map, +0.03 [-0.07, +0.14], and worse on the full map, -0.23 [-0.47, -0.03]. What does repeat: Captain beats Commander more often (40 / 3 / 29 against Vanguard's 31 / 4 / 37) and reaches 1,000 shape XP first far more often (37 against 10 of 72 games when each plays Relay).
+- **A flaw found on the way.** Commander's training in Series 04 drifted toward random choices. The cause was a value loss sharing layers with a freshly cloned, very sharp policy. With a separate critic network the entropy holds steady. Both Series 05 networks use one.
+
+### Farming
+
+- Alone on the small map, [a farming search](season5/farm.js) raised XP at three minutes from 7,557 to 9,837 on 24 held-back seeds. Inside the evolved player those numbers made no clear difference in contested games, so the evolution's search was only widened toward them.
+- Alone on the full map, the median time to a completed Penta Shot fell from 10:39 to 7:22 on 12 held-back seeds, mostly by taking movement speed early. In contested games that trades early knockouts for levels, so it is kept as a separate player, [Farmer](models/vanguard-farmer.json). On fresh full-map seeds against Relay: Vanguard 11 / 0 / 1 with 0 of 12 Penta Shots, Farmer 9 / 0 / 3 with 5 of 12 Penta Shots. Against Commander: Vanguard 2 / 2 / 8 with 2 of 12 Penta Shots, Farmer 0 / 0 / 12 with 12 of 12 Penta Shots.
+
+### What this does not show
+
+- Everything ran in the local simulator. There is no measured link to live play and no claim of optimal play.
+- Against Sentry most games are still draws, 40 / 5 / 27 on the small map. Two cautious players often cannot finish each other. Head to head with Commander on the full map the interval includes zero.
+- Most games still end by knockout before level 45. Vanguard completed Penta Shot in 12 of 492 final games.
+- The chosen generation was picked by rank on 16 seeds after an exact tie. Part of that is luck. The later stages were untouched by it.
+- The probe covers one family of opponents. The full-map panels use 10 seeds and their intervals are wide.
+
+### Reproduce
+
+Series 05 ran 262,888 games and 698 million ticks, almost all on training seeds. The four evaluation stages used 2,948 games. The overnight run used 16 workers by permission. The default is still five.
+
+```sh
+S4_MAX_WORKERS=16 S4_WORKERS=16 node season5/evolve.js 97 --fresh
+node season5/farm.js 50 && node season5/farm.js 26 full
+cp models/captain-skills.json runs/s5/captain-skills.json   # the generation-56 skills Captain trained on
+node season5/spar.js captain 201 --fresh
+node season5/freeze.js candidates 72 96 captain
+node season5/evaluate.js selection runs/s5/cand/Base.json runs/s5/cand/Champion72.json runs/s5/cand/Champion96.json runs/s5/cand/Captain.json runs/s5/cand/Captain72.json
+node season5/freeze.js challenger
+node season5/evaluate.js final && node season5/evaluate.js verify && node season5/evaluate.js confirm
+node season5/exploit.js models/vanguard.json 15
+node season5/publish.js
+```
+
+The evaluation stages rerun from tracked files: `models/vanguard.json`, `models/challenger5.json` and the Series 04 players. The training commands restart from scratch and will not land on the same numbers, because the evolution was paused and adjusted several times overnight. Its saved state is `models/vanguard-training.json`, and the exact skill set Captain trained on is `models/captain-skills.json`.
 
 ## Simulator
 

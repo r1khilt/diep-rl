@@ -21,7 +21,8 @@ proc = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-y', '-filter_threads'
 
 box, size = (28, 28), 664
 unit = size / side
-def at(x, y): return box[0] + size / 2 + x * unit, box[1] + size / 2 + y * unit
+# Tanks may drift a little past the arena edge. Keep their marks inside the frame.
+def at(x, y): return (min(box[0] + size - 2, max(box[0] + 2, box[0] + size / 2 + x * unit)), min(box[1] + size - 2, max(box[1] + 2, box[1] + size / 2 + y * unit)))
 clock = lambda tick: '%02d:%02d' % (tick // 1500, tick // 25 % 60)
 
 # Captions follow what the first player is doing right now. A new caption needs

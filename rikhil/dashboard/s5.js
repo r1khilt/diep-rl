@@ -51,7 +51,7 @@ async function evolution() {
   $('evoFacts').innerHTML = '<b>' + number(d.games) + '</b> games and <b>' + number(d.ticks) + '</b> ticks in <b>' + (d.seconds / 3600).toFixed(1) + '</b> hours. ' + d.fame.length + ' earlier champions joined the league. Largest moves, as a share of each allowed range:'
   const moved = d.space.map((s, i) => ({ ...s, from: h.length ? d.start?.[i] : null, to: d.mean[i] })).map((s, i) => ({ ...s, shift: (d.mean[i] - (d.start?.[i] ?? d.mean[i])) / (s.hi - s.lo) }))
   $('drift').innerHTML = d.start ? header(['Parameter', 'Start', 'Now', 'Shift']) + moved.sort((a, b) => Math.abs(b.shift) - Math.abs(a.shift)).slice(0, 10).map(s =>
-    row([s.path.replace('vanguard.', '').replace('tiers.0.', 'Basic · ').replace('tiers.1.', 'Twin · ').replace('farm.', 'farm · '), (+s.from.toPrecision(3)), (+s.to.toPrecision(3)),
+    row([s.path.replace('vanguard.', '').replace('farm.', 'farm · ').replace(/tiers\.(\d)\./, (_, t) => ['Basic', 'Twin', 'Triple Shot', 'Penta Shot'][t] + ' · '), (+s.from.toPrecision(3)), (+s.to.toPrecision(3)),
       '<span class="bar" style="width:' + Math.round(120 * Math.abs(s.shift)) + 'px;background:' + (s.shift > 0 ? '#308463' : '#d9694a') + '"></span> ' + signed(100 * s.shift, 0) + '%'])).join('') : ''
   return live(d)
 }
@@ -80,7 +80,7 @@ const wld = t => t.win + '–' + t.loss + '–' + t.draw
 const slow = checks => {
   if (checks.length < 2) return '—'
   const net = r => r.monitor.Vanguard.win - r.monitor.Vanguard.loss, late = checks.slice(-3).reduce((t, r) => t + net(r), 0) / Math.min(3, checks.length)
-  return 'Started below the scripted fighter. ' + (late > 2 ? 'Its last checks are ahead, by a margin 32 duels cannot confirm' : late > net(checks[0]) + 4 ? 'Recovering slowly, not yet level' : 'No clear change')
+  return 'Started below the scripted fighter. ' + (late > 2 ? 'Its last checks are ahead, by a margin 32 duels cannot confirm' : late > net(checks[0]) + 4 ? 'Drifted back to about level, which 32 duels cannot confirm either way' : 'No clear change')
 }
 if (pi) {
   const rounds = pi.history, ppoChecks = ppo?.history.filter(r => r.monitor) ?? []
@@ -97,7 +97,7 @@ let running = (await Promise.all([evolution(), captain()])).some(Boolean)
 $('status').textContent = (running ? '● TRAINING' : '● LOCAL') + '  /  SERIES 05'
 setInterval(async () => { if (running) running = (await Promise.all([evolution(), captain()])).some(Boolean) }, 20000)
 
-const stages = { final: await get('series5-final'), verify: await get('series5-verify'), selection: await get('series5-selection') }
+const stages = { final: await get('series5-final'), verify: await get('series5-verify'), selection: await get('series5-selection'), confirm: await get('series5-confirm') }
 const interval = s => signed(s.mean) + ' <span style="color:#7b8f8b">[' + signed(s.low) + ', ' + signed(s.high) + ']</span>'
 function results() {
   const mode = $('resultMode').value, d = stages[mode]
@@ -110,14 +110,15 @@ function results() {
       row([(i ? '' : '<b>') + r.player + (i ? '' : '</b>'), r.win, r.loss, r.draw, ...r.versus.map(v => signed(v)), r.score.toFixed(3)])).join('')
     return
   }
-  const labels = { small: 'Small map', full: 'Full map', 'small direct': 'Small · head to head', 'full direct': 'Full · head to head', direct: 'Small · head to head', 'direct full': 'Full · head to head', reference: 'Small · reference', unseen: 'Unseen opponents', siblings: 'Sibling players' }
+  const labels = { small: 'Small map', full: 'Full map', 'small direct': 'Small · head to head', 'full direct': 'Full · head to head', direct: 'Small · head to head', 'direct full': 'Full · head to head', reference: 'Small · reference', unseen: 'Unseen opponents', siblings: 'Sibling players', 'full farming': 'Full map · farming variant' }
   $('resultNote').textContent = mode === 'final'
     ? d.records.length + ' games on ' + seeds + ' fresh seeds (96001+). ' + d.challenger + ' and ' + d.incumbent + ' each play the same opponents on the same seeds, then each other.'
-    : d.records.length + ' games on ' + seeds + ' further seeds (97001+) that nothing was chosen on. Charger, Sniper and Hunter are opponents nothing trained against.'
+    : mode === 'confirm' ? d.records.length + ' games on ' + seeds + ' new seeds (99001+). Verification hinted that the learned gate, Captain, was stronger than Vanguard. This stage tested that under a rule written before its seeds were played.'
+    : d.records.length + ' games on ' + seeds + ' further seeds (97001+) that nothing was chosen on. Charger, Sniper and Hunter are opponents nothing trained against. Learned and LearnedOnPick are the learned gate on two skill sets. Farmer is Vanguard with the faster full-map farming numbers.'
   $('resultTable').innerHTML = header(['Panel', 'Player', 'Opponent', 'W', 'L', 'D', 'Score per seed', 'First to 1k XP', 'XP margin', 'Penta Shot', 'Time limits']) +
     d.summary.map(s => row([labels[s.panel] ?? s.panel, '<b style="color:' + (['Commander', 'Relay'].includes(s.player) ? '#aa4429' : '#057257') + '">' + s.player + '</b>', s.opponent, s.win, s.loss, s.draw,
       interval(s.score), s.first1000 + '/' + s.games, signed(s.margin, 0), s.penta + '/' + s.games, s.timeout + '/' + s.games])).join('')
-  if (mode === 'final') $('pairedNote').innerHTML = d.paired.map(p => '<b>' + labels[p.panel] + '.</b> ' + d.challenger + ' minus ' + d.incumbent + ' against the same opponents on ' + p.result.seeds + ' seeds · ' + interval(p.result) + ' · head to head ' + interval(p.direct)).join('<br>') +
+  if (mode === 'final' || mode === 'confirm') $('pairedNote').innerHTML = d.paired.map(p => '<b>' + labels[p.panel] + '.</b> ' + d.challenger + ' minus ' + d.incumbent + ' against the same opponents on ' + p.result.seeds + ' seeds · ' + interval(p.result) + ' · head to head ' + interval(p.direct)).join('<br>') +
     '<br><span class="verdict ' + (d.promote ? 'green' : 'bad') + '">' + (d.promote ? d.challenger + ' cleared the bar set beforehand.' : d.challenger + ' did not clear the bar set beforehand. ' + d.incumbent + ' stays the pick.') + '</span> <span style="color:#7b8f8b">Rule · ' + d.rule + '</span>'
 }
 $('resultMode').onchange = results
@@ -131,5 +132,6 @@ $('stats').innerHTML = [
   ['Overnight games', manifest ? number(manifest.games) : log ? number(log.games) + '+' : '—', manifest ? number(manifest.ticks / 1e6) + ' million ticks simulated' : 'Still running'],
   ['Verdict', final ? (final.promote ? 'Promoted' : 'Not promoted') : 'Pending', manifest?.verdict ?? 'Decided on fresh seeds only']
 ].map(([k, v, s]) => '<div><small>' + k + '</small><b>' + v + '</b><p>' + s + '</p></div>').join('')
+if (manifest?.film) { $('filmMeta').textContent = manifest.film.meta; $('filmNote').textContent = manifest.film.note }
 $('story').innerHTML = (manifest?.story ?? ['The overnight runs are still going. This page updates as they write their logs.']).map(t => '<li>' + t + '</li>').join('')
 $('caveats').innerHTML = (manifest?.caveats ?? ['Nothing on this page is a result until the fresh-seed stages have run.']).map(t => '<li>' + t + '</li>').join('')
