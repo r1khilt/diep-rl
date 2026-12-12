@@ -63,12 +63,13 @@ function invest(f, speed) {
 // `choose` optionally replaces the gate, as in Sentry: farm, avoid, kite, fight or rush.
 // `pilot` optionally steers an attack: it sees the same scene the scripted
 // fighter uses and returns a movement intent and an aim. Dodging still applies.
-export function createVanguard({ scout, combat, compact, vanguard, farm, farmLarge, tiers = [] }, side = 22300, choose, pilot) {
+export function createVanguard({ scout, combat, compact, vanguard, vanguardLarge, farm, farmLarge, tiers = [] }, side = 22300, choose, pilot) {
   const small = !!compact && side <= 10000
   const scale = small ? side / 22300 : 1
   // `farm` adjusts farming on maps up to 10,000 wide, `farmLarge` on larger ones.
   const p = { ...farming, ...scout, ...(small ? { ...compact.scout, ...farm } : farmLarge) }
-  const g = { ...defaults, ...vanguard }
+  // `vanguardLarge` overrides single settings on maps wider than 10,000.
+  const g = { ...defaults, ...vanguard, ...(small ? {} : vanguardLarge) }
   const base = small ? { ...combat, ...compact.combat } : combat
   const fighters = [0, 1, 2, 3].map(i => createPlayer({ ...base, ...tiers[i] }, true))
   const seen = new Map()

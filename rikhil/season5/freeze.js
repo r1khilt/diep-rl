@@ -1,23 +1,28 @@
 // Freezes Series 05 candidates for selection, then names the challenger.
-// node season5/freeze.js candidates [gunner]   writes runs/s5/cand/*.json and prints them
+// node season5/freeze.js candidates <generations…> [captain] [large]   writes runs/s5/cand/*.json and prints them
 // node season5/freeze.js challenger            writes models/vanguard.json and models/challenger5.json
-import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync } from 'node:fs'
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'
 
 const here = name => new URL('../' + name, import.meta.url)
 const load = name => JSON.parse(readFileSync(here(name)))
-const [action, extra] = process.argv.slice(2)
+const [action] = process.argv.slice(2)
 if (action === 'candidates') {
   const relay = load('dashboard/relay.json')
-  // Base is Vanguard before any search. Evolved is where the search ended.
-  // Two earlier champions hedge against a noisy last generation.
-  const out = { Base: { ...relay, vanguard: {} }, Evolved: load('runs/s5/vanguard-mean.json') }
-  for (const file of readdirSync(here('runs/s5/')).filter(f => /^fame-\d+\.json$/.test(f)).sort().slice(-2))
-    out['Champion' + Number(file.slice(5, 8))] = load('runs/s5/' + file)
-  if (extra === 'gunner') {
-    const net = { hidden: 64, theta: load('runs/s5/gunner.json').theta.map(v => Number(v.toPrecision(7))) }
-    writeFileSync(here('runs/s5/gunner-net.json'), JSON.stringify(net))
-    out['Evolved+Gunner'] = { ...out.Evolved, gunner: net }
-    out['Base+Gunner'] = { ...out.Base, gunner: net }
+  // Large-map farming found by the solo time-to-Penta search, if it is to be used.
+  // The target priorities it searched apply on large maps only.
+  const full = process.argv.includes('large') ? load('dashboard/farm-full.json').weights : null
+  const large = weights => full ? { ...weights, farmLarge: full.farmLarge, vanguardLarge: full.vanguard } : weights
+  // Base is Vanguard before any search. Each Champion is the evolution's mean at
+  // a generation it saved, chosen beforehand on training seeds.
+  const generations = process.argv.slice(3).map(Number).filter(Boolean)
+  const out = { Base: { ...relay, vanguard: {} } }
+  for (const g of generations) out['Champion' + g] = large(load('runs/s5/fame-' + String(g).padStart(3, '0') + '.json'))
+  if (process.argv.includes('captain')) {
+    // The learned gate on the skills it trained with, and moved onto the first champion's.
+    const net = { hidden: 64, every: 15, theta: load('runs/s5/captain.json').theta.map(v => Number(v.toPrecision(7))) }
+    writeFileSync(here('runs/s5/captain-net.json'), JSON.stringify(net))
+    out.Captain = { ...large(load('runs/s5/captain-skills.json')), captain: net }
+    out['Captain' + generations[0]] = { ...out['Champion' + generations[0]], captain: net }
   }
   mkdirSync(here('runs/s5/cand/'), { recursive: true })
   for (const [name, weights] of Object.entries(out)) writeFileSync(here('runs/s5/cand/' + name + '.json'), JSON.stringify(weights))
@@ -27,12 +32,12 @@ if (action === 'candidates') {
   const ranking = load('dashboard/series5-selection.json').ranking, top = ranking[0].player
   const weights = load('runs/s5/cand/' + top + '.json'), roster = { Vanguard: weights }
   // Siblings for verification: the unsearched Base, and the best candidate of
-  // the other kind (with or without the Gunner network).
+  // the other kind (learned gate or evolved rules).
   if (top !== 'Base') roster.Base = load('runs/s5/cand/Base.json')
-  const other = ranking.find(r => r.player !== 'Base' && r.player.includes('Gunner') !== top.includes('Gunner'))
-  if (other) roster[other.player.includes('Gunner') ? 'WithGunner' : 'WithoutGunner'] = load('runs/s5/cand/' + other.player + '.json')
+  const other = ranking.find(r => r.player !== 'Base' && r.player.startsWith('Captain') !== top.startsWith('Captain'))
+  if (other) roster[other.player.startsWith('Captain') ? 'Learned' : 'Rules'] = load('runs/s5/cand/' + other.player + '.json')
   for (const file of ['models/vanguard.json', 'dashboard/vanguard.json']) writeFileSync(here(file), JSON.stringify(weights))
-  if (existsSync(here('runs/s5/gunner-net.json'))) for (const file of ['models/gunner.json', 'dashboard/gunner.json']) writeFileSync(here(file), JSON.stringify(load('runs/s5/gunner-net.json')))
+  if (existsSync(here('runs/s5/captain-net.json'))) for (const file of ['models/captain.json', 'dashboard/captain.json']) writeFileSync(here(file), JSON.stringify(load('runs/s5/captain-net.json')))
   writeFileSync(here('models/challenger5.json'), JSON.stringify({ name: 'Vanguard', pick: top, siblings: Object.keys(roster).slice(1), other: other?.player ?? null, roster }))
   console.log('challenger Vanguard is', top, '· siblings', Object.keys(roster).slice(1).join(', '))
 } else throw Error('Expected candidates or challenger')
