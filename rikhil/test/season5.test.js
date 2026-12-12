@@ -1,0 +1,101 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { rng } from '../sim/engine.js'
+import { createEpisode } from '../sim/episode.js'
+import { createPlayer } from '../duel/player.js'
+import { createVanguard } from '../season5/vanguard.js'
+import { createGunner, shape, inputs, moves, aims } from '../season5/gunner.js'
+import { init, accumulate, workspace } from '../season4/net.js'
+import { spar, grad } from '../season4/jobs.js'
+
+const relay = JSON.parse(readFileSync(new URL('../dashboard/relay.json', import.meta.url)))
+const always = { press: -9, hold: -9, latePress: -9 }
+const vanguard = { ...relay, vanguard: {} }, brawl = { ...relay, vanguard: always }
+const L = shape(8), net = seed => ({ ...brawl, gunner: { hidden: 8, theta: [...init(L, rng(seed))], critic: [...init(L, rng(seed + 1))] } })
+const lab = { seed: 91205, side: 3000, shapes: 18, startLevels: [20, 20] }
+
+test('a held key moves the tank two ticks later, as the planner assumes', () => {
+  const sim = createEpisode({ seed: 2, shapes: 0 }), start = sim.audit()[0].x, thrust = 2.55
+  for (let n = 1; n <= 19; n++) {
+    sim.step([{ dx: 1 }])
+    const m = Math.max(0, n - 2), expected = 10 * thrust * (m - 9 * (1 - .9 ** m))
+    assert.ok(Math.abs(sim.audit()[0].x - start - expected) < .01, 'tick ' + n)
+  }
+})
+
+test('Vanguard measures added delay from its own motion', () => {
+  for (const [extra, wanted] of [[{}, 0], [{ inputTicks: 1, viewTicks: 1 }, 2], [{ inputTicks: 2, viewTicks: 2 }, 4]]) {
+    const sim = createEpisode({ seed: 91001, side: 7000, shapes: 100, ...extra }), agent = createVanguard(vanguard, 7000)
+    let [f] = sim.observe(), right = 0
+    for (let t = 0; t < 400; t++) { [f] = sim.step([agent(f)]); if (t >= 150) right += agent.delay() === wanted }
+    assert.ok(right >= 240, JSON.stringify(extra) + ' ' + right)
+  }
+})
+
+test('the combat controller keeps its range unless one is passed', () => {
+  const sim = createEpisode({ seed: 13, players: 2, shapes: 0, side: 5000 })
+  const a = createPlayer(relay.combat, true), b = createPlayer(relay.combat, true), c = createPlayer(relay.combat, true)
+  let frames = sim.observe(), differs = false
+  for (let t = 0; t < 60; t++) {
+    const same = a(frames[0]), far = c(frames[0], 900)
+    assert.deepEqual(b(frames[0], relay.combat.range), same)
+    differs ||= far.dx !== same.dx || far.dy !== same.dy
+    frames = sim.step([same, {}])
+  }
+  assert.ok(differs)
+})
+
+test('Vanguard and Gunner ignore empty frames and depend only on their own frames', () => {
+  for (const make of [() => createVanguard(vanguard, 7000), () => createGunner(net(3), 7000)]) {
+    const agent = make()
+    assert.deepEqual(agent(null), {})
+    assert.deepEqual(agent({ alive: false }), {})
+    const sim = createEpisode({ seed: 91002, players: 2, side: 7000, shapes: 100, inputTicks: 1, viewTicks: 1, jitterTicks: 1 })
+    const other = createVanguard(brawl, 7000), seen = [], sent = []
+    let frames = sim.observe()
+    for (let t = 0; t < 500; t++) {
+      const actions = [agent(frames[0]), other(frames[1])]
+      seen.push(structuredClone(frames[0])); sent.push(actions[0])
+      frames = sim.step(actions)
+    }
+    const replay = make()
+    seen.forEach((frame, t) => assert.deepEqual(replay(frame), sent[t]))
+    assert.ok(sent.some(a => a.fire) && sent.every(a => a.dx === undefined || [-1, 0, 1].includes(a.dx)))
+  }
+})
+
+test('lab duels record aligned Gunner trajectories whose rewards add up', () => {
+  const job = { kind: 'spar', options: lab, limit: 500, seats: [{ weights: net(5), learn: true, sample: 21 }, { weights: brawl }] }
+  const game = spar(job)
+  assert.deepEqual(spar(job), game)
+  const [learner, scripted] = game.learners
+  assert.equal(scripted, null)
+  for (const key of ['logp', 'val', 'rew']) assert.equal(learner[key].length, learner.act.length)
+  assert.equal(learner.obs.length, learner.act.length * inputs)
+  assert.ok(learner.act.every(a => a < moves * aims) && learner.obs.every(v => v >= -1 && v <= 1.01))
+  const total = learner.rew.reduce((a, b) => a + b, 0)
+  assert.ok(Math.abs(total - (game.dealt[0] - game.dealt[1] + game.result)) < 1e-4)
+  const taught = spar({ ...job, seats: [{ weights: brawl, teach: true }, { weights: brawl }] }).learners[0]
+  assert.ok(taught.act.length > 50 && taught.act.every(a => a < moves))
+})
+
+test('shared-memory gradient shards equal the single-thread gradient', () => {
+  const n = 40, random = rng(9), share = typed => { const copy = new typed.constructor(new SharedArrayBuffer(typed.byteLength)); copy.set(typed); return copy }
+  const obs = share(Float32Array.from({ length: n * inputs }, () => 2 * random() - 1)), act = share(Uint8Array.from({ length: n }, () => Math.floor(random() * moves * aims)))
+  const logp = share(Float32Array.from({ length: n }, () => -4 * random() - 1)), adv = share(Float32Array.from({ length: n }, () => 2 * random() - 1))
+  const ret = share(Float32Array.from({ length: n }, () => 2 * random() - 1)), order = share(Uint32Array.from({ length: n }, (_, i) => n - 1 - i))
+  const theta = share(init(L, rng(1))), critic = share(init(L, rng(2))), c = { clip: .2, entropy: .001, value: 1 }
+  const shared = Object.fromEntries(Object.entries({ theta, critic, obs, act, logp, adv, ret, order }).map(([k, v]) => [k, v.buffer]))
+  const parts = [grad({ L, c, shared, from: 0, to: 17 }), grad({ L, c, shared, from: 17, to: n })]
+  const actor = new Float64Array(L.size), judge = new Float64Array(L.size), w = workspace(L)
+  for (let s = 0; s < n; s++) {
+    accumulate(L, theta, actor, obs, s * inputs, act[s], logp[s], adv[s], ret[s], { ...c, value: 0 }, w)
+    accumulate(L, critic, judge, obs, s * inputs, act[s], logp[s], adv[s], ret[s], { ...c, actor: 0 }, w)
+  }
+  for (let i = 0; i < L.size; i++) {
+    assert.ok(Math.abs(parts[0].sum[i] + parts[1].sum[i] - actor[i]) < 1e-9)
+    assert.ok(Math.abs(parts[0].judged[i] + parts[1].judged[i] - judge[i]) < 1e-9)
+  }
+  assert.ok(actor.slice(L.wv).every(v => v === 0) && judge.slice(L.wp, L.wv).every(v => v === 0))
+})

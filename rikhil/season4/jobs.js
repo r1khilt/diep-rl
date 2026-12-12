@@ -165,18 +165,23 @@ export function spar({ options, seats, limit }) {
     }) }
 }
 
-// PPO gradient for one shard of a minibatch. The batch and the weights live in
-// shared memory, so nothing is copied to the worker.
+// PPO gradients for one shard of a minibatch. The batch and the weights live in
+// shared memory, so nothing is copied to the worker. Actor and critic are two
+// separate networks: the actor gets only the policy loss, the critic only the
+// value loss.
 export function grad({ L, c, shared, from, to }) {
-  const theta = new Float32Array(shared.theta), obs = new Float32Array(shared.obs), act = new Uint8Array(shared.act)
+  const theta = new Float32Array(shared.theta), critic = new Float32Array(shared.critic), obs = new Float32Array(shared.obs), act = new Uint8Array(shared.act)
   const logp = new Float32Array(shared.logp), adv = new Float32Array(shared.adv), ret = new Float32Array(shared.ret)
-  const order = new Uint32Array(shared.order), sum = new Float64Array(L.size), w = workspace(L)
+  const order = new Uint32Array(shared.order), sum = new Float64Array(L.size), judged = new Float64Array(L.size), w = workspace(L)
   const stats = { policy: 0, value: 0, entropy: 0, kl: 0, clipped: 0 }
+  const policy = { ...c, value: 0 }, value = { ...c, actor: 0 }
   for (let q = from; q < to; q++) {
-    const s = order[q], r = accumulate(L, theta, sum, obs, s * L.inputs, act[s], logp[s], adv[s], ret[s], c, w)
-    for (const key in stats) stats[key] += r[key]
+    const s = order[q], at = s * L.inputs
+    const r = accumulate(L, theta, sum, obs, at, act[s], logp[s], adv[s], ret[s], policy, w)
+    stats.value += accumulate(L, critic, judged, obs, at, act[s], logp[s], adv[s], ret[s], value, w).value
+    for (const key of ['policy', 'entropy', 'kl', 'clipped']) stats[key] += r[key]
   }
-  return { sum, stats }
+  return { sum, judged, stats }
 }
 
 const kinds = { play, selfplay, demonstrate, spar, grad }

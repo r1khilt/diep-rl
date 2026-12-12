@@ -76,7 +76,7 @@ export function createVanguard({ scout, combat, compact, vanguard, farm, tiers =
   let hurt = 0, health = 1, rate = 0
   // Own response model. A command first moves the tank two ticks later, plus
   // whatever the connection adds, which is estimated from the tank's own motion.
-  const sent = Array(8).fill([0, 0]), match = [0, 0, 0, 0, 0]
+  const sent = Array(8).fill([0, 0]), match = [0, 0, 0, 0, 0, 0]
   let ox = 0, oy = 0, extra = 0
   const controller = f => {
     if (!f?.alive) return {}
@@ -95,10 +95,11 @@ export function createVanguard({ scout, combat, compact, vanguard, farm, tiers =
     if (hp < health) hurt = f.tick
     health = hp
     const thrust = z * 2.55 * 1.07 ** f.stats[0] / 1.015 ** (f.level - 1)
-    // Which past command explains the acceleration just observed?
+    // Which past command explains the acceleration just observed? With no
+    // added delay it is the one sent three calls ago, sent[2].
     const ax = vx * z - .9 * ox, ay = vy * z - .9 * oy
-    if (dt === 1) for (let k = 0; k < 5; k++) match[k] = .97 * match[k] + (ax * sent[k + 1][0] + ay * sent[k + 1][1]) / thrust
-    extra = match.indexOf(Math.max(...match))
+    if (dt === 1) for (let k = 0; k < 6; k++) match[k] = .97 * match[k] + (ax * sent[k + 1][0] + ay * sent[k + 1][1]) / thrust
+    extra = Math.max(0, match.indexOf(Math.max(...match)) - 1)
     ox = vx * z; oy = vy * z
 
     // What the frame shows of the rival and of its bullets.

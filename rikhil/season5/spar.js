@@ -12,7 +12,7 @@ import { shape, inputs, moves } from './gunner.js'
 const here = name => new URL('../' + name, import.meta.url)
 const load = name => JSON.parse(readFileSync(here(name)))
 const iterations = Number(process.argv[2] ?? 600), fresh = process.argv.includes('--fresh')
-const c = { hidden: 64, games: 192, limit: 1200, gamma: .99, lambda: .95, clip: .2, entropy: .003, value: .5, warmup: 3,
+const c = { hidden: 64, games: 192, limit: 1200, gamma: .99, lambda: .95, clip: .2, entropy: .001, value: 1, warmup: 4,
   rate: 2.5e-4, epochs: 3, minibatch: 8192, maxNorm: .5, snapshot: 10, monitor: 10, pool: 16 }
 const L = shape(c.hidden)
 const relay = load('dashboard/relay.json'), always = { press: -9, hold: -9, latePress: -9 }
@@ -20,7 +20,7 @@ const relay = load('dashboard/relay.json'), always = { press: -9, hold: -9, late
 const brawl = { ...relay, vanguard: always }
 const fixed = { Vanguard: brawl, Sentry: { ...relay, sentry: always }, Relay: relay,
   Rusher: { ...relay, compact: { ...relay.compact, scout: { ...relay.compact.scout, engage: 2000 }, combat: { ...relay.compact.combat, range: 200, pressure: 2 } } } }
-const gunner = theta => ({ ...brawl, gunner: { hidden: c.hidden, theta } })
+const gunner = (theta, critic) => ({ ...brawl, gunner: { hidden: c.hidden, theta, critic } })
 const levels = [5, 8, 12, 16, 20, 25, 30, 37, 45]
 
 mkdirSync(here('runs/s5/'), { recursive: true })
@@ -37,7 +37,8 @@ function world(seed) {
   return options
 }
 const save = () => {
-  for (const [target, value] of [[file, { ...state, theta: [...state.theta], adam: { m: [...state.adam.m], v: [...state.adam.v], t: state.adam.t } }],
+  const plain = a => ({ m: [...a.m], v: [...a.v], t: a.t })
+  for (const [target, value] of [[file, { ...state, theta: [...state.theta], critic: [...state.critic], adam: plain(state.adam), judge: plain(state.judge) }],
     [here('dashboard/gunner-log.json'), { config: c, inputs, opponents: Object.keys(fixed), iteration: state.iteration, games: state.games,
       ticks: state.ticks, seconds: state.seconds, clone: state.clone, snapshots: state.pool.map(p => p.iteration), history: state.history }]]) {
     writeFileSync(new URL(target.href + '.tmp'), JSON.stringify(value))
@@ -57,14 +58,14 @@ await withPool(async (play, usage) => {
     for (const p of parts) { obs.set(p.obs, at * inputs); labels.set(p.act, at); at += p.act.length }
     const theta = init(L, rng(11))
     const fit = imitate(L, theta, optimizer(L), obs, labels, { epochs: 12, minibatch: 512, rate: 1e-3, maxNorm: 5, smoothing: .08 }, random)
-    state = { iteration: 0, games: 0, ticks: 0, seconds: 0, theta, adam: optimizer(L), pool: [], rating: {}, history: [],
+    state = { iteration: 0, games: 0, ticks: 0, seconds: 0, theta, critic: init(L, rng(12)), adam: optimizer(L), judge: optimizer(L), pool: [], rating: {}, history: [],
       clone: { decisions: total, agreement: fit.agreement } }
     console.log('cloned the scripted fighter from', total, 'decisions · agreement', (100 * fit.agreement).toFixed(1) + '%')
-  } else state.adam = { m: Float64Array.from(state.adam.m), v: Float64Array.from(state.adam.v), t: state.adam.t }
+  } else for (const key of ['adam', 'judge']) state[key] = { m: Float64Array.from(state[key].m), v: Float64Array.from(state[key].v), t: state[key].t }
   // Weights live in shared memory so gradient workers always read the latest.
-  const theta = new Float32Array(new SharedArrayBuffer(4 * L.size))
-  theta.set(state.theta)
-  state.theta = theta
+  const theta = new Float32Array(new SharedArrayBuffer(4 * L.size)), critic = new Float32Array(new SharedArrayBuffer(4 * L.size))
+  theta.set(state.theta); critic.set(state.critic)
+  state.theta = theta; state.critic = critic
   const rated = id => state.rating[id] ?? .5
   const weighted = ids => {
     const weights = ids.map(id => (1 - rated(id)) ** 2 + .05)
@@ -75,12 +76,12 @@ await withPool(async (play, usage) => {
   const share = typed => { const copy = new typed.constructor(new SharedArrayBuffer(typed.byteLength)); copy.set(typed); return copy }
 
   for (let n = 0; n < iterations && !existsSync(stop); n++) {
-    const started = performance.now(), frozen = Float32Array.from(theta)
+    const started = performance.now(), frozen = Float32Array.from(theta), judging = Float32Array.from(critic)
     const jobs = [], meta = []
     for (let g = 0; g < c.games; g++) {
-      const kind = random(), me = { weights: gunner(frozen), learn: true, sample: Math.floor(random() * 2 ** 31) }
+      const kind = random(), me = { weights: gunner(frozen, judging), learn: true, sample: Math.floor(random() * 2 ** 31) }
       let other, id
-      if (kind < .35 || (kind < .6 && !state.pool.length)) { id = 'self'; other = { weights: gunner(frozen), learn: true, sample: Math.floor(random() * 2 ** 31) } }
+      if (kind < .35 || (kind < .6 && !state.pool.length)) { id = 'self'; other = { weights: gunner(frozen, judging), learn: true, sample: Math.floor(random() * 2 ** 31) } }
       else if (kind < .6) {
         id = weighted(state.pool.map(p => 'snapshot ' + p.iteration))
         other = { weights: gunner(state.pool.find(p => 'snapshot ' + p.iteration === id).theta), sample: Math.floor(random() * 2 ** 31) }
@@ -124,9 +125,9 @@ await withPool(async (play, usage) => {
     for (let i = 0; i < total; i++) batch.adv[i] = (batch.adv[i] - mean) / (Math.sqrt(spread) + 1e-8)
 
     // Parallel PPO: every worker takes one shard of each minibatch.
-    const shared = { theta: theta.buffer, obs: batch.obs.buffer, act: batch.act.buffer, logp: batch.logp.buffer, adv: batch.adv.buffer, ret: batch.ret.buffer }
-    const settings = { ...c, actor: state.iteration < c.warmup ? 0 : 1 }, loss = { policy: 0, value: 0, entropy: 0, kl: 0, clipped: 0 }
-    const sum = new Float64Array(L.size)
+    const shared = { theta: theta.buffer, critic: critic.buffer, obs: batch.obs.buffer, act: batch.act.buffer, logp: batch.logp.buffer, adv: batch.adv.buffer, ret: batch.ret.buffer }
+    const warm = state.iteration < c.warmup, settings = { ...c }, loss = { policy: 0, value: 0, entropy: 0, kl: 0, clipped: 0 }
+    const sum = new Float64Array(L.size), judged = new Float64Array(L.size)
     let seen = 0
     for (let epoch = 0; epoch < c.epochs; epoch++) {
       shared.order = share(shuffled(total, random)).buffer
@@ -134,14 +135,14 @@ await withPool(async (play, usage) => {
         const end = Math.min(total, start + c.minibatch), size = end - start, shards = Math.min(usage.workers, Math.ceil(size / 512))
         const parts = await play(Array.from({ length: shards }, (_, k) => ({ kind: 'grad', L, c: settings, shared,
           from: start + Math.floor(k * size / shards), to: start + Math.floor((k + 1) * size / shards) })))
-        sum.fill(0)
+        sum.fill(0); judged.fill(0)
         for (const part of parts) {
-          for (let i = 0; i < L.size; i++) sum[i] += part.sum[i]
+          for (let i = 0; i < L.size; i++) { sum[i] += part.sum[i]; judged[i] += part.judged[i] }
           for (const key in loss) loss[key] += part.stats[key]
         }
-        // While the value head warms up, the cloned layers below it stay fixed.
-        if (!settings.actor) sum.fill(0, 0, L.wv)
-        step(L, theta, state.adam, sum, size, c)
+        // The critic learns first. The cloned actor waits until its values mean something.
+        step(L, critic, state.judge, judged, size, c)
+        if (!warm) step(L, theta, state.adam, sum, size, c)
         seen += size
       }
     }

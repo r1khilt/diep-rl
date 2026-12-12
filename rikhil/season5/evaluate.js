@@ -1,0 +1,107 @@
+// Frozen evaluation for Series 05. No tuning happens in this file. The seed
+// ranges are new and disjoint from Series 04 and from all training:
+//   95001+ selection · 96001+ final comparison · 97001+ independent verification
+// The incumbent is Commander, the Series 04 pick. Relay is kept as a reference.
+// node season5/evaluate.js selection <candidate files…> | final | verify
+import { readFileSync, writeFileSync } from 'node:fs'
+import { withPool } from '../season4/pool.js'
+import { conditions, record, tally, bySeed, interval, paired } from '../season4/panel.js'
+
+const here = name => new URL('../' + name, import.meta.url)
+const load = name => JSON.parse(readFileSync(here(name)))
+const stage = process.argv[2]
+const relay = load('dashboard/relay.json')
+const compact = (scout, combat) => ({ ...relay, compact: { ...relay.compact, scout: { ...relay.compact.scout, ...scout }, combat: { ...relay.compact.combat, ...combat } } })
+const roster = {
+  Relay: relay, Legacy: load('dashboard/penta.json'), Opening: load('dashboard/candidate.json'),
+  Sentry: load('models/sentry.json'), Commander: load('models/commander.json'),
+  Rusher: compact({ engage: 2000 }, { range: 200, pressure: 2 })
+}
+// Opponents nothing in Series 05 trained against. Charger closes to point-blank
+// and chases. Sniper holds long range with more lead. Hunter is Sentry with no
+// patience: it attacks at any edge.
+const unseen = {
+  Charger: compact({ engage: 2000 }, { range: 120, pressure: 2.5, pursuit: 1 }),
+  Sniper: compact({ engage: 1100 }, { range: 660, lead: 1.3, orbit: .6 }),
+  Hunter: { ...relay, sentry: { ...load('models/sentry.json').sentry, press: -.4, hold: -.8, latePress: -.4, pressHealth: .3 } }
+}
+const league = ['Relay', 'Legacy', 'Opening', 'Sentry', 'Rusher'], incumbent = 'Commander'
+const kinds = ['standard', 'lag', 'physics']
+const plan = []
+const add = (panel, player, opponent, map, first, seeds, condition = i => 'standard') => {
+  for (let i = 0; i < seeds; i++) for (const seat of [0, 1])
+    plan.push({ stage, panel, player, opponent, map, seed: first + i, seat, condition: condition(i) })
+}
+let candidates = [], challenger
+if (stage === 'selection') {
+  for (const file of process.argv.slice(3)) roster[file.split('/').pop().replace('.json', '')] = load(file)
+  candidates = Object.keys(roster).filter(name => !(name in unseen) && !league.includes(name) && name !== incumbent)
+  for (const player of candidates) for (const opponent of ['Relay', 'Sentry', 'Rusher', incumbent])
+    add('selection', player, opponent, 'small', 95001, 16, i => i % 2 ? 'lag' : 'standard')
+} else {
+  const chosen = load('models/challenger5.json')
+  Object.assign(roster, chosen.roster, unseen)
+  challenger = chosen.name
+  if (stage === 'final') {
+    // Challenger and incumbent face the same opponents on the same seeds, then each other.
+    for (const player of [challenger, incumbent]) {
+      for (const opponent of league) add('small', player, opponent, 'small', 96001, 36, i => kinds[i % 3])
+      for (const opponent of ['Relay', 'Sentry']) add('full', player, opponent, 'full', 96101, 10)
+    }
+    add('small direct', challenger, incumbent, 'small', 96001, 36, i => kinds[i % 3])
+    add('full direct', challenger, incumbent, 'full', 96101, 10)
+  } else if (stage === 'verify') {
+    add('direct', challenger, incumbent, 'small', 97001, 36, i => kinds[i % 3])
+    add('direct full', challenger, incumbent, 'full', 97101, 10)
+    add('reference', challenger, 'Relay', 'small', 97201, 12)
+    for (const opponent of Object.keys(unseen)) for (const player of [challenger, incumbent]) add('unseen', player, opponent, 'small', 97301, 12)
+    for (const name of Object.keys(chosen.roster)) if (name !== challenger) add('siblings', challenger, name, 'small', 97401, 12)
+  } else throw Error('Expected selection, final or verify')
+}
+
+const jobs = plan.map(({ player, opponent, map, seed, seat, condition }) => {
+  const { options, limit } = conditions(seed, map, condition)
+  return { kind: 'play', options, limit, policies: seat ? [roster[opponent], roster[player]] : [roster[player], roster[opponent]] }
+})
+let games
+const usage = await withPool(async play => { games = await play(jobs) })
+const records = games.map((game, i) => ({ ...plan[i], ...record(game, plan[i].seat, jobs[i].limit) }))
+const groups = new Map()
+for (const r of records) {
+  const key = [r.panel, r.player, r.opponent].join(' · ')
+  ;(groups.get(key) ?? groups.set(key, []).get(key)).push(r)
+}
+const summary = [...groups].map(([key, rs]) => ({ key, panel: rs[0].panel, player: rs[0].player, opponent: rs[0].opponent,
+  ...tally(rs), score: interval([...bySeed(rs).values()]) }))
+for (const s of summary) console.log(s.key.padEnd(44), 'W/L/D', s.win, s.loss, s.draw, '· score', s.score.mean.toFixed(2),
+  '[' + s.score.low.toFixed(2) + ', ' + s.score.high.toFixed(2) + ']', '· first 1k', s.first1000 + '/' + s.games, '· Penta', s.penta)
+const report = { stage, usage, records, summary }
+if (stage === 'selection') {
+  report.ranking = candidates.map(player => {
+    const mine = records.filter(r => r.player === player)
+    const versus = ['Relay', 'Sentry', 'Rusher', incumbent].map(o => interval([...bySeed(mine.filter(r => r.opponent === o)).values()]).mean)
+    // Half the overall score, half the weakest matchup, as in Series 03 and 04.
+    return { player, ...tally(mine), score: .5 * interval([...bySeed(mine).values()]).mean + .5 * Math.min(...versus), versus }
+  }).sort((a, b) => b.score - a.score)
+  for (const r of report.ranking) console.log(r.player.padEnd(18), 'score', r.score.toFixed(3), 'W/L/D', r.win, r.loss, r.draw, 'vs', r.versus.map(v => v.toFixed(2)).join(' '))
+} else if (stage === 'final') {
+  report.challenger = challenger
+  report.incumbent = incumbent
+  const of = (panel, player) => records.filter(r => r.panel === panel && r.player === player)
+  const direct = panel => interval([...bySeed(of(panel, challenger)).values()])
+  report.paired = ['small', 'full'].map(panel => ({ panel, result: paired(of(panel, challenger), of(panel, incumbent)),
+    margin: paired(of(panel, challenger), of(panel, incumbent), r => r.xp[0] - r.xp[1]), direct: direct(panel + ' direct'),
+    conditions: panel === 'small' ? kinds.map(k => ({ condition: k, result: paired(of(panel, challenger).filter(r => r.condition === k), of(panel, incumbent).filter(r => r.condition === k)),
+      direct: interval([...bySeed(of('small direct', challenger).filter(r => r.condition === k)).values()]) })) : [] }))
+  const [small, full] = report.paired
+  // Fixed before any of these seeds were played. On the small map the challenger
+  // must clearly beat the incumbent both ways. On the full map, where the
+  // incumbent already wins almost everything, it must not go backwards.
+  report.rule = 'small: paired gain and head-to-head both clearly above zero · full: head-to-head not below zero and paired gain above -0.1'
+  report.promote = small.result.low > 0 && small.direct.low > 0 && full.direct.mean >= 0 && full.result.mean > -.1
+  for (const p of report.paired) console.log('paired', p.panel, 'gain', p.result.mean.toFixed(2), '[' + p.result.low.toFixed(2) + ', ' + p.result.high.toFixed(2) + ']',
+    '· head-to-head', p.direct.mean.toFixed(2), '[' + p.direct.low.toFixed(2) + ', ' + p.direct.high.toFixed(2) + ']', 'on', p.result.seeds, 'seeds')
+  console.log('promote', report.promote)
+}
+writeFileSync(here('dashboard/series5-' + stage + '.json'), JSON.stringify(report))
+console.log('games', records.length, 'ticks', usage.ticks, 'seconds', (usage.ms / 1000).toFixed(1), 'workers', usage.workers)

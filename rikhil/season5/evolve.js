@@ -58,7 +58,7 @@ const normal = () => Math.sqrt(-2 * Math.log(1 - random())) * Math.cos(2 * Math.
 const save = () => {
   for (const [target, value] of [[file, state], [here('runs/s5/vanguard-mean.json'), build(state.mean)],
     [here('dashboard/vanguard-log.json'), { config: c, space: space.map(([path, lo, hi]) => ({ path, lo, hi })), opponents: Object.keys(fixed),
-      generation: state.generation, games: state.games, ticks: state.ticks, seconds: state.seconds, mean: state.mean, sigma: state.sigma,
+      generation: state.generation, games: state.games, ticks: state.ticks, seconds: state.seconds, start: space.map(s => s[4]), mean: state.mean, sigma: state.sigma,
       fame: state.fame.map(f => f.generation), history: state.history }]]) {
     writeFileSync(new URL(target.href + '.tmp'), JSON.stringify(value))
     renameSync(new URL(target.href + '.tmp'), target)

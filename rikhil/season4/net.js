@@ -131,7 +131,7 @@ export function accumulate(L, theta, grad, x, at, act, oldLogp, adv, ret, c, w) 
   const ratio = Math.exp(logp - oldLogp), clipped = Math.max(1 - c.clip, Math.min(1 + c.clip, ratio))
   const live = ratio * adv <= clipped * adv
   for (let a = 0; a < L.actions; a++) {
-    if (live) w.g[a] -= adv * ratio * (w.mark[a] - w.pi[a])
+    if (live && actor) w.g[a] -= adv * ratio * (w.mark[a] - w.pi[a])
     w.g[a] *= actor
   }
   backward(L, theta, grad, x, at, c.value * (v - ret), w)
