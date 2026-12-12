@@ -173,7 +173,7 @@ npm run play -- 98001 small vanguard
 
 ### Results on fresh seeds
 
-Seed ranges are new: 95001+ selection, 96001+ final, 97001+ verification, 99001+ confirmation. Players were frozen before each stage and every seed is played from both seats. Wins / losses / draws.
+Seed ranges are new: 95001+ selection, 96001+ final, 97001+ verification, 99001+ and 100001+ for two confirmation stages. Players were frozen before each stage and every seed is played from both seats. Wins / losses / draws.
 
 | Selection, 16 seeds, 128 games each | Result | Score | First to 1,000 shape XP |
 | --- | --- | --- | --- |
@@ -217,6 +217,7 @@ Against the same opponents on the same seeds, Vanguard's score per seed minus Co
 - **Why.** [An offline test](season5/signal.js) fitted a network to predict each option's measured gain on 11,814 replayed fight moments. On held-out moments its predictions correlated 0.02 with the measurements and ordered pairs of options correctly 50.8% of the time. One choice moves the next 3.6 seconds by about 0.01 of a health bar against a spread of 0.28. The scripted aim was the best aim option on average.
 - **Learning when to fight did work, up to a point.** [Captain](season5/captain.js) picks one of Vanguard's skills every 15 ticks. It was cloned from the evolved rules with 97.7% agreement and trained for 201 iterations and 48,240 games. In sampled play it came to beat the rules it was cloned from about two to one. On selection seeds the learned gate turned generation 72 from 83 / 17 / 28 into 97 / 7 / 24.
 - **But it is not better than Vanguard.** Verification hinted that it was: the learned gate went 44 / 1 / 27 against Commander and beat Vanguard 11 to 4. That was not what verification was set up to answer, so it was tested on new seeds under a rule committed first. Head to head Captain went 17 / 19 / 36 on the small map and 3 / 3 / 14 on the full map. Against the same opponents it was level on the small map, +0.03 [-0.07, +0.14], and worse on the full map, -0.23 [-0.47, -0.03]. What does repeat: Captain beats Commander more often (40 / 3 / 29 against Vanguard's 31 / 4 / 37) and reaches 1,000 shape XP first far more often (37 against 10 of 72 games when each plays Relay).
+- **A second try came closer.** The first Captain had trained only on the small map, on generation 56's skills. [Captain2](models/captain2.json) was retrained on Vanguard's own skills with medium and full maps in training, for 171 iterations and 41,040 games, and judged on seeds 100001+ by the same rule, committed before training finished. It is no longer behind anywhere: head to head 18 / 13 / 41 on the small map and 3 / 1 / 16 on the full map, and +0.08 [-0.01, +0.16] and +0.03 [-0.17, +0.20] against the same opponents. Across its four small-map opponents it lost 10 of 288 games where Vanguard lost 27, and against Commander it went 40 / 0 / 32. The rule asks for a clear head-to-head win and that interval is +0.07 [-0.10, +0.22], so Vanguard stays the pick. Captain2 may well be the better player. That is a lead, not a result. Try it with `npm run play -- 98001 small captain2`.
 - **A flaw found on the way.** Commander's training in Series 04 drifted toward random choices. The cause was a value loss sharing layers with a freshly cloned, very sharp policy. With a separate critic network the entropy holds steady. Both Series 05 networks use one.
 
 ### Farming
@@ -234,7 +235,7 @@ Against the same opponents on the same seeds, Vanguard's score per seed minus Co
 
 ### Reproduce
 
-Series 05 ran 262,888 games and 698 million ticks, almost all on training seeds. The four evaluation stages used 2,948 games. The overnight run used 16 workers by permission. The default is still five.
+Series 05 ran 304,676 games and 912 million ticks, almost all on training seeds. The five evaluation stages used 3,696 games. The overnight run used 16 workers by permission. The default is still five.
 
 ```sh
 S4_MAX_WORKERS=16 S4_WORKERS=16 node season5/evolve.js 97 --fresh
@@ -245,6 +246,8 @@ node season5/freeze.js candidates 72 96 captain
 node season5/evaluate.js selection runs/s5/cand/Base.json runs/s5/cand/Champion72.json runs/s5/cand/Champion96.json runs/s5/cand/Captain.json runs/s5/cand/Captain72.json
 node season5/freeze.js challenger
 node season5/evaluate.js final && node season5/evaluate.js verify && node season5/evaluate.js confirm
+cp models/vanguard.json runs/s5/captain2-skills.json
+node season5/spar.js captain2 171 --fresh && node season5/freeze.js captain2 && node season5/evaluate.js confirm2
 node season5/exploit.js models/vanguard.json 15
 node season5/publish.js
 ```

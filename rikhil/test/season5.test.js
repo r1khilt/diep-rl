@@ -133,7 +133,7 @@ test('distillation moves the policy toward measured preferences among tried opti
 
 const saved = name => JSON.parse(readFileSync(new URL('../' + name + '.json', import.meta.url)))
 test('Series 05 evaluation used new disjoint seeds, both seats and the frozen players', () => {
-  const ranges = { selection: [95001, 95999], final: [96001, 96999], verify: [97001, 97999], confirm: [99001, 99999] }, stages = {}
+  const ranges = { selection: [95001, 95999], final: [96001, 96999], verify: [97001, 97999], confirm: [99001, 99999], confirm2: [100001, 100999] }, stages = {}
   for (const [stage, [low, high]] of Object.entries(ranges)) {
     const d = stages[stage] = saved('dashboard/series5-' + stage), pairs = new Map()
     for (const r of d.records) {
@@ -155,6 +155,9 @@ test('Series 05 evaluation used new disjoint seeds, both seats and the frozen pl
   assert.equal(confirm.promote, again.direct.low > 0 && again.result.mean >= 0 && wide.direct.mean >= 0 && wide.result.mean > -.1)
   assert.equal(final.challenger, 'Vanguard')
   assert.equal(confirm.incumbent, 'Vanguard')
+  const [near, far] = stages.confirm2.paired
+  assert.equal(stages.confirm2.promote, near.direct.low > 0 && near.result.mean >= 0 && far.direct.mean >= 0 && far.result.mean > -.1)
+  assert.deepEqual({ ...saved('models/captain2'), captain: undefined }, { ...saved('models/vanguard'), captain: undefined })
 })
 
 test('a published Series 05 final game replays exactly', async () => {

@@ -8,7 +8,7 @@ const size=process.argv[3]??'small'
 if (!['small','full'].includes(size)) throw Error('Expected small or full')
 const small=size==='small'
 const selected=process.argv[4]??'relay'
-if (!['candidate','relay','sentry','commander','vanguard'].includes(selected)) throw Error('Expected candidate, relay, sentry, commander or vanguard')
+if (!['candidate','relay','sentry','commander','vanguard','captain2'].includes(selected)) throw Error('Expected candidate, relay, sentry, commander, vanguard or captain2')
 const result=rollout(createEpisode,{seed,side:small?7000:22300,shapes:small?100:1000},[load(selected),load('penta')],small?4500:24000,false,0,true)
 console.log('Seed',seed,'·',size,'·',result.ticks/25,'simulated seconds')
 console.table(result.players.map(({level,score,alive,tank},i)=>({

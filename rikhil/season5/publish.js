@@ -5,8 +5,9 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs'
 const here = name => new URL('../' + name, import.meta.url)
 const load = name => JSON.parse(readFileSync(here(name)))
 const maybe = name => existsSync(here(name)) ? load(name) : null
-const seeds = { selection: '95001+', final: '96001+', verify: '97001+', confirm: '99001+' }
+const seeds = { selection: '95001+', final: '96001+', verify: '97001+', confirm: '99001+', confirm2: '100001+' }
 const stages = Object.fromEntries(Object.keys(seeds).map(s => [s, load('dashboard/series5-' + s + '.json')]))
+const second = load('dashboard/captain2-log.json'), redo = stages.confirm2, [near, far] = redo.paired
 const evo = load('dashboard/vanguard-log.json'), captain = load('dashboard/captain-log.json'), pi = load('dashboard/gunner-pi.json'), signal = load('dashboard/gunner-signal.json')
 const farm = load('dashboard/farm.json'), large = load('dashboard/farm-full.json'), probe = maybe('dashboard/exploit.json'), chosen = load('models/challenger5.json')
 const { selection, final, verify, confirm } = stages, name = chosen.name, n = v => v.toLocaleString('en-US')
@@ -21,6 +22,7 @@ const logged = [['Gunner PPO, three runs', 53568, 54270000], ['lab checks, trial
 const runs = [
   { stage: 'league evolution', seeds: 'training', games: evo.games, ticks: evo.ticks },
   { stage: 'Captain self-play', seeds: 'training', games: captain.games, ticks: captain.ticks },
+  { stage: 'Captain2 self-play', seeds: 'training', games: second.games, ticks: second.ticks },
   ...logged.map(([stage, games, ticks]) => ({ stage, seeds: 'training', games, ticks })),
   { stage: 'Gunner paired rollouts', seeds: 'training', games: pi.games, ticks: pi.ticks },
   { stage: 'solo farming search', seeds: 'training', games: farm.usage.jobs, ticks: farm.usage.ticks },
@@ -46,7 +48,8 @@ const manifest = {
     'Those full-map farming numbers trade early knockouts for levels, so they are kept as a separate player, Farmer. On fresh full-map seeds against Relay: ' + farmer('Relay') + '. Against Commander: ' + farmer('Commander') + '.',
     'Learning the fight with a network (Gunner) did not work in three attempts. In ' + n(signal.moments) + ' replayed fight moments, one choice moved the next 3.6 seconds by about 0.01 of a health bar against a spread of ' + signal.noise.toFixed(2) + '.',
     'Learning the fight-or-farm decision (Captain) did train, over ' + captain.iteration + ' iterations and ' + n(captain.games) + ' games. It tied the evolved rules exactly on selection seeds, ' + wld(learned) + ' against ' + wld(top) + '. The code committed beforehand broke the tie by list order and sent the rules forward.',
-    'Verification then hinted that Captain was the stronger one, so that was tested on new seeds under a rule written first. It did not hold: head to head Captain went ' + wld(row('confirm', 'small direct', 'Captain')) + ' against ' + name + ' on the small map and ' + wld(row('confirm', 'full direct', 'Captain')) + ' on the full map, and it was worse against the same opponents on the full map, ' + range(wide.result) + '.'
+    'Verification then hinted that Captain was the stronger one, so that was tested on new seeds under a rule written first. It did not hold: head to head Captain went ' + wld(row('confirm', 'small direct', 'Captain')) + ' against ' + name + ' on the small map and ' + wld(row('confirm', 'full direct', 'Captain')) + ' on the full map, and it was worse against the same opponents on the full map, ' + range(wide.result) + '.',
+    'Captain was then retrained on ' + name + '’s own skills with medium and full maps in training, for ' + second.iteration + ' iterations and ' + n(second.games) + ' games, and judged by the same rule on new seeds. Captain2 is no longer behind anywhere: head to head ' + wld(row('confirm2', 'small direct', 'Captain2')) + ' on the small map and ' + wld(row('confirm2', 'full direct', 'Captain2')) + ' on the full map, and ' + range(near.result) + ' against the same opponents. The rule asks for a clear head-to-head win and that interval is ' + range(near.direct) + ', so ' + name + ' stays the pick.'
   ],
   caveats: [
     'Every game ran in the local simulator. There is no measured link to live play and no claim of optimal play.',
@@ -54,7 +57,7 @@ const manifest = {
     'Against Sentry most games are still draws: ' + wld(row('final', 'small', name, 'Sentry')) + ' on the small map. Two cautious players often cannot finish each other.',
     'Opponents nothing trained against, in verification: Charger ' + unseen('Charger') + '. Sniper ' + unseen('Sniper') + '. Hunter ' + unseen('Hunter') + '.',
     ...(probe ? ['A search over Relay’s family for the opponent that does best against ' + name + ' ended on one that went ' + wld(probe.fresh.target) + ' against it on fresh seeds, and ' + wld(probe.fresh.Commander) + ' against Commander. This says how a tuned opponent of that kind does. It does not show ' + name + ' cannot be beaten.'] : []),
-    'Captain is level with ' + name + ' on the small map and reaches 1,000 shape XP first more often, ' + row('confirm', 'small', 'Captain', 'Relay').first1000 + ' against ' + row('confirm', 'small', name, 'Relay').first1000 + ' of 72 games when each plays Relay. It was trained on the small map only.',
+    'Captain2 may well be the better player. Across its four small-map opponents in the second confirmation it lost ' + ['Relay', 'Sentry', 'Rusher', 'Commander'].reduce((t, o) => t + row('confirm2', 'small', 'Captain2', o).loss, 0) + ' of 288 games where ' + name + ' lost ' + ['Relay', 'Sentry', 'Rusher', 'Commander'].reduce((t, o) => t + row('confirm2', 'small', name, o).loss, 0) + ', and it reached 1,000 shape XP first more often in every matchup. It did not clear the bar, so that is a lead, not a result.',
     'The generation that looked best on training seeds, 72, was the weaker of the two on selection seeds. The chosen one was picked by rank on 16 seeds, and part of that is luck. The final, verification and confirmation seeds were untouched by the choice.',
     'Most games still end by knockout before level 45. ' + name + ' completed Penta Shot in ' + final.summary.filter(s => s.player === name).reduce((t, s) => t + s.penta, 0) + ' of ' + final.summary.filter(s => s.player === name).reduce((t, s) => t + s.games, 0) + ' final games.',
     'The full-map panels use 10 seeds each. Their intervals are wide.'

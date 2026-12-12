@@ -41,7 +41,7 @@ Series 04 and 05 are finished and evaluated. Vanguard is the pick: it replaced C
 
 My preferences changed that day. Long training runs are fine, and I want real RL and self-play. Commit and push at each milestone. The five-worker ceiling stands by default. I lifted it for one overnight run while I slept.
 
-Open leads from Series 05: the learned gate (Captain) is level with Vanguard on the small map and worse on the full map, so train it on both. Learning the fight needs far more data or a different action space. Farmer reaches Penta Shot much sooner on the full map but gives up early knockouts. Nothing has been tried on public servers, and nothing should be without asking me first.
+Open leads from Series 05: the retrained learned gate, Captain2, is level with Vanguard or slightly better and loses less, but did not clear the bar to replace it. More training and a larger confirmation panel would settle it. Learning the fight needs far more data or a different action space. Farmer reaches Penta Shot much sooner on the full map but gives up early knockouts. Nothing has been tried on public servers, and nothing should be without asking me first.
 
 ## Next assignment
 
