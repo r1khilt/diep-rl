@@ -221,6 +221,33 @@ export function distill(L, theta, adam, obs, targets, c, random) {
   return { loss: loss / n }
 }
 
+// Regression of the raw policy outputs onto measured values, by squared error.
+// `targets` holds a value per option, or NaN where nothing was measured.
+export function regress(L, theta, adam, obs, targets, c, random, count = targets.length / L.actions) {
+  const w = workspace(L), grad = new Float64Array(L.size)
+  let loss = 0
+  for (let epoch = 0; epoch < c.epochs; epoch++) {
+    const order = shuffled(count, random)
+    loss = 0
+    for (let start = 0; start < count; start += c.minibatch) {
+      const end = Math.min(count, start + c.minibatch)
+      grad.fill(0)
+      for (let q = start; q < end; q++) {
+        const s = order[q], row = s * L.actions
+        forward(L, theta, obs, s * L.inputs, w)
+        for (let a = 0; a < L.actions; a++) {
+          const wanted = targets[row + a]
+          w.g[a] = Number.isNaN(wanted) ? 0 : w.logits[a] - wanted
+          loss += .5 * w.g[a] ** 2
+        }
+        backward(L, theta, grad, obs, s * L.inputs, 0, w)
+      }
+      step(L, theta, adam, grad, end - start, c)
+    }
+  }
+  return { loss: loss / count }
+}
+
 // Behaviour cloning: cross-entropy to a teacher's choice in every group.
 // Smoothing keeps some probability on every option so self-play can explore.
 export function imitate(L, theta, adam, obs, labels, c, random) {
