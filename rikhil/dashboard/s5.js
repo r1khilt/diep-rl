@@ -68,9 +68,9 @@ async function gunner() {
   const band = (W - left - right) / h.length
   $('aimMix').innerHTML = '<svg viewBox="0 0 ' + W + ' 96" role="img" aria-label="Share of decisions given to each aim choice, by iteration">' + h.map((r, i) => {
     let base = 0
-    return r.aims.map((v, k) => { const rect = '<rect x="' + (left + i * band).toFixed(1) + '" y="' + (base * 88).toFixed(1) + '" width="' + Math.max(.6, band + .3).toFixed(1) + '" height="' + (v * 88).toFixed(1) + '" fill="' + colors[k] + '"/>'; base += v; return rect }).join('')
+    return (r.aims ?? r.usage[1]).map((v, k) => { const rect = '<rect x="' + (left + i * band).toFixed(1) + '" y="' + (base * 88).toFixed(1) + '" width="' + Math.max(.6, band + .3).toFixed(1) + '" height="' + (v * 88).toFixed(1) + '" fill="' + colors[k] + '"/>'; base += v; return rect }).join('')
   }).join('') + '</svg>'
-  $('aimKey').innerHTML = key(names.map((n, k) => [colors[k], n + ' ' + Math.round(100 * h.at(-1).aims[k]) + '%']))
+  $('aimKey').innerHTML = key(names.map((n, k) => [colors[k], n + ' ' + Math.round(100 * (h.at(-1).aims ?? h.at(-1).usage[1])[k]) + '%']))
   $('gunFacts').innerHTML = 'Cloned from <b>' + number(d.clone.decisions) + '</b> scripted decisions with ' + (100 * d.clone.agreement).toFixed(1) + '% agreement, then <b>' + number(d.games) + '</b> duels and <b>' + number(h.reduce((s, r) => s + r.samples, 0)) + '</b> learner decisions in ' + (d.seconds / 3600).toFixed(1) + ' hours.'
   const recent = h.slice(-30), sum = (id, f) => recent.reduce((s, r) => s + (r.tally[id]?.[f] ?? 0), 0)
   $('gunTable').innerHTML = header(['Last ' + recent.length + ' iterations, sampled play', 'Wins', 'Losses', 'Draws']) + [...d.opponents, 'self'].map(id =>

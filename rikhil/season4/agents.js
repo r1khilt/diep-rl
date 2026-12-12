@@ -6,9 +6,11 @@ import { createSentry } from './sentry.js'
 import { createCommander } from './commander.js'
 import { createVanguard } from '../season5/vanguard.js'
 import { createGunner } from '../season5/gunner.js'
+import { createCaptain } from '../season5/captain.js'
 
 // `random` is only passed while training, to sample and record a Commander.
 export function createAgent(weights, side, random) {
+  if (weights.captain) return createCaptain(weights, side, random)
   if (weights.gunner) return createGunner(weights, side, random)
   if (weights.vanguard) return createVanguard(weights, side)
   if (weights.commander) return createCommander(weights, side, random)

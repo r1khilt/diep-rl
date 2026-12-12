@@ -94,11 +94,14 @@ if (stage === 'selection') {
     conditions: panel === 'small' ? kinds.map(k => ({ condition: k, result: paired(of(panel, challenger).filter(r => r.condition === k), of(panel, incumbent).filter(r => r.condition === k)),
       direct: interval([...bySeed(of('small direct', challenger).filter(r => r.condition === k)).values()]) })) : [] }))
   const [small, full] = report.paired
-  // Fixed before any of these seeds were played. On the small map the challenger
-  // must clearly beat the incumbent both ways. On the full map, where the
-  // incumbent already wins almost everything, it must not go backwards.
-  report.rule = 'small: paired gain and head-to-head both clearly above zero · full: head-to-head not below zero and paired gain above -0.1'
-  report.promote = small.result.low > 0 && small.direct.low > 0 && full.direct.mean >= 0 && full.result.mean > -.1
+  // Fixed before any of these seeds were played. The challenger must be clearly
+  // better against the same opponents on the small map, must not lose to the
+  // incumbent head to head on either map, and must not go backwards on the full
+  // map. Amended on 2026-12-12 at 05:10, still before any evaluation game: the
+  // first version also demanded a clear head-to-head win, but pilot games on
+  // training seeds showed two cautious players mostly draw with each other.
+  report.rule = 'small: paired gain clearly above zero · head to head not below zero on both maps · full: paired gain above -0.1'
+  report.promote = small.result.low > 0 && small.direct.mean >= 0 && full.direct.mean >= 0 && full.result.mean > -.1
   for (const p of report.paired) console.log('paired', p.panel, 'gain', p.result.mean.toFixed(2), '[' + p.result.low.toFixed(2) + ', ' + p.result.high.toFixed(2) + ']',
     '· head-to-head', p.direct.mean.toFixed(2), '[' + p.direct.low.toFixed(2) + ', ' + p.direct.high.toFixed(2) + ']', 'on', p.result.seeds, 'seeds')
   console.log('promote', report.promote)

@@ -6,6 +6,7 @@ import { rng } from '../sim/engine.js'
 import { createAgent } from './agents.js'
 import { createApprentice, inputs } from './commander.js'
 import { createGunner } from '../season5/gunner.js'
+import { createCaptain } from '../season5/captain.js'
 import { accumulate, workspace } from './net.js'
 
 const make = progressionWorker()
@@ -165,6 +166,43 @@ export function spar({ options, seats, limit }) {
     }) }
 }
 
+// One full training game for Captain. Rewards as in selfplay: +1 win, -1 loss,
+// a small charge for a draw and a bounded bonus for XP lead. `teach` seats
+// record what Vanguard's own rules decided.
+export function league({ options, seats, limit, shaping = .3, drawn = -.1 }) {
+  const sim = make({ ...options, players: 2 })
+  const side = sim.profile.side
+  const agents = seats.map(({ weights, sample, teach }) => teach ? createCaptain(weights, side, undefined, true) :
+    createAgent(weights, side, sample === undefined ? undefined : rng(sample)))
+  const lead = i => { const a = sim.audit(); return shaping * Math.tanh((a[i].score - a[1 - i].score) / 1500) }
+  const rewards = [[], []], at = [0, 0]
+  let frames = sim.observe(), ticks = 0
+  while (ticks < limit) {
+    const actions = agents.map((agent, i) => {
+      const before = agent.trace?.obs.length ?? 0
+      const action = agent(frames[i])
+      if (agent.trace && agent.trace.obs.length > before) {
+        const now = lead(i)
+        if (before) rewards[i].push(now - at[i])
+        at[i] = now
+      }
+      return action
+    })
+    frames = sim.step(actions)
+    ticks++
+    if (frames.some(f => f && !f.alive)) break
+  }
+  const result = Number(!!frames[0]?.alive) - Number(!!frames[1]?.alive)
+  return { ticks, simulated: ticks, result,
+    learners: agents.map((agent, i) => {
+      const t = agent.trace
+      if (!(seats[i].learn || seats[i].teach) || !t?.act.length) return null
+      rewards[i].push(result ? (i ? -result : result) : drawn)
+      return { obs: Float32Array.from(t.obs), act: Uint8Array.from(t.act), logp: Float32Array.from(t.logp),
+        val: Float32Array.from(t.val), rew: Float32Array.from(rewards[i]) }
+    }) }
+}
+
 // PPO gradients for one shard of a minibatch. The batch and the weights live in
 // shared memory, so nothing is copied to the worker. Actor and critic are two
 // separate networks: the actor gets only the policy loss, the critic only the
@@ -198,5 +236,5 @@ export function solo({ options, weights, limit, untilPenta }) {
   return { ticks, simulated: ticks, score: frame.score, level: frame.level, alive: frame.alive, penta: frame.tank === 14, reached }
 }
 
-const kinds = { play, selfplay, demonstrate, spar, grad, solo }
+const kinds = { play, selfplay, demonstrate, spar, league, grad, solo }
 export const handle = job => kinds[job.kind](job)
