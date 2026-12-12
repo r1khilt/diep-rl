@@ -33,8 +33,9 @@ const tasks = {
     // Every lab player is told to fight on sight, so the duel tests fighting only.
     const brawl = { ...relay, vanguard: always }, levels = [5, 8, 12, 16, 20, 25, 30, 37, 45]
     const fixed = { Vanguard: brawl, Sentry: { ...relay, sentry: always }, Relay: relay, Rusher: rusher }
-    const wrap = (theta, critic) => ({ ...brawl, gunner: { hidden: 64, theta, critic } })
-    return { L: Gunner.shape(64), inputs: Gunner.inputs, c: { ...base, games: 192, limit: 1200 }, kind: 'spar', first: 3_000_000, teacher: brawl, fixed, wrap,
+    const wrap = (theta, critic) => ({ ...brawl, gunner: { hidden: 64, every: 6, theta, critic } })
+    return { L: Gunner.shape(64), inputs: Gunner.inputs, c: { ...base, gamma: .97, games: 320, limit: 1200 }, kind: 'spar', first: 3_000_000,
+      teacher: { ...brawl, gunner: { every: 6 } }, fixed, wrap,
       world(seed) {
         const level = pick(levels), other = Math.max(1, Math.min(45, level + pick([-2, -1, 0, 0, 0, 1, 2])))
         return noise({ seed, side: 3000, shapes: random() < .5 ? 0 : 18, startLevels: random() < .5 ? [level, other] : [other, level] })

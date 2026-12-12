@@ -5,7 +5,7 @@ import { progressionWorker } from '../sim/episode.js'
 import { rng } from '../sim/engine.js'
 import { createAgent } from './agents.js'
 import { createApprentice, inputs } from './commander.js'
-import { createGunner } from '../season5/gunner.js'
+import { createGunner, moves, aims } from '../season5/gunner.js'
 import { createCaptain } from '../season5/captain.js'
 import { accumulate, workspace } from './net.js'
 
@@ -203,6 +203,59 @@ export function league({ options, seats, limit, shaping = .3, drawn = -.1 }) {
     }) }
 }
 
+// Paired rollouts for Gunner. Plays one lab duel greedily, then for a few of
+// its decisions replays the duel from the start with a single choice changed
+// for `hold` ticks and measures the next `window` ticks. The simulator is
+// deterministic, so every difference in outcome comes from that one choice.
+// The score is the share of the rival's health removed minus the share of own
+// health lost, plus or minus one for a knockout inside the window.
+export function branch({ options, learner, opponent, seat, limit, points, alts, hold = 6, window = 90, pick }) {
+  let simulated = 0
+  const run = (probe, until) => {
+    const sim = make({ ...options, players: 2 }), side = sim.profile.side
+    const mine = createGunner(learner, side, undefined, false, probe), other = createAgent(opponent, side)
+    const agents = seat ? [other, mine] : [mine, other], gain = []
+    let health = sim.audit().map(p => p.health), frames = sim.observe(), total = 0
+    while (gain.length < until) {
+      frames = sim.step(agents.map((agent, i) => agent(frames[i])))
+      const now = sim.audit()
+      for (const i of [0, 1]) {
+        const lost = Math.max(0, health[i] - now[i].health) / (50 + 2 * (now[i].level - 1))
+        total += i === seat ? -lost : lost
+        health[i] = now[i].health
+      }
+      const over = frames.some(f => f && !f.alive)
+      if (over) total += Number(!!frames[seat]?.alive) - Number(!!frames[1 - seat]?.alive)
+      gain.push(total)
+      if (over) break
+    }
+    simulated += gain.length
+    return gain
+  }
+  const probe = { record: [] }, basis = run(probe, limit), random = rng(pick)
+  // Gain from the decision at frame `tick` over the window, in a run's own log.
+  const worth = (gain, tick) => gain[Math.min(gain.length, tick + window) - 1] - (tick ? gain[tick - 1] : 0)
+  // Prefer moments where damage was about to be dealt or taken. Most other
+  // moments score zero whatever is chosen and teach nothing. Keep one at random.
+  const eligible = probe.record.filter(d => d.tick + 20 < basis.length), states = []
+  const active = eligible.filter(d => worth(basis, d.tick) !== 0), quiet = eligible.filter(d => worth(basis, d.tick) === 0)
+  for (let k = 0; k < points; k++) {
+    const from = k && active.length ? active : quiet.length ? quiet : active
+    if (!from.length) break
+    const d = from.splice(Math.floor(random() * from.length), 1)[0]
+    const move = Array(moves).fill(NaN), aim = Array(aims).fill(NaN)
+    move[d.move] = aim[d.aim] = worth(basis, d.tick)
+    const others = [...move.map((_, m) => ['move', m]), ...aim.map((_, a) => ['aim', a])].filter(([head, option]) => d[head] !== option)
+    for (let j = 0; j < alts && others.length; j++) {
+      const [head, option] = others.splice(Math.floor(random() * others.length), 1)[0]
+      const gain = run({ from: d.tick, until: d.tick + hold, [head]: option }, d.tick + window)
+      ;(head === 'move' ? move : aim)[option] = worth(gain, d.tick)
+    }
+    states.push({ obs: d.obs, move, aim, chosen: [d.move, d.aim] })
+  }
+  return { ticks: basis.length, simulated, states }
+}
+
 // PPO gradients for one shard of a minibatch. The batch and the weights live in
 // shared memory, so nothing is copied to the worker. Actor and critic are two
 // separate networks: the actor gets only the policy loss, the critic only the
@@ -236,5 +289,5 @@ export function solo({ options, weights, limit, untilPenta }) {
   return { ticks, simulated: ticks, score: frame.score, level: frame.level, alive: frame.alive, penta: frame.tank === 14, reached }
 }
 
-const kinds = { play, selfplay, demonstrate, spar, league, grad, solo }
+const kinds = { play, selfplay, demonstrate, spar, league, branch, grad, solo }
 export const handle = job => kinds[job.kind](job)

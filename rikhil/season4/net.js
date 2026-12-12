@@ -187,6 +187,40 @@ export function update(L, theta, adam, batch, c, random) {
   return stats
 }
 
+// Distillation toward measured preferences. `targets` holds, per sample and per
+// option, a probability or NaN for options that were never tried. Each group is
+// trained on the tried options only, with the policy renormalised over them.
+export function distill(L, theta, adam, obs, targets, c, random) {
+  const n = targets.length / L.actions, w = workspace(L), grad = new Float64Array(L.size)
+  let loss = 0
+  for (let epoch = 0; epoch < c.epochs; epoch++) {
+    const order = shuffled(n, random)
+    loss = 0
+    for (let start = 0; start < n; start += c.minibatch) {
+      const end = Math.min(n, start + c.minibatch)
+      grad.fill(0)
+      for (let q = start; q < end; q++) {
+        const s = order[q], row = s * L.actions
+        forward(L, theta, obs, s * L.inputs, w)
+        let from = 0
+        for (const size of L.groups) {
+          let mass = 0
+          for (let a = from; a < from + size; a++) if (!Number.isNaN(targets[row + a])) mass += w.pi[a]
+          for (let a = from; a < from + size; a++) {
+            const wanted = targets[row + a]
+            w.g[a] = Number.isNaN(wanted) ? 0 : w.pi[a] / mass - wanted
+            if (wanted > 0) loss -= wanted * Math.log(Math.max(w.pi[a] / mass, 1e-12))
+          }
+          from += size
+        }
+        backward(L, theta, grad, obs, s * L.inputs, 0, w)
+      }
+      step(L, theta, adam, grad, end - start, c)
+    }
+  }
+  return { loss: loss / n }
+}
+
 // Behaviour cloning: cross-entropy to a teacher's choice in every group.
 // Smoothing keeps some probability on every option so self-play can explore.
 export function imitate(L, theta, adam, obs, labels, c, random) {

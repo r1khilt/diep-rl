@@ -99,3 +99,34 @@ test('shared-memory gradient shards equal the single-thread gradient', () => {
   }
   assert.ok(actor.slice(L.wv).every(v => v === 0) && judge.slice(L.wp, L.wv).every(v => v === 0))
 })
+
+test('paired rollouts are deterministic and only score the options they tried', async () => {
+  const { branch } = await import('../season4/jobs.js')
+  const learner = { ...brawl, gunner: { hidden: 8, every: 2, theta: [...init(L, rng(5))] } }
+  const job = { kind: 'branch', options: lab, learner, opponent: brawl, seat: 1, limit: 400, points: 3, alts: 4, pick: 9 }
+  const out = branch(job)
+  assert.deepEqual(branch(job), out)
+  assert.ok(out.states.length > 0 && out.simulated > out.ticks)
+  for (const s of out.states) {
+    const tried = [...s.move, ...s.aim].filter(v => !Number.isNaN(v))
+    assert.equal(tried.length, 2 + 4)
+    assert.ok(Number.isFinite(s.move[s.chosen[0]]) && s.move[s.chosen[0]] === s.aim[s.chosen[1]])
+    assert.equal(s.obs.length, inputs)
+  }
+})
+
+test('distillation moves the policy toward measured preferences among tried options', async () => {
+  const { distill, forward, optimizer } = await import('../season4/net.js')
+  const random = rng(4), n = 60, theta = init(L, rng(6)), w = workspace(L)
+  const obs = Float32Array.from({ length: n * inputs }, () => 2 * random() - 1), targets = new Float32Array(n * (moves + aims)).fill(NaN)
+  // Moves 2 and 5 were tried and 5 measured better. Aim was never tried.
+  for (let s = 0; s < n; s++) { targets[s * (moves + aims) + 2] = .1; targets[s * (moves + aims) + 5] = .9 }
+  forward(L, theta, obs, 0, w)
+  const before = [...w.pi]
+  const fit = distill(L, theta, optimizer(L), obs, targets, { epochs: 40, minibatch: 20, rate: 3e-3, maxNorm: 5 }, random)
+  forward(L, theta, obs, 0, w)
+  assert.ok(w.pi[5] / w.pi[2] > 4 && w.pi[5] / w.pi[2] > before[5] / before[2])
+  assert.ok(fit.loss < .5)
+  const aimBefore = before.slice(moves), aimAfter = [...w.pi].slice(moves)
+  assert.ok(Math.abs(aimAfter.reduce((a, b) => a + b, 0) - 1) < 1e-9 && aimBefore.length === aims)
+})

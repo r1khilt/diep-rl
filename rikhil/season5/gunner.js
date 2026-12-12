@@ -89,14 +89,19 @@ function aimAt(s, option) {
 // fighter did instead, for cloning. With neither it plays its most likely choice.
 // The value estimate comes from a separate critic network when one is supplied,
 // so that fitting values never disturbs the cloned policy.
-export function createGunner(weights, side, random, teach) {
-  const net = weights.gunner, L = net && shape(net.hidden), w = L && workspace(L)
-  const theta = net && Float32Array.from(net.theta), x = new Float32Array(inputs)
+// `probe` is for offline study of a greedy Gunner: with `record` it logs every
+// decision, and with `from`/`until` it forces one move or one aim choice for
+// those ticks. Replaying a duel with a forced choice shows what that choice does.
+export function createGunner(weights, side, random, teach, probe) {
+  // A choice is held for `every` ticks. Held longer, one exploratory choice
+  // changes the fight enough to be judged. The planner still dodges every tick.
+  const net = weights.gunner, every = net?.every ?? 2, L = net?.hidden && shape(net.hidden), w = L && workspace(L)
+  const theta = net?.theta && Float32Array.from(net.theta), x = new Float32Array(inputs)
   const critic = net?.critic && Float32Array.from(net.critic), v = critic && workspace(L)
   const trace = (random || teach) && { obs: [], act: [], logp: [], val: [] }
   let at = -Infinity, move = 8, aim = 0
   const controller = createVanguard(weights, side, undefined, scene => {
-    if (scene.f.tick - at >= 2) {
+    if (scene.f.tick - at >= every) {
       at = scene.f.tick
       observe(scene, x)
       if (teach) {
@@ -107,6 +112,8 @@ export function createGunner(weights, side, random, teach) {
         const own = forward(L, theta, x, 0, w), { code, logp } = choose(L, w, random)
         const value = critic ? forward(L, critic, x, 0, v) : own
         move = code % moves; aim = Math.floor(code / moves)
+        probe?.record?.push({ tick: scene.f.tick, obs: Float32Array.from(x), move, aim })
+        if (probe && scene.f.tick >= probe.from && scene.f.tick < probe.until) { move = probe.move ?? move; aim = probe.aim ?? aim }
         if (random) { trace.obs.push(...x); trace.act.push(code); trace.logp.push(logp); trace.val.push(value) }
       }
     }
