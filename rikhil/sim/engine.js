@@ -14,6 +14,8 @@ const bundle = await build({
     contents: `
       export { default as Client } from './Client'
       export { AI } from './Entity/AI'
+      export { default as Shape } from './Entity/Shape/AbstractShape'
+      export { default as Crasher } from './Entity/Shape/Crasher'
       export { default as Game } from './Game'
       export { default as Writer } from './Coder/Writer'
       export { default as tanks, TankCount } from './Const/TankDefinitions'

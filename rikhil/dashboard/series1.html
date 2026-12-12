@@ -1,0 +1,24 @@
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Penta Lab · Training room</title>
+<link rel="stylesheet" href="base.css">
+<header><nav><div class="brand"><i class="logo"></i>Penta Lab</div><a style="display:block;color:#8cf2bf" href="./">← Series 02</a><a href="#matrix">Matchups</a><a href="#history">Run history</a><span class="status mono">● LOCAL &nbsp; / &nbsp; IDLE</span></nav></header>
+<main>
+<div class="heading row"><div><small>Experiment 01 &nbsp; / &nbsp; Penta Shot &nbsp; / &nbsp; 1v1</small><h1>Training room</h1></div><div class="links"><a class="btn" download href="data.json">↓ Run data</a><a class="btn dark" download href="penta.json">↓ Policy weights</a></div></div>
+<p style="margin-bottom:16px">Archived metrics. Before Series 02, some farming outcomes depended on worker history. See the new dashboard for paired reruns.</p><section class="stats" id="stats"></section>
+<div class="layout">
+<section class="panel" id="replays"><div class="row"><div><small>Field notes &nbsp; / &nbsp; Series 01</small><h2 style="margin-top:5px" id="title"></h2></div><a class="btn" id="download" download>↓ Save MP4</a></div>
+<video controls playsinline preload="none" id="video"></video>
+<div class="episode" id="playlist"></div><p id="caption"></p></section>
+<section class="panel matrixPanel" id="matrix"><div class="row"><h2>Matchup matrix</h2><select aria-label="Match conditions" id="mode"><option>All games</option><option>Standard</option><option>Stress test</option></select></div>
+<p>Row vs. column · Level 45 Penta Shot · 36 s limit</p>
+<div class="matrix mono" id="cells"></div>
+<div class="legend">Loss<i></i>Win<span class="end">Win = 1 &nbsp; · &nbsp; Draw = ½ &nbsp; · &nbsp; Loss = 0</span></div>
+<div class="detail" id="detail" aria-live="polite"></div>
+</section></div>
+<div id="history" class="layout">
+<section class="panel"><div class="row"><h2>Run history</h2><select id="param" aria-label="Training parameter"></select></div><p id="description"></p><div id="plot"></div><div class="wrap"><table id="runs"></table></div></section>
+<section class="panel"><h2>Farming check</h2><p>Solo starts at level 1 · Full map · 1,000 shapes · 16 min cap</p><table id="solo"></table><p id="finding"></p><h2 style="margin-top:24px">Level 1 head-to-head</h2><p id="versus"></p></section>
+</div>
+<footer class="row"><span>Offline simulator · Seeded telemetry replays · No live game data</span><a href="#">Back to top ↑</a></footer>
+</main>
+<script type="module" src="app.js"></script></html>

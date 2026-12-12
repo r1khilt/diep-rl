@@ -1,28 +1,118 @@
-<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Penta Lab · Training room</title>
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Penta Lab · The XP race</title>
+<link rel="stylesheet" href="base.css">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f3f5ef;color:#132e30;font:15px -apple-system,BlinkMacSystemFont,Arial,sans-serif;font-variant-numeric:tabular-nums}main,nav{width:min(1380px,94%);margin:auto}header{background:#0b2227;color:#fff}nav,.row,.links{display:flex;align-items:center;gap:18px}nav{height:66px;gap:38px}nav a{color:#bdd0ca;font-weight:500}a{text-decoration:none;color:inherit}nav a:hover{color:#a3ffd4}.brand{font-size:20px;font-weight:800;letter-spacing:-.7px;display:flex;gap:12px;align-items:center}.logo{width:31px;height:30px;background:repeating-linear-gradient(90deg,#8cf2bf 0 7px,transparent 7px 11px);transform:skew(-18deg)}.status{margin-left:auto;color:#8cf2bf}small,.mono,th,button,select{font:600 12px ui-monospace,Menlo,monospace;letter-spacing:.03em}small{color:#58726e;text-transform:uppercase;letter-spacing:.09em}.row{justify-content:space-between}.heading{margin:32px 0 24px}h1,h2,h3,p{margin:0}h1{font-size:clamp(32px,3vw,48px);letter-spacing:-.055em;margin-top:5px}h2{font-size:21px;letter-spacing:-.7px}p{color:#526b69;line-height:1.5;font-size:14px;margin-top:7px}button,select,.btn{cursor:pointer;border:1px solid #cedbd4;background:white;color:#173836;padding:10px 13px;border-radius:8px}.btn{font-size:14px;font-weight:600;white-space:nowrap}button:hover,.btn:hover{border-color:#37695b}.dark{background:#143737;color:#fff;padding:13px 18px}.stats,.panel{background:#fff;border-radius:16px;border:1px solid #dce4dd}.stats{display:grid;grid-template-columns:repeat(4,1fr);padding:19px 0}.stats div{padding:2px 26px;border-right:1px solid #e0e6e1}.stats div:last-child{border:0}.stats b{display:block;font-size:32px;margin:4px 0;letter-spacing:-1.2px}.stats p{margin:0;font-size:13px}.layout{display:grid;grid-template-columns:1.48fr 1fr;gap:18px;margin:18px 0}.panel{padding:23px;min-width:0}video{width:100%;display:block;aspect-ratio:16/9;background:#0b2029;border-radius:11px;margin:18px 0 15px}.episode{display:flex;gap:7px}.episode button{flex:1;font:600 14px -apple-system,BlinkMacSystemFont,Arial,sans-serif;padding:12px 5px}.episode .active{background:#d5f8e7;border-color:#75c9a8;color:#07563c}.matrix{display:grid;grid-template-columns:40px repeat(5,1fr);grid-template-rows:26px repeat(5,1fr);gap:5px;margin:16px 0;min-height:250px;flex:1}.matrix span{place-self:center;color:#59706f}.matrix button{font-size:15px;border:0;border-radius:7px;letter-spacing:-.5px}.matrix button:hover,.matrix .selected{outline:2px solid #183c36;outline-offset:1px}.matrix button:disabled{cursor:default;outline:none;background:#f5f7f4;color:#abc1b8}.matrixPanel{display:flex;flex-direction:column}.detail{border-top:1px solid #e4e9e3;padding-top:16px}.detail b{font-size:18px}.legend{display:flex;gap:6px;align-items:center;font-size:12px;color:#536b64;margin-bottom:16px}.legend i{width:68px;height:9px;border-radius:5px;background:linear-gradient(90deg,#fba185,#edf1e8,#0c825f)}.end{margin-left:auto}.sub{margin-top:18px}table{width:100%;border-collapse:collapse;margin-top:15px;font-size:14px;text-align:right}td,th{padding:12px 8px;border-bottom:1px solid #e4e9e3}td:first-child,th:first-child{text-align:left}th{color:#627771}tr:last-child td{border:0}.chart{width:100%;display:block;margin-top:15px}.wrap{overflow:auto}footer{padding:15px 0 42px;color:#56716a}.tag{background:#ebf3ed;color:#296952;padding:7px 10px;border-radius:6px}.green{color:#057257}.bad{color:#aa4429}
-@media(max-width:980px){.layout{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr;row-gap:22px}.matrix{height:340px;flex:auto}nav{gap:22px}.stats div:nth-child(2){border:0}}
-@media(max-width:620px){nav a{display:none}.heading,.panel>.row{flex-wrap:wrap;gap:10px}.stats div{padding:0 12px}.panel{padding:14px}.matrix{height:270px;grid-template-columns:30px repeat(5,1fr)}.matrix button{font-size:12px;padding:5px 0}.stats b{font-size:26px}.episode button{font-size:12px}.heading{margin:22px 0 15px}small,.mono{font-size:11px}.legend{font-size:11px}}
-</style>
-<header><nav><div class="brand"><i class="logo"></i>Penta Lab</div><a href="#replays">Replays</a><a href="#matrix">Matchups</a><a href="#history">Run history</a><span class="status mono">● LOCAL &nbsp; / &nbsp; IDLE</span></nav></header>
+nav .archive{display:block;color:#95f1bf}nav{gap:24px}
+.labs{display:grid;grid-template-columns:1.65fr 1fr;gap:18px;margin:18px 0}
+.lab{background:#0f292f;border-color:#123940;color:#effff8;display:flex;flex-direction:column}
+.lab small,.lab p{color:#acc5bf}.lab select{background:#203e43;border-color:#35565c;color:#fff}
+#field{min-height:220px;display:grid;align-items:center;flex:1}
+svg{width:100%;display:block}.controls{display:flex;align-items:center;gap:14px;margin-top:12px}
+#scrub{flex:1;min-width:70px;accent-color:#85eab6}#play{background:#8defbd;border:0;min-width:88px}
+#league{grid-template-columns:65px repeat(4,1fr);grid-template-rows:24px repeat(4,50px);min-height:0}
+h3{font-size:16px}#summary{margin:14px 0}.badge{display:inline-flex;align-items:center;gap:6px}
+details{margin-top:16px}summary{cursor:pointer;color:#12624c;font-weight:600}
+#trial td{padding:14px 6px}#trial tr.chosen{background:#e9f8ef}
+#trial tbody tr{cursor:pointer}#trial tbody tr:hover{background:#f2f4ed}
+#trial button{padding:0;border:0;background:none;color:#145a4e;text-decoration:underline}
+#mix{display:flex;flex-wrap:wrap;gap:5px;margin-top:14px}
+#episode{margin:18px 0}.meters{display:flex;gap:6px;height:14px;overflow:hidden;border-radius:5px;margin:10px 0}
+.meters div{background:#308463}.meters div:nth-child(2){background:#e2ece5}.meters div:nth-child(3){background:#f4987c}
+#poster{background:#0e242c;border:0} .status{font-size:11px}a:focus,button:focus-visible{outline:2px solid #32ad92}
+@media(max-width:1040px){.labs{grid-template-columns:1fr}}@media(max-width:620px){.status{display:none}nav{justify-content:space-between}.matrix button{padding:0}#league{grid-template-columns:50px repeat(4,1fr)}#trial{font-size:12px}#field{min-height:160px}.links{gap:7px}.controls{gap:6px}#play{min-width:70px}.heading .links{margin-top:5px}}
+</style></head>
+<body>
+<header><nav><div class="brand"><i class="logo"></i>Penta Lab</div><a href="#farm">Routes</a><a href="#contest">XP race</a><a href="#matches">League</a><a href="#episode">Film room</a><a class="archive" href="series1.html">Series 01 ↗</a><span class="status mono" id="status">LOCAL RESEARCH</span></nav></header>
 <main>
-<div class="heading row"><div><small>Experiment 01 &nbsp; / &nbsp; Penta Shot &nbsp; / &nbsp; 1v1</small><h1>Training room</h1></div><div class="links"><a class="btn" download href="data.json">↓ Run data</a><a class="btn dark" download href="penta.json">↓ Policy weights</a></div></div>
+<div class="heading row"><div><small>Experiments 02–03 &nbsp; / &nbsp; Penta Shot &nbsp; / &nbsp; Farming</small><h1>The XP race</h1></div>
+<div class="links"><a class="btn" href="#search">Strategy results ↓</a><a class="btn dark" href="relay.json" download>↓ Relay weights</a></div></div>
 <section class="stats" id="stats"></section>
-<div class="layout">
-<section class="panel" id="replays"><div class="row"><div><small>Field notes &nbsp; / &nbsp; Series 01</small><h2 style="margin-top:5px" id="title"></h2></div><a class="btn" id="download" download>↓ Save MP4</a></div>
-<video controls playsinline preload="none" id="video"></video>
-<div class="episode" id="playlist"></div><p id="caption"></p></section>
-<section class="panel matrixPanel" id="matrix"><div class="row"><h2>Matchup matrix</h2><select aria-label="Match conditions" id="mode"><option>All games</option><option>Standard</option><option>Stress test</option></select></div>
-<p>Row vs. column · Level 45 Penta Shot · 36 s limit</p>
-<div class="matrix mono" id="cells"></div>
-<div class="legend">Loss<i></i>Win<span class="end">Win = 1 &nbsp; · &nbsp; Draw = ½ &nbsp; · &nbsp; Loss = 0</span></div>
-<div class="detail" id="detail" aria-live="polite"></div>
+<div class="labs" id="farm">
+<section class="panel lab">
+<div class="row"><div><small>Route comparison &nbsp; / &nbsp; 32× playback</small><h2 style="margin-top:6px">Same seed, three strategies</h2></div><select id="pick" aria-label="Map seed"></select></div>
+<div id="field"></div>
+<div class="controls"><button id="play">▶ Play</button><input type="range" value="24000" min="0" max="24000" step="40" id="scrub" aria-label="Simulation time"><span class="mono" id="clock"></span></div>
+<p>Each trail follows a separate solo run. The dot stops at Penta Shot, death or the 16-minute limit.</p>
+</section>
+<section class="panel"><div class="row"><h2>Race to level 45</h2><span class="tag mono">SOLO</span></div>
+<p>Full map · 1,000 shapes · Normal XP · Level 1 start</p>
+<div class="wrap"><table id="trial"></table></div>
+<p id="summary"></p>
+<p id="fresh"></p>
+<p><a href="#contest" class="green"><b>See both players compete for shapes ↓</b></a></p>
 </section></div>
-<div id="history" class="layout">
-<section class="panel"><div class="row"><h2>Run history</h2><select id="param" aria-label="Training parameter"></select></div><p id="description"></p><div id="plot"></div><div class="wrap"><table id="runs"></table></div></section>
-<section class="panel"><h2>Farming check</h2><p>Solo starts at level 1 · Full map · 1,000 shapes · 16 min cap</p><table id="solo"></table><p id="finding"></p><h2 style="margin-top:24px">Level 1 head-to-head</h2><p id="versus"></p></section>
-</div>
-<footer class="row"><span>Offline simulator · Seeded telemetry replays · No live game data</span><a href="#">Back to top ↑</a></footer>
-</main>
-<script type="module" src="app.js"></script></html>
+<section class="panel" id="contest">
+<div class="row"><div><small>Shared arena · Both start at level 1</small><h2 style="margin-top:6px">Who wins the XP race?</h2></div>
+<select id="fixture" aria-label="Contested farming matchup">
+<option value="full">Full map · Relay vs Legacy</option>
+<option value="small">Small map · Relay vs Legacy</option>
+<option value="mirror">Full map · Relay vs Relay</option>
+</select></div>
+<p id="raceSummary" aria-live="polite"></p>
+<div class="wrap"><table id="race"></table></div>
+<p id="overlap"></p>
+<p>Shape XP counts squares, triangles and pentagons. Crasher XP and player knockout rewards are excluded. Each game ends on the first death or the time limit. A player must complete the upgrade to count as Penta Shot.</p>
+<details><summary>See both players’ results by game</summary>
+<div class="wrap"><table id="raceLog"></table></div>
+<p>Each pair follows the player order above. Times show when each player earned 1,000 shape XP. A dash means the player never reached it.</p>
+<p><a class="green" href="contest.json" download>↓ Download XP records</a></p></details>
+</section>
+<div class="labs" id="search">
+<section class="panel">
+<small>Experiment 03 · Small map · 1v1</small>
+<div class="row" style="margin-top:8px"><h2>Is faster farming worth it?</h2>
+<select id="searchMode" aria-label="Strategy comparison">
+<option>Shape selection</option><option>Short opening</option>
+</select></div>
+<p id="strategy"></p>
+<div class="wrap"><table id="comparison"></table></div>
+<p id="decision" aria-live="polite"></p>
+<p>Each policy plays the same 20 fresh seeds from both seats, half against Legacy and half against Relay. Half the seeds include lag. Each experiment uses a separate set of seeds.</p>
+<h3 style="margin-top:20px">Final check against Relay</h3>
+<p id="verify"></p>
+<p><a class="green" href="verification.json" download>↓ Verification games</a> &nbsp; <a class="green" href="candidate.json" download>↓ Try the candidate</a></p>
+<details><summary>Selection results and downloads</summary><div class="wrap"><table id="ranked"></table></div>
+<p>Rank combines wins, losses and shape XP margin. Half of the score comes from the tougher matchup. The table above uses separate evaluation games.</p>
+<p><a class="green" href="search.json" download>↓ Search data</a> &nbsp; <a class="green" href="openings.json" download>↓ Opening data</a></p></details>
+</section>
+<section class="panel lab">
+<small>Replay · Same starting state</small>
+<h2 style="margin-top:8px">One decision, two outcomes</h2>
+<p id="forkInfo"></p>
+<div id="fork"></div>
+<p>Both routes start after the same recorded inputs. The white rings mark the starting positions. The pink line follows Legacy as it reacts to the new route.</p>
+</section></div>
+<div class="layout" id="matches">
+<section class="panel">
+<div class="row"><h2>Level 1 league</h2><select aria-label="Match conditions" id="mode"><option>All games</option><option>Standard</option><option>Delay + jitter</option></select></div>
+<p>Row vs. column · 7,000-unit map · 100 shapes · 3-minute limit</p>
+<div id="league" class="matrix mono"></div>
+<div class="legend">Loss<i></i>Win<span class="end">Win = 1 &nbsp; · &nbsp; Draw = ½ &nbsp; · &nbsp; Loss = 0</span></div>
+<div id="breakdown" class="detail" aria-live="polite"></div>
+<details><summary>Population mixture</summary><div id="mix"></div>
+<p>Regret matching over the full empirical score table. These weights describe the sampled league only. Each seed is played from both seats.</p></details>
+</section>
+<section class="panel"><div class="row"><h2>Reverse curriculum</h2><a class="btn" href="training.json" download>↓ Log</a></div>
+<p>Start at level 30, move back to 15, then play from level 1. From generation 2 onward, one task per round revisits a challenging seed.</p>
+<div id="stages"></div>
+<h3>Why did tuning fall behind?</h3>
+<p>Practice lasted at most 48 seconds. G12 learned to favor the center. In longer trials it kept returning to areas where its XP gains slowed. Scout ranged farther and found more XP.</p>
+<p>Legacy is the Series 01 player, rerun with the targeting timer fixed. Scout adds route memory and short-term movement planning. G06 and G12 are tuned variants.</p>
+</section></div>
+<section class="panel" id="response">
+<div class="row"><h2>Does the arena change the winner?</h2><a class="btn" href="duels.json" download>↓ Full-map duels</a></div>
+<p id="duelSummary"></p><p id="compact">Comparing three strategies on the same small map.</p><table id="ablation"></table><p>Relay uses Scout on large maps. On maps up to 10,000 units wide, it switches to a specialist trained in 280 additional games. Only 7,000 and 22,300 units were evaluated.</p>
+</section>
+<section id="episode" class="panel">
+<div class="row"><h2>Field notes · Episode 04</h2><a class="btn" href="series1.html#replays">Episodes 01–03 ↗</a></div>
+<div class="labs" id="film">
+<video controls playsinline preload="none" poster="episodes/04.jpg" src="episodes/04.mp4"></video>
+<div style="align-self:center"><small>Series 02 &nbsp; / &nbsp; 27 sec</small><h2 style="margin-top:8px">Beyond the center</h2>
+<p>Legacy, G12 and Scout take on the same full-size map. Follow the three routes at 40× speed and see where their scores diverge.</p>
+<p style="margin:24px 0"><a class="btn dark" href="episodes/04.mp4" download>↓ Save MP4</a></p>
+<p>Recorded simulator positions · Seed 81001</p></div></div></section>
+<footer class="row"><span>Offline evaluation · Paired simulations · Series 02</span><a href="#">Back to top ↑</a></footer>
+</main><script type="module" src="s2.js"></script>
+</body></html>

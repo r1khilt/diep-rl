@@ -1,17 +1,89 @@
-# Offline RL experiments
+# Penta Lab
 
 This adapter runs the existing [DiepCustom server](https://github.com/abcxff/diepcustom) in memory. It can test how sensitive a policy is to different assumptions. No live game measurements are included. The browser server on port 8080 is separate.
 
 ## Setup
 
-Run all commands from the `rikhil/` folder. The saved dashboard and videos only need Python 3. From the repository root:
+The saved dashboard and four MP4s only need Python 3. Start the server from the repository root.
 
 ```sh
 cd rikhil
 python3 -m http.server 8765 --bind 127.0.0.1 --directory dashboard
 ```
 
+Open [Penta Lab](http://127.0.0.1:8765/) for the synchronized route replay, matchup matrix and film room. The dashboard reads saved results and starts no training jobs. Run the remaining commands from `rikhil/`.
+
 For training, install Node 22 and run `./setup.sh` in this directory. This downloads [the exact upstream revision](https://github.com/abcxff/diepcustom/tree/fabf3af46b18d203a2eed724e699b5bf9b3447e1), installs its locked dependencies and runs the tests. The nested checkout stays outside the parent Git history. Temporary run logs and intermediate encodings stay local. The published checkpoints, data and MP4s are included.
+
+## Experiment 02 · Relay
+
+After setup, run one local match against the Series 01 controller. Choose a seed and either `small` or `full`. The command prints each player's final level, score, polygon XP, survival and build. Relay remains the default. The third command tries the experimental opening.
+
+```sh
+npm run play -- 85001 small
+npm run play -- 84001 full
+npm run play -- 89001 small candidate
+```
+
+[Relay](dashboard/relay.json) uses [Scout](season2/policy.js) to explore, farm and upgrade from Basic through Twin and Triple Shot to Penta Shot. Scout tracks visited cells and estimates movement from its delayed camera view. Relay selects separate parameters for arena sides up to 10,000 units. Only 7,000 and 22,300 were evaluated. To integrate it, instantiate `createScout(weights, sim.profile.side)` once per life, with the parsed Relay JSON and the public map side. Pass the returned function only that player's frame. See [the rollout loop](duel/rollout.js).
+
+| Evaluation | Result |
+| --- | --- |
+| Solo, full map, normal XP, 16-minute limit | Scout reached level 45 and Penta Shot on 5/5 selection seeds and 5/5 fresh seeds. The combined median was 11m 15s in simulation. |
+| Full map against Legacy, four seeds in both seats | 4 wins, 3 losses, 1 draw with Scout, the full-map policy used by Relay |
+| Small map against Legacy, ten fresh seeds in both seats | Relay earned 12 wins and 8 losses. Scaling distances alone yielded 4 wins, 15 losses and 1 draw. |
+
+Both 1v1 evaluations started at level 1. Half the small-map games included delay and jitter. Draws include timeouts with both players alive. The results cover a few seeds and one reference opponent. They do not establish optimality or transfer to live play.
+
+### Competing for shapes
+
+Both players share one arena, one population of shapes and normal scoring. Of 760 training games, 460 had two players, including 340 with both starting at level 1. In the [XP race](http://127.0.0.1:8765/#contest), the evaluator counts experience from squares, triangles and pentagons separately from crashers and other rewards. It also counts polygons both players damaged before one collected the XP. These counters are hidden from both controllers.
+
+With Legacy as opponent, Relay was first to 1,000 shape XP in 3 of 20 small games and 3 of 8 full games. Neither player completed Penta Shot in those games. One full-map win ended when Relay reached level 45 before it could upgrade. In eight fresh full-map Relay mirror matches, three of the 16 players completed the upgrade across two games. Games stop at first death or timeout.
+
+The first search used 480 training episodes, gradually lowering the starting level from 30 to 1 and revisiting hard seeds. The final generation missed Penta Shot on all five full-length selection runs, so Relay keeps Scout's original exploration parameters on large maps. The second search used 280 games against recent and historical policies sampled using a 96-game league. It tuned the compact-map parameters. Both searches tune hand-designed controllers.
+
+### Reproduce the experiment
+
+Run the following in order to replace the saved Series 02 weights, metrics and trajectories. Training and evaluation use up to five workers. Re-encoding the fourth video is optional and uses FFmpeg, NumPy, Pillow and macOS fonts.
+
+```sh
+node season2/baseline.js
+node season2/train.js
+node season2/eval.js
+node season2/holdout.js
+node season2/duels.js
+node season2/response.js
+node season2/contest.js
+mkdir -p runs
+python3 duel/episode4.py
+```
+
+## Experiment 03 · Strategy search
+
+[The search](season3/search.js) evaluates a finite set of hand-written decision rules. The first round combines four ways to select food, two engagement rules and two movement rules. The next experiment tries three score thresholds for switching back to Relay, with first contact always ending the opening. Only the small-map player changes. Both players still follow the same Penta Shot upgrade path.
+
+Score combines the game outcome with a bounded bonus for the difference in polygon XP. Selection weights the overall average and the weaker of the two opponent matchups equally. Each test panel uses fresh seeds, swapped seats, equal counts against Legacy and Relay, and a 3-minute limit. A candidate qualifies for verification if it improves score, wins and average XP margin while preserving the win–loss balance against each opponent.
+
+| Paired panel | Candidate wins / losses / draws | Relay wins / losses / draws | First to 1,000 shape XP, candidate vs Relay |
+| --- | --- | --- | --- |
+| Sweep | 9 / 24 / 7 | 25 / 8 / 7 | 24 vs 14 |
+| Sweep until 400 score or first contact | 28 / 8 / 4 | 21 / 12 / 7 | 12 vs 12 |
+
+The [short opening](dashboard/candidate.json) qualified on the second panel. Against Relay directly on **24 additional seeds in both seats** it went 11 / 11 / 2 on standard physics and 10 / 12 / 2 with four physics multipliers randomized by up to 5%. There is no clear advantage. Relay remains the default.
+
+To reproduce the 272 selection games, 160 panel games, 48 verification games and the branch example, run these commands after Experiment 02.
+
+```sh
+node season3/search.js
+node season3/search.js --opening
+node season3/verify.js
+node season3/branch.js
+```
+
+[Branch replay](sim/branch.js) saves a seed, profile, joint input history and verification hash. Restoring a checkpoint replays the prefix, including queued packets, and warms fresh controllers on their own observations. Runtime grows with the prefix length. The [example](season3/branch.js) reproduces Relay's loss on selection seed 57005, then tries Sweep from tick 500. Both branches lost. The [dashboard](http://127.0.0.1:8765/#search) plots the paths. All simulations here use the local TypeScript engine on CPU.
+
+## Simulator
 
 The runner uses esbuild from that lockfile. It compiles trusted local TypeScript in memory and skips the HTTP entry point. Each episode gets fresh module state and a seeded random stream. It captures the server's interval callback and calls it once per step. Other wall-clock timers fail explicitly. Changes to upstream internals such as camera views and timers require rerunning the tests.
 
@@ -64,7 +136,7 @@ The comparison interpolates simulated coordinates at each supplied timestamp and
 
 Historical snapshot. The original pooled training runner carried an enemy targeting timer across games. Its farming outcomes can depend on previous jobs. The current worker resets that timer. Use paired reruns with the fixed engine for comparisons. The combat arena contains no AI crashers.
 
-Run `npm run dashboard` and open [the dashboard](http://127.0.0.1:8765/). It displays the saved experiment. The idle label describes this static snapshot. Each matrix cell compares the row generation against the column generation on eight held-out seeds, swapping seats on each seed. A draw gets half a point. The standard and stress splits use different seeds. The small samples are descriptive.
+Run `npm run dashboard` and open [the Series 01 archive](http://127.0.0.1:8765/series1.html). It displays the saved experiment. The idle label describes this static snapshot. Each matrix cell compares the row generation against the column generation on eight held-out seeds, swapping seats on each seed. A draw gets half a point. The standard and stress splits use different seeds. The small samples are descriptive.
 
 Use the trained controller locally from the rikhil folder with Node ESM.
 

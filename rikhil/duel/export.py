@@ -4,7 +4,7 @@ from pathlib import Path
 from functools import lru_cache
 from PIL import Image, ImageDraw, ImageFont
 import numpy as np
-os.nice(15)
+if __name__ == "__main__": os.nice(15)
 folder=Path('dashboard/episodes')
 folder.mkdir(exist_ok=True)
 mint='#82f8c6'
@@ -122,4 +122,5 @@ def export(i):
     proc.stdin.close()
     if proc.wait():raise RuntimeError('video encoder')
     print('Saved',slug,flush=True)
-for i in [2,1,3]:export(i)
+if __name__ == "__main__":
+    for i in [2,1,3]:export(i)

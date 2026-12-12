@@ -1,4 +1,5 @@
 import { engine, engineFactory, rng } from './engine.js'
+import { watchFarm } from './farm-audit.js'
 
 function integer(value, low, high, name) {
   if (!Number.isInteger(value) || value < low || value > high)
@@ -19,7 +20,7 @@ function channel(delay, jitter, random) {
 }
 
 const defaults = {
-  seed: 1, players: 1, side: 22300, shapes: 1000,
+  seed: 1, players: 1, side: 22300, shapes: 1000, startLevel: 1,
   inputTicks: 0, viewTicks: 0, jitterTicks: 0,
   movementScale: 1, reloadScale: 1, projectileSpeedScale: 1, damageScale: 1
 }
@@ -31,6 +32,7 @@ function settings(options) {
   const p = { ...defaults, ...options }
   integer(p.seed, 0, 0xffffffff, 'seed')
   integer(p.players, 1, 32, 'players')
+  integer(p.startLevel, 1, 45, 'startLevel')
   integer(p.side, 2500, 30000, 'side')
   integer(p.shapes, 0, 2000, 'shapes')
   for (const key of ['inputTicks', 'viewTicks', 'jitterTicks']) integer(p[key], 0, 50, key)
@@ -145,12 +147,12 @@ export function createEpisode(options = {}) {
 // Fixed mirror duel, level 45 Penta Shot, 33 legal points in server stat order.
 export const duelStats = Object.freeze([7, 7, 7, 7, 5, 0, 0, 0])
 export function createDuel(options = {}) {
-  return start({ side: 2500, ...options, players: 2, shapes: 0 }, engine, true)
+  return start({ side: 2500, ...options, players: 2, shapes: 0, startLevel:45 }, engine, true)
 }
 
 export function duelWorker() {
   const allocate = engineFactory()
-  return options => start({ side: 2500, ...options, players: 2, shapes: 0 }, allocate, true, true)
+  return options => start({ side: 2500, ...options, players: 2, shapes: 0, startLevel:45 }, allocate, true, true)
 }
 
 export function progressionWorker() {
@@ -175,8 +177,10 @@ function start(options, allocate, duel, fast = false) {
   }
   const peers = Array.from({ length: profile.players }, (_, i) => connect(e, profile, i))
   e.advance() // Spawn through the arena's waiting list.
-  if (duel) for (const { client: { camera } } of peers) {
-    camera.setLevel(45)
+  if (profile.startLevel > 1) for (const { client: { camera } } of peers) {
+    camera.setLevel(profile.startLevel)
+    // Curriculum starts still have to spend every stat and upgrade legally.
+    if (!duel) continue
     camera.cameraData.values.player.setTank(14)
     duelStats.forEach((value, i) => camera.setStat(i, value))
     camera.cameraData.statsAvailable = 0
@@ -214,6 +218,10 @@ function start(options, allocate, duel, fast = false) {
       return observe()
     },
     // Privileged diagnostics for offline comparisons only. Never pass to a policy.
+    watchFarm() {
+      if (tick !== 0 || peers.length !== 2) throw Error('Start the farm audit at tick zero of a 1v1')
+      return watchFarm(e, peers.map(p => p.client.camera.cameraData.values), () => tick + 1)
+    },
     telemetry() {
       const bodies = peers.map(p => p.client.camera.cameraData.values.player)
       const players = bodies.map((o,i) => {
