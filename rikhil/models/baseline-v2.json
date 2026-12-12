@@ -1,0 +1,146 @@
+[
+  {
+    "seed": 81001,
+    "ticks": 24000,
+    "players": [
+      {
+        "level": 34,
+        "score": 9695,
+        "tank": 3,
+        "alive": true,
+        "hp": 1,
+        "cells": 129,
+        "milestones": {
+          "0": 1,
+          "1": 863,
+          "3": 6232
+        },
+        "stats": [
+          3,
+          7,
+          7,
+          7,
+          5,
+          0,
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "seed": 81002,
+    "ticks": 24000,
+    "players": [
+      {
+        "level": 36,
+        "score": 11585,
+        "tank": 3,
+        "alive": true,
+        "hp": 1,
+        "cells": 116,
+        "milestones": {
+          "0": 1,
+          "1": 954,
+          "3": 3086
+        },
+        "stats": [
+          4,
+          7,
+          7,
+          7,
+          5,
+          0,
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "seed": 81003,
+    "ticks": 24000,
+    "players": [
+      {
+        "level": 31,
+        "score": 7630,
+        "tank": 3,
+        "alive": true,
+        "hp": 1,
+        "cells": 71,
+        "milestones": {
+          "0": 1,
+          "1": 814,
+          "3": 2411
+        },
+        "stats": [
+          2,
+          7,
+          7,
+          7,
+          5,
+          0,
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "seed": 81004,
+    "ticks": 3829,
+    "players": [
+      {
+        "level": 26,
+        "score": 4010,
+        "tank": 1,
+        "alive": false,
+        "hp": 0,
+        "cells": 69,
+        "milestones": {
+          "0": 1,
+          "1": 1051
+        },
+        "stats": [
+          0,
+          6,
+          7,
+          7,
+          5,
+          0,
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "seed": 81005,
+    "ticks": 24000,
+    "players": [
+      {
+        "level": 40,
+        "score": 16650,
+        "tank": 3,
+        "alive": true,
+        "hp": 1,
+        "cells": 171,
+        "milestones": {
+          "0": 1,
+          "1": 814,
+          "3": 1997
+        },
+        "stats": [
+          5,
+          7,
+          7,
+          7,
+          5,
+          0,
+          0,
+          0
+        ]
+      }
+    ]
+  }
+]

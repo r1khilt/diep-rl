@@ -1,0 +1,262 @@
+import { engine, engineFactory, rng } from './engine.js'
+
+function integer(value, low, high, name) {
+  if (!Number.isInteger(value) || value < low || value > high)
+    throw RangeError(`${name} must be an integer in [${low}, ${high}]`)
+  return value
+}
+
+// Ordered transport. If jitter bunches packets together, hand them all to
+// Client.onMessage in order and let the server do its normal coalescing.
+function channel(delay, jitter, random) {
+  const queue = []
+  return (tick, value, deliver) => {
+    const offset = Math.floor(random() * (2 * jitter + 1)) - jitter
+    const due = Math.max(queue.at(-1)?.due ?? tick, tick + delay + offset)
+    queue.push({ due, value })
+    while (queue[0]?.due <= tick) deliver(queue.shift().value)
+  }
+}
+
+const defaults = {
+  seed: 1, players: 1, side: 22300, shapes: 1000,
+  inputTicks: 0, viewTicks: 0, jitterTicks: 0,
+  movementScale: 1, reloadScale: 1, projectileSpeedScale: 1, damageScale: 1
+}
+
+function settings(options) {
+  for (const key of Object.keys(options)) {
+    if (!Object.hasOwn(defaults, key)) throw Error('Unknown option: ' + key)
+  }
+  const p = { ...defaults, ...options }
+  integer(p.seed, 0, 0xffffffff, 'seed')
+  integer(p.players, 1, 32, 'players')
+  integer(p.side, 2500, 30000, 'side')
+  integer(p.shapes, 0, 2000, 'shapes')
+  for (const key of ['inputTicks', 'viewTicks', 'jitterTicks']) integer(p[key], 0, 50, key)
+  for (const key of Object.keys(p).filter(k => k.endsWith('Scale'))) {
+    if (!Number.isFinite(p[key]) || p[key] < 0.5 || p[key] > 2) throw RangeError(key)
+  }
+  return Object.freeze(p)
+}
+
+function configure(e, p) {
+  const arena = e.game.arena
+  arena.updateBounds(p.side, p.side)
+  Object.defineProperty(arena.shapes, 'wantedShapes', { value: p.shapes })
+  for (const tank of e.tanks) {
+    if (!tank) continue
+    tank.speed *= p.movementScale
+    for (const barrel of tank.barrels) {
+      barrel.reload *= p.reloadScale
+      barrel.bullet.speed *= p.projectileSpeedScale
+      barrel.bullet.damage *= p.damageScale
+    }
+  }
+  arena.onGameStarted() // Skip the lobby countdown.
+}
+
+function connect(e, p, id) {
+  const client = new e.Client({ send() {} }, e.game)
+  client.accessLevel = e.AccessLevel.PublicAccess
+  client.acceptClient()
+  e.game.clientsAwaitingSpawn.set(client, 'player' + id)
+  const seed = p.seed ^ Math.imul(id + 1, 0x9e3779b9)
+  return {
+    client, frame: null,
+    up: channel(p.inputTicks, p.jitterTicks, rng(seed)),
+    down: channel(p.viewTicks, p.jitterTicks, rng(~seed))
+  }
+}
+
+function packets(e, action, frame) {
+  for (const key of Object.keys(action)) {
+    if (!['dx', 'dy', 'aimX', 'aimY', 'fire', 'alternate', 'stat', 'tank'].includes(key))
+      throw Error('Unknown action: ' + key)
+  }
+  const { dx = 0, dy = 0, aimX = 0, aimY = 0, fire = false, alternate = false, stat, tank } = action
+  integer(dx, -1, 1, 'dx')
+  integer(dy, -1, 1, 'dy')
+  if (![aimX, aimY].every(v => Number.isFinite(v) && Math.abs(v) <= 1)) throw RangeError('aim')
+  if (typeof fire !== 'boolean' || typeof alternate !== 'boolean') throw TypeError('buttons')
+  const f = e.InputFlags
+  const flags = (dx < 0 ? f.left : dx > 0 ? f.right : 0) |
+    (dy < 0 ? f.up : dy > 0 ? f.down : 0) |
+    (fire ? f.leftclick : 0) | (alternate ? f.rightclick : 0)
+  // Aim relative to the last delivered camera, never the current hidden one.
+  const messages = []
+  if (stat !== undefined) integer(stat, 0, e.StatCount - 1, 'stat')
+  if (tank !== undefined) integer(tank, 0, e.tanks.length - 1, 'tank')
+  if (!frame) return messages
+  const { x, y, zoom } = frame.camera
+  const write = (h) => new e.Writer().u8(h)
+  const headers = e.ServerBound
+  // Writer shares a backing buffer between packets.
+  messages.push(Uint8Array.from(write(headers.Input).vu(flags)
+    .vf(x + aimX * 960 / zoom).vf(y + aimY * 540 / zoom).write()))
+  if (stat !== undefined) {
+    messages.push(Uint8Array.from(write(headers.StatUpgrade).vi(stat ^ (e.magicNum % e.StatCount)).write()))
+  }
+  if (tank !== undefined) {
+    messages.push(Uint8Array.from(write(headers.TankUpgrade).vi(tank ^ (e.magicNum % e.TankCount)).write()))
+  }
+  return messages
+}
+
+function capture(client, tick, { Color, StyleFlags }) {
+  const camera = client.camera
+  const c = camera.cameraData.values
+  const self = c.player
+  const zoom = c.FOV
+  const entities = []
+  // Camera.view also includes a prefetch margin and minimap objects.
+  for (const obj of camera.view) {
+    if (!obj.hash || !obj.positionData || obj.isChild || obj.styleData.values.opacity <= 0) continue
+    if (!(obj.styleData.values.flags & StyleFlags.isVisible)) continue
+    const pos = obj.positionData.values
+    const x = (pos.x - c.cameraX) * zoom
+    const y = (pos.y - c.cameraY) * zoom
+    const size = obj.physicsData.values.size * zoom
+    if (Math.hypot(Math.max(0, Math.abs(x) - 960), Math.max(0, Math.abs(y) - 540)) > size) continue
+    // Match the observer-specific team color in Native/UpcreateCompiler.
+    let color = obj.styleData.values.color
+    if (color === Color.Tank && obj.relationsData.values.team !== self?.relationsData.values.team)
+      color = Color.EnemyTank
+    entities.push({ x: Math.round(x), y: Math.round(y), radius: Math.round(size),
+      sides: obj.physicsData.values.sides, color, self: obj === self })
+  }
+  // Avoid leaking server entity insertion order.
+  entities.sort((a, b) => a.x - b.x || a.y - b.y || a.radius - b.radius || a.color - b.color)
+  return {
+    camera: { x: c.cameraX, y: c.cameraY, zoom },
+    observation: {
+      tick, alive: !!self?.hash && self.healthData.values.health > 0,
+      healthFraction: self?.hash ? Math.round(100 * self.healthData.values.health / self.healthData.values.maxHealth) / 100 : 0,
+      level: c.level, score: c.score, tank: c.tank, points: c.statsAvailable,
+      stats: Array.from(c.statLevels.values), entities
+    }
+  }
+}
+
+export function createEpisode(options = {}) {
+  return start(options, engine, false)
+}
+
+// Fixed mirror duel, level 45 Penta Shot, 33 legal points in server stat order.
+export const duelStats = Object.freeze([7, 7, 7, 7, 5, 0, 0, 0])
+export function createDuel(options = {}) {
+  return start({ side: 2500, ...options, players: 2, shapes: 0 }, engine, true)
+}
+
+export function duelWorker() {
+  const allocate = engineFactory()
+  return options => start({ side: 2500, ...options, players: 2, shapes: 0 }, allocate, true, true)
+}
+
+export function progressionWorker() {
+  const allocate = engineFactory()
+  return options => start(options, allocate, false, true)
+}
+
+function start(options, allocate, duel, fast = false) {
+  const profile = settings(options)
+  const e = allocate(profile.seed)
+  configure(e, profile)
+  if (duel) {
+    e.game.enableAchievements = false
+    const r = rng(profile.seed ^ 0xdeadbeef)
+    const angle = r() * 2 * Math.PI, distance = 320 + 520 * r()
+    let sign = 1
+    e.game.arena.findPlayerSpawnLocation = () => {
+      const d = distance * sign
+      sign *= -1
+      return { x: Math.cos(angle) * d, y: Math.sin(angle) * d }
+    }
+  }
+  const peers = Array.from({ length: profile.players }, (_, i) => connect(e, profile, i))
+  e.advance() // Spawn through the arena's waiting list.
+  if (duel) for (const { client: { camera } } of peers) {
+    camera.setLevel(45)
+    camera.cameraData.values.player.setTank(14)
+    duelStats.forEach((value, i) => camera.setStat(i, value))
+    camera.cameraData.statsAvailable = 0
+  }
+  e.advance() // Populate the first camera view.
+  let tick = 0
+  function publish() {
+    for (const peer of peers) {
+      const frame = capture(peer.client, tick, e)
+      {
+        // Rounded grid offset relative to the arena center, in screen pixels.
+        frame.observation.gridX = Math.round(frame.camera.x * frame.camera.zoom)
+        frame.observation.gridY = Math.round(frame.camera.y * frame.camera.zoom)
+      }
+      peer.down(tick, frame, f => { peer.frame = f })
+    }
+  }
+  publish()
+  const observe = () => peers.map(peer => fast ? peer.frame?.observation ?? null : structuredClone(peer.frame?.observation ?? null))
+  return {
+    profile, tickMs: e.mspt, observe,
+    step(actions) {
+      if (!Array.isArray(actions) || actions.length !== peers.length) throw RangeError('One action per player')
+      const inputs = peers.map((peer, i) => packets(e, actions[i], peer.frame))
+      for (const [i, peer] of peers.entries()) {
+        const client = peer.client
+        if (tick % 250 === 0) client.onMessage(Uint8Array.of(e.ServerBound.Ping).buffer, true)
+        peer.up(tick, inputs[i], batch => {
+          for (const bytes of batch) client.onMessage(bytes.buffer, true)
+        })
+      }
+      e.advance()
+      tick++
+      publish()
+      return observe()
+    },
+    // Privileged diagnostics for offline comparisons only. Never pass to a policy.
+    telemetry() {
+      const bodies = peers.map(p => p.client.camera.cameraData.values.player)
+      const players = bodies.map((o,i) => {
+        const c = peers[i].client.camera.cameraData.values
+        return [o.positionData.values.x, o.positionData.values.y, o.positionData.values.angle,
+          o.healthData.values.health / o.healthData.values.maxHealth, c.level, c.score, c.tank]
+      })
+      const objects = []
+      for (const obj of e.game.entities.inner) {
+        if (!obj?.positionData || obj.isChild || bodies.includes(obj) || obj.deletionAnimation) continue
+        const { x,y } = obj.positionData.values
+        const owner = bodies.indexOf(obj.relationsData.values.owner)
+        objects.push([Math.round(x), Math.round(y), owner < 0 ? obj.styleData.values.color : owner, Math.round(obj.physicsData.values.size)])
+      }
+      return {players,objects}
+    },
+    audit() {
+      return peers.map(({ client, frame }) => {
+        const c = client.camera.cameraData.values
+        const body = c.player
+        return {
+          tick, x: body?.positionData.values.x ?? null, y: body?.positionData.values.y ?? null,
+          health: body?.healthData.values.health ?? 0, score: c.score, level: c.level,
+          flags: client.inputs.flags, radius: body?.physicsData.values.size ?? null,
+          deliveredX: frame?.camera.x ?? null, deliveredY: frame?.camera.y ?? null
+        }
+      })
+    }
+  }
+}
+
+// Synthetic training distribution, not a fit to a production server.
+// Vary space per player while keeping expected shape density roughly fixed.
+export function stressProfile(seed, players = 1) {
+  integer(seed, 0, 0xffffffff, 'seed')
+  integer(players, 1, 32, 'players')
+  const random = rng(seed ^ 0x243f6a88)
+  const scale = () => (95 + Math.floor(random() * 11)) / 100
+  const side = Math.round(Math.sqrt(players) * (3500 + random() * 1500))
+  return settings({
+    seed, players, side, shapes: Math.round(1000 * (side / defaults.side) ** 2),
+    inputTicks: Math.floor(random() * 4), viewTicks: Math.floor(random() * 4),
+    jitterTicks: Math.floor(random() * 2),
+    movementScale: scale(), reloadScale: scale(), projectileSpeedScale: scale(), damageScale: scale()
+  })
+}

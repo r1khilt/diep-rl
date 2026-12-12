@@ -1,0 +1,121 @@
+{
+  "rush": {
+    "opponent": {
+      "range": 90,
+      "pressure": 2,
+      "orbit": 0.2,
+      "lead": 0.9,
+      "dodge": 0.7
+    },
+    "games": [
+      {
+        "seed": 71000,
+        "seat": 0,
+        "ticks": 138,
+        "result": 1
+      },
+      {
+        "seed": 71000,
+        "seat": 1,
+        "ticks": 92,
+        "result": 1
+      },
+      {
+        "seed": 71001,
+        "seat": 0,
+        "ticks": 152,
+        "result": 1
+      },
+      {
+        "seed": 71001,
+        "seat": 1,
+        "ticks": 126,
+        "result": 1
+      },
+      {
+        "seed": 71002,
+        "seat": 0,
+        "ticks": 189,
+        "result": 1
+      },
+      {
+        "seed": 71002,
+        "seat": 1,
+        "ticks": 161,
+        "result": 1
+      },
+      {
+        "seed": 71003,
+        "seat": 0,
+        "ticks": 141,
+        "result": 1
+      },
+      {
+        "seed": 71003,
+        "seat": 1,
+        "ticks": 140,
+        "result": 1
+      }
+    ]
+  },
+  "kite": {
+    "opponent": {
+      "range": 520,
+      "pressure": 1.2,
+      "orbit": -1,
+      "period": 80,
+      "lead": 1,
+      "dodge": 3
+    },
+    "games": [
+      {
+        "seed": 71000,
+        "seat": 0,
+        "ticks": 900,
+        "result": 0
+      },
+      {
+        "seed": 71000,
+        "seat": 1,
+        "ticks": 900,
+        "result": 0
+      },
+      {
+        "seed": 71001,
+        "seat": 0,
+        "ticks": 900,
+        "result": 0
+      },
+      {
+        "seed": 71001,
+        "seat": 1,
+        "ticks": 900,
+        "result": 0
+      },
+      {
+        "seed": 71002,
+        "seat": 0,
+        "ticks": 900,
+        "result": 0
+      },
+      {
+        "seed": 71002,
+        "seat": 1,
+        "ticks": 900,
+        "result": 0
+      },
+      {
+        "seed": 71003,
+        "seat": 0,
+        "ticks": 625,
+        "result": 1
+      },
+      {
+        "seed": 71003,
+        "seat": 1,
+        "ticks": 900,
+        "result": 0
+      }
+    ]
+  }
+}
