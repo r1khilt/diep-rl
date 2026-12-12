@@ -83,49 +83,83 @@ node season3/branch.js
 
 [Branch replay](sim/branch.js) saves a seed, profile, joint input history and verification hash. Restoring a checkpoint replays the prefix, including queued packets, and warms fresh controllers on their own observations. Runtime grows with the prefix length. The [example](season3/branch.js) reproduces Relay's loss on selection seed 57005, then tries Sweep from tick 500. Both branches lost. The [dashboard](http://127.0.0.1:8765/#search) plots the paths. All simulations here use the local TypeScript engine on CPU.
 
-## Experiment 04 · Pick your fights (in progress)
+## Experiment 04 · Pick your fights
 
-Paused on 2026-12-12 at 02:05. Everything so far used training seeds. **No fresh-seed evaluation has been run, so there is no result yet and Relay is still the default.** The [Series 04 page](http://127.0.0.1:8765/series4.html) shows the saved training log and duel lab.
-
-What the diagnosis found, on 210 games from seeds 91001–91030 on the small map:
-
-- Every Relay death was a knockout. 97% of the damage it took came from the opponent, none from shapes.
-- First sight came at a median of 14 seconds, near level 8. Seeing a rival flips Relay into a duel stance and its farming slows about five times. One mirror game held a standoff for 84 seconds.
-- In 1,428 [controlled duels](season4/lab.js) between two Relays below level 25, a two-level lead won about 85% of the time and a four-level lead about 97%. Duels at levels 1 to 3 never ended.
-
-What was built:
-
-- [Sentry](season4/sentry.js) is a rule-based controller, frozen in [models/sentry.json](models/sentry.json). It estimates the rival's level from its on-screen radius, attacks with a power edge, otherwise makes a fighting retreat, and tracks incoming bullets in its movement planner. On training seeds it went 30 wins, 3 losses, 7 draws against Relay on the small map and 10, 0, 2 on the full map. These numbers chose its settings and are not evidence.
-- [Commander](season4/commander.js) is a small network that picks one of Sentry's five skills every 10 ticks. It was [cloned](season4/imitate.js) from Sentry's rules with 99.7% agreement, then [trained](season4/train.js) with PPO against itself, frozen snapshots and the fixed players. This is reinforcement learning over hand-written skills. Movement, aim and dodging are not learned.
-- Training stopped at iteration 78 after 9,360 games and 39.6 million ticks in 1.2 hours on four workers. **It has not shown a gain over the cloned start.** Greedy checks against Relay stayed between 7 and 12 wins of 16 with no trend. Policy entropy rose from 0.55 to 1.27 of a possible 1.61, so the policy is drifting toward random skill choice. Lower the entropy bonus or lengthen the decision interval before resuming.
-- Leading shots with an exact constant-velocity intercept was tried and dropped. Even-level duels fell from 87 wins and 23 losses to 69 and 49.
-
-Development games so far, all on training seeds: about 5,100 in logged batches (210 diagnosis, 1,428 duel lab, 2,080 duel-lab sweeps, about 540 trials, 400 demonstrations, 320 trainer smoke test, 76 replay-bank smoke test) plus the 9,360 training games.
-
-To pick up again, from `rikhil/`:
+**Commander replaces Relay as the pick.** It cleared the promotion bar on fresh seeds and held up on a further set that nothing was chosen on. Relay stays available and is still the default of `npm run play`. Open the [Series 04 page](http://127.0.0.1:8765/series4.html) after `npm run dashboard`.
 
 ```sh
-node --test --test-concurrency=1 test/*.test.js   # 28 pass
-npm run dashboard                                 # then open /series4.html
-S4_WORKERS=4 node season4/train.js 400            # resumes; touch runs/s4/rl/STOP to stop
+npm run play -- 95001 small commander
+npm run play -- 95001 small sentry
 ```
 
-Training resumes from `runs/s4/rl/state.json`, or from the tracked [checkpoint](models/commander-training.json) on a fresh checkout. Run `node season4/backup.js` before committing so the checkpoint is current. Then freeze and evaluate once, in this order. Seed ranges are 92001+ for selection, 93001+ for the final comparison and 94001+ for verification, and none has been played.
+### What was wrong with Relay
+
+On 210 diagnostic games from training seeds 91001–91030 on the small map:
+
+- Every Relay death was a knockout. 97% of the damage it took came from the opponent and none from shapes.
+- First sight came at a median of 14 seconds, near level 8. Seeing a rival flips Relay into a duel stance and its farming slows about five times. One mirror game held a standoff for 84 seconds.
+- In 1,428 [controlled duels](season4/lab.js) between two Relays below level 25, a two-level lead won about 85% of the time and a four-level lead about 97%. Duels at levels 1 to 3 never ended. Triple Shot at 30 was no stronger than Twin at 25.
+
+### The two new players
+
+- [Sentry](season4/sentry.js) is rule-based and frozen in [models/sentry.json](models/sentry.json). It estimates the rival's level from its on-screen radius, attacks with a power edge, otherwise makes a fighting retreat, and tracks incoming bullets in its movement planner. Its fighting skill alone won 87 and lost 18 of 160 even-level duels against Relay.
+- [Commander](season4/commander.js) is a small network that picks one of Sentry's five skills every 10 ticks from a 30-number summary of its own screen. It was [cloned](season4/imitate.js) from Sentry's rules with 99.7% agreement, then [trained](season4/train.js) for 78 PPO iterations and 9,360 games against itself, frozen snapshots and the fixed players. The frozen player is the snapshot from iteration 50, in [models/commander.json](models/commander.json). This is reinforcement learning over hand-written skills. Movement, aim and dodging are not learned.
+
+### Results on fresh seeds
+
+Candidates were frozen before any of these seeds were played. Each stage has its own seeds and every seed is played from both seats. Wins / losses / draws; draws are time limits with both alive.
+
+| Final comparison, seeds 93001+ | Commander | Relay | First to 1,000 shape XP, Commander vs Relay | Commander Penta Shot |
+| --- | --- | --- | --- | --- |
+| Small · vs Legacy | 55 / 1 / 16 | 52 / 15 / 5 | 14/72 vs 17/72 | 0/72 |
+| Small · vs Relay | 58 / 4 / 10 | mirror | 21/72 vs 24/72 | 0/72 |
+| Small · vs Opening | 46 / 8 / 18 | 29 / 39 / 4 | 18/72 vs 25/72 | 0/72 |
+| Full · vs Legacy | 19 / 0 / 1 | 12 / 7 / 1 | 5/20 vs 5/20 | 1/20 |
+| Full · vs Relay | 14 / 0 / 6 | mirror | 9/20 vs 10/20 | 5/20 |
+
+Against the same opponents on the same seeds, Commander's score per seed minus Relay's was **+0.55 [+0.45, +0.66]** on the small map (36 seeds) and **+0.70 [+0.47, +0.93]** on the full map (10 seeds). Score is wins minus losses per game. Intervals are 95% bootstrap ranges over seeds, and two seats on one seed count once. By condition on the small map: standard +0.54 [+0.39, +0.75], delay and jitter +0.56 [+0.39, +0.74], physics ±5% +0.56 [+0.38, +0.75].
+
+| Independent verification, seeds 94001+ | Result |
+| --- | --- |
+| Commander vs Relay, small map, 36 seeds | 49 / 9 / 14, score +0.56 [+0.42, +0.69] |
+| Commander vs Relay, full map, 10 seeds | 15 / 0 / 5, score +0.75 [+0.60, +0.90] |
+| vs Rusher, an unseen close-range brawler, 12 seeds | Commander 11 / 8 / 5 · Relay 6 / 18 / 0 |
+| vs Farmer, an unseen passive farmer, 12 seeds | Commander 21 / 1 / 2 · Relay 24 / 0 / 0 |
+| Commander vs Sentry, 12 seeds | 6 / 3 / 15, score +0.12 [-0.08, +0.38] |
+
+Selection on seeds 92001+ ranked six candidates over 576 games: the iteration-50 snapshot, three other snapshots, the untrained clone and Sentry. The top one went forward by a rule fixed beforehand.
+
+### What this does not show
+
+- Commander wins by knockouts. It does **not** farm faster: Relay reached 1,000 shape XP first in most games.
+- A crude Rusher that nothing trained against held Commander to roughly even. Rushing is an open weakness.
+- The learned gate is not shown to beat the hand-written rules. Commander against Sentry is within noise, and training showed no clear trend on its own progress checks. Policy entropy rose from 0.55 to 1.27 of a possible 1.61, so the policy drifted toward random skill choice. The iteration-50 snapshot was the best of six on 16 seeds, so part of its selection score is luck.
+- Most games end before level 45. Completed Penta Shot upgrades are rare.
+- Leading shots with an exact constant-velocity intercept was tried and dropped. Even-level duels fell from 87 wins and 23 losses to 69 and 49.
+- Everything ran in the local simulator. There is no measured link to live play.
+
+### Replay bank and film
+
+[The bank](season4/bank.js) holds 247 moments from Relay's games on training seeds: just before first sight, a second before first fire, and after 90 ticks without XP. Each fork first replays the original game and must reproduce it exactly. Continuing from first sight, Relay itself went 56 / 24 / 9, Sentry 70 / 4 / 15 and Commander 73 / 3 / 13. These are biased examples and decided nothing. [Episode 05](dashboard/episodes/05.mp4) replays verification game 94010 from simulator telemetry.
+
+### Reproduce
+
+Development used about 5,170 games on training seeds plus 9,360 training games. The three evaluation stages used 1,300 games. To rerun the evaluation with the saved players:
 
 ```sh
-node season4/freeze.js candidates
-node season4/evaluate.js selection runs/s4/rl/C*.json runs/s4/rl/clone.json
+node season4/evaluate.js selection runs/s4/rl/clone.json runs/s4/rl/C030.json runs/s4/rl/C050.json runs/s4/rl/C060.json runs/s4/rl/C078.json
 node season4/freeze.js challenger
 node season4/evaluate.js final
 node season4/evaluate.js verify
 node season4/bank.js
+node season4/publish.js
 ```
 
-Still to do: the three evaluation stages, the full replay bank, Episode 05 from a verification game, and the results section of the dashboard.
+The selection command needs the training snapshots under `runs/`, which are local. The other commands use tracked files. Workers default to five. `S4_MAX_WORKERS` raises the ceiling and `S4_WORKERS` sets the count.
 
 ## Simulator
 
-The runner uses esbuild from that lockfile. It compiles trusted local TypeScript in memory and skips the HTTP entry point. Each episode gets fresh module state and a seeded random stream. It captures the server's interval callback and calls it once per step. Other wall-clock timers fail explicitly. Changes to upstream internals such as camera views and timers require rerunning the tests.
+The runner uses esbuild from that lockfile. At build time it replaces one line of the upstream collision grid, which zeroed a 16.8 MB bitset on every tick, with a reset of only the words that were set. Game outcomes are identical, checked by trajectory hashes and by the saved games in the tests, and throughput on 16 workers rose from about 15,000 to 57,000 ticks per second. Set `SIM_EXACT_GRID=1` to run the original code. It compiles trusted local TypeScript in memory and skips the HTTP entry point. Each episode gets fresh module state and a seeded random stream. It captures the server's interval callback and calls it once per step. Other wall-clock timers fail explicitly. Changes to upstream internals such as camera views and timers require rerunning the tests.
 
 ## Step a world
 

@@ -1,6 +1,7 @@
 // Compile the existing simulation only. Every reset gets fresh game statics,
 // random state, definitions and timers, without binding the web server.
 import { createRequire } from 'node:module'
+import { readFileSync } from 'node:fs'
 import { Script } from 'node:vm'
 import { fileURLToPath } from 'node:url'
 
@@ -24,6 +25,31 @@ const bundle = await build({
     `
   },
   plugins: [{
+    // The upstream grid zeroes a 16.8 MB bitset of seen collision pairs on
+    // every tick, which makes the whole simulation memory-bound and stops it
+    // scaling across cores. Clear only the words that were set instead. The
+    // pairs reported, and their order, are unchanged. SIM_EXACT_GRID=1 keeps
+    // the original code for comparison.
+    name: 'sparse-collision-reset',
+    setup(api) {
+      if (process.env.SIM_EXACT_GRID) return
+      api.onLoad({ filter: /Physics[\\/]HashGrid\.ts$/ }, args => {
+        const swap = (text, from, to) => {
+          if (!text.includes(from)) throw Error('Upstream HashGrid changed: ' + from)
+          return text.replace(from, to)
+        }
+        let contents = readFileSync(args.path, 'utf8')
+        contents = swap(contents, 'collisionsSeen.fill(0);',
+          'const touched: number[] = ((this as any).touched ??= []);\n' +
+          'for (let t = 0; t < touched.length; ++t) collisionsSeen[touched[t]] = 0;\n' +
+          'touched.length = 0;')
+        contents = swap(contents, 'collisionsSeen[arrayIndex] |= bitMask;',
+          'if (collisionsSeen[arrayIndex] === 0) touched.push(arrayIndex);\n' +
+          'collisionsSeen[arrayIndex] |= bitMask;')
+        return { contents, loader: 'ts' }
+      })
+    }
+  }, {
     name: 'offline-client',
     setup(api) {
       // Client imports only the ban set from the HTTP entry point.

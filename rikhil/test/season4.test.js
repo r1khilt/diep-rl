@@ -124,3 +124,37 @@ test('Commander summaries are bounded and training games record aligned trajecto
     rival: null, fresh: false, edge: 0, threats: [], hurt: 0, rate: 0, dry: false }, 0, out)
   assert.ok(out.every(Number.isFinite))
 })
+
+test('Series 04 evaluation used disjoint seeds, both seats and frozen players', () => {
+  const stages = ['selection', 'final', 'verify'].map(s => load('dashboard/series4-' + s))
+  const ranges = [[92001, 92999], [93001, 93999], [94001, 94999]]
+  stages.forEach(({ records, summary }, i) => {
+    for (const r of records) assert.ok(r.seed >= ranges[i][0] && r.seed <= ranges[i][1])
+    const pairs = new Map()
+    for (const r of records) {
+      const key = [r.panel, r.player, r.opponent, r.seed].join()
+      pairs.set(key, [...(pairs.get(key) ?? []), r.seat])
+    }
+    for (const seats of pairs.values()) assert.deepEqual(seats, [0, 1])
+    for (const s of summary) assert.equal(s.win + s.loss + s.draw, s.games)
+  })
+  const [selection, final] = stages, chosen = load('models/challenger4')
+  assert.equal(selection.ranking[0].player === 'Sentry' ? 'Sentry' : 'Commander', chosen.name)
+  assert.equal(final.challenger, chosen.name)
+  assert.deepEqual(chosen.roster.Commander, load('models/commander'))
+  assert.deepEqual(load('dashboard/commander-model'), load('models/commander'))
+  assert.deepEqual(chosen.roster.Sentry, load('models/sentry'))
+  assert.equal(final.promote, final.paired.every(p => p.result.low > 0))
+  for (const e of load('dashboard/bank').entries) {
+    assert.ok(e.seed >= 91001 && e.seed <= 91030 && e.digest.length === 64)
+    assert.deepEqual({ result: e.arms.Relay.result, ticks: e.arms.Relay.ticks }, { result: e.original.result, ticks: e.original.ticks })
+  }
+})
+
+test('a published verification game replays exactly on the patched engine', () => {
+  const saved = load('dashboard/series4-verify').records.find(r => r.panel === 'head-to-head' && r.seed === 94010 && r.seat === 0)
+  const game = play({ kind: 'play', options: { seed: 94010, ...small }, policies: [load('models/commander'), relay], limit: 4500 })
+  assert.equal(game.ticks, saved.ticks)
+  assert.deepEqual(game.players.map(p => p.level), saved.level)
+  assert.deepEqual(game.farming.map(f => f.polygonXP), saved.xp)
+})

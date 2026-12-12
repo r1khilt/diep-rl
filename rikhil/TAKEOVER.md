@@ -37,7 +37,7 @@ You are taking over my ongoing Penta Lab project. Act as the engineer running th
 
 ## Status on 2026-12-12
 
-Series 04 is under way and paused. Read the "Experiment 04" section of `README.md` for what exists, what was measured and the exact commands to resume. Two of my preferences changed that day. Long training runs are fine now, and I want real RL and self-play. Commit and push at each milestone. The five-worker ceiling still stands.
+Series 04 is finished and evaluated. Commander replaced Relay as the pick. Read the "Experiment 04" section of `README.md` for the results, the caveats and the commands. Two of my preferences changed that day. Long training runs are fine now, and I want real RL and self-play. Commit and push at each milestone. The five-worker ceiling stands by default, and I lifted it for one overnight run.
 
 ## Next assignment
 

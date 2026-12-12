@@ -9,7 +9,9 @@ if (!isMainThread) {
   parentPort.on('message', job => parentPort.postMessage(handle(job)))
 }
 
-export const workerLimit = 5
+// Five is the standing ceiling. S4_MAX_WORKERS raises it only for a run the
+// owner has explicitly allowed to use the whole machine.
+export const workerLimit = Number(process.env.S4_MAX_WORKERS) || 5
 
 export async function withPool(run, requested = workerLimit) {
   // S4_WORKERS lowers the count so a long run and a short check share the ceiling.
