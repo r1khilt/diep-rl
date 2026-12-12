@@ -2,7 +2,8 @@
 // ranges are new and disjoint from Series 04 and from all training:
 //   95001+ selection · 96001+ final comparison · 97001+ independent verification
 // The incumbent is Commander, the Series 04 pick. Relay is kept as a reference.
-// node season5/evaluate.js selection <candidate files…> | final | verify
+// A fourth stage was added after verification, on 99001+: see `confirm` below.
+// node season5/evaluate.js selection <candidate files…> | final | verify | confirm
 import { readFileSync, writeFileSync } from 'node:fs'
 import { withPool } from '../season4/pool.js'
 import { conditions, record, tally, bySeed, interval, paired } from '../season4/panel.js'
@@ -56,7 +57,30 @@ if (stage === 'selection') {
     add('reference', challenger, 'Relay', 'small', 97201, 12)
     for (const opponent of Object.keys(unseen)) for (const player of [challenger, incumbent]) add('unseen', player, opponent, 'small', 97301, 12)
     for (const name of Object.keys(chosen.roster)) if (name !== challenger) add('siblings', challenger, name, 'small', 97401, 12)
-  } else throw Error('Expected selection, final or verify')
+    // Learned-gate siblings meet the same incumbent and unseen opponents on the
+    // same seeds as the challenger, so the two kinds of gate can be compared.
+    for (const name of Object.keys(chosen.roster)) if (name.startsWith('Learned')) {
+      add('direct', name, incumbent, 'small', 97001, 36, i => kinds[i % 3])
+      for (const opponent of Object.keys(unseen)) add('unseen', name, opponent, 'small', 97301, 12)
+    }
+    // The same player with faster large-map farming: fewer early kills, more Penta Shots?
+    if (chosen.farmer) {
+      roster.Farmer = chosen.farmer
+      for (const player of [challenger, 'Farmer']) for (const opponent of ['Relay', incumbent]) add('full farming', player, opponent, 'full', 97601, 6)
+    }
+  } else if (stage === 'confirm') {
+    // Verification suggested the learned-gate sibling is stronger than the
+    // challenger. That was not the question verification was set up to answer,
+    // so it is tested here on seeds nothing has touched. Captain is the sibling
+    // that tied the challenger in selection.
+    roster.Captain = chosen.roster.Learned
+    for (const player of ['Captain', challenger]) {
+      for (const opponent of ['Relay', 'Sentry', 'Rusher', incumbent]) add('small', player, opponent, 'small', 99001, 36, i => kinds[i % 3])
+      for (const opponent of ['Relay', incumbent]) add('full', player, opponent, 'full', 99101, 10)
+    }
+    add('small direct', 'Captain', challenger, 'small', 99001, 36, i => kinds[i % 3])
+    add('full direct', 'Captain', challenger, 'full', 99101, 10)
+  } else throw Error('Expected selection, final, verify or confirm')
 }
 
 const jobs = plan.map(({ player, opponent, map, seed, seat, condition }) => {
@@ -107,6 +131,22 @@ if (stage === 'selection') {
   for (const p of report.paired) console.log('paired', p.panel, 'gain', p.result.mean.toFixed(2), '[' + p.result.low.toFixed(2) + ', ' + p.result.high.toFixed(2) + ']',
     '· head-to-head', p.direct.mean.toFixed(2), '[' + p.direct.low.toFixed(2) + ', ' + p.direct.high.toFixed(2) + ']', 'on', p.result.seeds, 'seeds')
   console.log('promote', report.promote)
+}
+if (stage === 'confirm') {
+  const of = (panel, player) => records.filter(r => r.panel === panel && r.player === player)
+  report.challenger = 'Captain'
+  report.incumbent = challenger
+  report.paired = ['small', 'full'].map(panel => ({ panel, result: paired(of(panel, 'Captain'), of(panel, challenger)),
+    margin: paired(of(panel, 'Captain'), of(panel, challenger), r => r.xp[0] - r.xp[1]), direct: interval([...bySeed(of(panel + ' direct', 'Captain')).values()]), conditions: [] }))
+  const [small, full] = report.paired
+  // Written before any 99001+ seed was played. Captain replaces the challenger
+  // as the pick only if it clearly wins head to head on the small map, is no
+  // worse against the same opponents, and does not lose on the full map.
+  report.rule = 'small: head to head clearly above zero and paired gain not below zero · full: head to head not below zero and paired gain above -0.1'
+  report.promote = small.direct.low > 0 && small.result.mean >= 0 && full.direct.mean >= 0 && full.result.mean > -.1
+  for (const p of report.paired) console.log('paired', p.panel, 'gain', p.result.mean.toFixed(2), '[' + p.result.low.toFixed(2) + ', ' + p.result.high.toFixed(2) + ']',
+    '· head-to-head', p.direct.mean.toFixed(2), '[' + p.direct.low.toFixed(2) + ', ' + p.direct.high.toFixed(2) + ']', 'on', p.result.seeds, 'seeds')
+  console.log('Captain replaces', challenger, ':', report.promote)
 }
 writeFileSync(here('dashboard/series5-' + stage + '.json'), JSON.stringify(report))
 console.log('games', records.length, 'ticks', usage.ticks, 'seconds', (usage.ms / 1000).toFixed(1), 'workers', usage.workers)

@@ -36,8 +36,17 @@ if (action === 'candidates') {
   if (top !== 'Base') roster.Base = load('runs/s5/cand/Base.json')
   const other = ranking.find(r => r.player !== 'Base' && r.player.startsWith('Captain') !== top.startsWith('Captain'))
   if (other) roster[other.player.startsWith('Captain') ? 'Learned' : 'Rules'] = load('runs/s5/cand/' + other.player + '.json')
+  // Added after selection tied exactly between evolved rules and a learned gate:
+  // the learned gate on the chosen skills too. It was not in selection, so it is
+  // measured in verification for information only.
+  if (!top.startsWith('Captain') && existsSync(here('runs/s5/captain-net.json'))) roster.LearnedOnPick = { ...weights, captain: load('runs/s5/captain-net.json') }
   for (const file of ['models/vanguard.json', 'dashboard/vanguard.json']) writeFileSync(here(file), JSON.stringify(weights))
   if (existsSync(here('runs/s5/captain-net.json'))) for (const file of ['models/captain.json', 'dashboard/captain.json']) writeFileSync(here(file), JSON.stringify(load('runs/s5/captain-net.json')))
-  writeFileSync(here('models/challenger5.json'), JSON.stringify({ name: 'Vanguard', pick: top, siblings: Object.keys(roster).slice(1), other: other?.player ?? null, roster }))
+  // Farmer is the same player with the large-map farming numbers from the solo
+  // time-to-Penta search. It is measured separately on the full map, not promoted.
+  const full = existsSync(here('dashboard/farm-full.json')) ? load('dashboard/farm-full.json').weights : null
+  const farmer = full ? { ...weights, farmLarge: full.farmLarge, vanguardLarge: full.vanguard } : null
+  if (farmer) writeFileSync(here('models/vanguard-farmer.json'), JSON.stringify(farmer))
+  writeFileSync(here('models/challenger5.json'), JSON.stringify({ name: 'Vanguard', pick: top, siblings: Object.keys(roster).slice(1), other: other?.player ?? null, roster, farmer }))
   console.log('challenger Vanguard is', top, '· siblings', Object.keys(roster).slice(1).join(', '))
 } else throw Error('Expected candidates or challenger')
