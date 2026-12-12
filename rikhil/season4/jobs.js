@@ -184,5 +184,19 @@ export function grad({ L, c, shared, from, to }) {
   return { sum, judged, stats }
 }
 
-const kinds = { play, selfplay, demonstrate, spar, grad }
+// One player alone on a map. Measures farming without a rival.
+export function solo({ options, weights, limit, untilPenta }) {
+  const sim = make({ ...options, players: 1 })
+  const agent = createAgent(weights, sim.profile.side), reached = {}
+  let [frame] = sim.observe(), ticks = 0
+  while (ticks < limit) {
+    ;[frame] = sim.step([agent(frame)])
+    ticks++
+    for (const level of [15, 30, 45]) if (frame && frame.level >= level) reached[level] ??= ticks
+    if (frame && (!frame.alive || (untilPenta && frame.tank === 14))) break
+  }
+  return { ticks, simulated: ticks, score: frame.score, level: frame.level, alive: frame.alive, penta: frame.tank === 14, reached }
+}
+
+const kinds = { play, selfplay, demonstrate, spar, grad, solo }
 export const handle = job => kinds[job.kind](job)

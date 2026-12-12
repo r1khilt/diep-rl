@@ -7,7 +7,7 @@
 nav{gap:24px}nav .archive{color:#95f1bf}
 .labs{display:grid;grid-template-columns:1.55fr 1fr;gap:18px;margin:18px 0}
 .lab{background:#0f292f;border-color:#123940;color:#effff8}
-.lab small,.lab p{color:#acc5bf}.lab h3{color:#effff8}h3{font-size:16px;margin-top:18px}
+.lab small,.lab p{color:#acc5bf}.lab h3{color:#effff8}.lab td,.lab th{border-color:#1f3f46}.lab th{color:#8fa9a3}h3{font-size:16px;margin-top:18px}
 svg{width:100%;display:block}section.panel{margin:18px 0}
 .key{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:13px;color:#acc5bf}
 .key i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
@@ -31,6 +31,8 @@ a:focus,button:focus-visible{outline:2px solid #32ad92}
 <div class="row"><div><small id="evoTag">League evolution</small><h2 style="margin-top:6px">53 numbers, searched by real games</h2></div><span class="mono" id="evoClock"></span></div>
 <div id="evoCurve"></div>
 <div class="key" id="evoKey"></div>
+<h3>Who it is beating</h3>
+<div class="wrap"><table id="evoLeague" style="color:#effff8"></table></div>
 </section>
 <section class="panel"><h2>What the search changed</h2>
 <p id="evoFacts"></p>

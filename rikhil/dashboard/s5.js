@@ -45,9 +45,12 @@ async function evolution() {
   const dots = h.flatMap((r, i) => Object.entries(r.monitor ?? {}).map(([name, t]) => [i, share(t), tints[name], 'Generation ' + r.generation + ' vs ' + name + ': ' + t.win + ' wins, ' + t.loss + ' losses, ' + t.draw + ' draws']))
   $('evoCurve').innerHTML = chart(h.map(r => r.generation), [[rolling('loss'), '#ff9479'], [rolling('win'), '#7affbd']], dots, 'Share of league games the current champion won and lost, by generation')
   $('evoKey').innerHTML = key([['#7affbd', 'Champion wins vs the league'], ['#ff9479', 'Champion losses'], ...Object.entries(tints).slice(0, 4).map(([n, c]) => [c, 'Check vs ' + n])]) + '<span>5-generation average · x axis is the generation</span>'
+  const recent = h.slice(-10), names = [...new Set(recent.flatMap(r => Object.keys(r.versus)))]
+  $('evoLeague').innerHTML = header(['Champion vs, last ' + recent.length + ' generations', 'Wins', 'Losses', 'Draws']) + names.map(name =>
+    row([name.replace('fame ', 'Its champion at generation '), ...['win', 'loss', 'draw'].map(f => recent.reduce((t, r) => t + (r.versus[name]?.[f] ?? 0), 0))])).join('')
   $('evoFacts').innerHTML = '<b>' + number(d.games) + '</b> games and <b>' + number(d.ticks) + '</b> ticks in <b>' + (d.seconds / 3600).toFixed(1) + '</b> hours. ' + d.fame.length + ' earlier champions joined the league. Largest moves, as a share of each allowed range:'
   const moved = d.space.map((s, i) => ({ ...s, from: h.length ? d.start?.[i] : null, to: d.mean[i] })).map((s, i) => ({ ...s, shift: (d.mean[i] - (d.start?.[i] ?? d.mean[i])) / (s.hi - s.lo) }))
-  $('drift').innerHTML = d.start ? header(['Parameter', 'Start', 'Now', 'Shift']) + moved.sort((a, b) => Math.abs(b.shift) - Math.abs(a.shift)).slice(0, 12).map(s =>
+  $('drift').innerHTML = d.start ? header(['Parameter', 'Start', 'Now', 'Shift']) + moved.sort((a, b) => Math.abs(b.shift) - Math.abs(a.shift)).slice(0, 10).map(s =>
     row([s.path.replace('vanguard.', '').replace('tiers.0.', 'Basic · ').replace('tiers.1.', 'Twin · ').replace('farm.', 'farm · '), (+s.from.toPrecision(3)), (+s.to.toPrecision(3)),
       '<span class="bar" style="width:' + Math.round(120 * Math.abs(s.shift)) + 'px;background:' + (s.shift > 0 ? '#308463' : '#d9694a') + '"></span> ' + signed(100 * s.shift, 0) + '%'])).join('') : ''
   return live(d)

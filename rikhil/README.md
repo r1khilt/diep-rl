@@ -88,8 +88,8 @@ node season3/branch.js
 **Commander replaces Relay as the pick.** It cleared the promotion bar on fresh seeds and held up on a further set that nothing was chosen on. Relay stays available and is still the default of `npm run play`. Open the [Series 04 page](http://127.0.0.1:8765/series4.html) after `npm run dashboard`.
 
 ```sh
-npm run play -- 95001 small commander
-npm run play -- 95001 small sentry
+npm run play -- 98001 small commander
+npm run play -- 98001 small sentry
 ```
 
 ### What was wrong with Relay

@@ -13,7 +13,7 @@ const here = name => new URL('../' + name, import.meta.url)
 const load = name => JSON.parse(readFileSync(here(name)))
 const iterations = Number(process.argv[2] ?? 600), fresh = process.argv.includes('--fresh')
 const c = { hidden: 64, games: 192, limit: 1200, gamma: .99, lambda: .95, clip: .2, entropy: .001, value: 1, warmup: 4,
-  rate: 2.5e-4, epochs: 3, minibatch: 8192, maxNorm: .5, snapshot: 10, monitor: 10, pool: 16 }
+  rate: 1e-3, epochs: 4, minibatch: 4096, maxNorm: .5, snapshot: 10, monitor: 10, pool: 16 }
 const L = shape(c.hidden)
 const relay = load('dashboard/relay.json'), always = { press: -9, hold: -9, latePress: -9 }
 // Every lab player is told to fight on sight, so the duel tests fighting only.
