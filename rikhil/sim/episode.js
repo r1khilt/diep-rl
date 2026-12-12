@@ -1,5 +1,6 @@
 import { engine, engineFactory, rng } from './engine.js'
 import { watchFarm } from './farm-audit.js'
+import { watchDamage } from './damage-audit.js'
 
 function integer(value, low, high, name) {
   if (!Number.isInteger(value) || value < low || value > high)
@@ -27,9 +28,16 @@ const defaults = {
 
 function settings(options) {
   for (const key of Object.keys(options)) {
-    if (!Object.hasOwn(defaults, key)) throw Error('Unknown option: ' + key)
+    if (!Object.hasOwn(defaults, key) && key !== 'startLevels') throw Error('Unknown option: ' + key)
   }
   const p = { ...defaults, ...options }
+  // Optional per-seat start levels for controlled duels. Absent by default so
+  // that saved profiles and checkpoint digests keep their original shape.
+  if (p.startLevels !== undefined) {
+    if (!Array.isArray(p.startLevels) || p.startLevels.length !== p.players) throw RangeError('startLevels')
+    p.startLevels.forEach(level => integer(level, 1, 45, 'startLevels'))
+    p.startLevels = Object.freeze([...p.startLevels])
+  }
   integer(p.seed, 0, 0xffffffff, 'seed')
   integer(p.players, 1, 32, 'players')
   integer(p.startLevel, 1, 45, 'startLevel')
@@ -177,8 +185,10 @@ function start(options, allocate, duel, fast = false) {
   }
   const peers = Array.from({ length: profile.players }, (_, i) => connect(e, profile, i))
   e.advance() // Spawn through the arena's waiting list.
-  if (profile.startLevel > 1) for (const { client: { camera } } of peers) {
-    camera.setLevel(profile.startLevel)
+  for (const [i, { client: { camera } }] of peers.entries()) {
+    const level = profile.startLevels?.[i] ?? profile.startLevel
+    if (level <= 1) continue
+    camera.setLevel(level)
     // Curriculum starts still have to spend every stat and upgrade legally.
     if (!duel) continue
     camera.cameraData.values.player.setTank(14)
@@ -221,6 +231,10 @@ function start(options, allocate, duel, fast = false) {
     watchFarm() {
       if (tick !== 0 || peers.length !== 2) throw Error('Start the farm audit at tick zero of a 1v1')
       return watchFarm(e, peers.map(p => p.client.camera.cameraData.values), () => tick + 1)
+    },
+    watchDamage() {
+      if (tick !== 0 || peers.length !== 2) throw Error('Start the damage audit at tick zero of a 1v1')
+      return watchDamage(e, peers.map(p => p.client.camera.cameraData.values), () => tick + 1)
     },
     telemetry() {
       const bodies = peers.map(p => p.client.camera.cameraData.values.player)

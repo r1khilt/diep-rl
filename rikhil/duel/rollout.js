@@ -1,5 +1,4 @@
-import { createScout } from '../season2/policy.js'
-import { createPenta } from './progression.js'
+import { createAgent } from '../season4/agents.js'
 
 export function rollout(make, options, policies, limit = 1500, stopAtPenta = false, stride = 0, auditFarm = false) {
   const sim = make({ ...options, players: policies.length })
@@ -14,7 +13,7 @@ export function rollout(make, options, policies, limit = 1500, stopAtPenta = fal
 }
 
 function run(sim, policies, limit, stopAtPenta, stride) {
-  const agents = policies.map(p=>p.scout ? createScout(p,sim.profile.side) : createPenta(p))
+  const agents = policies.map(p=>createAgent(p,sim.profile.side))
   const cells = policies.map(() => new Set())
   const milestones = policies.map(() => ({}))
   const path = []

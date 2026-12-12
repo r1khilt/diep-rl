@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Penta Lab · Pick your fights</title>
+<link rel="stylesheet" href="base.css">
+<style>
+nav{gap:24px}nav .archive{color:#95f1bf}
+.labs{display:grid;grid-template-columns:1.55fr 1fr;gap:18px;margin:18px 0}
+.lab{background:#0f292f;border-color:#123940;color:#effff8}
+.lab small,.lab p{color:#acc5bf}.lab select{background:#203e43;border-color:#35565c;color:#fff}
+.lab h3{color:#effff8}h3{font-size:16px;margin-top:18px}
+svg{width:100%;display:block}section.panel{margin:18px 0}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:13px;color:#acc5bf}
+.key i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.panel .key{color:#526b69}
+.live{color:#8cf2bf}.idle{color:#bdd0ca}
+.controls{display:flex;align-items:center;gap:14px;margin-top:12px}
+#scrub{flex:1;min-width:70px;accent-color:#85eab6}#play{background:#8defbd;border:0;min-width:88px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.heat{display:grid;gap:3px;margin-top:14px}.heat span{font:600 11px ui-monospace,Menlo,monospace;color:#59706f;place-self:center}
+.heat div{aspect-ratio:1;border-radius:4px;display:grid;place-items:center;font:600 11px ui-monospace,Menlo,monospace;color:#12302f;min-width:0}
+.heat div.none{background:#f1f4ee}
+.note{background:#f7f9f4;border:1px solid #e0e6e1;border-radius:10px;padding:12px 14px;margin-top:14px}
+.verdict{font-weight:700}.pending{color:#8a9a96;font-style:italic}
+code{font:600 12.5px ui-monospace,Menlo,monospace;background:#edf2ec;padding:2px 6px;border-radius:5px}
+.lab code{background:#1d3b41;color:#d9f7ea}
+ul{margin:8px 0 0;padding-left:18px;color:#526b69;font-size:14px;line-height:1.55}
+td.num,th.num{text-align:right}a:focus,button:focus-visible{outline:2px solid #32ad92}
+@media(max-width:1040px){.labs,.grid2{grid-template-columns:1fr}}
+@media(max-width:620px){.status{display:none}.controls{gap:6px}#play{min-width:70px}}
+</style></head>
+<body>
+<header><nav><div class="brand"><i class="logo"></i>Penta Lab</div><a href="#training">Training</a><a href="#lab">Duel lab</a><a href="#decisions">Decisions</a><a href="#results">Results</a><a href="#episode">Film room</a><a class="archive" href="index.html">Series 02–03 ↗</a><span class="status mono" id="status">LOCAL / SERIES 04</span></nav></header>
+<main>
+<div class="heading row"><div><small>Experiment 04 &nbsp; / &nbsp; Penta Shot &nbsp; / &nbsp; Contested farming</small><h1>Pick your fights</h1></div>
+<div class="links"><a class="btn" href="sentry.json" download>↓ Sentry weights</a><a class="btn dark" href="commander-model.json" download id="netLink">↓ Commander network</a></div></div>
+<section class="stats" id="stats"></section>
+
+<div class="labs" id="training">
+<section class="panel lab">
+<div class="row"><div><small id="liveTag">League self-play</small><h2 style="margin-top:6px">Commander learns when to fight</h2></div><span class="mono" id="clock"></span></div>
+<div id="curve"></div>
+<div class="key" id="curveKey"></div>
+<h3>Which skill it chooses</h3>
+<div id="mix"></div>
+<div class="key" id="mixKey"></div>
+</section>
+<section class="panel">
+<h2>How it trains</h2>
+<p>Commander is a small neural network. Every 10 ticks it reads a 30-number summary of its own screen and picks one of five hand-written skills. It never sees the rival’s true level, health or position off screen.</p>
+<p id="trainFacts" style="margin-top:12px"></p>
+<table id="trainTable"></table>
+<div class="note"><p style="margin:0"><b>Honest scope.</b> This is reinforcement learning over hand-written skills. Movement, aiming and dodging inside each skill are not learned. The training curve is a progress signal on training seeds. The results below use separate seeds.</p></div>
+</section></div>
+
+<section class="panel" id="lab">
+<div class="row"><div><small>Duel lab · No shapes · Chosen start levels</small><h2 style="margin-top:6px">Who wins a fair fight?</h2></div>
+<select id="labMode" aria-label="Duel lab table"><option value="mirror">Relay vs Relay · wide levels</option><option value="fine">Relay vs Relay · two-level steps</option></select></div>
+<p id="labNote"></p>
+<div class="grid2">
+<div><div class="heat" id="heat"></div><div class="legend" style="margin-top:12px">Row loses<i></i>Row wins<span class="end">Row level vs column level</span></div></div>
+<div><h3 style="margin-top:14px">What this changed</h3>
+<ul>
+<li>Below level 25 a small lead decides the fight. That is why the new players estimate the rival’s level from its on-screen size before committing.</li>
+<li>Level 1 to 3 duels almost never end. Relay still stops farming for them. One mirror game held a standoff for 84 seconds.</li>
+<li>Triple Shot at level 30 is no stronger in a duel than Twin at level 25. Penta Shot at 45 is a large step up.</li>
+</ul>
+<h3>Same aim, better feet</h3>
+<p id="skillNote"></p>
+<div class="note"><p style="margin:0"><b>Tried and dropped.</b> Leading shots with an exact constant-velocity intercept made things worse. Even-level duels went from 87 wins and 23 losses to 69 and 49, because the rival keeps dodging.</p></div>
+</div></div>
+</section>
+
+<div class="labs" id="decisions">
+<section class="panel lab">
+<div class="row"><div><small>Replay bank · Same past, different controller</small><h2 style="margin-top:6px">One moment, different futures</h2></div><select id="fork" aria-label="Recorded moment"></select></div>
+<div id="field"></div>
+<div class="controls"><button id="play">▶ Play</button><input type="range" min="0" max="100" value="100" id="scrub" aria-label="Time after the fork"><span class="mono" id="forkClock"></span></div>
+<p id="forkInfo"></p>
+</section>
+<section class="panel"><h2>What happened from each moment</h2>
+<p id="bankNote"></p>
+<div class="wrap"><table id="bankTable"></table></div>
+<p>Every fork first replays the original game and must reproduce it exactly. The new controller watches its own frames from tick zero and takes over at the fork. The opponent stays live. These are biased examples from training seeds and decide nothing.</p>
+</section></div>
+
+<section class="panel" id="results">
+<div class="row"><div><small>Fresh seeds · Both seats · Frozen players</small><h2 style="margin-top:6px">Does it hold up?</h2></div>
+<select id="resultMode" aria-label="Evaluation stage"><option value="final">Final comparison</option><option value="verify">Independent verification</option><option value="selection">Selection</option></select></div>
+<p id="resultNote"></p>
+<div class="wrap"><table id="resultTable"></table></div>
+<p id="pairedNote"></p>
+<details><summary style="cursor:pointer;color:#12624c;font-weight:600;margin-top:14px">Lag, physics and what the numbers mean</summary>
+<div class="wrap"><table id="conditionTable"></table></div>
+<p>Score is wins minus losses per game, averaged per seed over both seats and all opponents. Intervals are 95% bootstrap ranges over seeds. Two seats on one seed count as one sample. Shape XP excludes crashers and knockout rewards. Penta Shot counts only a completed upgrade.</p>
+<p><a class="green" href="series4-final.json" download>↓ Final games</a> &nbsp; <a class="green" href="series4-verify.json" download>↓ Verification games</a> &nbsp; <a class="green" href="series4-selection.json" download>↓ Selection games</a></p></details>
+</section>
+
+<section id="episode" class="panel">
+<div class="row"><h2>Field notes · Episode 05</h2><a class="btn" href="index.html#episode">Episode 04 ↗</a></div>
+<div class="labs" id="film">
+<video controls playsinline preload="none" poster="episodes/05.jpg" src="episodes/05.mp4"></video>
+<div style="align-self:center"><small id="filmMeta">Series 04</small><h2 style="margin-top:8px" id="filmTitle">Pick your fights</h2>
+<p id="filmNote">One recorded game, replayed from simulator logs.</p>
+<p style="margin:24px 0"><a class="btn dark" href="episodes/05.mp4" download>↓ Save MP4</a></p>
+<p>Try the players from <code>rikhil/</code></p>
+<p><code>npm run play -- 95001 small sentry</code></p>
+<p><code>npm run play -- 95001 small commander</code></p></div></div></section>
+
+<section class="panel"><h2>What remains uncertain</h2><ul id="caveats"></ul></section>
+<footer class="row"><span>Offline evaluation · Paired simulations · Series 04</span><a href="#">Back to top ↑</a></footer>
+</main><script type="module" src="s4.js"></script>
+</body></html>
