@@ -17,7 +17,8 @@ export function createPlayer(params, local = false) {
   let last, target, shots = [], vx = 0, vy = 0, ax = 0, ay = 0
   let previous = {}
   let anchorX = 0, anchorY = 0
-  return frame => {
+  // `range` optionally overrides the fighting distance for this call.
+  return (frame, range = p.range) => {
     if (!frame?.alive) return {}
     const { tick, gridX: x, gridY: y, entities } = frame
     if (tick === last?.tick) return previous
@@ -51,7 +52,7 @@ export function createPlayer(params, local = false) {
     const lead = Math.min(p.horizon, Math.max(0, (dist / 15 - 6) * p.lead + p.offset))
     let aimX = rx + vx * lead + ax * p.accel
     let aimY = ry + vy * lead + ay * p.accel
-    const radial = enemy ? clamp((dist - p.range) / 140) * p.pressure : 2
+    const radial = enemy ? clamp((dist - range) / 140) * p.pressure : 2
     const spin = enemy ? p.orbit * (Math.floor(tick / p.period) % 2 ? -1 : 1) : 0
     let mx = radial * nx - spin * ny + p.pursuit * vx / 9
     let my = radial * ny + spin * nx + p.pursuit * vy / 9

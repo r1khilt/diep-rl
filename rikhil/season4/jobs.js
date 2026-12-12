@@ -5,6 +5,8 @@ import { progressionWorker } from '../sim/episode.js'
 import { rng } from '../sim/engine.js'
 import { createAgent } from './agents.js'
 import { createApprentice, inputs } from './commander.js'
+import { createGunner } from '../season5/gunner.js'
+import { accumulate, workspace } from './net.js'
 
 const make = progressionWorker()
 // A visible rival tank. Its bullets share the colour but are under half the size.
@@ -122,5 +124,60 @@ export function demonstrate({ options, teacher, opponent, seat, limit }) {
   return { ticks, simulated: ticks, obs: Float32Array.from(obs.slice(0, act.length * inputs)), act: Uint8Array.from(act) }
 }
 
-const kinds = { play, selfplay, demonstrate }
+// One lab duel for Gunner. Learner seats get a dense reward: the share of the
+// rival's health they removed minus the share of their own they lost, plus one
+// for a knockout and minus one for dying. `teach` seats record the scripted fighter.
+export function spar({ options, seats, limit }) {
+  const sim = make({ ...options, players: 2 })
+  const side = sim.profile.side
+  const agents = seats.map(({ weights, sample, teach }) => teach ? createGunner(weights, side, undefined, true) :
+    createAgent(weights, side, sample === undefined ? undefined : rng(sample)))
+  const rewards = [[], []], pending = [0, 0], dealt = [0, 0]
+  let health = sim.audit().map(p => p.health), frames = sim.observe(), ticks = 0
+  while (ticks < limit) {
+    const actions = agents.map((agent, i) => {
+      const before = agent.trace?.act.length ?? 0
+      const action = agent(frames[i])
+      if (agent.trace && agent.trace.act.length > before) {
+        if (before) rewards[i].push(pending[i])
+        pending[i] = 0
+      }
+      return action
+    })
+    frames = sim.step(actions)
+    ticks++
+    const now = sim.audit()
+    for (const i of [0, 1]) {
+      const lost = Math.max(0, health[i] - now[i].health) / (50 + 2 * (now[i].level - 1))
+      pending[i] -= lost; pending[1 - i] += lost; dealt[1 - i] += lost
+      health[i] = now[i].health
+    }
+    if (frames.some(f => f && !f.alive)) break
+  }
+  const result = Number(!!frames[0]?.alive) - Number(!!frames[1]?.alive)
+  return { ticks, simulated: ticks, result, dealt,
+    learners: agents.map((agent, i) => {
+      const t = agent.trace
+      if (!(seats[i].learn || seats[i].teach) || !t?.act.length) return null
+      rewards[i].push(pending[i] + (i ? -result : result))
+      return { obs: Float32Array.from(t.obs), act: Uint8Array.from(t.act), logp: Float32Array.from(t.logp),
+        val: Float32Array.from(t.val), rew: Float32Array.from(rewards[i]) }
+    }) }
+}
+
+// PPO gradient for one shard of a minibatch. The batch and the weights live in
+// shared memory, so nothing is copied to the worker.
+export function grad({ L, c, shared, from, to }) {
+  const theta = new Float32Array(shared.theta), obs = new Float32Array(shared.obs), act = new Uint8Array(shared.act)
+  const logp = new Float32Array(shared.logp), adv = new Float32Array(shared.adv), ret = new Float32Array(shared.ret)
+  const order = new Uint32Array(shared.order), sum = new Float64Array(L.size), w = workspace(L)
+  const stats = { policy: 0, value: 0, entropy: 0, kl: 0, clipped: 0 }
+  for (let q = from; q < to; q++) {
+    const s = order[q], r = accumulate(L, theta, sum, obs, s * L.inputs, act[s], logp[s], adv[s], ret[s], c, w)
+    for (const key in stats) stats[key] += r[key]
+  }
+  return { sum, stats }
+}
+
+const kinds = { play, selfplay, demonstrate, spar, grad }
 export const handle = job => kinds[job.kind](job)

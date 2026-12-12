@@ -3,25 +3,33 @@ import assert from 'node:assert/strict'
 import { rng } from '../sim/engine.js'
 import { layout, init, forward, workspace, accumulate } from '../season4/net.js'
 
-test('PPO gradient matches finite differences for live and clipped samples', () => {
-  const L = layout(6, 5, 4), random = rng(7), theta = Float64Array.from(init(L, random))
-  for (let i = 0; i < L.size; i++) theta[i] += .3 * (random() - .5)
-  const x = Float64Array.from({ length: 6 }, () => 2 * random() - 1), w = workspace(L)
-  const c = { clip: .2, entropy: .02, value: .5 }
-  for (const [act, oldLogp, adv, ret] of [[1, -1.3, .8, .4], [2, -1.5, -.6, -1], [0, -3, 1.2, 0], [3, -.2, 1, .2]]) {
-    const loss = t => {
-      const v = forward(L, t, x, 0, w)
-      const ratio = Math.exp(Math.log(w.pi[act]) - oldLogp), clipped = Math.max(.8, Math.min(1.2, ratio))
-      let entropy = 0
-      for (const p of w.pi) entropy -= p * Math.log(p)
-      return -Math.min(ratio * adv, clipped * adv) - c.entropy * entropy + c.value * .5 * (v - ret) ** 2
-    }
-    const grad = new Float64Array(L.size)
-    accumulate(L, theta, grad, x, 0, act, oldLogp, adv, ret, c, w)
-    for (let i = 0; i < L.size; i += 3) {
-      const up = Float64Array.from(theta), down = Float64Array.from(theta)
-      up[i] += 1e-5; down[i] -= 1e-5
-      assert.ok(Math.abs((loss(up) - loss(down)) / 2e-5 - grad[i]) < 1e-6, 'parameter ' + i)
+test('PPO gradient matches finite differences for one and two action groups', () => {
+  for (const [L, samples] of [[layout(6, 5, 4), [[1, -1.3, .8, .4], [2, -1.5, -.6, -1], [0, -3, 1.2, 0], [3, -.2, 1, .2]]],
+    [layout(6, 5, 7, [4, 3]), [[1 + 4 * 2, -2.3, .8, .4], [2, -2.9, -.6, -1], [3 + 4, -5, 1.2, 0], [0 + 4 * 2, -.4, 1, .2]]]]) {
+    const random = rng(7), theta = Float64Array.from(init(L, random))
+    for (let i = 0; i < L.size; i++) theta[i] += .3 * (random() - .5)
+    const x = Float64Array.from({ length: 6 }, () => 2 * random() - 1), w = workspace(L)
+    const c = { clip: .2, entropy: .02, value: .5 }
+    for (const [act, oldLogp, adv, ret] of samples) {
+      const loss = t => {
+        const v = forward(L, t, x, 0, w)
+        let logp = 0, entropy = 0, from = 0, code = act
+        for (const size of L.groups) {
+          logp += Math.log(w.pi[from + code % size])
+          code = Math.floor(code / size)
+          for (let a = from; a < from + size; a++) entropy -= w.pi[a] * Math.log(w.pi[a])
+          from += size
+        }
+        const ratio = Math.exp(logp - oldLogp), clipped = Math.max(.8, Math.min(1.2, ratio))
+        return -Math.min(ratio * adv, clipped * adv) - c.entropy * entropy + c.value * .5 * (v - ret) ** 2
+      }
+      const grad = new Float64Array(L.size)
+      accumulate(L, theta, grad, x, 0, act, oldLogp, adv, ret, c, w)
+      for (let i = 0; i < L.size; i += 3) {
+        const up = Float64Array.from(theta), down = Float64Array.from(theta)
+        up[i] += 1e-5; down[i] -= 1e-5
+        assert.ok(Math.abs((loss(up) - loss(down)) / 2e-5 - grad[i]) < 1e-6, 'parameter ' + i)
+      }
     }
   }
 })
