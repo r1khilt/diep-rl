@@ -66,6 +66,8 @@ const jobs = plan.map(({ player, opponent, map, seed, seat, condition }) => {
 let games
 const usage = await withPool(async play => { games = await play(jobs) })
 const records = games.map((game, i) => ({ ...plan[i], ...record(game, plan[i].seat, jobs[i].limit) }))
+// Saved at once, so a mistake in the summaries below can never cost the games.
+writeFileSync(here('runs/s5/series5-' + stage + '-records.json'), JSON.stringify(records))
 const groups = new Map()
 for (const r of records) {
   const key = [r.panel, r.player, r.opponent].join(' · ')

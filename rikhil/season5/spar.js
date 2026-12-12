@@ -48,7 +48,7 @@ const tasks = {
     const skills = load('runs/s5/captain-skills.json')
     const fixed = { Vanguard: skills, Relay: relay, Legacy: load('dashboard/penta.json'), Sentry: load('models/sentry.json'), Commander: load('models/commander.json'), Rusher: rusher }
     const wrap = (theta, critic) => ({ ...skills, captain: { hidden: 64, every: 15, theta, critic } })
-    return { L: Captain.shape(64), inputs: summary, c: { ...base, gamma: .995, entropy: .002, rate: 5e-4, games: 240, limit: 4500 }, kind: 'league', first: 7_000_000,
+    return { L: Captain.shape(64), inputs: summary, c: { ...base, gamma: .995, entropy: .002, games: 240, limit: 4500 }, kind: 'league', first: 7_000_000,
       teacher: { ...skills, captain: { every: 15 } }, fixed, wrap,
       world(seed) {
         const options = noise({ seed, side: 7000, shapes: 100 })

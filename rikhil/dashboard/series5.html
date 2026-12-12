@@ -20,7 +20,7 @@ a:focus,button:focus-visible{outline:2px solid #32ad92}
 @media(max-width:1040px){.labs{grid-template-columns:1fr}}@media(max-width:620px){.status{display:none}}
 </style></head>
 <body>
-<header><nav><div class="brand"><i class="logo"></i>Penta Lab</div><a href="#evolution">Evolution</a><a href="#gunner">Gunner</a><a href="#results">Results</a><a href="#notes">Notes</a><a class="archive" href="series4.html">Series 04 ↗</a><a class="archive" href="index.html">Series 02–03 ↗</a><span class="status mono" id="status">LOCAL / SERIES 05</span></nav></header>
+<header><nav><div class="brand"><i class="logo"></i>Penta Lab</div><a href="#evolution">Evolution</a><a href="#gunner">Learning</a><a href="#results">Results</a><a href="#notes">Notes</a><a class="archive" href="series4.html">Series 04 ↗</a><a class="archive" href="index.html">Series 02–03 ↗</a><span class="status mono" id="status">LOCAL / SERIES 05</span></nav></header>
 <main>
 <div class="heading row"><div><small>Experiment 05 &nbsp; / &nbsp; Penta Shot &nbsp; / &nbsp; League self-play</small><h1>The overnight league</h1></div>
 <div class="links"><a class="btn" href="vanguard.json" download>↓ Vanguard weights</a><a class="btn dark" href="gunner.json" download>↓ Gunner network</a></div></div>
@@ -42,18 +42,19 @@ a:focus,button:focus-visible{outline:2px solid #32ad92}
 
 <div class="labs" id="gunner">
 <section class="panel lab">
-<div class="row"><div><small id="gunTag">PPO self-play · Lab duels</small><h2 style="margin-top:6px">Gunner, a neural fighter</h2></div><span class="mono" id="gunClock"></span></div>
-<div id="gunCurve"></div>
-<div class="key" id="gunKey"></div>
-<h3>Where it aims</h3>
-<div id="aimMix"></div>
-<div class="key" id="aimKey"></div>
+<div class="row"><div><small id="capTag">PPO self-play · Full games</small><h2 style="margin-top:6px">Captain, a learned gate</h2></div><span class="mono" id="capClock"></span></div>
+<div id="capCurve"></div>
+<div class="key" id="capKey"></div>
+<h3>Which skill it chooses</h3>
+<div id="capMix"></div>
+<div class="key" id="capMixKey"></div>
+<p id="capFacts" style="margin-top:12px"></p>
 </section>
-<section class="panel"><h2>What Gunner learns</h2>
-<p>During an attack a 76-input network chooses which way the tank wants to move and how to aim, every two ticks. The fight-or-not decision, the farming and the bullet-dodging planner stay scripted. It starts as an exact clone of the scripted fighter and trains against itself, its past snapshots and four scripted fighters at many level matchups.</p>
-<p id="gunFacts" style="margin-top:12px"></p>
-<div class="wrap"><table id="gunTable"></table></div>
-<div class="note"><p style="margin:0" id="gunVerdict"><b>Honest scope.</b> Lab duels have no farming and the checks reuse training seeds. Whether Gunner helps in full games is decided in the results below.</p></div>
+<section class="panel"><h2>Learning the fight did not work</h2>
+<p>Gunner was a network that replaced the scripted fighter’s movement intent and aim choice during an attack, with the dodging planner kept underneath. It began as an exact clone. Three ways of improving it were tried.</p>
+<div class="wrap"><table id="rlTable"></table></div>
+<div class="note"><p style="margin:0" id="rlVerdict"></p></div>
+<p style="margin-top:12px">Captain, on the left, is the same idea as Series 04’s Commander with what that attempt lacked: a separate value network, longer commitment to a skill, and many more games. Whether it beats the evolved rules is decided on fresh seeds below.</p>
 </section></div>
 
 <section class="panel" id="results">

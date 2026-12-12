@@ -55,31 +55,47 @@ async function evolution() {
       '<span class="bar" style="width:' + Math.round(120 * Math.abs(s.shift)) + 'px;background:' + (s.shift > 0 ? '#308463' : '#d9694a') + '"></span> ' + signed(100 * s.shift, 0) + '%'])).join('') : ''
   return live(d)
 }
-async function gunner() {
-  const d = await get('gunner-log')
-  if (!d?.history.length) { $('gunCurve').innerHTML = pending('Gunner has not written a log yet.'); return false }
+const skillColors = ['#7affbd', '#9fb8c4', '#ffd98a', '#ff9479', '#f4b6e2'], skillNames = ['farm', 'avoid', 'kite', 'fight', 'rush']
+async function captain() {
+  const d = await get('captain-log')
+  if (!d?.history.length) { $('capCurve').innerHTML = pending('Captain has not written a log yet.'); return false }
   const h = d.history, checks = h.map((r, i) => [i, r]).filter(([, r]) => r.monitor)
-  $('gunTag').innerHTML = live(d) ? '<span class="live">● Live</span> · PPO self-play · Lab duels' : 'PPO self-play · Lab duels · run finished or paused'
-  $('gunClock').textContent = 'Iteration ' + d.iteration + ' · ' + (d.seconds / 3600).toFixed(1) + ' h'
-  const series = (name, field) => h.map((r, i) => { const near = checks.filter(([k]) => k <= i).at(-1); return near ? near[1].monitor[name][field] / 32 : null })
-  $('gunCurve').innerHTML = chart(h.map(r => r.iteration), [[series('Vanguard', 'loss'), '#ff9479', 1.6], [series('Vanguard', 'win'), '#7affbd'], [series('Relay', 'win'), '#b7acfc', 1.6]], [], 'Share of 32 even-level check duels Gunner won and lost, by iteration')
-  $('gunKey').innerHTML = key([['#7affbd', 'Wins vs the scripted fighter it was cloned from'], ['#ff9479', 'Losses vs the scripted fighter'], ['#b7acfc', 'Wins vs Relay']]) + '<span>32 greedy duels at levels 8, 16, 25 and 37, every 10 iterations</span>'
-  const names = ['scripted aim', 'straight at rival', 'lead 35%', 'lead 70%', 'full lead', 'at a bullet'], colors = ['#7affbd', '#9fb8c4', '#ffd98a', '#ff9479', '#f4b6e2', '#b7acfc']
+  $('capTag').innerHTML = live(d) ? '<span class="live">● Live</span> · PPO self-play · Full games' : 'PPO self-play · Full games · run finished or paused'
+  $('capClock').textContent = 'Iteration ' + d.iteration + ' · ' + (d.seconds / 3600).toFixed(1) + ' h'
+  const series = (name, field) => h.map((r, i) => { const near = checks.filter(([k]) => k <= i).at(-1); return near ? near[1].monitor[name][field] / 16 : null })
+  $('capCurve').innerHTML = chart(h.map(r => r.iteration), [[series('Vanguard', 'loss'), '#ff9479', 1.6], [series('Vanguard', 'win'), '#7affbd'], [series('Commander', 'win'), '#b7acfc', 1.6], [series('Rusher', 'win'), '#ffd98a', 1.6]], [], 'Share of 16 check games Captain won, by iteration')
+  $('capKey').innerHTML = key([['#7affbd', 'Wins vs the evolved rules it was cloned from'], ['#ff9479', 'Losses vs the evolved rules'], ['#b7acfc', 'Wins vs Commander'], ['#ffd98a', 'Wins vs Rusher']]) + '<span>16 greedy games each, every 10 iterations, training seeds</span>'
   const band = (W - left - right) / h.length
-  $('aimMix').innerHTML = '<svg viewBox="0 0 ' + W + ' 96" role="img" aria-label="Share of decisions given to each aim choice, by iteration">' + h.map((r, i) => {
+  $('capMix').innerHTML = '<svg viewBox="0 0 ' + W + ' 96" role="img" aria-label="Share of decisions given to each skill, by iteration">' + h.map((r, i) => {
     let base = 0
-    return (r.aims ?? r.usage[1]).map((v, k) => { const rect = '<rect x="' + (left + i * band).toFixed(1) + '" y="' + (base * 88).toFixed(1) + '" width="' + Math.max(.6, band + .3).toFixed(1) + '" height="' + (v * 88).toFixed(1) + '" fill="' + colors[k] + '"/>'; base += v; return rect }).join('')
+    return r.usage[0].map((v, k) => { const rect = '<rect x="' + (left + i * band).toFixed(1) + '" y="' + (base * 88).toFixed(1) + '" width="' + Math.max(.6, band + .3).toFixed(1) + '" height="' + (v * 88).toFixed(1) + '" fill="' + skillColors[k] + '"/>'; base += v; return rect }).join('')
   }).join('') + '</svg>'
-  $('aimKey').innerHTML = key(names.map((n, k) => [colors[k], n + ' ' + Math.round(100 * (h.at(-1).aims ?? h.at(-1).usage[1])[k]) + '%']))
-  $('gunFacts').innerHTML = 'Cloned from <b>' + number(d.clone.decisions) + '</b> scripted decisions with ' + (100 * d.clone.agreement).toFixed(1) + '% agreement, then <b>' + number(d.games) + '</b> duels and <b>' + number(h.reduce((s, r) => s + r.samples, 0)) + '</b> learner decisions in ' + (d.seconds / 3600).toFixed(1) + ' hours.'
-  const recent = h.slice(-30), sum = (id, f) => recent.reduce((s, r) => s + (r.tally[id]?.[f] ?? 0), 0)
-  $('gunTable').innerHTML = header(['Last ' + recent.length + ' iterations, sampled play', 'Wins', 'Losses', 'Draws']) + [...d.opponents, 'self'].map(id =>
-    row([id === 'self' ? 'Itself' : id === 'Vanguard' ? 'Scripted fighter' : id, sum(id, 'win'), sum(id, 'loss'), sum(id, 'draw')])).join('')
+  $('capMixKey').innerHTML = key(skillNames.map((n, k) => [skillColors[k], n + ' ' + Math.round(100 * h.at(-1).usage[0][k]) + '%']))
+  $('capFacts').innerHTML = 'Cloned from <b>' + number(d.clone.decisions) + '</b> decisions of the evolved rules with ' + (100 * d.clone.agreement).toFixed(1) + '% agreement, then <b>' + number(d.games) + '</b> full games in ' + (d.seconds / 3600).toFixed(1) + ' hours. Policy entropy ' + h.at(-1).entropy.toFixed(2) + ' of ' + Math.log(5).toFixed(2) + '.'
   return live(d)
 }
-let running = (await Promise.all([evolution(), gunner()])).some(Boolean)
+const [pi, signal, ppo] = await Promise.all([get('gunner-pi'), get('gunner-signal'), get('gunner-log')])
+const wld = t => t.win + '–' + t.loss + '–' + t.draw
+// Holding a choice made the clone start below the scripted fighter. Say only what the checks show.
+const slow = checks => {
+  if (checks.length < 2) return '—'
+  const net = r => r.monitor.Vanguard.win - r.monitor.Vanguard.loss, late = checks.slice(-3).reduce((t, r) => t + net(r), 0) / Math.min(3, checks.length)
+  return 'Started below the scripted fighter. ' + (late > 2 ? 'Its last checks are ahead, by a margin 32 duels cannot confirm' : late > net(checks[0]) + 4 ? 'Recovering slowly, not yet level' : 'No clear change')
+}
+if (pi) {
+  const rounds = pi.history, ppoChecks = ppo?.history.filter(r => r.monitor) ?? []
+  $('rlTable').innerHTML = header(['Attempt', 'Check duels vs the scripted fighter', 'Outcome']) + [
+    ['PPO self-play, a choice every 2 ticks', '9–2–21, then 6–4–22 after 81 iterations', 'No change beyond noise'],
+    ['PPO self-play, a choice every 6 ticks', ppoChecks.length ? wld(ppoChecks[0].monitor.Vanguard) + ', then ' + wld(ppoChecks.at(-1).monitor.Vanguard) + ' after ' + ppo.iteration + ' iterations' : '—', slow(ppoChecks)],
+    ['Paired rollouts, train toward the measured best', rounds.map(r => wld(r.check.Vanguard)).join(' → '), 'Worse every round']
+  ].map(row).join('')
+  $('rlVerdict').innerHTML = signal ? '<b>Why.</b> In ' + number(signal.moments) + ' recorded fight moments, each alternative was replayed from the identical state. A network fitted to predict the measured gain of each option correlated ' + signal.correlation.toFixed(2) +
+    ' with reality on held-out moments and ordered pairs of options correctly ' + (100 * signal.agreement).toFixed(1) + '% of the time, against 50% for a coin. One choice shifts the next 3.6 seconds by about 0.01 of a health bar while the spread is ' + signal.noise.toFixed(2) +
+    '. The scripted aim was the best aim option on average. Gunner is not part of any candidate.' : ''
+}
+let running = (await Promise.all([evolution(), captain()])).some(Boolean)
 $('status').textContent = (running ? '● TRAINING' : '● LOCAL') + '  /  SERIES 05'
-setInterval(async () => { if (running) running = (await Promise.all([evolution(), gunner()])).some(Boolean) }, 20000)
+setInterval(async () => { if (running) running = (await Promise.all([evolution(), captain()])).some(Boolean) }, 20000)
 
 const stages = { final: await get('series5-final'), verify: await get('series5-verify'), selection: await get('series5-selection') }
 const interval = s => signed(s.mean) + ' <span style="color:#7b8f8b">[' + signed(s.low) + ', ' + signed(s.high) + ']</span>'
@@ -117,4 +133,3 @@ $('stats').innerHTML = [
 ].map(([k, v, s]) => '<div><small>' + k + '</small><b>' + v + '</b><p>' + s + '</p></div>').join('')
 $('story').innerHTML = (manifest?.story ?? ['The overnight runs are still going. This page updates as they write their logs.']).map(t => '<li>' + t + '</li>').join('')
 $('caveats').innerHTML = (manifest?.caveats ?? ['Nothing on this page is a result until the fresh-seed stages have run.']).map(t => '<li>' + t + '</li>').join('')
-if (manifest?.gunner) $('gunVerdict').innerHTML = manifest.gunner

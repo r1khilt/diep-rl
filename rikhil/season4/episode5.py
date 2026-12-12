@@ -1,22 +1,23 @@
-"""Episode 05. A whole-map replay of one recorded game, drawn from simulator
-telemetry sampled every 4 ticks. One throttled, single-threaded encoder.
-python3 season4/episode5.py runs/s4/episode5.json Sentry Relay"""
+"""Episodes 05 and later. A whole-map replay of one recorded game, drawn from
+simulator telemetry sampled every 4 ticks. One throttled, single-threaded encoder.
+python3 season4/episode5.py runs/s4/episode5.json Sentry Relay [number=5] [title]"""
 import json, os, subprocess, sys, time
 sys.path.insert(0, 'duel')
 from PIL import Image, ImageDraw
 from export import folder, font, sound, mint, ink, gray, red, navy
 os.nice(15)
-source, first, second = (sys.argv[1:] + ['runs/s4/episode5.json', 'Sentry', 'Relay'])[:3]
+source, first, second, number, title = (sys.argv[1:] + ['runs/s4/episode5.json', 'Sentry', 'Relay', '5', 'Pick your fights'][len(sys.argv) - 1:])[:5]
+slug = '%02d' % int(number)
 data = json.load(open(source))
 frames, side = data['frames'], data['side']
 names, tint = [first, second], [mint, red]
 shape = {8: '#f2d96b', 9: '#f08a7d', 10: '#8ea2ff', 11: '#e58ad6', 7: '#9df29a'}
 tail = 65
 count = len(frames) + tail
-sound(5, frames, count / 25)
+sound(int(number), frames, count / 25)
 proc = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-y', '-filter_threads', '1', '-f', 'rawvideo', '-pix_fmt', 'rgb24',
     '-s', '1280x720', '-r', '25', '-i', '-', '-i', 'runs/score.wav', '-c:v', 'libx264', '-threads', '1', '-preset', 'veryfast',
-    '-crf', '20', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-movflags', '+faststart', str(folder / '05.mp4')], stdin=subprocess.PIPE)
+    '-crf', '20', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-movflags', '+faststart', str(folder / (slug + '.mp4'))], stdin=subprocess.PIPE)
 
 box, size = (28, 28), 664
 unit = size / side
@@ -53,8 +54,8 @@ def t(x, y, text, size=20, c=ink, face=1, anchor='la'): pen.text((x, y), text, f
 pen.rounded_rectangle((box[0], box[1], box[0] + size, box[1] + size), 10, fill='#071c23', outline='#294550', width=2)
 for gx in range(box[0] + 24, box[0] + size, 32):
     for gy in range(box[1] + 24, box[1] + size, 32): pen.point((gx, gy), fill='#24424b')
-t(736, 34, 'PENTA LAB   /   FIELD NOTES    +    EP. 05', 20, mint, 2)
-t(736, 66, 'Pick your fights', 54, ink, 3)
+t(736, 34, 'PENTA LAB   /   FIELD NOTES    +    EP. ' + slug, 20, mint, 2)
+t(736, 66, title, 54, ink, 3)
 t(1250, 128, 'SEED %d    /    1v1    /    4x' % data['seed'], 17, gray, 2, 'ra')
 for j, name in enumerate(names):
     y = 190 + 150 * j
@@ -110,9 +111,9 @@ for i in range(count):
     t(1250, 518, ('%s +%d' % (names[0], gap)) if gap > 0 else ('%s +%d' % (names[1], -gap)) if gap < 0 else 'Level', 17, ink, 2, 'ra')
     note = ending if i >= len(frames) - 1 else captions[i]
     for k, line in enumerate(wrap(note)): t(736, 590 + 30 * k, line, 23)
-    if i == min(len(frames) - 1, (strike or len(frames) // 2) + 30): im.save(folder / '05.jpg', quality=94)
+    if i == min(len(frames) - 1, (strike or len(frames) // 2) + 30): im.save(folder / (slug + '.jpg'), quality=94)
     proc.stdin.write(im.tobytes())
     time.sleep(.012)
 proc.stdin.close()
 if proc.wait(): raise RuntimeError('encoding failed')
-print('wrote', folder / '05.mp4', 'frames', count, 'seconds', count / 25)
+print('wrote', folder / (slug + '.mp4'), 'frames', count, 'seconds', count / 25)
