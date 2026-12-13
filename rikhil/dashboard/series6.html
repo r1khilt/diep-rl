@@ -38,6 +38,14 @@ tr.chosen{background:#e2f9ed}td,th{white-space:nowrap}h3{font-size:17px}
 <div class="heading row"><div><small>Series 06 &nbsp; / &nbsp; Level 45 &nbsp; / &nbsp; Penta Shot 1v1</small><h1>Break the draw</h1>
 <p id="intro">Vanguard ran out of time in 46 of 48 pilot duels. Can a new specialist finish the fight?</p></div>
 <div class="links"><a class="btn" href="http://127.0.0.1:8090/" target="_blank" rel="noopener">Play locally ↗</a><a class="btn" href="s6-training.json" download>↓ Training log</a><a class="btn dark" id="weights" href="tempo.json" download hidden>↓ Tempo weights</a></div></div>
+<section class="panel" id="pivot">
+<div class="row"><h2>Pivot · One position, four choices</h2><a class="btn" href="s6-pairs.json" download>↓ Paired results</a></div>
+<p id="pairState">Waiting for positions…</p>
+<div style="background:#dce7de;height:6px"><div id="pairProgress" style="background:#168569;height:100%"></div></div>
+<p id="pairQuality"></p>
+<div class="wrap"><table id="pairTable"></table></div>
+<p>Each trial compares eight seconds of normal Trap play with three alternative approaches from the same position. Positive scores mean a better outcome than normal play, based on knockouts, health and damage. Final matches last up to 60 seconds and use 96 fresh starts. Mirror wins and losses refer to seat one.</p>
+</section>
 <section class="panel" id="commit">
 <div class="row"><h2>Commit · When should Trap push?</h2><a class="btn" href="#film">Replays ↓</a><a class="btn" href="s6-commit.json" download>↓ Commit</a><a class="btn" href="s6-hunt.json" download>↓ Hunt</a></div>
 <p>Commit learns a safe approach. Hunt adds a reward for spending up to 22% of the fight pushing and learns how tightly to focus its aim. Both use their own view of incoming shots, nearby walls and recent damage.</p>

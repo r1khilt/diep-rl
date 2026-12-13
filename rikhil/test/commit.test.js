@@ -73,3 +73,29 @@ test('Shifted control takes the next start from the same seat',()=>{
     }
   }
 })
+
+test('Pivot preserves Trap before its decision and uses new starts for the final panel',()=>{
+  const starts=[13000003,13000004,13000005]
+  for(const seed of starts){
+    const opts={seed,limit:100}
+    const base=duel({...opts,policies:[trap,tempo]})
+    const variant=duel({...opts,policies:[{...trap,opening:{at:100,choice:1}},tempo]})
+    const {sample,intervals,...game}=variant
+    assert.deepEqual(intervals,[])
+    assert.deepEqual(game,base)
+  }
+  const pivot=read('models/pivot.json')
+  const {usage,selection,best,results}=read('dashboard/s6-pairs.json')
+  assert.equal(usage.jobs,4064)
+  assert.equal(pivot.opening.threshold,selection[best].threshold)
+  for(const [key,rows] of Object.entries(results)){
+    const p=key.startsWith('Pivot')?pivot:trap,mirror=key.endsWith('mirror')
+    assert.equal(rows.length,mirror?96:192)
+    for(const [i,g] of rows.entries()){
+      assert.equal(g.seed,13200000+(mirror?i:i>>1))
+      assert.equal(g.seat,mirror?0:i%2)
+    }
+    const sample=rows.find(g=>g.intervals?.length)||rows[0]
+    assert.deepEqual(duel({...sample,policies:[p,mirror?p:tempo]}),sample)
+  }
+})

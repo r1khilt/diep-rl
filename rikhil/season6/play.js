@@ -2,7 +2,7 @@ import {duel} from './duel.js'
 import {fixed,read} from './common.js'
 const [seed='8300000',opponent='Vanguard',condition='standard',seat='0',seconds='60',player='Tempo']=process.argv.slice(2)
 const weights={...fixed,Tempo:read('models/tempo.json'),Base:read('models/tempo-base.json')}
-for(const name of ['Press','Trap','Rally','Commit','Hunt']){
+for(const name of ['Press','Trap','Rally','Commit','Hunt','Pivot']){
   if(player===name||opponent===name)weights[name]=read('models/'+name.toLowerCase()+'.json')
 }
 if(!Object.hasOwn(weights,opponent)||!Object.hasOwn(weights,player)) throw Error('Choose '+Object.keys(weights).join(', '))

@@ -152,7 +152,7 @@ async function loadReview(live){
 }
 
 async function replayRoom(){
-  const clips=(await Promise.all([get('s6-commit-clips').catch(()=>[]),get('s6-overtime-clips').catch(()=>[]),get('s6-replays')])).flat()
+  const clips=(await Promise.all([get('s6-pivot-clips').catch(()=>[]),get('s6-commit-clips').catch(()=>[]),get('s6-overtime-clips').catch(()=>[]),get('s6-replays')])).flat()
   const board=$('board'),ctx=board.getContext('2d'),scrub=$('scrub'),menu=$('game')
   const tint=['#86f7be','#ff977b']
   const drawText=(v,x,y,color,size=24)=>{
@@ -256,7 +256,7 @@ async function commitUpdate(){
     const name=second?'Hunt':'Commit'
     const {stage,history,usage,updated,selection,best}=second||first
     const status=stage!=='Complete'&&Date.now()-updated>120000?'Stale':stage
-    $('stage').textContent='● '+name+' · '+status
+
     $('commitState').textContent=name+' · '+status+' · Generation '+history.length+' / 40 · '+num(usage.jobs)+' games including tests · '+num(usage.ticks)+' ticks · '+new Date(updated).toLocaleTimeString()+(best!=null?' · Selected G'+5*(best+1):'')
     $('commitBars').innerHTML=history.map(({g,tempo:r})=>{
       const v=(100*r.committed/r.ticks).toFixed(1)+'%'
@@ -282,3 +282,20 @@ async function commitUpdate(){
 }
 commitUpdate()
 setInterval(commitUpdate,5000)
+
+async function pivotUpdate(){
+  try{
+    const {history,usage,stage,updated,results={},selection=[],best}=await get('s6-pairs')
+    const status=stage!=='Complete'&&Date.now()-updated>120000?'Stale':stage
+    const last=history.at(-1)
+    $('stage').textContent='● Pivot · '+status
+    $('pairState').textContent=status+' · '+num(usage.jobs)+' / 4,064 simulations · '+num(usage.ticks)+' ticks · '+last.n+' usable positions out of '+history.length*20+' sampled · '+new Date(updated).toLocaleTimeString()
+    $('pairProgress').style.width=pct(usage.jobs/4064)
+    $('pairQuality').textContent='Average change from normal play · '+last.means.map((x,i)=>['Direct','Circle left','Circle right'][i]+' '+x.toFixed(3)).join('   /   ')
+    const rows=Object.entries(results).map(([key,games])=>[key.includes('mirror')?key:key+' vs Tempo',sum(games)])
+    for(const [i,r] of selection.entries())rows.push(['Threshold '+r.threshold+(i===best?' ✓':''),{...r,d:48-r.w-r.l}])
+    $('pairTable').innerHTML=rows.length?'<tr><th>Panel</th><th>Wins</th><th>Losses</th><th>Draws</th></tr>'+rows.map(([label,r])=>'<tr><td>'+label+'</td><td>'+r.w+'</td><td>'+r.l+'</td><td>'+r.d+'</td></tr>').join(''):''
+  }catch{$('pairState').textContent='Waiting for paired results…'}
+}
+pivotUpdate()
+setInterval(pivotUpdate,4000)

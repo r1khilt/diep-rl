@@ -44,6 +44,6 @@ export function duel({seed, condition='standard', seat=0, policies, limit=1500, 
   const hp=order(state.map(p=>p.health))
   const dmg=order(finish())
   const result=Number(hp[0]>0)-Number(hp[1]>0)
-  return {...(bots[seat].committed?{intervals}:{}),seed,seat,condition,ticks:t,limit,result,timeout:hp[0]>0&&hp[1]>0,
+  return {...(bots[seat].sample?{sample:bots[seat].sample()}:{}),...(bots[seat].committed?{intervals}:{}),seed,seat,condition,ticks:t,limit,result,timeout:hp[0]>0&&hp[1]>0,
     hp,hurt:dmg.map(d=>d.enemy),first:dmg.map(d=>d.firstEnemy),...(stride ? {trace}:{})}
 }

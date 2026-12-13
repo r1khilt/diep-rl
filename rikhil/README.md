@@ -94,6 +94,16 @@ Commit pushed in 10/160 games. Hunt pushed in every game and spent 46.5% of tick
 
 Run sequentially from this folder with `node season6/commit.js`, `node season6/commit.js --hunt`, `node season6/schedule.js` and `node season6/commit-clips.js`. These overwrite the corresponding data. Replay one win with `npm run duel -- 12700017 Tempo standard 0 60 Hunt`. Training, selection and evaluation use separate ranges starting at 12.0, 12.1 and 12.2 million for Commit and 12.5, 12.6 and 12.7 million for Hunt.
 
+### Pivot · Paired attack choices
+
+[Results](http://127.0.0.1:8765/series6.html#pivot) · [Matched replays](http://127.0.0.1:8765/series6.html#film)
+
+Pivot keeps Trap's normal behavior between pushes. From 800 training starts at 13000000+, four identical prefixes tested staying with Trap, closing directly or circling either way. One in five starts used Trap as the opponent, the rest used Tempo. In 683 cases the rival was visible at the decision. A ridge regression for each push predicts change in the eight-second score from knockout, remaining health and damage using visible motion, threats, health and position. Pivot checks every eight ticks, then waits 24 ticks after each scheduled push. Six thresholds competed on 24 starts in both seats at 13100000+. Zero tied for best win minus loss count and was selected first.
+
+On 96 fresh one-minute starts at 13200000+, Pivot went 10 wins, 44 losses and 138 draws against Tempo in both seats. Original Trap went 18, 29 and 145. Pivot resolved 70/96 mirror games compared with Trap's 34/96. This made mirrors more decisive but cost wins against Tempo. The replays show the first improvement and regression relative to Trap on matched starts.
+
+Run `node season6/pairs.js` then `node season6/pivot-clips.js` to replace these results. Use `npm run duel -- 13200000 Tempo standard 0 60 Pivot` for one match.
+
 ### Reproduce Series 06
 
 Run the scripts sequentially from `rikhil/`. They overwrite the corresponding published data. The league resumes from `runs/s6/state.json` and checks for `runs/s6/STOP` at each generation. A clean checkout builds that state from scratch. The [evaluation](season6/evaluate.js) also works directly from the committed frozen weights. To replay one game without overwriting anything, use `npm run duel`.
