@@ -152,7 +152,7 @@ async function loadReview(live){
 }
 
 async function replayRoom(){
-  const clips=(await Promise.all([get('s6-inside-clips').catch(()=>[]),get('s6-pivot-clips').catch(()=>[]),get('s6-commit-clips').catch(()=>[]),get('s6-overtime-clips').catch(()=>[]),get('s6-replays')])).flat()
+  const clips=(await Promise.all([get('s6-fusion-clips').catch(()=>[]),get('s6-inside-clips').catch(()=>[]),get('s6-pivot-clips').catch(()=>[]),get('s6-commit-clips').catch(()=>[]),get('s6-overtime-clips').catch(()=>[]),get('s6-replays')])).flat()
   const board=$('board'),ctx=board.getContext('2d'),scrub=$('scrub'),menu=$('game')
   const tint=['#86f7be','#ff977b']
   const drawText=(v,x,y,color,size=24)=>{
@@ -188,9 +188,10 @@ async function replayRoom(){
       ctx.fillStyle=tint[k];ctx.fillRect(600,yy+18,398*hp/138,14)
     }
     drawText('LEVEL 45    /    SAME START',600,51,'#b0d0cd',19)
-    drawText(tick<clip.ticks?(clip.intervals?clip.intervals.some(([a,b])=>a<=tick&&tick<b)?'Committing':'Guarding':'In play'):clip.timeout?'Time limit':'Knockout',600,394,'#f4fffa',37)
+    drawText(tick<clip.ticks?(clip.intervals?clip.intervals.some(([a,b])=>a<=tick&&tick<b)?(clip.player==='Fusion'?'Inside attack':'Committing'):(clip.player==='Fusion'?'Tempo defense':'Guarding'):'In play'):clip.timeout?'Time limit':'Knockout',600,394,'#f4fffa',37)
     drawText('Seed '+clip.seed,600,451,'#b0d0cd')
     drawText('2× playback',600,490,'#b0d0cd')
+    if(clip.player==='Fusion')$('fuTick').style.left=100*tick/clip.ticks+'%'
     $('clock').textContent=(tick/25).toFixed(1)+'s'
   }
   function stop(){playing=false;cancelAnimationFrame(frame);$('pause').textContent='▶ Play'}
@@ -214,6 +215,15 @@ async function replayRoom(){
     clip=clips[menu.selectedIndex]
     scrub.max=clip.trace.length-1
     scrub.value=Math.floor(+scrub.max*.23)
+    $('fuModes').hidden=clip.player!=='Fusion'
+    if(clip.player==='Fusion'){
+      $('fuTrack').innerHTML=modeTrack(clip,clip.ticks)
+      $('fuSeek').onclick=e=>{
+        const rect=$('fuSeek').getBoundingClientRect()
+        scrub.value=Math.round((e.clientX-rect.left)/rect.width*scrub.max)
+        scrub.oninput()
+      }
+    }
     $('caption').textContent='Simulator replay · Selected examples. Drag to inspect any moment.'
     draw()
   }
@@ -341,10 +351,98 @@ async function cornerUpdate(){
     const {stage,updated,panels}=await get('s6-corner')
     const n=Object.values(panels).reduce((a,r)=>a+r.games,0)
     const state=stage!=='Complete'&&Date.now()-updated>120000?'Last update stale':stage
-    $('stage').textContent='● Duels · '+state
+
     $('cornerState').textContent=state+' · '+n+' / 192 games · '+new Date(updated).toLocaleTimeString()
     $('cornerTable').innerHTML='<tr><th>Matchup</th><th>Wins</th><th>Losses</th><th>Draws</th><th>Decisive</th></tr>'+Object.entries(panels).map(([name,r])=>'<tr><td>'+name+'</td><td>'+r.w+'</td><td>'+r.l+'</td><td>'+r.d+'</td><td>'+pct((r.w+r.l)/r.games)+'</td></tr>').join('')
   }catch{$('cornerState').textContent='Waiting for results…'}
 }
 cornerUpdate()
 setInterval(cornerUpdate,5000)
+
+function modeTrack(game,limit=1500){
+  const bars=game.intervals.map(([a,b])=>'<rect x="'+a+'" width="'+(b-a)+'" height="12" fill="#f7ce77"/>').join('')
+  return '<svg style="display:block;width:100%;height:12px;margin-bottom:6px;background:#24424a" viewBox="0 0 '+limit+' 12" preserveAspectRatio="none"><rect width="'+game.ticks+'" height="12" fill="#88d0ff"/>'+bars+'</svg>'
+}
+let fusionData
+const colors=['#ff966e','#46656a','#8ef0bf']
+function renderFusion(){
+  const {stage,updated,usage,history,selection,panels,best,planned,elapsed}=fusionData
+  const stale=!['Complete','Stopped'].includes(stage)&&Date.now()-updated>120000
+  const current=stale?'Last update stale':stage
+  $('stage').textContent='● Fusion · '+current
+  $('fuState').textContent=current+' · '+(best!=null?'G'+(best+1)*6+' selected':selection.length?selection.length+' / 6 finalists':'Generation '+history.length+' / 36')
+  $('fuTotal').textContent=num(usage.jobs)+' / '+num(planned)+' games'
+  $('fuFill').style.width=pct(usage.jobs/planned)
+  $('fuUsage').textContent=num(usage.ticks)+' ticks · '+(elapsed/60000).toFixed(1)+' min · '+(stage==='Complete'||stage==='Stopped'?'Workers idle':usage.workers+' workers configured')+' · '+new Date(updated).toLocaleTimeString()
+  const finals=Object.entries(panels)
+  const mode=$('fuView').value==='auto'?(finals.length?'final':selection.length?'select':'search'):$('fuView').value
+  const box=$('fuChart')
+  box.replaceChildren()
+  const button=(text,bg,height)=>{
+    const b=document.createElement('button')
+    b.title=text
+    b.setAttribute('aria-label',text)
+    b.style.background=bg
+    b.style.height=height+'px'
+    b.onfocus=b.onclick=b.onmouseenter=()=>{$('fuDetail').textContent=text}
+    box.append(b)
+    return b
+  }
+  $('fuTimeline').hidden=true
+  const final=mode==='final'
+  const selecting=mode==='select'
+  $('fuTitle').textContent=final?'Fusion vs Tempo · paired starts':selecting?'Checkpoint selection':'Search against Tempo'
+  $('fuDetail').textContent='Waiting for this stage.'
+  if(final){
+    const rows=panels['Fusion vs Tempo']||[]
+    box.style.gridTemplateColumns='repeat(16,1fr)'
+    for(let i=0;i<rows.length;i+=2){
+      const a=rows[i],b=rows[i+1]
+      const desc=g=>(g.result>0?'win':g.result<0?'loss':'draw')+' '+(g.ticks/25).toFixed(2)+'s'
+      const tile=button('Seed '+a.seed+' · Seat 1 '+desc(a)+' · Seat 2 '+desc(b),
+        'linear-gradient(110deg,'+colors[a.result+1]+' 49%,#0b252b 49% 51%,'+colors[b.result+1]+' 51%)',23)
+      tile.onfocus=tile.onmouseenter=tile.onclick=()=>{
+        $('fuDetail').textContent=tile.title
+        $('fuTimeline').hidden=false
+        $('fuTracks').innerHTML=modeTrack(a)+modeTrack(b)
+      }
+    }
+  }else{
+    box.style.gridTemplateColumns='repeat('+(selecting?6:36)+',1fr)'
+    const data=selecting?selection:history
+    for(const [i,r] of data.entries()){
+      const v=r.vs||r.tempo
+      const desc='G'+(selecting?(i+1)*6:r.g)+' · '+v.w+' wins, '+v.l+' losses, '+v.d+' draws · '+(r.mirror.w+r.mirror.l)+' / '+r.mirror.games+' mirrors resolved'
+      const b=button(desc,'linear-gradient(to top,#8ef0bf '+pct(v.w/v.games)+',#ff966e 0 '+pct((v.w+v.l)/v.games)+',#46656a 0)',105)
+      if(selecting){b.textContent='G'+(i+1)*6;b.style.color='white'}
+    }
+  }
+  if(box.lastChild)box.lastChild.onmouseenter()
+  $('fuNote').textContent=final?'One tile per start. The left and right halves show Fusion in the two seats. Select a tile for times.':selecting?'Each checkpoint plays 48 duels against Tempo and 24 mirrors. Select a bar for its record.':'Each generation tests 16 variants in 96 duels. Bars show the 64 against Tempo. Games last up to 19 seconds for G1–18 and 35 seconds for G19–36.'
+  $('fuResults').hidden=!finals.length
+  $('fuTable').innerHTML=row(['Matchup','Games','Wins','Losses','Draws','Decisive','Median win'],'th')+finals.map(([label,games])=>{
+    const {n,w,l,d}=sum(games),wins=games.filter(g=>g.result>0).map(g=>g.ticks).sort((a,b)=>a-b)
+    const median=w?((wins[Math.floor((w-1)/2)]+wins[Math.floor(w/2)])/50).toFixed(2)+'s':'—'
+    return row([label,n,w,l,d,pct((w+l)/n),median])
+  }).join('')
+  $('fuSummary').textContent='Each player faces Tempo on the same 128 fresh starts in both seats. Each mirror counts a start once. Mirror wins and losses refer to seat one.'
+}
+async function fusionUpdate(){
+  try{
+    const d=await get('s6-fuse')
+    if(d.updated!==fusionData?.updated){fusionData=d;renderFusion()}
+    else if(!['Complete','Stopped'].includes(d.stage)&&Date.now()-d.updated>120000)renderFusion()
+    if(!['Complete','Stopped'].includes(d.stage))setTimeout(fusionUpdate,5000)
+    else if(d.stage==='Complete')fusionSummary()
+  }catch{ $('fuState').textContent='Waiting for the latest batch…';setTimeout(fusionUpdate,5000) }
+}
+$('fuView').onchange=()=>{if(fusionData)renderFusion()}
+fusionUpdate()
+
+async function fusionSummary(){
+  const r=await get('s6-fusion-analysis').catch(()=>null)
+  if(!r)return
+  const points=n=>(100*n).toFixed(1)
+  $('fuSummary').textContent='On the same starts and seats, Fusion drew '+r.insideLossesToDraws+' games Inside lost and '+r.insideWinsToDraws+' games Inside won. Mirrors count each start once, with results from seat one.'
+  $('fuStats').textContent='Fusion used Inside’s pressure for '+pct(r.attackShare)+' of the fight time. It won in both seats on '+r.winsInBothSeats+' of '+r.winRate.seeds+' starts. Its win rate against Tempo changed by '+points(r.vsInsideWins.mean)+' percentage points compared with Inside (95% paired bootstrap interval from '+points(r.vsInsideWins.low)+' to '+points(r.vsInsideWins.high)+').'
+}

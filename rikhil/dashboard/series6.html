@@ -31,13 +31,38 @@ tr.chosen{background:#e2f9ed}td,th{white-space:nowrap}h3{font-size:17px}
 [hidden]{display:none!important}.links{flex-wrap:wrap;gap:8px}
 @media(max-width:1000px){.deck,#media{grid-template-columns:1fr}.heading{flex-wrap:wrap}.heading p{max-width:550px}nav{gap:15px}}
 @media(max-width:640px){.status{font-size:10px}nav .brand{font-size:16px}.row{gap:8px}#grid{gap:2px;font-size:11px}.panel small{font-size:10px}.stamp{font-size:10px}select{max-width:100%}}
+#fuChart{display:grid;gap:3px;margin:14px 0}
+#fuChart button{border:0;padding:0;min-width:0;border-radius:3px}
+#fuChart button:hover,#fuChart button:focus-visible{outline:2px solid white;z-index:1}
+#fuDetail{color:white;font-weight:600}
+#fuState{font-size:17px}
+#fusion .row{flex-wrap:wrap;gap:12px}
+#fuView{max-width:100%}
 </style></head>
 <body>
-<header><nav><div class="brand"><i class="logo"></i>Penta Lab</div><a href="#league">Training</a><a href="#results">Duels</a><a href="#film">Replays</a><a href="series5.html">Series 05 ↗</a><span class="status mono" id="stage"><i id="liveIcon"></i> Connecting</span></nav></header>
+<header><nav><div class="brand"><i class="logo"></i>Penta Lab</div><a href="#fusion">Fusion</a><a href="#results">Duels</a><a href="#film">Replays</a><a href="series5.html">Series 05 ↗</a><span class="status mono" id="stage"><i id="liveIcon"></i> Connecting</span></nav></header>
 <main>
 <div class="heading row"><div><small>Series 06 &nbsp; / &nbsp; Level 45 &nbsp; / &nbsp; Penta Shot 1v1</small><h1>Break the draw</h1>
 <p id="intro">Vanguard ran out of time in 46 of 48 pilot duels. Can a new specialist finish the fight?</p></div>
 <div class="links"><a class="btn" href="http://127.0.0.1:8090/" target="_blank" rel="noopener">Play locally ↗</a><a class="btn" href="s6-training.json" download>↓ Training log</a><a class="btn dark" id="weights" href="tempo.json" download hidden>↓ Tempo weights</a></div></div>
+<section id="fusion" class="panel night">
+<div class="row"><div><small>Series 06 · Attack and defense</small><h2 style="font-size:32px;margin-top:6px">Fusion vs Tempo</h2></div>
+<div class="links"><a class="btn" href="#film">Replays ↓</a><a class="btn" href="s6-fuse.json" download>↓ Run data</a></div></div>
+<p>Fusion switches between Inside’s pressure and Tempo’s defense using danger, health, distance and the rival’s movement.</p>
+<div class="row" style="margin-top:20px"><strong id="fuState">Connecting…</strong><span class="mono" id="fuTotal"></span></div>
+<div style="height:7px;border-radius:6px;overflow:hidden;margin:10px 0;background:#375456"><div id="fuFill" style="height:100%;background:#8ef0bf"></div></div>
+<p id="fuUsage" class="mono"></p>
+<div class="row" style="margin:20px 0 12px"><h3 id="fuTitle">Search by generation</h3><select id="fuView" aria-label="Results panel"><option value="auto">Latest results</option><option value="search">Search</option><option value="select">Selection</option><option value="final">60-second test</option></select></div>
+<div class="keys"><span><i style="background:#8ef0bf"></i>Win</span><span><i style="background:#ff966e"></i>Loss</span><span><i style="background:#46656a"></i>Draw</span></div>
+<div id="fuChart"></div>
+<p id="fuDetail" aria-live="polite"></p>
+<div id="fuTimeline" hidden>
+<div class="row mono" style="margin:16px 0 8px;color:#b3cac7"><span>0 s</span><span>15</span><span>30</span><span>45</span><span>60 s</span></div>
+<div id="fuTracks"></div>
+<div class="keys"><span><i style="background:#88d0ff"></i>Tempo defense</span><span><i style="background:#f7ce77"></i>Inside pressure</span><span>Tracks follow seat order</span></div>
+</div>
+<p id="fuNote"></p></section>
+<section class="panel" id="fuResults" hidden><h3>60-second results</h3><div class="wrap"><table id="fuTable"></table></div><p id="fuSummary"></p><p id="fuStats"></p></section>
 <section class="panel" id="pin">
 <div class="row"><h2>Inside · Cutting off the retreat</h2><a class="btn" href="s6-pin.json" download>↓ Results</a><a class="btn" href="#film">Watch duels →</a></div>
 <p id="pinState">Reading local duels…</p>
@@ -122,6 +147,7 @@ tr.chosen{background:#e2f9ed}td,th{white-space:nowrap}h3{font-size:17px}
 <canvas id="board" width="1040" height="590" hidden></canvas>
 <p id="loading">The first verified replay will appear here after selection.</p>
 <div class="row" id="controls" hidden><button id="pause">▶ Play</button><input id="scrub" aria-label="Replay tick" type="range" min="0" value="0"><span id="clock" class="mono"></span></div>
+<div id="fuModes" hidden><div class="keys" style="margin:12px 0 4px"><span><i style="background:#88d0ff"></i>Tempo defense</span><span><i style="background:#f7ce77"></i>Inside pressure</span></div><div id="fuSeek" style="cursor:pointer;position:relative"><div id="fuTrack"></div><div id="fuTick" style="position:absolute;top:-3px;bottom:-3px;width:2px;background:white;box-shadow:0 0 3px black"></div></div></div>
 <p id="caption"></p></div>
 <div><small>Field notes &nbsp; / &nbsp; 06</small><h2 style="margin-top:7px">Timing the five-shot spread</h2>
 <p>Tempo changes its aim during each firing cycle and circles while closing the gap. The pilot below used eight starting positions in both seats against Vanguard, with a 40-second limit.</p>

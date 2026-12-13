@@ -23,13 +23,14 @@ const motion=Array.from({length:26},(_,t)=>{
   const coast=9*(1-.9**t), move=Math.max(0,t-2)
   return [coast, (move-9*(1-.9**move))*10*z*2.55*1.07**7/1.015**44]
 })
-export function createTempo({tempo, burst, gate, opening, horizon, counter, startDelay=0}, side) {
-  const p={...prior,...tempo}, boundary=side*z/2
+export function createTempo({tempo, fusion, burst, gate, opening, horizon, counter, startDelay=0}, side) {
+  const base={...prior,...tempo}, defense=fusion&&{...prior,...fusion.defense}, boundary=side*z/2
   let sample,decision
   let random=horizon?.seed
   let until=-1,ready=0,health=1,lastHit=-100,attacking=false
   let role, prev, target, action, shots=[], origin, vx=0,vy=0, spin=1
   const pilot=f=>{
+    let p=base
     if(!f?.alive) return {}
     if(prev?.tick===f.tick) return action
     const {tick,gridX:x,gridY:y}=f
@@ -78,7 +79,24 @@ export function createTempo({tempo, burst, gate, opening, horizon, counter, star
     spin=beat%2?-1:1
     // A second search can replace the steady orbit with short changes of pace.
     // Stagger the interval by side to avoid perfectly mirrored movement.
-    if(horizon){
+    if(fusion){
+      // Shared tracking stays warm while switching between Inside and Tempo.
+      const c=fusion.rules
+      if(f.healthFraction<health)lastHit=time
+      health=f.healthFraction
+      const danger=hazards.reduce((n,path)=>n+Number(path.some(([a,b])=>a*a+b*b<82**2)),0)
+      const wall=enemy?Math.max(Math.abs(target.x),Math.abs(target.y))/boundary:0
+      const opening=c.base+c.edge*(wall-.65)+c.range*(d-475)/200+
+        c.escape*(vx*nx+vy*ny)/10+c.late*time/1500-c.risk*danger
+      if(!enemy||health<c.floor||time-lastHit<c.cool||danger>=c.stop){
+        if(attacking)ready=time+c.rest
+        attacking=false
+      }else if(time>=ready){
+        attacking=opening>0
+        ready=time+(attacking?c.hold:4)
+      }
+      if(!attacking)p=defense
+    }else if(horizon){
       if(f.healthFraction<health)lastHit=time
       health=f.healthFraction
       if(!enemy)until=-1
@@ -225,6 +243,6 @@ export function createTempo({tempo, burst, gate, opening, horizon, counter, star
   }
   if(opening?.at!=null)pilot.sample=()=>sample
   if(horizon)pilot.decision=()=>decision
-  if(gate||opening||horizon)pilot.committed=()=>attacking
+  if(fusion||gate||opening||horizon)pilot.committed=()=>attacking
   return pilot
 }

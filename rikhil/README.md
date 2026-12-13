@@ -27,6 +27,22 @@ npm run duel -- 9200000 Tempo standard 0 600
 
 Arguments are seed, opponent, condition, zero-based seat and limit in seconds. Conditions are `standard`, `lag`, `physics`, `arena` and `wide`. Every match starts with two full-health Penta Shots, 7/7/7/7/5/0/0/0 and zero shapes. Each player gets its own delayed frame and public map size. The evaluator uses server health to end the game at the first knockout. Surviving the time limit together is a draw regardless of damage.
 
+### Fusion · Switching between attack and defense
+
+[Live results](http://127.0.0.1:8765/series6.html#fusion) · [All trials by stage](dashboard/s6-fuse.json) · [Frozen policy](models/fusion.json)
+
+Fusion uses one camera history for two modes. It keeps Tempo's defensive settings and uses a tuned version of Inside's movement and aim to press. It estimates danger from visible projectile paths, watches for damage and backs off at low health. The choice also depends on the rival's distance, outward speed, wall proximity and elapsed time. The agent sees its own health. The evaluator reads both health values after the game.
+
+The search ran 36 generations with 16 variants. Each variant played four games against Tempo on two paired starts, one mirror, and one against either Inside or the current parent. The first half ran for up to 19 seconds and the second for 35 seconds. Damage, remaining health, knockouts and decisive mirrors informed the search. Both players always start at level 45.
+
+Six snapshots competed on 24 starts for a full minute each. The score was wins minus losses against Tempo, plus 0.2 for each decisive mirror. The chosen snapshot then faced Tempo for 60 seconds from both seats on each of 128 new starts. Inside played the same starts and seats against Tempo. Each mirror used a single game per start. The seed ranges for search, selection and final evaluation begin at 16000000, 16100000 and 16200000. The uncertainty intervals resample starts, keeping the two seats together.
+
+To repeat the run, use `taskpolicy -b node season6/fuse.js` on macOS and then `node season6/fuse-report.js`. These commands replace the published data. The runner uses at most two workers and rests for 29% of the compute time after every 12 games. Set `S4_WORKERS=1` to lower the limit. Creating `runs/STOP-FUSE` ends the batch at the next check. The script starts from scratch on a new run.
+
+Generation 6 won selection. The full run comprised 3,456 search games, 432 selection games and 768 final games. On the final panel Fusion went **8 wins, 7 losses and 241 draws** against Tempo. Inside finished 22–36–198. Fusion used attack mode for 49.1% of its ticks. It won from both seats on one of 128 starts. It drew 33 games that Inside lost and 19 games that Inside won. The win rate difference against Tempo was −5.5 percentage points versus Inside, with a paired 95% bootstrap interval of −9.4 to −2.0 points. Fusion mirrors resolved 8/128 starts. Tempo mirrors resolved 14/128. Tempo remains the default.
+
+The [replay room](http://127.0.0.1:8765/series6.html#film) shows the fastest Fusion win that Inside failed to win, Inside from the same seat, a loss, a mirror knockout and a draw. The blue and yellow track marks the actual defensive and attacking ticks. Select Fusion in the [local arena](http://127.0.0.1:8090/) or replay the 21.12-second win with `npm run duel -- 16200048 Tempo standard 0 60 Fusion`. See [paired metrics](dashboard/s6-fusion-analysis.json) and [weights](models/fusion.json).
+
 ### Findings
 
 On 24 fresh seeds with both seats tested against Vanguard, Captain2, Commander and Sentry, Tempo went **192 wins, 0 losses, 0 draws** within a minute. The median finish was 13.66 seconds. Vanguard went 4 wins, 1 loss and 187 draws on the same panel. The draw rate fell by 97.4 percentage points with a 95% paired bootstrap interval of 95.3 to 99.5 points over seeds. The 192 games reuse 24 starts. They tell us about this opponent set in this simulator. The two-minute confirmation set used different seeds and Tempo beat Vanguard and Captain2 in all 96 games.
@@ -300,7 +316,7 @@ The selection command needs the training snapshots under `runs/`, which are loca
 npm run arena
 ```
 
-Then open [http://127.0.0.1:8090](http://127.0.0.1:8090). Pick Tempo, Inside, Trap, Pivot, Vanguard, Captain2, Captain, Commander, Sentry, Relay, Legacy or Rusher from the gamemode buttons. Type a name and press Enter.
+Then open [http://127.0.0.1:8090](http://127.0.0.1:8090). Pick Tempo, Fusion, Inside, Trap, Pivot, Vanguard, Captain2, Captain, Commander, Sentry, Relay, Legacy or Rusher from the gamemode buttons. Type a name and press Enter.
 
 - Every tank, yours included, spawns at level 45 as Penta Shot with all 33 points spent as 7/7/7/7/5/0/0/0, the build the bots were trained with. You cannot max all eight stats at level 45, so "max stats" here means every point spent.
 - The arena is 3,000 units square with no shapes, so the whole fight stays on screen. A round ends at the first knockout. After you win the next round starts in two seconds. After you lose, press Enter to respawn. Both tanks start each round at full health about 1,100 units apart.

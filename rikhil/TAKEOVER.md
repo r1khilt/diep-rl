@@ -2,7 +2,11 @@
 
 You are taking over my ongoing Penta Lab project. Act as the engineer running the experiments. Read the repo, implement the next useful experiment, actually run it, update the local dashboard and return measured results. I want to watch progress and try the player. Keep the existing working player available throughout.
 
-## Latest Series 06 update
+## Fusion follow-up
+
+The latest run used two macOS background workers with pauses. The user wants larger batches with low fan noise. All 4,656 games are finished. See Fusion in README.md and dashboard/series6.html. Tempo remains the default. Fusion went 8–7–241 against Tempo on fresh starts. It drew 33 of Inside’s losses and 19 of its wins. The next useful comparison would preserve longer pressure when safe, testing on unused starts. Keep the current frozen benchmarks separate.
+
+## Earlier Series 06 update
 
 Keep runs quiet. The user stopped the five-worker run due to fan noise and cares about 1v1 results more than training a model. Use one simulation at a time with cooling breaks. The 2,400 exploratory games are saved locally. No network was trained. See the hand-built challengers section in README.md for 592 additional duels. Tempo remains first. Inside beat Pivot 12 times in 32 trials but lost more than it won against Tempo. Corner was too passive. The local arena now offers Tempo, Inside, Trap and Pivot.
 
