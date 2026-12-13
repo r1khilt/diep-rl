@@ -38,6 +38,20 @@ tr.chosen{background:#e2f9ed}td,th{white-space:nowrap}h3{font-size:17px}
 <div class="heading row"><div><small>Series 06 &nbsp; / &nbsp; Level 45 &nbsp; / &nbsp; Penta Shot 1v1</small><h1>Break the draw</h1>
 <p id="intro">Vanguard ran out of time in 46 of 48 pilot duels. Can a new specialist finish the fight?</p></div>
 <div class="links"><a class="btn" href="http://127.0.0.1:8090/" target="_blank" rel="noopener">Play locally ↗</a><a class="btn" href="s6-training.json" download>↓ Training log</a><a class="btn dark" id="weights" href="tempo.json" download hidden>↓ Tempo weights</a></div></div>
+<section class="panel" id="press">
+<div class="row"><h2>Overtime · Beat Tempo in 60 seconds</h2><a class="btn" href="s6-press.json" download>↓ Press</a><a class="btn" href="s6-trap.json" download>↓ Trap</a><a class="btn" href="s6-rally.json" download>↓ Rally</a></div>
+<h3>Rally · Joint mirror training</h3>
+<p>Rally learns when to close the gap. Each round pairs 48 games against Tempo with 24 identical-policy games. Training uses 40 seconds and final tests use 60.</p>
+<p id="rallyState">Queued after Trap</p>
+<div class="wrap"><table id="rallyTable"></table></div>
+<h3>Press and Trap · Earlier searches</h3>
+<p>Press learns to close distance safely. Trap varies its aim across the firing cycle and rewards damage dealt. Both face frozen Tempo.</p><p id="pressState">Loading self-play results…</p>
+<div id="pressBars" style="height:78px;display:flex;gap:3px"></div>
+<p>The chart follows Trap once it starts. Each column shows 80 training duels against Tempo. Green shows wins, orange losses and gray draws. Each generation also includes 40 games against the current parent. The limit rises from 20 to 36 seconds after generation 20.</p>
+<div class="wrap"><table id="pressTable"></table></div>
+<p>Panels A and B use separate starts for Press and Trap. Final tests use fresh starts and a full minute. Mirrors count each start once. Seat swaps against Tempo share a start.</p>
+</section>
+<h2>Original Tempo training</h2>
 <section class="stats" id="stats"></section>
 <div id="progress"><div id="fill"></div></div>
 <div class="row" style="margin-top:9px"><span class="stamp" id="batch"></span><span class="stamp" id="time"></span></div>

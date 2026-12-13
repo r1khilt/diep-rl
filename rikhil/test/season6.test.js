@@ -89,3 +89,47 @@ test('mirror survival curve counts one game per seed, and trace endpoints match 
     assert.equal(c.trace[0][0],0)
   }
 })
+
+test('Overtime freezes before fresh starts, counts mirrors once and reproduces results',()=>{
+  for(const name of ['press','trap']){
+    const log=read('dashboard/s6-'+name+'.json')
+    const policy=read('models/'+name+'.json')
+    assert.equal(log.stage,'Complete')
+    assert.equal(log.history.length,48)
+    assert.equal(log.usage.jobs,48*120+8*24+256)
+    assert.equal(log.selection[log.best].w-log.selection[log.best].l,Math.max(...log.selection.map(v=>v.w-v.l)))
+    const first=name==='trap'?11200000:10700000
+    const panels=Object.values(log.results)
+    assert.equal(panels.length,3)
+    for(const [i,{rows,...summary}] of panels.entries()){
+      assert.deepEqual(count(rows),summary)
+      assert.equal(rows.length,i?64:128)
+      for(const [j,r] of rows.entries()){
+        assert.equal(r.seed,first+(i?j:j>>1))
+        assert.equal(r.seat,i?0:j%2)
+        assert.equal(r.limit,1500)
+        assert.ok(r.ticks<=1500)
+      }
+      const sample=rows.find(g=>g.result>0)||rows[0]
+      assert.deepEqual(duel({...sample,policies:[i===2?tempo:policy,i===1?policy:tempo]}),sample)
+    }
+  }
+})
+
+test('Rally compares the same 64 starts against Tempo and both mirrors',()=>{
+  const {games,vs,mirror,reference,usage}=read('dashboard/s6-rally.json')
+  const rally=read('models/rally.json')
+  assert.equal(usage.jobs,20*72+5*36+256)
+  assert.deepEqual(vs,count(games.filter((g,i)=>i%3!==2)))
+  assert.deepEqual(mirror,count(games.filter((g,i)=>i%3===2)))
+  assert.equal(reference.length,64)
+  for(let i=0;i<64;i++){
+    const group=[...games.slice(i*3,i*3+3),reference[i]]
+    assert.deepEqual(group.map(g=>g.seat),[0,1,0,0])
+    assert.ok(group.every(g=>g.seed===11700000+i&&g.limit===1500))
+    if(!i)for(const [j,g] of group.entries()){
+      const policies=[j===3?tempo:rally,j===2?rally:tempo]
+      assert.deepEqual(duel({...g,policies}),g)
+    }
+  }
+})

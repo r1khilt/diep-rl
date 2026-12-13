@@ -50,6 +50,26 @@ The pilot estimates movement from rounded camera observations, tracks hazards an
 
 [Episode 07](dashboard/episodes/07.mp4) shows three recorded comparisons of seed 8300000 side by side at 2× speed. The dashboard replays sample every two ticks. These illustrative examples show the difference between a win and a mirror timeout. There is no measurement against public servers or proof of optimal play.
 
+### Overtime · Challenging frozen Tempo
+
+[Watch the new runs](http://127.0.0.1:8765/series6.html#press) or [replay a win, a loss and paired mirrors](http://127.0.0.1:8765/series6.html#film). Replay choices are illustrative. The fastest Trap win took 23.32 seconds. Reproduce it with `npm run duel -- 11200018 Tempo standard 1 60 Trap`. The optional sixth argument chooses the first player.
+
+Press and Trap each ran 48 generations of 20 policies. Each policy faced Tempo on two starts from both seats and played its parent on another start from both seats. The first 20 generations used 20 seconds and the rest used 36. Press prioritized net damage. Trap varied its aim by firing phase, lateral motion and starting side, with more reward for damage dealt. Each search chose the best win minus loss count among eight snapshots on 12 separate paired starts.
+
+Rally trained directly on identical-policy mirrors for 20 generations of 12 policies, with two mirror games and four against Tempo per candidate. The 40-second training score rewards a mirror knockout by 0.65, a win against Tempo by 1 and a loss by −1.4. Five snapshots competed on 12 selection starts at 60 seconds.
+
+Each final panel uses 64 fresh starts, both seats against Tempo and one game per mirror on the same starts. Each row uses a different seed range. Mirror counts measure decisive games regardless of which side won. All three runs used evolutionary parameter search on the existing controller.
+
+| Challenger | Wins vs Tempo | Losses | Draws | Decisive mirrors | Tempo mirrors on same starts |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Press | 0 | 7 | 121 | 3/64 | 8/64 |
+| Trap | 8 | 18 | 102 | 23/64 | 6/64 |
+| Rally | 5 | 17 | 106 | 20/64 | 2/64 |
+
+Tempo remains the incumbent. Trap ended 20 mirrors where Tempo timed out, and timed out on three where Tempo ended the game. This improvement comes with more head-to-head losses than wins. The next experiment should measure when a commitment is safe using recent incoming damage and visible openings. Keep new evaluation starts separate from the published panels.
+
+Reproduce sequentially with `node season6/press.js`, `node season6/press.js --trap`, `node season6/rally.js` and `node season6/overtime-clips.js`. These commands overwrite the corresponding results. Training, selection and final seed ranges start at 10.5, 10.6 and 10.7 million for Press, 11.0, 11.1 and 11.2 million for Trap and 11.5, 11.6 and 11.7 million for Rally.
+
 ### Reproduce Series 06
 
 Run the scripts sequentially from `rikhil/`. They overwrite the corresponding published data. The league resumes from `runs/s6/state.json` and checks for `runs/s6/STOP` at each generation. A clean checkout builds that state from scratch. The [evaluation](season6/evaluate.js) also works directly from the committed frozen weights. To replay one game without overwriting anything, use `npm run duel`.

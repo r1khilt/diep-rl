@@ -23,7 +23,7 @@ const motion=Array.from({length:26},(_,t)=>{
 })
 export function createTempo({tempo, burst, counter, startDelay=0}, side) {
   const p={...prior,...tempo}, boundary=side*z/2
-  let prev, target, action, shots=[], origin, vx=0,vy=0, spin=1
+  let role, prev, target, action, shots=[], origin, vx=0,vy=0, spin=1
   return f=>{
     if(!f?.alive) return {}
     if(prev?.tick===f.tick) return action
@@ -113,6 +113,19 @@ export function createTempo({tempo, burst, counter, startDelay=0}, side) {
       const bend=sideSign*c.sweep+clamp(lateral/6)*c.cut
       const dir=c.flip>0 ? sideSign : Math.sign(lateral)||1
       angle=Math.atan2(aimY,aimX)+bend+(fan===1?dir*c.inner:fan===2?dir*c.outer:0)
+    }
+    if(p.trap && known){
+      // Assign complementary approach styles from the visible starting side.
+      role??=x>0?1:-1
+      const lateral=nx*vy-ny*vx
+      const drift=Math.tanh(lateral/3)
+      const cross=Math.floor(time/p.switchTicks)%2?1:-1
+      const wing=p.follow>0?Math.sign(lateral)||1:cross
+      const fan=phase>=5?2:phase>=2?1:0
+      const travel=clamp((d-70)/18,32)
+      const ahead=travel*p['aim'+fan]+p.bias
+      angle=Math.atan2(clamp(target.y+vy*ahead,boundary)-y,clamp(target.x+vx*ahead,boundary)-x)
+        +wing*[0,p.inner,p.outer][fan]+drift*p['bend'+fan]+cross*p.sweep+role*p.tilt
     }
     action={dx,dy,aimX:Math.cos(angle)*.55,aimY:Math.sin(angle)*.55*960/540,fire:time>=startDelay}
     return action

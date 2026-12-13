@@ -49,9 +49,9 @@ function paint(live,log){
   const active=live.workers>0 && Date.now()-live.updated<120000
   $('stage').textContent='● '+(live.workers&&!active?'Last update stale':live.stage)
   $('stage').style.color=active?'#8ef0bf':'#b6d5cc'
-  $('stats').innerHTML=[['Training games',num(n),'of '+num(goal*264)+' scheduled'],['Generation',g+' / '+goal,'22 candidates per round'],['Simulation ticks',num(ticks),num(ticks/Math.max(1,log.seconds))+' per second in training'],['Workers',active?live.workers:0,active?'Five-worker limit':'No recent worker report']].map(([k,v,t])=>'<div><small>'+k+'</small><b>'+v+'</b><p>'+t+'</p></div>').join('')
+  $('stats').innerHTML=[['Training games',num(n),'of '+num(goal*264)+' scheduled'],['Generation',g+' / '+goal,'22 candidates per round'],['Simulation ticks',num(ticks),num(ticks/Math.max(1,log.seconds))+' per second in training'],['Workers',active?live.workers:0,active?'Five-worker limit':'Original league']].map(([k,v,t])=>'<div><small>'+k+'</small><b>'+v+'</b><p>'+t+'</p></div>').join('')
   $('fill').style.width=pct(live.target?live.jobs/live.target:g/goal)
-  $('batch').textContent=live.phase?'Final timing check · '+num(live.jobs)+' games · All training workers idle':live.stage+(live.target?' · '+num(live.jobs)+' / '+num(live.target)+' games':'')
+  $('batch').textContent=live.phase?'Archived timing check · '+num(live.jobs)+' games':live.stage+(live.target?' · '+num(live.jobs)+' / '+num(live.target)+' games':'')
   $('time').textContent='Updated '+new Date(live.updated).toLocaleTimeString()
   if(g===previous)return
   previous=g
@@ -152,7 +152,7 @@ async function loadReview(live){
 }
 
 async function replayRoom(){
-  const clips=await get('s6-replays')
+  const clips=(await Promise.all([get('s6-overtime-clips').catch(()=>[]),get('s6-replays')])).flat()
   const board=$('board'),ctx=board.getContext('2d'),scrub=$('scrub'),menu=$('game')
   const tint=['#86f7be','#ff977b']
   const drawText=(v,x,y,color,size=24)=>{
@@ -161,7 +161,7 @@ async function replayRoom(){
     ctx.fillText(v,x,y)
   }
   let clip,frame,started,playing=false
-  for(const item of clips)menu.add(new Option(item.player+' vs '+item.opponent))
+  for(const item of clips)menu.add(new Option((item.label?item.label+' · ':'')+item.player+' vs '+item.opponent))
   for(const id of ['board','controls','game'])$(id).hidden=false
   $('loading').hidden=true
   function draw(){
@@ -214,9 +214,35 @@ async function replayRoom(){
     clip=clips[menu.selectedIndex]
     scrub.max=clip.trace.length-1
     scrub.value=Math.floor(+scrub.max*.23)
-    $('caption').textContent='Simulator replay · Same seed and seats for all three matches. Drag to inspect any moment.'
+    $('caption').textContent='Simulator replay · Selected examples. Drag to inspect any moment.'
     draw()
   }
   menu.onchange()
 }
 replayRoom().catch(()=>{$('loading').textContent='Replays are still being recorded.'})
+
+async function pressUpdate(){
+  try {
+    const [press,trap,rally]=await Promise.all([get('s6-press'),get('s6-trap').catch(()=>null),get('s6-rally').catch(()=>null)])
+    const {history,stage,usage,updated,selection=[],best}=trap||press
+    const name=trap?'Trap':'Press'
+    const status=stage==='Complete'?'Complete':Date.now()-updated>120000?'Last update stale':stage
+    $('stage').textContent='● '+name+' · '+status
+    if(rally){
+      const recent=rally.history.at(-1)
+      const state=rally.stage!=='Complete'&&Date.now()-rally.updated>120000?'Last update stale':rally.stage
+      $('stage').textContent='● Rally · '+state
+      $('rallyState').textContent=state+' · Generation '+rally.history.length+' / 20 · '+num(rally.usage.jobs)+' games · '+num(rally.usage.ticks)+' ticks'+(rally.best!=null?' · Selected G'+(rally.best+1)*4:'')
+      const panels=rally.games?[['Rally vs Tempo',rally.vs],['Rally mirror',rally.mirror],['Tempo mirror',sum(rally.reference)]]:[['Latest round vs Tempo',recent.vs],['Latest round mirrors',recent.mirror]]
+      $('rallyTable').innerHTML='<tr><th>Matchup</th><th>Wins</th><th>Losses</th><th>Draws</th><th>Decisive</th></tr>'+panels.map(([label,r])=>'<tr><td>'+label+'</td><td>'+r.w+'</td><td>'+r.l+'</td><td>'+r.d+'</td><td>'+pct((r.w+r.l)/(r.w+r.l+r.d))+'</td></tr>').join('')
+    }
+    $('pressState').textContent=name+' · '+status+' · Generation '+history.length+' / 48 · '+num(usage.jobs)+' games including tests · '+num(usage.ticks)+' ticks · '+new Date(updated).toLocaleTimeString()
+    $('pressBars').innerHTML=history.map(({g,tempo:r})=>
+      '<div style="width:2%;background:linear-gradient(to top,#168569 '+pct(r.w/80)+',#ff966e 0 '+pct((r.w+r.l)/80)+',#dce7de 0)" title="G'+g+' · '+r.w+' wins / '+r.l+' losses / '+r.d+' draws"></div>').join('')
+    const final=(data,label)=>Object.entries(data.results||{}).map(([key,r])=>[label+' · '+key,r])
+    const rows=[...(trap?final(trap,'B'):[]),...final(press,'A'),...selection.map((r,i)=>['Selection G'+6*(i+1)+(i===best?' ✓':''),r]),...history.slice(-3).reverse().map(({g,tempo})=>['Training G'+g,tempo])]
+    $('pressTable').innerHTML='<tr><th>Panel</th><th>Wins</th><th>Losses</th><th>Draws</th><th>Timeouts</th></tr>'+rows.map(([name,r])=>'<tr><td>'+name+'</td><td>'+r.w+'</td><td>'+r.l+'</td><td>'+r.d+'</td><td>'+r.timeouts+'</td></tr>').join('')
+  }catch{ $('pressState').textContent='Waiting for results…' }
+}
+pressUpdate()
+setInterval(pressUpdate,4000)
