@@ -38,6 +38,30 @@ tr.chosen{background:#e2f9ed}td,th{white-space:nowrap}h3{font-size:17px}
 <div class="heading row"><div><small>Series 06 &nbsp; / &nbsp; Level 45 &nbsp; / &nbsp; Penta Shot 1v1</small><h1>Break the draw</h1>
 <p id="intro">Vanguard ran out of time in 46 of 48 pilot duels. Can a new specialist finish the fight?</p></div>
 <div class="links"><a class="btn" href="http://127.0.0.1:8090/" target="_blank" rel="noopener">Play locally ↗</a><a class="btn" href="s6-training.json" download>↓ Training log</a><a class="btn dark" id="weights" href="tempo.json" download hidden>↓ Tempo weights</a></div></div>
+<section class="panel" id="pin">
+<div class="row"><h2>Inside · Cutting off the retreat</h2><a class="btn" href="s6-pin.json" download>↓ Results</a><a class="btn" href="#film">Watch duels →</a></div>
+<p id="pinState">Reading local duels…</p>
+<div id="pinBar" style="background:#dce7de;height:6px"><div id="pinFill" style="height:100%;background:#168569"></div></div>
+<p>One game at a time with cooling breaks. Each challenger combines Trap’s aim and Tempo’s movement. Variants change how they close the distance or cut off an escape near the wall.</p>
+<div class="wrap"><table id="pinTable"></table></div>
+<p>Screening uses seven starts in both seats. The winner plays Tempo, Trap and Pivot on fresh starts. Damage columns show average damage per game. Only a knockout wins. Mirror wins and losses refer to the first seat.</p>
+</section>
+<section class="panel" id="corner">
+<div class="row"><h2>Corner · Saving the push for close range</h2><a class="btn" href="s6-corner.json" download>↓ Results</a></div>
+<p>Corner keeps Trap’s normal approach until the rival is within 430 screen pixels. It circles in open space, closes directly near walls and backs off at low health or under heavy pressure.</p>
+<p id="cornerState"></p>
+<div class="wrap"><table id="cornerTable"></table></div>
+<p>Both bots face Tempo from both seats on 32 new starts. Mirrors count each start once. These starts differ from the Inside comparison.</p>
+</section>
+<section class="panel" id="horizon">
+<div class="row"><h2>Horizon · Learning from longer fights</h2><a class="btn" href="#film">Replays ↓</a><a class="btn" href="s6-horizon.json" download>↓ Results</a></div>
+<p id="hStatus">Loading run…</p>
+<div id="hChart" style="display:flex;height:68px;gap:3px"></div>
+<p>Each bar covers 50 exploratory games. Green shows wins, orange losses and gray draws. The opponent pool mixes Tempo, Pivot and exploring copies of Trap.</p>
+<p id="hLeague"></p><div id="hLeagueBars" style="display:flex;gap:3px"></div>
+<p id="hModel"></p><div class="wrap"><table id="hTable"></table></div>
+<p>The exploratory games are saved. Corner uses a summary of their outcomes. Model fitting is paused.</p>
+</section>
 <section class="panel" id="pivot">
 <div class="row"><h2>Pivot · One position, four choices</h2><a class="btn" href="s6-pairs.json" download>↓ Paired results</a></div>
 <p id="pairState">Waiting for positions…</p>

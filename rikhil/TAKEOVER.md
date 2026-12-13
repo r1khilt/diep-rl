@@ -2,6 +2,10 @@
 
 You are taking over my ongoing Penta Lab project. Act as the engineer running the experiments. Read the repo, implement the next useful experiment, actually run it, update the local dashboard and return measured results. I want to watch progress and try the player. Keep the existing working player available throughout.
 
+## Latest Series 06 update
+
+Keep runs quiet. The user stopped the five-worker run due to fan noise and cares about 1v1 results more than training a model. Use one simulation at a time with cooling breaks. The 2,400 exploratory games are saved locally. No network was trained. See the hand-built challengers section in README.md for 592 additional duels. Tempo remains first. Inside beat Pivot 12 times in 32 trials but lost more than it won against Tempo. Corner was too passive. The local arena now offers Tempo, Inside, Trap and Pivot.
+
 ## Current focus after Series 06
 
 Level-45 Penta Shot duels are the current priority. Both players start fully upgraded with no shapes. Keep Vanguard for the separate level-1 progression task. The earlier assignments below are historical.

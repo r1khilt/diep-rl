@@ -21,7 +21,7 @@ export function duel({seed, condition='standard', seat=0, policies, limit=1500, 
   if (seat) bots.reverse()
   const order=a=>seat ? [a[1],a[0]] : a
   const finish=sim.watchDamage()
-  const trace=[], intervals=[]
+  const trace=[], intervals=[], decisions=[]
   let f=sim.observe(), t=0, state=sim.audit()
   const take=()=>{
     const a=sim.telemetry()
@@ -32,6 +32,10 @@ export function duel({seed, condition='standard', seat=0, policies, limit=1500, 
   while (t<limit && state[0].health>0 && state[1].health>0) {
     f=sim.step([bots[0](f[0]),bots[1](f[1])])
     const pilot=bots[seat]
+    const decision=pilot.decision?.()
+    if(decision&&policies[0].horizon.collect){
+      decisions.push({...decision,t,hp:order(state.map(p=>p.health))})
+    }
     if(pilot.committed?.()){
       if(intervals.at(-1)?.[1]===t)intervals.at(-1)[1]++
       else intervals.push([t,t+1])
@@ -44,6 +48,6 @@ export function duel({seed, condition='standard', seat=0, policies, limit=1500, 
   const hp=order(state.map(p=>p.health))
   const dmg=order(finish())
   const result=Number(hp[0]>0)-Number(hp[1]>0)
-  return {...(bots[seat].sample?{sample:bots[seat].sample()}:{}),...(bots[seat].committed?{intervals}:{}),seed,seat,condition,ticks:t,limit,result,timeout:hp[0]>0&&hp[1]>0,
+  return {...(decisions.length?{decisions}:{}),...(bots[seat].sample?{sample:bots[seat].sample()}:{}),...(bots[seat].committed?{intervals}:{}),seed,seat,condition,ticks:t,limit,result,timeout:hp[0]>0&&hp[1]>0,
     hp,hurt:dmg.map(d=>d.enemy),first:dmg.map(d=>d.firstEnemy),...(stride ? {trace}:{})}
 }

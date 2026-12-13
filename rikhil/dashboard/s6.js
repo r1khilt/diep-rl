@@ -152,7 +152,7 @@ async function loadReview(live){
 }
 
 async function replayRoom(){
-  const clips=(await Promise.all([get('s6-pivot-clips').catch(()=>[]),get('s6-commit-clips').catch(()=>[]),get('s6-overtime-clips').catch(()=>[]),get('s6-replays')])).flat()
+  const clips=(await Promise.all([get('s6-inside-clips').catch(()=>[]),get('s6-pivot-clips').catch(()=>[]),get('s6-commit-clips').catch(()=>[]),get('s6-overtime-clips').catch(()=>[]),get('s6-replays')])).flat()
   const board=$('board'),ctx=board.getContext('2d'),scrub=$('scrub'),menu=$('game')
   const tint=['#86f7be','#ff977b']
   const drawText=(v,x,y,color,size=24)=>{
@@ -255,7 +255,7 @@ async function commitUpdate(){
     }
     const name=second?'Hunt':'Commit'
     const {stage,history,usage,updated,selection,best}=second||first
-    const status=stage!=='Complete'&&Date.now()-updated>120000?'Stale':stage
+    const status=stage!=='Stopped'&&stage!=='Complete'&&Date.now()-updated>120000?'Stale':stage
 
     $('commitState').textContent=name+' · '+status+' · Generation '+history.length+' / 40 · '+num(usage.jobs)+' games including tests · '+num(usage.ticks)+' ticks · '+new Date(updated).toLocaleTimeString()+(best!=null?' · Selected G'+5*(best+1):'')
     $('commitBars').innerHTML=history.map(({g,tempo:r})=>{
@@ -286,9 +286,9 @@ setInterval(commitUpdate,5000)
 async function pivotUpdate(){
   try{
     const {history,usage,stage,updated,results={},selection=[],best}=await get('s6-pairs')
-    const status=stage!=='Complete'&&Date.now()-updated>120000?'Stale':stage
+    const status=stage!=='Stopped'&&stage!=='Complete'&&Date.now()-updated>120000?'Stale':stage
     const last=history.at(-1)
-    $('stage').textContent='● Pivot · '+status
+
     $('pairState').textContent=status+' · '+num(usage.jobs)+' / 4,064 simulations · '+num(usage.ticks)+' ticks · '+last.n+' usable positions out of '+history.length*20+' sampled · '+new Date(updated).toLocaleTimeString()
     $('pairProgress').style.width=pct(usage.jobs/4064)
     $('pairQuality').textContent='Average change from normal play · '+last.means.map((x,i)=>['Direct','Circle left','Circle right'][i]+' '+x.toFixed(3)).join('   /   ')
@@ -299,3 +299,52 @@ async function pivotUpdate(){
 }
 pivotUpdate()
 setInterval(pivotUpdate,4000)
+
+async function horizonUpdate(){
+  try{
+    const {history,usage,stage,updated,fit,league=[],best,selection=[],results={}}=await get('s6-horizon')
+    const status=stage!=='Stopped'&&stage!=='Complete'&&Date.now()-updated>120000?'Stale':stage
+
+    $('hStatus').textContent=status+' · '+num(usage.jobs)+' games · '+num(history.reduce((n,r)=>n+r.choices,0))+' exploratory decisions · '+num(usage.ticks)+' ticks · '+new Date(updated).toLocaleTimeString()
+    $('hChart').innerHTML=history.map((r,i)=>'<div title="Batch '+(i+1)+' · '+r.w+' wins, '+r.l+' losses, '+r.d+' draws" style="width:2.08%;background:linear-gradient(to top,#168569 '+pct(r.w/50)+',#ff966e 0 '+pct((r.w+r.l)/50)+',#dce7de 0)"></div>').join('')
+    if(league.length){
+      const vs=sum(league.map(r=>r.vs)),m=sum(league.map(r=>r.mirror))
+      $('hLeague').textContent='League · '+league.length+' / 20 generations · vs Tempo '+vs.w+' wins, '+vs.l+' losses, '+vs.d+' draws · '+(m.w+m.l)+' / '+m.n+' mirrors resolved'+(best?' · Selected '+best:'')
+      $('hLeagueBars').innerHTML=league.map(({gen,vs:r})=>'<div title="G'+gen+' vs Tempo · '+r.w+' wins / '+r.l+' losses / '+r.d+' draws" style="width:5%;height:52px;background:linear-gradient(to top,#168569 '+pct(r.w/48)+',#ff966e 0 '+pct((r.w+r.l)/48)+',#dce7de 0)"></div>').join('')
+    }
+    $('hModel').textContent=fit?fit.length+' neural networks trained · Scores combine future damage and match outcomes.': (stage==='Stopped'?'Training stopped. Saved games are available.':'Collecting 2,400 full games.')+' The player chooses among seven moves every 56 ticks when the opponent is visible.'
+    const rows=Object.entries(results).map(([k,g])=>[k,sum(g)])
+    for(const r of selection)rows.push(['Selection · '+r.name,r])
+    $('hTable').innerHTML=rows.length?'<tr><th>Matchup</th><th>Wins</th><th>Losses</th><th>Draws</th><th>Decisive</th></tr>'+rows.map(([k,r])=>'<tr><td>'+k+'</td><td>'+r.w+'</td><td>'+r.l+'</td><td>'+r.d+'</td><td>'+pct((r.w+r.l)/(r.w+r.l+r.d))+'</td></tr>').join(''):''
+  }catch{$('hStatus').textContent='Waiting for self-play results…'}
+}
+horizonUpdate()
+setInterval(horizonUpdate,4000)
+
+async function pinUpdate(){
+  try{
+    const {history,winner,stage,updated,panels={}}=await get('s6-pin')
+    const n=history.length*14+Object.values(panels).reduce((a,r)=>a+r.games,0)
+    const state=stage!=='Complete'&&Date.now()-updated>120000?'Last update stale':stage
+
+    $('pinState').textContent=state+(winner?' · '+winner:'')+' · '+n+' / 340 games · '+new Date(updated).toLocaleTimeString()
+    $('pinFill').style.width=pct(n/340)
+    const rows=[...Object.entries(panels),...history.map(r=>['Screen · '+r.name,r])]
+    $('pinTable').innerHTML='<tr><th>Matchup</th><th>Wins</th><th>Losses</th><th>Draws</th><th>Dealt</th><th>Taken</th></tr>'+rows.map(([name,r])=>'<tr><td>'+name+'</td><td>'+r.w+'</td><td>'+r.l+'</td><td>'+r.d+'</td><td>'+Math.round(r.dealt)+'</td><td>'+Math.round(r.taken)+'</td></tr>').join('')
+  }catch{$('pinState').textContent='Waiting for results…'}
+}
+pinUpdate()
+setInterval(pinUpdate,5000)
+
+async function cornerUpdate(){
+  try{
+    const {stage,updated,panels}=await get('s6-corner')
+    const n=Object.values(panels).reduce((a,r)=>a+r.games,0)
+    const state=stage!=='Complete'&&Date.now()-updated>120000?'Last update stale':stage
+    $('stage').textContent='● Duels · '+state
+    $('cornerState').textContent=state+' · '+n+' / 192 games · '+new Date(updated).toLocaleTimeString()
+    $('cornerTable').innerHTML='<tr><th>Matchup</th><th>Wins</th><th>Losses</th><th>Draws</th><th>Decisive</th></tr>'+Object.entries(panels).map(([name,r])=>'<tr><td>'+name+'</td><td>'+r.w+'</td><td>'+r.l+'</td><td>'+r.d+'</td><td>'+pct((r.w+r.l)/r.games)+'</td></tr>').join('')
+  }catch{$('cornerState').textContent='Waiting for results…'}
+}
+cornerUpdate()
+setInterval(cornerUpdate,5000)

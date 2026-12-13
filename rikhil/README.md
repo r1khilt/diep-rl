@@ -104,6 +104,38 @@ On 96 fresh one-minute starts at 13200000+, Pivot went 10 wins, 44 losses and 13
 
 Run `node season6/pairs.js` then `node season6/pivot-clips.js` to replace these results. Use `npm run duel -- 13200000 Tempo standard 0 60 Pivot` for one match.
 
+### Hand-built challengers · Inside and Corner
+
+[Dashboard](http://127.0.0.1:8765/series6.html#pin) · [Matched results](dashboard/s6-pin.json) · [Replay room](http://127.0.0.1:8765/series6.html#film)
+
+The first screen ran six combinations of Tempo and Trap on five starts each. The second screen tried six ways of pressuring Tempo on seven different starts. Selection scored wins minus 1.25 times losses plus 0.018 times mean damage margin. Both screens used both seats and one-minute limits. Inside uses Trap's aim with Tempo's movement, puts more weight on staying near center and closes the gap when the rival is backing away or nearing a wall. It shades its aim toward the center to block the escape. All decisions come from its own camera.
+
+| Frozen match | Wins | Losses | Draws |
+| --- | ---: | ---: | ---: |
+| Inside vs Tempo | 7 | 11 | 46 |
+| Inside vs Trap | 3 | 5 | 24 |
+| Tempo vs Trap | 3 | 3 | 26 |
+| Inside vs Pivot | 12 | 2 | 18 |
+| Tempo vs Pivot | 4 | 1 | 27 |
+
+Inside resolved 9/32 mirrors versus 6/32 for Tempo. These panels use seeds 15200000 onward, with 32 starts against Tempo and the first 16 against Trap and Pivot. Each mirror plays once. Other pairings swap seats. The replay room includes Inside’s fastest win and loss against Tempo. The arena offers Inside, Trap and Pivot alongside Tempo. Run `npm run duel -- 15200014 Tempo standard 1 60 Inside` to reproduce the 36.6-second win.
+
+Corner uses [the earlier 2,400 exploratory games](dashboard/s6-horizon.json) without fitting a network. [The analysis](season6/review.js) measures the change in health advantage over the next three decisions or until game end against Tempo. At range, ordinary Trap movement had the smallest mean disadvantage. Within 430 screen pixels, circling in one direction looked promising in open space, and a direct push near a wall looked promising in 19 examples. These windows overlap, subsequent actions vary, and the small groups are noisy. Corner uses these as tactical hypotheses. It checks the distance every four ticks, backs off if health is below 40% or at least three projected threats approach, and otherwise tries the appropriate close-range tactic. A maneuver reserves 56 ticks.
+
+On 32 fresh starts at 15300000 in both seats, Corner went 2–3–59 against Tempo while ordinary Trap went 6–5–53. Corner resolved only 6/32 mirror games compared with Trap’s 12/32. Keep Tempo as the general opponent. Inside is worth trying against Pivot. The small panels give limited evidence about new opponents.
+
+The latest 592 games ran sequentially with a cooling pause after each one. To reproduce, run the scripts in order from this directory. They overwrite their published results.
+
+```sh
+node season6/scan.js
+node season6/pin.js
+node season6/verify-pin.js
+node season6/inside-clips.js
+node season6/corner.js
+```
+
+Local exploratory game logs remain in the ignored runs/horizon folder. The dashboard includes aggregate data. The optional Horizon trainer is unfinished and has only been syntax checked. No network was fitted or used for these results.
+
 ### Reproduce Series 06
 
 Run the scripts sequentially from `rikhil/`. They overwrite the corresponding published data. The league resumes from `runs/s6/state.json` and checks for `runs/s6/STOP` at each generation. A clean checkout builds that state from scratch. The [evaluation](season6/evaluate.js) also works directly from the committed frozen weights. To replay one game without overwriting anything, use `npm run duel`.
@@ -268,7 +300,7 @@ The selection command needs the training snapshots under `runs/`, which are loca
 npm run arena
 ```
 
-Then open [http://127.0.0.1:8090](http://127.0.0.1:8090). Pick Tempo, Vanguard, Captain2, Captain, Commander, Sentry, Relay, Legacy or Rusher from the gamemode buttons. Type a name and press Enter.
+Then open [http://127.0.0.1:8090](http://127.0.0.1:8090). Pick Tempo, Inside, Trap, Pivot, Vanguard, Captain2, Captain, Commander, Sentry, Relay, Legacy or Rusher from the gamemode buttons. Type a name and press Enter.
 
 - Every tank, yours included, spawns at level 45 as Penta Shot with all 33 points spent as 7/7/7/7/5/0/0/0, the build the bots were trained with. You cannot max all eight stats at level 45, so "max stats" here means every point spent.
 - The arena is 3,000 units square with no shapes, so the whole fight stays on screen. A round ends at the first knockout. After you win the next round starts in two seconds. After you lose, press Enter to respawn. Both tanks start each round at full health about 1,100 units apart.

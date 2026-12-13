@@ -1,3 +1,4 @@
+import {plays,choose} from './horizon.js'
 import {features,dot,tactics} from './opening.js'
 // A level-45-only pilot. Distances are in the same screen units as the frame.
 // Aim by cycle position, changing which part of the fan faces the rival.
@@ -22,9 +23,10 @@ const motion=Array.from({length:26},(_,t)=>{
   const coast=9*(1-.9**t), move=Math.max(0,t-2)
   return [coast, (move-9*(1-.9**move))*10*z*2.55*1.07**7/1.015**44]
 })
-export function createTempo({tempo, burst, gate, opening, counter, startDelay=0}, side) {
+export function createTempo({tempo, burst, gate, opening, horizon, counter, startDelay=0}, side) {
   const p={...prior,...tempo}, boundary=side*z/2
-  let sample
+  let sample,decision
+  let random=horizon?.seed
   let until=-1,ready=0,health=1,lastHit=-100,attacking=false
   let role, prev, target, action, shots=[], origin, vx=0,vy=0, spin=1
   const pilot=f=>{
@@ -76,7 +78,31 @@ export function createTempo({tempo, burst, gate, opening, counter, startDelay=0}
     spin=beat%2?-1:1
     // A second search can replace the steady orbit with short changes of pace.
     // Stagger the interval by side to avoid perfectly mirrored movement.
-    if(opening){
+    if(horizon){
+      if(f.healthFraction<health)lastHit=time
+      health=f.healthFraction
+      if(!enemy)until=-1
+      decision=undefined
+      if(enemy&&time>=ready){
+        const danger=hazards.filter(path=>path.some(([a,b])=>a*a+b*b<85**2)).length
+        const v=[d,x/boundary,y/boundary,target.x/boundary,target.y/boundary,nx,ny,
+          ux,uy,vx,vy,nx*vx+ny*vy,nx*vy-ny*vx,nx*ux+ny*uy,nx*uy-ny*ux,
+          danger,hazards.length,bullets.length,health,Math.exp((lastHit-time)/32),
+          Math.max(Math.abs(target.x),Math.abs(target.y))/boundary,time/1500,
+          Math.sin(time*.08),Math.cos(time*.08)]
+        let choice
+        if(horizon.explore){
+          random=(Math.imul(1664525,random)+1013904223)>>>0
+          choice=Math.floor(random/4294967296*plays.length)
+        }else choice=choose(horizon,v)
+        decision={x:v,a:choice}
+        const move=plays[choice]
+        if(move)burst={...move,reverse:-1,extra:0,bias:0}
+        until=time+(move?.span||0)
+        ready=time+(horizon.corner&&!move?4:56)
+      }
+      attacking=time<until
+    }else if(opening){
       if(f.healthFraction<health)lastHit=time
       health=f.healthFraction
       if(!enemy)until=-1
@@ -118,12 +144,18 @@ export function createTempo({tempo, burst, gate, opening, counter, startDelay=0}
       }
       attacking=time<until
     }
-    const active=gate||opening?attacking:burst && time>=burst.after && f.healthFraction>=burst.minHp &&
+    const active=gate||opening||horizon?attacking:burst && time>=burst.after && f.healthFraction>=burst.minHp &&
       (time+(x>0?burst.stagger:0))%burst.interval < burst.interval*burst.duty
     const gap=(gate&&!active?gate.guard:p.distance)+(f.healthFraction<p.retreat?p.reset:0)-p.surge*Math.max(0,1-time/100)+p.rhythm*Math.sin(Math.PI*time/p.period)-(active?burst.close:0)
-    const forward=enemy?p.push*clamp((d-gap)/90):2
+    // Encourage pressure from the center when the rival is backing up.
+    // Estimate escape direction and wall proximity from the delivered frame.
+    const pin=p.pin
+    const pressure=pin&&enemy?clamp(Math.max(0,(Math.max(Math.abs(target.x),Math.abs(target.y))/boundary-.65)*3+
+      Math.max(0,d-440)/320+Math.max(0,nx*vx+ny*vy)/16)):0
+    const closeIn=pin&&f.healthFraction>.33?pressure:0
+    const forward=enemy?(p.push+closeIn*(pin?.drive||0))*clamp((d-gap+closeIn*(pin?.gap||0))/90):2
     const tx=known?p.pursuit*vx/9:0,ty=known?p.pursuit*vy/9:0
-    const edge=v=>p.anchor*(v/boundary)**3+p.wall*clamp(Math.max(0,Math.abs(v)+95-boundary)/95)*Math.sign(v)
+    const edge=v=>p.anchor*(1-.65*closeIn)*(v/boundary)**3+p.wall*clamp(Math.max(0,Math.abs(v)+95-boundary)/95)*Math.sign(v)
     const turn=active ? burst.turn*(burst.reverse>0?spin:1) : p.spin*spin
     const mx=nx*forward-ny*turn+tx-edge(x),my=ny*forward+nx*turn+ty-edge(y)
     let value=-Infinity,dx=0,dy=0
@@ -172,6 +204,10 @@ export function createTempo({tempo, burst, gate, opening, counter, startDelay=0}
       angle=Math.atan2(clamp(target.y+vy*ahead,boundary)-y,clamp(target.x+vx*ahead,boundary)-x)
         +wing*[0,p.inner,p.outer][fan]+drift*p['bend'+fan]+cross*p.sweep+role*p.tilt
     }
+    if(pin&&enemy){
+      const inside=clamp((ny*target.x-nx*target.y)/boundary*2)
+      angle+=pressure*inside*pin.cut
+    }
     if(attacking&&gate?.focus!=null){
       const fan=phase>=5?2:phase>=2?1:0
       const ticks=gate.angleLead*clamp((d-70)/18,32)
@@ -179,10 +215,16 @@ export function createTempo({tempo, burst, gate, opening, counter, startDelay=0}
         +spin*fan*Math.PI/8+gate.flank*Math.tanh((nx*vy-ny*vx)/3)
       angle+=gate.focus*Math.atan2(Math.sin(focus-angle),Math.cos(focus-angle))
     }
+    if(horizon&&attacking&&burst.focus){
+      const fan=phase>=5?2:phase>=2?1:0
+      const ahead=.65*clamp((d-70)/18,32)
+      angle=Math.atan2(clamp(target.y+vy*ahead,boundary)-y,clamp(target.x+vx*ahead,boundary)-x)+spin*fan*Math.PI/8
+    }
     action={dx,dy,aimX:Math.cos(angle)*.55,aimY:Math.sin(angle)*.55*960/540,fire:time>=startDelay}
     return action
   }
   if(opening?.at!=null)pilot.sample=()=>sample
-  if(gate||opening)pilot.committed=()=>attacking
+  if(horizon)pilot.decision=()=>decision
+  if(gate||opening||horizon)pilot.committed=()=>attacking
   return pilot
 }

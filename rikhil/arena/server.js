@@ -53,6 +53,9 @@ const e = upstream.exports
 const relay = load('dashboard/relay.json')
 const bots = [
   ['tempo', 'Tempo', load('models/tempo.json'), 'Series 06 · level-45 specialist'],
+  ['inside', 'Inside', load('models/inside.json'), 'Series 06 · wall pressure'],
+  ['trap', 'Trap', load('models/trap.json'), 'Series 06 · changing aim'],
+  ['pivot', 'Pivot', load('models/pivot.json'), 'Series 06 · learned attacks'],
   ['vanguard', 'Vanguard', load('models/vanguard.json'), 'Series 05 pick · evolved rules'],
   ['captain2', 'Captain2', load('models/captain2.json'), 'Series 05 · learned gate on Vanguard'],
   ['captain', 'Captain', load('models/challenger5.json').roster.Learned, 'Series 05 · first learned gate'],
