@@ -1,0 +1,214 @@
+// Play the bots yourself. Runs the pinned DiepCustom server in real time on
+// this machine, with one 1v1 arena per bot. Every tank, yours included, spawns
+// at level 45 as Penta Shot with all 33 points spent as 7/7/7/7/5/0/0/0, the
+// build the bots were trained with. Pick the opponent from the gamemode
+// buttons in the game menu. A round ends at the first knockout; the
+// leaderboard shows rounds won. Bots act only on their own camera frames,
+// exactly as in the simulator.
+// npm run arena            then open http://127.0.0.1:8090
+import { createServer } from 'node:http'
+import { createRequire } from 'node:module'
+import { readFileSync, appendFileSync, mkdirSync, existsSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { accept } from './socket.js'
+import { capture, packets, duelStats } from '../sim/episode.js'
+import { createAgent } from '../season4/agents.js'
+
+const PORT = Number(process.env.PORT || 8090), SIDE = 3000, PENTA = 14
+const here = name => fileURLToPath(new URL('../' + name, import.meta.url))
+const load = name => JSON.parse(readFileSync(here(name)))
+
+// Compile the upstream server without its HTTP entry point, with real timers.
+const src = here('diepcustom/src/'), client = here('diepcustom/client/')
+const localRequire = createRequire(src + 'Client.ts')
+const { build } = localRequire('esbuild')
+const output = await build({
+  stdin: {
+    resolveDir: src, loader: 'ts',
+    contents: `
+      export { default as Client } from './Client'
+      export { default as Game } from './Game'
+      export { default as Writer } from './Coder/Writer'
+      export { default as tanks, TankCount } from './Const/TankDefinitions'
+      export { default as Achievements } from './Const/Achievements'
+      export { commandDefinitions } from './Const/Commands'
+      export { StatCount, InputFlags, ServerBound, Color, StyleFlags, ColorsHexCode } from './Const/Enums'
+      export { mspt, magicNum, AccessLevel } from './config'
+    `
+  },
+  plugins: [{
+    name: 'no-http-entry',
+    setup(api) {
+      // Client imports only the ban list from the HTTP entry point.
+      api.onResolve({ filter: /^\.$/ }, args => { if (args.importer === src + 'Client.ts') return { path: 'arena', namespace: 'shim' } })
+      api.onLoad({ filter: /.*/, namespace: 'shim' }, () => ({ contents: 'export const bannedClients = new Set()' }))
+    }
+  }],
+  platform: 'node', bundle: true, packages: 'external', write: false, format: 'cjs', logLevel: 'error'
+})
+const upstream = { exports: {} }
+new Function('module', 'exports', 'require', output.outputFiles[0].text)(upstream, upstream.exports, localRequire)
+const e = upstream.exports
+
+const relay = load('dashboard/relay.json')
+const bots = [
+  ['vanguard', 'Vanguard', load('models/vanguard.json'), 'Series 05 pick · evolved rules'],
+  ['captain2', 'Captain2', load('models/captain2.json'), 'Series 05 · learned gate on Vanguard'],
+  ['captain', 'Captain', load('models/challenger5.json').roster.Learned, 'Series 05 · first learned gate'],
+  ['commander', 'Commander', load('dashboard/commander-model.json'), 'Series 04 pick'],
+  ['sentry', 'Sentry', load('models/sentry.json'), 'Series 04 · hand rules'],
+  ['relay', 'Relay', relay, 'Series 02 default'],
+  ['legacy', 'Legacy', load('dashboard/penta.json'), 'Series 01 combat expert'],
+  ['rusher', 'Rusher', { ...relay, compact: { ...relay.compact, scout: { ...relay.compact.scout, engage: 2000 },
+    combat: { ...relay.compact.combat, range: 200, pressure: 2 } } }, 'Relay told to brawl at close range']
+]
+
+mkdirSync(here('runs/arena/'), { recursive: true })
+const log = here('runs/arena/results.jsonl')
+const alive = c => { const p = c?.camera?.cameraData.values.player; return p?.hash && p.healthData.values.health > 0 ? p : null }
+const inside = v => Math.abs(v) < SIDE / 2 - 250
+
+function arena(key, label, weights) {
+  const game = new e.Game('ffa', label)
+  game.gamemode = key
+  const map = game.arena
+  map.updateBounds(SIDE, SIDE)
+  Object.defineProperty(map.shapes, 'wantedShapes', { value: 0 })
+  map.onGameStarted() // no lobby countdown
+  // Rounds place both tanks themselves. This also works outside a server tick,
+  // where the upstream search cannot query the collision grid.
+  map.findPlayerSpawnLocation = () => ({ x: (Math.random() - .5) * SIDE * .6, y: (Math.random() - .5) * SIDE * .6 })
+  const spawn = map.spawnPlayer.bind(map)
+  map.spawnPlayer = (tank, owner) => {
+    spawn(tank, owner)
+    const camera = owner.camera
+    camera.setLevel(45)
+    tank.setTank(PENTA)
+    duelStats.forEach((value, i) => camera.setStat(i, value))
+    camera.cameraData.statsAvailable = 0
+  }
+  const record = { win: 0, loss: 0, draw: 0 }
+  let human = null, bot = null, agent = null, round = null, restart = null, count = 0
+
+  // Both tanks start a round at full health, about 1,100 units apart.
+  function startRound(fresh) {
+    const me = alive(human)
+    if (fresh) {
+      const { x, y } = map.findPlayerSpawnLocation()
+      me.positionData.x = x
+      me.positionData.y = y
+    }
+    if (!alive(bot)) bot.createAndSpawnPlayer(label)
+    const it = alive(bot), { x, y } = me.positionData.values
+    const spots = Array.from({ length: 24 }, (_, i) => [x + 1100 * Math.cos(Math.PI * i / 12), y + 1100 * Math.sin(Math.PI * i / 12)]).filter(([a, b]) => inside(a) && inside(b))
+    const [bx, by] = spots[Math.floor(Math.random() * spots.length)] ?? [-x, -y]
+    it.positionData.x = bx
+    it.positionData.y = by
+    for (const tank of [me, it]) {
+      tank.setVelocity(0, 0)
+      tank.healthData.health = tank.healthData.values.maxHealth
+    }
+    agent = createAgent(weights, SIDE) // a fresh controller every life
+    round = { start: game.tick, number: ++count }
+    me.scoreData.score = record.win
+    it.scoreData.score = record.loss
+    human.notify('Round ' + count + ' · ' + label + ' · Penta Shot vs Penta Shot', 0x000000, 3000, 'round')
+  }
+
+  function endRound(result) {
+    Object.assign(record, { [result > 0 ? 'win' : result < 0 ? 'loss' : 'draw']: record[result > 0 ? 'win' : result < 0 ? 'loss' : 'draw'] + 1 })
+    const seconds = (game.tick - round.start) / 25, me = alive(human), it = alive(bot)
+    const text = (result > 0 ? 'You won' : result < 0 ? label + ' won' : 'Draw') + ' round ' + round.number + ' · You ' + record.win + ' – ' + record.loss + ' ' + label
+    human?.notify(text, result > 0 ? 0x00aa55 : result < 0 ? 0xcc3322 : 0x000000, 6000, 'result')
+    if (me) me.scoreData.score = record.win
+    if (it) it.scoreData.score = record.loss
+    console.log(label.padEnd(10), 'round', String(round.number).padStart(3), '·', text.split(' · ')[0].padEnd(16), 'in', seconds.toFixed(1).padStart(5), 's · record',
+      record.win + '–' + record.loss + '–' + record.draw)
+    appendFileSync(log, JSON.stringify({ at: new Date().toISOString(), bot: key, round: round.number, result: result > 0 ? 'win' : result < 0 ? 'loss' : 'draw',
+      seconds, health: [me ? me.healthData.values.health / me.healthData.values.maxHealth : 0, it ? it.healthData.values.health / it.healthData.values.maxHealth : 0] }) + '\n')
+    round = null
+    restart = me ? game.tick + 50 : null // after a bot knockout, the next round starts in 2 s
+  }
+
+  // Runs after every server tick: score the round, then let the bot act on
+  // its own camera view, as the simulator does after each step.
+  function after() {
+    if (!human || !bot) return
+    const me = alive(human), it = alive(bot)
+    // The death screen promises the upstream respawn level. Here everyone returns at 45.
+    if (!me && human.camera) human.camera.cameraData.respawnLevel = 45
+    if (round && (!me || !it)) endRound(Number(!!me) - Number(!!it))
+    else if (!round && me && (restart === null || game.tick >= restart)) startRound(restart === null)
+    if (round && agent) {
+      const frame = capture(bot, game.tick, e)
+      frame.observation.gridX = Math.round(frame.camera.x * frame.camera.zoom)
+      frame.observation.gridY = Math.round(frame.camera.y * frame.camera.zoom)
+      for (const bytes of packets(e, agent(frame.observation), frame)) bot.onMessage(bytes.buffer, true)
+    }
+    if (game.tick % 250 === 0) bot.onMessage(Uint8Array.of(e.ServerBound.Ping).buffer, true)
+  }
+  const tickLoop = game.tickLoop.bind(game)
+  game.tickLoop = () => {
+    tickLoop()
+    try { after() } catch (error) { console.error(label, 'bot error:', error) }
+  }
+
+  return {
+    key, label,
+    join(ws) {
+      if (human && !human.terminated) human.terminate() // newest tab wins
+      human = new e.Client(ws, game)
+      if (!bot) {
+        // A stand-in socket. Closing it ends this bot client, which stops the game ticking once you leave.
+        const socket = { send() {}, getUserData: () => ({ ipAddress: 'bot' }) }
+        const self = bot = new e.Client(socket, game)
+        socket.close = () => self.onClose(1000)
+        bot.accessLevel = e.AccessLevel.PublicAccess
+        bot.acceptClient()
+      }
+      round = restart = null
+      return human
+    },
+    leave(who) {
+      if (who !== human) return
+      human = null
+      round = restart = null
+      const old = bot
+      bot = null
+      old?.terminate() // an empty game stops ticking
+      if (record.win + record.loss + record.draw) console.log(label.padEnd(10), 'left · record', record.win + '–' + record.loss + '–' + record.draw)
+    }
+  }
+}
+const arenas = new Map(bots.map(([key, label, weights]) => [key, arena(key, label, weights)]))
+
+const files = { '/': ['index.html', 'text/html'], '/loader.js': ['loader.js', 'application/javascript'], '/input.js': ['input.js', 'application/javascript'],
+  '/dma.js': ['dma.js', 'application/javascript'], '/config.js': ['config.js', 'application/javascript'] }
+const api = {
+  '/api/': '', '/api/servers': JSON.stringify(bots.map(([gamemode, name]) => ({ gamemode, name }))), '/api/tanks': JSON.stringify(e.tanks),
+  '/api/commands': JSON.stringify(Object.values(e.commandDefinitions)), '/api/colors': JSON.stringify(e.ColorsHexCode), '/api/achievements': JSON.stringify(e.Achievements)
+}
+const server = createServer((req, res) => {
+  const path = req.url.split('?')[0]
+  if (path in api) return res.writeHead(200, { 'Content-Type': 'application/json' }).end(api[path])
+  const file = files[path]
+  if (file && existsSync(client + file[0])) return res.writeHead(200, { 'Content-Type': file[1] + '; charset=utf-8' }).end(readFileSync(client + file[0]))
+  res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' }).end(readFileSync(client + '404.html'))
+})
+server.on('upgrade', (req, socket, head) => {
+  const room = arenas.get(req.url.split('?')[0].slice(1))
+  if (!room) return socket.destroy()
+  let player = null
+  const ws = accept(req, socket, head, {
+    message: (buffer, binary) => player?.onMessage(buffer, binary),
+    close: code => { if (player) { player.onClose(code); room.leave(player) } }
+  }, { ipAddress: socket.remoteAddress, gamemode: room.key })
+  if (ws) player = room.join(ws)
+})
+process.on('uncaughtException', error => console.error('Arena error:', error))
+server.listen(PORT, '127.0.0.1', () => {
+  console.log('Penta Lab arena · http://127.0.0.1:' + PORT)
+  console.log('Pick an opponent from the gamemode buttons. Everyone spawns at level 45 as Penta Shot, 7/7/7/7/5/0/0/0.')
+  for (const [key, label, , about] of bots) console.log('  ' + label.padEnd(10), about)
+  console.log('Results are appended to runs/arena/results.jsonl. Ctrl+C to stop.')
+})

@@ -157,6 +157,21 @@ node season4/publish.js
 
 The selection command needs the training snapshots under `runs/`, which are local. The other commands use tracked files. Workers default to five. `S4_MAX_WORKERS` raises the ceiling and `S4_WORKERS` sets the count.
 
+## Play the bots yourself
+
+```sh
+npm run arena
+```
+
+Then open [http://127.0.0.1:8090](http://127.0.0.1:8090). Pick an opponent from the gamemode buttons: Vanguard, Captain2, Captain, Commander, Sentry, Relay, Legacy or Rusher. Type a name and press Enter.
+
+- Every tank, yours included, spawns at level 45 as Penta Shot with all 33 points spent as 7/7/7/7/5/0/0/0, the build the bots were trained with. You cannot max all eight stats at level 45, so "max stats" here means every point spent.
+- The arena is 3,000 units square with no shapes, so the whole fight stays on screen. A round ends at the first knockout. After you win the next round starts in two seconds. After you lose, press Enter to respawn. Both tanks start each round at full health about 1,100 units apart.
+- The leaderboard shows rounds won. Each round is also printed in the terminal and appended to `runs/arena/results.jsonl`.
+- Bots act only on their own camera frames, exactly as in the simulator, with no added delay.
+- This is the pinned upstream server running in real time on this machine, at 25 ticks per second. The page loads the game client's files from `static.diep.io`, as upstream DiepCustom does, so the first load needs an internet connection. Nothing connects to a public game server.
+- The upstream WebSocket library has no build for Node 26, so [arena/socket.js](arena/socket.js) serves the socket directly. Opening a second tab on the same opponent replaces the first.
+
 ## Experiment 05 · The overnight league
 
 **Vanguard replaces Commander as the pick.** It cleared a bar set beforehand on fresh seeds and held up on a further set. Relay is still the default of `npm run play`. Open the [Series 05 page](http://127.0.0.1:8765/series5.html) after `npm run dashboard`.

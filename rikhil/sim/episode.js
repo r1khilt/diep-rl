@@ -79,7 +79,7 @@ function connect(e, p, id) {
   }
 }
 
-function packets(e, action, frame) {
+export function packets(e, action, frame) {
   for (const key of Object.keys(action)) {
     if (!['dx', 'dy', 'aimX', 'aimY', 'fire', 'alternate', 'stat', 'tank'].includes(key))
       throw Error('Unknown action: ' + key)
@@ -113,7 +113,7 @@ function packets(e, action, frame) {
   return messages
 }
 
-function capture(client, tick, { Color, StyleFlags }) {
+export function capture(client, tick, { Color, StyleFlags }) {
   const camera = client.camera
   const c = camera.cameraData.values
   const self = c.player
