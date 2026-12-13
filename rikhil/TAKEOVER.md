@@ -2,6 +2,16 @@
 
 You are taking over my ongoing Penta Lab project. Act as the engineer running the experiments. Read the repo, implement the next useful experiment, actually run it, update the local dashboard and return measured results. I want to watch progress and try the player. Keep the existing working player available throughout.
 
+## Current focus after Series 06
+
+Level-45 Penta Shot duels are the current priority. Both players start fully upgraded with no shapes. Keep Vanguard for the separate level-1 progression task. The earlier assignments below are historical.
+
+Tempo is the frozen duel specialist. Read [Experiment 06](README.md#experiment-06--break-the-draw) and [open the dashboard](http://127.0.0.1:8765/series6.html). Run `npm run duel -- 8300000 Vanguard` from `rikhil/` or choose Tempo in [the local arena](http://127.0.0.1:8090/). All 46 tests passed at this handoff.
+
+Three evolutionary searches ran 21,360 games. Tempo won all 192 one-minute games against the earlier bots, but every one of the 24 original mirror starts timed out. On 64 additional mirror starts only 5 ended within one minute and 58 within ten. Lag and jitter also cost 15 losses and 11 draws in 64 games. Neither the trained counter nor the opening delay broke the deadlock reliably.
+
+The next useful experiment is to learn when to change the circling direction or spacing during a standoff. Use fresh starts and compare against frozen Tempo in both seats. Track wins, losses and draws separately at the same 60-second limit. Keep longer matches and lag tests separate. Preserve the published Series 06 results.
+
 ## Scope and preferences
 
 - My GitHub repo is [r1khilt/diep-rl](https://github.com/r1khilt/diep-rl), branch `main`. My entire project lives under `rikhil/`. Work only there. Ignore the other contributor’s folder completely. Never stage the repo root, force push, discard local edits or rewrite shared history. Check the remote before pushing. Stage explicit paths under `rikhil/` only. If I ask you to push, verify the remote hash and give me the link.
@@ -43,7 +53,7 @@ My preferences changed that day. Long training runs are fine, and I want real RL
 
 Open leads from Series 05: the retrained learned gate, Captain2, is level with Vanguard or slightly better and loses less, but did not clear the bar to replace it. More training and a larger confirmation panel would settle it. Learning the fight needs far more data or a different action space. Farmer reaches Penta Shot much sooner on the full map but gives up early knockouts. Nothing has been tried on public servers. I had said that was fine once 1v1 was solved. The agent held off because 1v1 is not solved, and because it wanted me awake before running an unattended bot against real players on someone else's service.
 
-## Next assignment
+## Historical Series 04 proposal
 
 Start with a bounded Series 04 experiment on **contested farming without losing fights**. Use the following as a proposal and change it if the evidence points elsewhere.
 

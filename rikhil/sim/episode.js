@@ -154,13 +154,13 @@ export function createEpisode(options = {}) {
 
 // Fixed mirror duel, level 45 Penta Shot, 33 legal points in server stat order.
 export const duelStats = Object.freeze([7, 7, 7, 7, 5, 0, 0, 0])
-export function createDuel(options = {}) {
-  return start({ side: 2500, ...options, players: 2, shapes: 0, startLevel:45 }, engine, true)
+export function createDuel(options = {}, layout = 'center') {
+  return start({ side: 2500, ...options, players: 2, shapes: 0, startLevel:45 }, engine, true, false, layout)
 }
 
 export function duelWorker() {
   const allocate = engineFactory()
-  return options => start({ side: 2500, ...options, players: 2, shapes: 0, startLevel:45 }, allocate, true, true)
+  return (options, layout = 'center') => start({ side: 2500, ...options, players: 2, shapes: 0, startLevel:45 }, allocate, true, true, layout)
 }
 
 export function progressionWorker() {
@@ -168,7 +168,7 @@ export function progressionWorker() {
   return options => start(options, allocate, false, true)
 }
 
-function start(options, allocate, duel, fast = false) {
+function start(options, allocate, duel, fast = false, layout = 'center') {
   const profile = settings(options)
   const e = allocate(profile.seed)
   configure(e, profile)
@@ -182,6 +182,19 @@ function start(options, allocate, duel, fast = false) {
       sign *= -1
       return { x: Math.cos(angle) * d, y: Math.sin(angle) * d }
     }
+    if (layout === 'arena') {
+      // Same placement rule as a fresh human round in arena/server.js.
+      const x = (r() - .5) * profile.side * .6, y = (r() - .5) * profile.side * .6
+      const spots = Array.from({length:24}, (_,i) => [x + 1100*Math.cos(i*Math.PI/12), y + 1100*Math.sin(i*Math.PI/12)])
+        .filter(([u,v]) => Math.max(Math.abs(u), Math.abs(v)) < profile.side/2 - 250)
+      const [u,v] = spots[Math.floor(r()*spots.length)] ?? [-x,-y]
+      let first = true
+      e.game.arena.findPlayerSpawnLocation = () => {
+        const position = first ? {x,y} : {x:u, y:v}
+        first = false
+        return position
+      }
+    } else if (layout !== 'center') throw RangeError('Unknown duel layout')
   }
   const peers = Array.from({ length: profile.players }, (_, i) => connect(e, profile, i))
   e.advance() // Spawn through the arena's waiting list.

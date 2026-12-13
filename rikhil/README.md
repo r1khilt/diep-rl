@@ -4,7 +4,7 @@ This adapter runs the existing [DiepCustom server](https://github.com/abcxff/die
 
 ## Setup
 
-The saved dashboard and four MP4s only need Python 3. Start the server from the repository root.
+The saved dashboard and seven MP4s only need Python 3. Start the server from the repository root.
 
 ```sh
 cd rikhil
@@ -14,6 +14,57 @@ python3 -m http.server 8765 --bind 127.0.0.1 --directory dashboard
 Open [Penta Lab](http://127.0.0.1:8765/) for the synchronized route replay, matchup matrix and film room. The dashboard reads saved results and starts no training jobs. Run the remaining commands from `rikhil/`.
 
 For training, install Node 22 and run `./setup.sh` in this directory. This downloads [the exact upstream revision](https://github.com/abcxff/diepcustom/tree/fabf3af46b18d203a2eed724e699b5bf9b3447e1), installs its locked dependencies and runs the tests. The nested checkout stays outside the parent Git history. Temporary run logs and intermediate encodings stay local. The published checkpoints, data and MP4s are included.
+
+## Experiment 06 · Break the draw
+
+**[Tempo](models/tempo.json) is the new level-45 specialist.** Vanguard remains the Series 05 player for games that start at level 1. Open [the Series 06 dashboard](http://127.0.0.1:8765/series6.html) for the self-play matrix, seed comparisons and scrubber. The page reads atomic updates from the training scripts. Play against Tempo via `npm run arena` and [the local arena](http://127.0.0.1:8090/). For a reproducible headless duel, run the following from `rikhil/`.
+
+```sh
+npm run duel -- 8300000 Vanguard
+npm run duel -- 8400000 Captain2 lag 1 60
+npm run duel -- 9200000 Tempo standard 0 600
+```
+
+Arguments are seed, opponent, condition, zero-based seat and limit in seconds. Conditions are `standard`, `lag`, `physics`, `arena` and `wide`. Every match starts with two full-health Penta Shots, 7/7/7/7/5/0/0/0 and zero shapes. Each player gets its own delayed frame and public map size. The evaluator uses server health to end the game at the first knockout. Surviving the time limit together is a draw regardless of damage.
+
+### Findings
+
+On 24 fresh seeds with both seats tested against Vanguard, Captain2, Commander and Sentry, Tempo went **192 wins, 0 losses, 0 draws** within a minute. The median finish was 13.66 seconds. Vanguard went 4 wins, 1 loss and 187 draws on the same panel. The draw rate fell by 97.4 percentage points with a 95% paired bootstrap interval of 95.3 to 99.5 points over seeds. The 192 games reuse 24 starts. They tell us about this opponent set in this simulator. The two-minute confirmation set used different seeds and Tempo beat Vanguard and Captain2 in all 96 games.
+
+| Separate 60-second tests against Vanguard and Captain2 | Wins | Losses | Draws |
+| --- | ---: | ---: | ---: |
+| Off-center placement from the local arena | 64 | 0 | 0 |
+| Four physics multipliers varied by up to 5% | 57 | 1 | 6 |
+| Input and view delay with jitter | 38 | 15 | 11 |
+| Side increased from 3,000 to 6,000 | 46 | 0 | 18 |
+
+**Mirrors remain unresolved.** Both seat assignments of identical policies replay one underlying game. All 24 original one-minute mirror starts timed out. On a separate [64-seed set](dashboard/s6-long.json), 5 games ended within a minute, 20 within two, 33 within three, 47 within five and 58 within ten. This is one cumulative follow-up per seed. The longer limit does not count toward the one-minute comparison.
+
+### How it learned
+
+The pilot estimates movement from rounded camera observations, tracks hazards and changes aim across the three emissions of its eight-tick cycle. Three cross-entropy searches tuned this controller through 21,360 games and 12,639,742 ticks. The searches took about 435 seconds of measured batch time with up to five workers. This is evolutionary self-play using hand-designed behavior. No new neural policy was trained.
+
+1. [League](season6/train.js) trained for 40 generations and 10,560 games including older players, the current policy and past snapshots. Six snapshots and the initial circling pilot entered a separate 420-game selection. Generation 12 won on the combined score.
+2. [Changes of pace](season6/overtime.js) added 3,600 games over 20 generations. A 384-game comparison selected Pulse16. Both versions swept the old bots, so the periodic change alone has no demonstrated advantage on the final panel. The burst version went 0 / 2 / 46 against the base version at one minute.
+3. [Counterplay](season6/counter.js) trained for 36 generations and 7,200 games with independent aim adjustments for each part of the cycle. Generation 12 won selection but drew all 48 one-minute standard games against Tempo. A separate [timing search](season6/phase.js) selected a three-tick wait before firing, then scored 3 / 4 / 73 against Tempo on 40 fresh starts in both seats. Tempo retains the immediate start.
+
+[Episode 07](dashboard/episodes/07.mp4) shows three recorded comparisons of seed 8300000 side by side at 2× speed. The dashboard replays sample every two ticks. These illustrative examples show the difference between a win and a mirror timeout. There is no measurement against public servers or proof of optimal play.
+
+### Reproduce Series 06
+
+Run the scripts sequentially from `rikhil/`. They overwrite the corresponding published data. The league resumes from `runs/s6/state.json` and checks for `runs/s6/STOP` at each generation. A clean checkout builds that state from scratch. The [evaluation](season6/evaluate.js) also works directly from the committed frozen weights. To replay one game without overwriting anything, use `npm run duel`.
+
+```sh
+node season6/baseline.js && node season6/probe.js
+node season6/train.js 40 && node season6/select.js
+node season6/overtime.js && node season6/freeze.js
+node season6/evaluate.js && node season6/record.js
+node season6/counter-probe.js && node season6/counter.js
+node season6/challenge.js && node season6/long.js && node season6/phase.js
+npm test
+```
+
+Optional video export uses the existing macOS fonts, Python dependencies and FFmpeg through `python3 season6/episode7.py`. The export is silent. To compare selected games using the original collision grid, run `SIM_EXACT_GRID=1 node --test --test-name-pattern='published Tempo' test/season6.test.js`.
 
 ## Experiment 02 · Relay
 
@@ -163,7 +214,7 @@ The selection command needs the training snapshots under `runs/`, which are loca
 npm run arena
 ```
 
-Then open [http://127.0.0.1:8090](http://127.0.0.1:8090). Pick an opponent from the gamemode buttons: Vanguard, Captain2, Captain, Commander, Sentry, Relay, Legacy or Rusher. Type a name and press Enter.
+Then open [http://127.0.0.1:8090](http://127.0.0.1:8090). Pick Tempo, Vanguard, Captain2, Captain, Commander, Sentry, Relay, Legacy or Rusher from the gamemode buttons. Type a name and press Enter.
 
 - Every tank, yours included, spawns at level 45 as Penta Shot with all 33 points spent as 7/7/7/7/5/0/0/0, the build the bots were trained with. You cannot max all eight stats at level 45, so "max stats" here means every point spent.
 - The arena is 3,000 units square with no shapes, so the whole fight stays on screen. A round ends at the first knockout. After you win the next round starts in two seconds. After you lose, press Enter to respawn. Both tanks start each round at full health about 1,100 units apart.

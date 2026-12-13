@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Penta Lab · Break the draw</title>
+<link rel="stylesheet" href="base.css">
+<style>
+:root{--mint:#8ef0bf;--ink:#0b252b;--slate:#204047;--hot:#ff966e}
+nav{gap:26px}.heading{margin:25px 0 18px}h1{margin:5px 0 0}.stamp{font:600 12px ui-monospace,monospace;color:#627771}
+#progress{height:5px;border-radius:6px;background:#dce7de;margin:12px 0 0;overflow:hidden}
+#fill{height:100%;width:0;background:#168063;transition:width .6s}
+.deck{display:grid;grid-template-columns:1.45fr 1fr;gap:16px;margin:16px 0}
+.night{background:var(--ink);color:white;border-color:var(--ink)}
+.night p,.night small{color:#b3cac7}.night select,.night button{color:#fff;background:#1a3940;border-color:#365c60}
+#curve svg{display:block;width:100%;margin-top:16px}
+.keys{display:flex;flex-wrap:wrap;gap:14px;color:#cbe0db;font-size:13px}
+.keys i{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:3px}
+#grid{display:grid;gap:4px;margin:20px 0 12px;align-items:center;font:600 12px ui-monospace,monospace}
+#grid span{text-align:center}#grid button{padding:0;height:40px;border:1px solid transparent;border-radius:6px;color:#113637;letter-spacing:-.05em}
+#grid button:focus,#grid button:hover{border-color:#0c3730;outline:1px solid #0c3730}
+.legend{margin:15px 0}#summary{line-height:1.5;margin-top:12px;min-height:48px}
+[id]{scroll-margin-top:16px}section.panel{margin-top:16px}.deck section.panel{margin-top:0}
+tr.chosen{background:#e2f9ed}td,th{white-space:nowrap}h3{font-size:17px}
+#board{width:100%;height:auto;display:block;margin:10px 0}
+#scrub{accent-color:var(--mint);flex:1;min-width:60px}
+#stage{color:var(--mint)}#pause{min-width:82px}
+#liveIcon{width:8px;height:8px;display:inline-block;border-radius:50%;background:currentColor}
+#media{display:grid;grid-template-columns:1.3fr 1fr;gap:24px;align-items:center}
+#duelstrip{display:flex;gap:3px;height:41px;margin:16px 0 8px}#duelstrip>div{flex:1;display:flex;flex-direction:column;overflow:hidden;border-radius:3px}
+#duelstrip i{display:block}#counter p{max-width:970px}
+[hidden]{display:none!important}.links{flex-wrap:wrap;gap:8px}
+@media(max-width:1000px){.deck,#media{grid-template-columns:1fr}.heading{flex-wrap:wrap}.heading p{max-width:550px}nav{gap:15px}}
+@media(max-width:640px){.status{font-size:10px}nav .brand{font-size:16px}.row{gap:8px}#grid{gap:2px;font-size:11px}.panel small{font-size:10px}.stamp{font-size:10px}select{max-width:100%}}
+</style></head>
+<body>
+<header><nav><div class="brand"><i class="logo"></i>Penta Lab</div><a href="#league">Training</a><a href="#results">Duels</a><a href="#film">Replays</a><a href="series5.html">Series 05 ↗</a><span class="status mono" id="stage"><i id="liveIcon"></i> Connecting</span></nav></header>
+<main>
+<div class="heading row"><div><small>Series 06 &nbsp; / &nbsp; Level 45 &nbsp; / &nbsp; Penta Shot 1v1</small><h1>Break the draw</h1>
+<p id="intro">Vanguard ran out of time in 46 of 48 pilot duels. Can a new specialist finish the fight?</p></div>
+<div class="links"><a class="btn" href="http://127.0.0.1:8090/" target="_blank" rel="noopener">Play locally ↗</a><a class="btn" href="s6-training.json" download>↓ Training log</a><a class="btn dark" id="weights" href="tempo.json" download hidden>↓ Tempo weights</a></div></div>
+<section class="stats" id="stats"></section>
+<div id="progress"><div id="fill"></div></div>
+<div class="row" style="margin-top:9px"><span class="stamp" id="batch"></span><span class="stamp" id="time"></span></div>
+<section class="panel" id="counter" hidden>
+<div class="row"><h2>Can Tempo beat its own defense?</h2><span class="tag" id="ctag"></span></div>
+<p id="counterstory"></p><div id="duelstrip"></div><p id="lastgen"></p><div id="claim"></div>
+</section>
+<div class="deck" id="league">
+<section class="panel night">
+<div class="row"><div><small>League self-play</small><h2 style="margin-top:5px">How often does a duel end?</h2></div><span id="generation" class="mono"></span></div>
+<div id="curve"></div>
+<div class="keys"><span><i style="background:#8ef0bf"></i>Tempo win</span><span><i style="background:#ff966e"></i>Loss</span><span><i style="background:#38565d"></i>Draw</span></div>
+<p id="window"></p>
+<p>Each bar covers 22 variants over 264 games. The first eight generations have 20 seconds per duel, then 30 seconds. Opponents change during training.</p>
+</section>
+<section class="panel">
+<div class="row"><div><small>Matchup matrix</small><h2 style="margin-top:5px">Who holds out?</h2></div><select id="group" aria-label="Training window"></select></div>
+<div id="grid"></div><div class="legend">Loss<i></i>Win <span class="end">Draw = ½ point</span></div>
+<p id="summary" aria-live="polite"></p>
+</section></div>
+<section class="panel" id="results"><div class="row"><h2>Fresh-seed comparison</h2><span id="badge" class="tag">Awaiting freeze</span></div>
+<p id="decision">The league is training. Only fresh games from the frozen player count toward the final result.</p>
+<div id="panels"></div></section>
+<section class="panel" id="film"><div id="media">
+<div class="panel night"><div class="row"><h3>Replay room</h3><select aria-label="Saved duel" id="game" hidden></select></div>
+<canvas id="board" width="1040" height="590" hidden></canvas>
+<p id="loading">The first verified replay will appear here after selection.</p>
+<div class="row" id="controls" hidden><button id="pause">▶ Play</button><input id="scrub" aria-label="Replay tick" type="range" min="0" value="0"><span id="clock" class="mono"></span></div>
+<p id="caption"></p></div>
+<div><small>Field notes &nbsp; / &nbsp; 06</small><h2 style="margin-top:7px">Timing the five-shot spread</h2>
+<p>Tempo changes its aim during each firing cycle and circles while closing the gap. The pilot below used eight starting positions in both seats against Vanguard, with a 40-second limit.</p>
+<div class="wrap"><table id="pilot"></table></div>
+<p>These pilot runs guided the search. Both players use the same fixed build and get their own camera view. Only a knockout wins.</p>
+</div></div></section>
+<section class="panel"><div class="row"><h2>Episode 07 · Break the draw</h2><a class="btn dark" href="episodes/07.mp4" download>↓ Save MP4</a></div>
+<p>One seed, three matches at 2× speed. All positions and health bars come from the simulator. The two mirror games show why winning against earlier players only answers part of the question.</p>
+<video controls preload="none" playsinline poster="episodes/07.jpg" src="episodes/07.mp4"></video>
+<p>For the interactive arena, run <code>npm run arena</code> in <code>rikhil/</code> and select Tempo. The local client loads assets over the internet.</p></section>
+<footer class="row"><span>Offline simulator · 25 ticks/s · 7/7/7/7/5/0/0/0 · No shapes</span><a href="series5.html">Previous series ↗</a></footer>
+</main><script type="module" src="s6.js"></script></body></html>

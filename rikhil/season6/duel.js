@@ -1,0 +1,44 @@
+// Pure level-45 matches. Read true HP for adjudication even if a camera is delayed.
+import { duelWorker } from '../sim/episode.js'
+import { createAgent } from '../season4/agents.js'
+import { rng } from '../sim/engine.js'
+
+let make
+export function options(seed, condition = 'standard') {
+  const p = {seed, side:3000}
+  if (condition === 'lag') Object.assign(p,{inputTicks:1,viewTicks:1,jitterTicks:1})
+  else if (condition === 'physics') {
+    const r=rng(seed ^ 0xc1aa5)
+    for (const k of ['reloadScale','movementScale','damageScale','projectileSpeedScale']) p[k]=.95+.1*r()
+  } else if (condition === 'wide') p.side=6000
+  else if (condition !== 'standard' && condition !== 'arena') throw Error('Unknown condition '+condition)
+  return p
+}
+
+export function duel({seed, condition='standard', seat=0, policies, limit=1500, stride=0}) {
+  const sim=(make ??= duelWorker())(options(seed,condition),condition==='arena'?'arena':'center')
+  const bots=policies.map(w=>createAgent(w, sim.profile.side))
+  if (seat) bots.reverse()
+  const order=a=>seat ? [a[1],a[0]] : a
+  const finish=sim.watchDamage()
+  const trace=[]
+  let f=sim.observe(), t=0, state=sim.audit()
+  const take=()=>{
+    const a=sim.telemetry()
+    trace.push([t,...order(state).map(p=>[Math.round(p.x),Math.round(p.y),Math.round(p.health)]),
+      a.objects.filter(o=>o[2]===0||o[2]===1).map(([x,y,k,r])=>[x,y,k^seat,r])])
+  }
+  if (stride) take()
+  while (t<limit && state[0].health>0 && state[1].health>0) {
+    f=sim.step([bots[0](f[0]),bots[1](f[1])])
+    t++
+    state=sim.audit()
+    if (stride && t%stride===0) take()
+  }
+  if (stride && trace.at(-1)[0]!==t) take()
+  const hp=order(state.map(p=>p.health))
+  const dmg=order(finish())
+  const result=Number(hp[0]>0)-Number(hp[1]>0)
+  return {seed,seat,condition,ticks:t,limit,result,timeout:hp[0]>0&&hp[1]>0,
+    hp,hurt:dmg.map(d=>d.enemy),first:dmg.map(d=>d.firstEnemy),...(stride ? {trace}:{})}
+}

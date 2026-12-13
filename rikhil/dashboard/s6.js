@@ -1,0 +1,222 @@
+const $=id=>document.getElementById(id)
+const num=n=>Math.round(n).toLocaleString('en-US')
+const pct=x=>Math.round(x*100)+'%'
+const get=async name=>{
+  const res=await fetch(name+'.json',{cache:'no-store'})
+  if(!res.ok) throw Error(name+' unavailable')
+  return res.json()
+}
+function sum(rows){
+  const w=rows.reduce((s,g)=>s+(g.w??Number(g.result>0)),0)
+  const l=rows.reduce((s,g)=>s+(g.l??Number(g.result<0)),0)
+  const n=rows.reduce((s,g)=>s+(g.games??1),0)
+  return {w,l,d:n-w-l,n,score:n?.5+(w-l)/2/n:0}
+}
+const row=(values,tag='td')=>'<tr>'+values.map(v=>'<'+tag+'>'+v+'</'+tag+'>').join('')+'</tr>'
+let history=[],goal,previous=0,reviewAt=0,review=null
+const pilot=await get('s6-pilot')
+$('pilot').innerHTML=row(['Pilot','W','L','D'],'th')+['Direct','Prior','Rush','Orbit'].map((k,i)=>{
+  const v=sum(pilot.filter(g=>g.model===k))
+  return row([['Fixed aim','Timed aim','Rush','Circle'][i],v.w,v.l,v.d])
+}).join('')
+function grid(){
+  const end=$('group').value==='latest'?history.length:(Number($('group').value)+1)*6
+  const recent=history.slice(Math.max(0,end-6),end)
+  const heads=['Vanguard','Challenger','Self','Orbit','Archive']
+  const matrix=$('grid')
+  matrix.style.gridTemplateColumns='39px repeat(5,1fr)'
+  matrix.innerHTML='<span></span>'+['Van','Cap / C','Self','Orbit','Past'].map(s=>'<span>'+s+'</span>').join('')
+  recent.forEach(({rivals,gen})=>{
+    matrix.insertAdjacentHTML('beforeend','<span>G'+gen+'</span>')
+    const groups=[rivals.filter(r=>r.opponent==='Vanguard'),[rivals[1]],[rivals[3]],[rivals[4]],[rivals[5]]]
+    groups.forEach((items,j)=>{
+      const a=sum(items),b=document.createElement('button')
+      b.textContent=pct(a.score)
+      b.style.background=a.score>=.5?'hsl(154 50% '+(92-(a.score-.5)*68)+'%)':'hsl(15 90% '+(74+a.score*39)+'%)'
+      const label='G'+gen+' vs '+items[0].opponent+' · '+items.map(r=>r.condition).join(' + ')+' · '+a.w+'W / '+a.l+'L / '+a.d+'D'
+      b.title=label
+      b.setAttribute('aria-label',label)
+      b.onclick=()=>{$('summary').textContent=label}
+      matrix.append(b)
+    })
+  })
+}
+$('group').onchange=grid
+function paint(live,log){
+  history=log.history;goal=log.goal
+  const g=history.length
+  const n=history.at(-1)?.games||0,ticks=history.at(-1)?.ticks||0
+  const active=live.workers>0 && Date.now()-live.updated<120000
+  $('stage').textContent='● '+(live.workers&&!active?'Last update stale':live.stage)
+  $('stage').style.color=active?'#8ef0bf':'#b6d5cc'
+  $('stats').innerHTML=[['Training games',num(n),'of '+num(goal*264)+' scheduled'],['Generation',g+' / '+goal,'22 candidates per round'],['Simulation ticks',num(ticks),num(ticks/Math.max(1,log.seconds))+' per second in training'],['Workers',active?live.workers:0,active?'Five-worker limit':'No recent worker report']].map(([k,v,t])=>'<div><small>'+k+'</small><b>'+v+'</b><p>'+t+'</p></div>').join('')
+  $('fill').style.width=pct(live.target?live.jobs/live.target:g/goal)
+  $('batch').textContent=live.phase?'Final timing check · '+num(live.jobs)+' games · All training workers idle':live.stage+(live.target?' · '+num(live.jobs)+' / '+num(live.target)+' games':'')
+  $('time').textContent='Updated '+new Date(live.updated).toLocaleTimeString()
+  if(g===previous)return
+  previous=g
+  const prev=$('group').value
+  $('group').innerHTML='<option value="latest">Last 6</option>'+Array.from({length:Math.floor(g/6)},(_,k)=>'<option value="'+k+'">G'+(1+6*k)+'–'+(6+6*k)+'</option>').join('')
+  $('group').value=prev||'latest'
+  $('summary').textContent='Pick a cell for its record. Each row tests the starting policy against Vanguard, Captain2 or Commander, itself, the pilot and an older snapshot.'
+  grid()
+  $('generation').textContent='G'+g
+  const bars=history.map(({population:a,gen})=>{
+    const x=40+gen*610/goal-610/goal,w=610/goal-2
+    let top=14
+    return '<g><title>G'+gen+' · '+a.w+'W / '+a.l+'L / '+a.d+'D</title>'+[['d','#38565d'],['l','#ff966e'],['w','#8ef0bf']].map(([k,c])=>{
+      const h=190*a[k]/a.games
+      top+=h
+      return '<rect x="'+x+'" y="'+(top-h)+'" width="'+w+'" height="'+h+'" fill="'+c+'"/>'
+    }).join('')+'</g>'
+  }).join('')
+  $('curve').innerHTML='<svg viewBox="0 0 665 236" font-size="12" fill="#c1d2d2" role="img" aria-label="Wins, losses and draws by generation">'+[0,50,100].map(k=>'<path d="M40 '+(204-1.9*k)+'h610" stroke="#3b5358"/><text x="34" y="'+(208-1.9*k)+'" text-anchor="end">'+k+'%</text>').join('')+bars+[1,10,20,30,40].filter(i=>i<=goal).map(i=>'<text x="'+(40+(i-.5)*610/goal)+'" y="226" text-anchor="middle">'+i+'</text>').join('')+'</svg>'
+  const a=sum(history.slice(-5).map(r=>r.population))
+  $('window').textContent='Last '+Math.min(5,g)+' generations · '+num(a.w)+' wins, '+num(a.l)+' losses and '+num(a.d)+' draws ('+pct(a.d/a.n)+').'
+}
+async function refresh(){
+  try {
+    const [live,log]=await Promise.all([get('s6-live'),get('s6-training')])
+    if(reviewAt!==live.updated || !live.review){
+      paint(live,log)
+      if(live.review)await loadReview(live)
+    }else if(live.workers && Date.now()-live.updated>120000) {
+      $('stage').textContent='● Last update stale'
+      $('stats').children[3].innerHTML='<small>Workers</small><b>—</b><p>No recent report</p>'
+    }
+  }catch(err){$('stage').textContent='Sync paused · retrying';console.error(err)}
+  setTimeout(refresh,document.hidden?20000:5000)
+}
+refresh()
+
+async function loadReview(live){
+  if(reviewAt===live.updated)return
+  if(!review?.[0].complete)review=await Promise.all(['s6-eval','s6-freeze','s6-overtime'].map(get))
+  const [data,freeze,extra]=review
+  const records=data.records
+  $('weights').hidden=false
+  const last=history.at(-1)
+  const totalGames=last.games+extra.usage.jobs
+  $('stats').children[0].innerHTML='<small>Training games</small><b>'+num(totalGames)+'</b><p>League + changes of pace</p>'
+  $('stats').children[1].innerHTML='<small>Generations</small><b>'+history.length+' + '+extra.history.length+'</b><p>'+freeze.pick+' · '+freeze.choice+' selected</p>'
+  $('stats').children[2].innerHTML='<small>Training ticks</small><b>'+num(last.ticks+extra.usage.ticks)+'</b><p>Both searches combined</p>'
+  if(live.counter){
+    const c=await get('s6-counter')
+    const progress=c.history.length
+    $('counter').hidden=false
+    $('ctag').textContent='G'+progress+' / '+c.generations
+    $('stats').children[0].innerHTML='<small>Training games</small><b>'+num(totalGames+c.usage.jobs)+'</b><p>Across all three searches</p>'
+    $('stats').children[1].innerHTML='<small>Generations</small><b>'+(history.length+extra.history.length+progress)+'</b><p>40 league · 20 burst · '+progress+' counter</p>'
+    $('stats').children[2].innerHTML='<small>Training ticks</small><b>'+num(last.ticks+extra.usage.ticks+c.usage.ticks)+'</b><p>Across all three searches</p>'
+    $('counterstory').textContent='All 24 starts in the first 60-second mirror test ended in draws. A third league adjusts aim separately for each phase of the firing cycle. Each bar covers 200 training games against Tempo, other snapshots and older players.'
+    $('duelstrip').innerHTML=c.history.map(({population:v,gen})=>'<div title="G'+gen+' · '+v.w+'W / '+v.l+'L / '+v.d+'D">'+[['d','#dfebe7'],['l','#ff966e'],['w','#178363']].map(([k,col])=>'<i style="flex:'+v[k]+';background:'+col+'"></i>').join('')+'</div>').join('')
+    const recent=sum(c.history.slice(-5).map(r=>r.population))
+    $('lastgen').textContent='Last five generations · Wins (green) '+recent.w+' · Losses (orange) '+recent.l+' · Draws (gray) '+recent.d
+    if(live.long){
+      const [long,challenge,phase]=await Promise.all([get('s6-long'),get('s6-challenge'),live.phase?get('s6-phase'):null])
+      const stats=long.curve.filter(p=>[60,180,300,600].includes(p.seconds))
+      const direct=sum(challenge.records.slice(0,48))
+      const extraTest=phase?sum(phase.games.slice(80)):null
+      $('claim').innerHTML='<div class="deck"><div><h3>When do mirror games end?</h3>'+
+        stats.map(p=>'<div style="display:grid;align-items:center;grid-template-columns:54px 1fr 74px;gap:12px;margin-top:10px"><b>'+p.seconds/60+' min</b><div style="background:#e7efe8;border-radius:6px"><div style="height:10px;background:#047359;border-radius:6px;width:'+pct(p.kos/long.rows.length)+'"></div></div><span class="mono">'+p.kos+' / '+long.rows.length+' KO</span></div>').join('')+
+        '<p>64 independent starts, each followed for up to ten minutes. Each bar includes earlier finishes.</p></div>'+
+        '<div><h3>What held up?</h3><p>The new challenger faced frozen Tempo for 60 seconds on each start. It went '+direct.w+'W / '+direct.l+'L / '+direct.d+'D. Tempo keeps its place.</p>'+
+        (phase?'<p>Waiting '+phase.pick+' ticks before firing gave '+extraTest.w+'W / '+extraTest.l+'L / '+extraTest.d+'D over '+extraTest.n+' fresh games. No improvement.</p>':'')+
+        '<p><a class="green" href="s6-long.json" download>↓ Long matches</a> &nbsp; <a class="green" href="s6-challenge.json" download>↓ Challenger</a></p></div></div>'
+    }
+  }
+  $('badge').textContent=data.complete?'Frozen · '+num(records.length)+' games':num(records.length)+' / '+num(data.expected)
+  const of=(panel,player,opp,condition)=>records.filter(g=>g.panel===panel&&g.player===player&&(!opp||g.opponent===opp)&&(!condition||g.condition===condition))
+  const a=sum(of('league','Tempo')),b=sum(of('league','Vanguard'))
+  if(data.complete) $('intro').textContent='Tempo won '+a.w+' of '+a.n+' standard duels against the four earlier bots. Mirror matches are still the hard part.'
+  if(live.finished) $('stats').children[3].innerHTML='<small>Workers</small><b>0</b><p>Training finished</p>'
+  const wld=xs=>{const v=sum(xs);return v.n?v.w+' / '+v.l+' / '+v.d:'—'}
+  const table=(heads,rows)=>'<div class="wrap"><table>'+row(heads,'th')+rows.map(r=>row(r)).join('')+'</table></div>'
+  $('decision').textContent=data.complete?
+    'Tempo finished '+a.w+' wins, '+a.l+' losses and '+a.d+' draws. Vanguard drew '+b.d+' times. Both faced the same four opponents in 192 games on 24 seeds, with both seats tested. '+(data.promote?'Tempo cleared the level-45 promotion rule.':'Tempo missed the promotion rule.'):
+    'Testing frozen weights against the same opponents and starts. Results below are partial.'
+  const rivals=['Vanguard','Captain2','Commander','Sentry']
+  const table1=table(['60 seconds · W / L / D','Vanguard','Tempo before burst','Tempo'],[...rivals,'All four'].map((opp,i)=>[opp,...['Vanguard','Base','Tempo'].map(name=>wld(of('league',name,i<4?opp:null)))]))
+  const table2=table(['Tempo vs.','60 seconds','120 seconds'],['Vanguard','Captain2','Base','Tempo'].map((k,j)=>[k==='Tempo'?'Tempo mirror':k,wld(of(j<2?'league':'mirror','Tempo',k)),wld(of('confirm','Tempo',k))]))
+  const table3=table(['Condition','vs Vanguard','vs Captain2'],['lag','physics','wide','arena'].map((cond,i)=>[['Lag + jitter','Physics ±5%','Wide map','Off-center starts'][i],...rivals.slice(0,2).map(k=>wld(of('stress','Tempo',k,cond)))]))
+  const ci=k=>{const v=data.analysis[k];return (v.mean*100).toFixed(1)+' pts ['+(v.low*100).toFixed(1)+', '+(v.high*100).toFixed(1)+']'}
+  $('panels').innerHTML=table1+
+    (data.complete?'<p>Draw rate difference vs. Vanguard · '+ci('draw')+'. Against the same opponents, changing pace moved the draw rate by '+ci('pulseDraw')+' relative to the base pilot. Brackets show 95% bootstrap intervals by seed.</p>':'')+
+    '<div class="deck"><div><h3>Pressure tests</h3><p>32 duels per cell, 60 seconds each. The wide map doubles the side length. Off-center starts use the local arena placement rule.</p>'+table3+'</div>'+
+    '<div><h3>Does more time help?</h3><p>48 duels per cell, different seeds for the longer test. Each mirror plays both seats on the same seed, so mirrored records repeat each game.</p>'+table2+'</div></div>'+
+    '<details><summary>How the specialist was chosen</summary><p>Seven pilots played 60 selection games each. '+freeze.pick+' qualified. The next search trained 20 generations to change pace mid-duel. The finalists played 64 selection games apiece.</p>'+
+    table(['Candidate','Games','Wins','Losses','Draws'],freeze.ranks.map(c=>[c.player,c.games,c.w,c.l,c.d]))+
+    '<p>Base is '+freeze.pick+' without a change of pace. Pulse variants use a learned burst of movement. '+(data.rule||'')+'</p></details>'+
+    '<p><a class="green" href="s6-eval.json" download>↓ Evaluation records</a> &nbsp; <a class="green" href="s6-overtime.json" download>↓ Stalemate search</a></p>'
+  reviewAt=live.updated
+}
+
+async function replayRoom(){
+  const clips=await get('s6-replays')
+  const board=$('board'),ctx=board.getContext('2d'),scrub=$('scrub'),menu=$('game')
+  const tint=['#86f7be','#ff977b']
+  const drawText=(v,x,y,color,size=24)=>{
+    ctx.fillStyle=color
+    ctx.font='600 '+size+'px system-ui'
+    ctx.fillText(v,x,y)
+  }
+  let clip,frame,started,playing=false
+  for(const item of clips)menu.add(new Option(item.player+' vs '+item.opponent))
+  for(const id of ['board','controls','game'])$(id).hidden=false
+  $('loading').hidden=true
+  function draw(){
+    const i=+scrub.value,[tick,a,b,shots]=clip.trace[i]
+    const pos=v=>284+v*.156
+    ctx.fillStyle='#0b252b';ctx.fillRect(0,0,1040,590)
+    ctx.fillStyle='#061c22';ctx.fillRect(8,8,552,552)
+    ctx.strokeStyle='#234048';ctx.lineWidth=1
+    for(let k=50;k<=520;k+=39){
+      ctx.beginPath();ctx.moveTo(k,50);ctx.lineTo(k,518);ctx.moveTo(50,k);ctx.lineTo(518,k);ctx.stroke()
+    }
+    ctx.lineWidth=2;ctx.strokeStyle='#66878c';ctx.strokeRect(50,50,468,468)
+    function dot(x,y,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.arc(pos(x),pos(y),r,0,Math.PI*2);ctx.fill()}
+    for(const [x,y,k,r] of shots)if(Math.max(Math.abs(x),Math.abs(y))<1710)dot(x,y,Math.max(3,.15*r),tint[k]+'b0')
+    for(const [k,[x,y,hp]] of [a,b].entries()){
+      ctx.beginPath()
+      for(const t of clip.trace.slice(Math.max(0,i-28),i+1))ctx.lineTo(pos(t[k+1][0]),pos(t[k+1][1]))
+      ctx.lineWidth=5;ctx.strokeStyle=tint[k]+'77';ctx.stroke()
+      dot(x,y,19,tint[k]+'48');dot(x,y,12,tint[k]);dot(x,y,5,'#102c30')
+      const yy=120+k*128
+      drawText(k?clip.opponent:clip.player,600,yy,tint[k],32)
+      drawText(hp+' HP',902,yy,'#efffff',22)
+      ctx.fillStyle='#335459';ctx.fillRect(600,yy+18,398,14)
+      ctx.fillStyle=tint[k];ctx.fillRect(600,yy+18,398*hp/138,14)
+    }
+    drawText('LEVEL 45    /    SAME START',600,51,'#b0d0cd',19)
+    drawText(tick<clip.ticks?'In play':clip.timeout?'Time limit':'Knockout',600,394,'#f4fffa',37)
+    drawText('Seed '+clip.seed,600,451,'#b0d0cd')
+    drawText('2× playback',600,490,'#b0d0cd')
+    $('clock').textContent=(tick/25).toFixed(1)+'s'
+  }
+  function stop(){playing=false;cancelAnimationFrame(frame);$('pause').textContent='▶ Play'}
+  function animate(){
+    scrub.value=Math.min(+scrub.max,Math.floor((performance.now()-started)/40))
+    draw()
+    if(+scrub.value>=+scrub.max)stop()
+    else frame=requestAnimationFrame(animate)
+  }
+  $('pause').onclick=()=>{
+    if(playing)return stop()
+    if(+scrub.value>=+scrub.max)scrub.value=0
+    playing=true
+    started=performance.now()-+scrub.value*40
+    $('pause').textContent='Ⅱ Pause'
+    animate()
+  }
+  scrub.oninput=()=>{stop();draw()}
+  menu.onchange=()=>{
+    stop()
+    clip=clips[menu.selectedIndex]
+    scrub.max=clip.trace.length-1
+    scrub.value=Math.floor(+scrub.max*.23)
+    $('caption').textContent='Simulator replay · Same seed and seats for all three matches. Drag to inspect any moment.'
+    draw()
+  }
+  menu.onchange()
+}
+replayRoom().catch(()=>{$('loading').textContent='Replays are still being recorded.'})

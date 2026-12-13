@@ -52,6 +52,7 @@ const e = upstream.exports
 
 const relay = load('dashboard/relay.json')
 const bots = [
+  ['tempo', 'Tempo', load('models/tempo.json'), 'Series 06 · level-45 specialist'],
   ['vanguard', 'Vanguard', load('models/vanguard.json'), 'Series 05 pick · evolved rules'],
   ['captain2', 'Captain2', load('models/captain2.json'), 'Series 05 · learned gate on Vanguard'],
   ['captain', 'Captain', load('models/challenger5.json').roster.Learned, 'Series 05 · first learned gate'],

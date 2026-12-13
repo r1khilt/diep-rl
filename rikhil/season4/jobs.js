@@ -289,5 +289,6 @@ export function solo({ options, weights, limit, untilPenta }) {
   return { ticks, simulated: ticks, score: frame.score, level: frame.level, alive: frame.alive, penta: frame.tank === 14, reached }
 }
 
-const kinds = { play, selfplay, demonstrate, spar, league, branch, grad, solo }
+import { duel as endgame } from '../season6/duel.js'
+const kinds = { endgame, play, selfplay, demonstrate, spar, league, branch, grad, solo }
 export const handle = job => kinds[job.kind](job)
