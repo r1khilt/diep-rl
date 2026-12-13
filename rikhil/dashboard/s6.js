@@ -152,7 +152,7 @@ async function loadReview(live){
 }
 
 async function replayRoom(){
-  const clips=(await Promise.all([get('s6-overtime-clips').catch(()=>[]),get('s6-replays')])).flat()
+  const clips=(await Promise.all([get('s6-commit-clips').catch(()=>[]),get('s6-overtime-clips').catch(()=>[]),get('s6-replays')])).flat()
   const board=$('board'),ctx=board.getContext('2d'),scrub=$('scrub'),menu=$('game')
   const tint=['#86f7be','#ff977b']
   const drawText=(v,x,y,color,size=24)=>{
@@ -188,7 +188,7 @@ async function replayRoom(){
       ctx.fillStyle=tint[k];ctx.fillRect(600,yy+18,398*hp/138,14)
     }
     drawText('LEVEL 45    /    SAME START',600,51,'#b0d0cd',19)
-    drawText(tick<clip.ticks?'In play':clip.timeout?'Time limit':'Knockout',600,394,'#f4fffa',37)
+    drawText(tick<clip.ticks?(clip.intervals?clip.intervals.some(([a,b])=>a<=tick&&tick<b)?'Committing':'Guarding':'In play'):clip.timeout?'Time limit':'Knockout',600,394,'#f4fffa',37)
     drawText('Seed '+clip.seed,600,451,'#b0d0cd')
     drawText('2× playback',600,490,'#b0d0cd')
     $('clock').textContent=(tick/25).toFixed(1)+'s'
@@ -227,11 +227,11 @@ async function pressUpdate(){
     const {history,stage,usage,updated,selection=[],best}=trap||press
     const name=trap?'Trap':'Press'
     const status=stage==='Complete'?'Complete':Date.now()-updated>120000?'Last update stale':stage
-    $('stage').textContent='● '+name+' · '+status
+
     if(rally){
       const recent=rally.history.at(-1)
       const state=rally.stage!=='Complete'&&Date.now()-rally.updated>120000?'Last update stale':rally.stage
-      $('stage').textContent='● Rally · '+state
+
       $('rallyState').textContent=state+' · Generation '+rally.history.length+' / 20 · '+num(rally.usage.jobs)+' games · '+num(rally.usage.ticks)+' ticks'+(rally.best!=null?' · Selected G'+(rally.best+1)*4:'')
       const panels=rally.games?[['Rally vs Tempo',rally.vs],['Rally mirror',rally.mirror],['Tempo mirror',sum(rally.reference)]]:[['Latest round vs Tempo',recent.vs],['Latest round mirrors',recent.mirror]]
       $('rallyTable').innerHTML='<tr><th>Matchup</th><th>Wins</th><th>Losses</th><th>Draws</th><th>Decisive</th></tr>'+panels.map(([label,r])=>'<tr><td>'+label+'</td><td>'+r.w+'</td><td>'+r.l+'</td><td>'+r.d+'</td><td>'+pct((r.w+r.l)/(r.w+r.l+r.d))+'</td></tr>').join('')
@@ -246,3 +246,39 @@ async function pressUpdate(){
 }
 pressUpdate()
 setInterval(pressUpdate,4000)
+
+async function commitUpdate(){
+  try{
+    const [first,second,control]=await Promise.all([get('s6-commit'),get('s6-hunt').catch(()=>null),get('s6-schedule').catch(()=>null)])
+    if(control&&second?.stage==='Complete'&&control.games[0].seed===second.results.Hunt[0].seed){
+      second.results['Shifted schedule']=control.games
+    }
+    const name=second?'Hunt':'Commit'
+    const {stage,history,usage,updated,selection,best}=second||first
+    const status=stage!=='Complete'&&Date.now()-updated>120000?'Stale':stage
+    $('stage').textContent='● '+name+' · '+status
+    $('commitState').textContent=name+' · '+status+' · Generation '+history.length+' / 40 · '+num(usage.jobs)+' games including tests · '+num(usage.ticks)+' ticks · '+new Date(updated).toLocaleTimeString()+(best!=null?' · Selected G'+5*(best+1):'')
+    $('commitBars').innerHTML=history.map(({g,tempo:r})=>{
+      const v=(100*r.committed/r.ticks).toFixed(1)+'%'
+      return '<div style="width:2.5%;background:linear-gradient(to top,#168569 '+v+',#dce7de 0)" title="G'+g+' · '+v+' attacking"></div>'
+    }).join('')
+    const compare=(label,{results})=>{
+      if(!results.Guard)return ''
+      const rows=results[label]
+      const changed=(a,b)=>a.filter((g,i)=>g.result>0&&b[i].result<=0).length
+      const pushes=rows.filter(g=>g.intervals.length).length
+      const gain=changed(rows,results.Guard)
+      return label+' pushed in '+pushes+' of '+rows.length+' games. Compared with Guard, it gained '+gain+(gain===1?' win':' wins')+' and gave up '+changed(results.Guard,rows)+' on the same starts.'
+    }
+    $('commitCompare').textContent=[compare('Commit',first),second&&compare('Hunt',second)].filter(Boolean).join(' ')
+    const panels=(results,id)=>Object.entries(results).map(([name,games])=>{
+      const ticks=games.reduce((s,g)=>s+g.ticks,0)
+      const committed=games[0].intervals?games.reduce((s,g)=>s+g.intervals.reduce((a,[x,y])=>a+y-x,0),0):null
+      return [id+' · '+(name.includes('mirror')?name:name+' vs Tempo'),{...sum(games),ticks,committed}]
+    })
+    const rows=[...(second?panels(second.results,'Hunt'):[]),...panels(first.results,'Commit'),...selection.map((r,i)=>['Selection G'+5*(i+1),r]),...history.slice(-3).reverse().map(({g,tempo})=>['Training G'+g,tempo])]
+    $('commitTable').innerHTML='<tr><th>Panel</th><th>Wins</th><th>Losses</th><th>Draws</th><th>Attacking</th></tr>'+rows.map(([label,r])=>'<tr><td>'+label+'</td><td>'+r.w+'</td><td>'+r.l+'</td><td>'+r.d+'</td><td>'+(r.committed==null?'—':r.committed>0&&r.committed/r.ticks<.001?'&lt;0.1%':(100*r.committed/r.ticks).toFixed(1)+'%')+'</td></tr>').join('')
+  }catch{ $('commitState').textContent='Waiting for training data…' }
+}
+commitUpdate()
+setInterval(commitUpdate,5000)

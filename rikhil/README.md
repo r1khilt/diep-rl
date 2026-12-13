@@ -70,6 +70,30 @@ Tempo remains the incumbent. Trap ended 20 mirrors where Tempo timed out, and ti
 
 Reproduce sequentially with `node season6/press.js`, `node season6/press.js --trap`, `node season6/rally.js` and `node season6/overtime-clips.js`. These commands overwrite the corresponding results. Training, selection and final seed ranges start at 10.5, 10.6 and 10.7 million for Press, 11.0, 11.1 and 11.2 million for Trap and 11.5, 11.6 and 11.7 million for Rally.
 
+### Attack timing · Commit and Hunt
+
+[Live matrix](http://127.0.0.1:8765/series6.html#commit) · [Replay room](http://127.0.0.1:8765/series6.html#film)
+
+Both challengers start from Trap. Their controller estimates imminent danger, relative speed, distance and proximity to the wall from its own camera. It remembers recent damage. A learned threshold switches movement to a push for a limited time, with an early exit on lost visibility, low health or a hit. Guard mode still fires. Green in the chart shows how long the policy pushes. The replay label uses recorded action intervals.
+
+Each evolutionary run fits 16 variants over 40 generations. Every variant plays two starts against Tempo and one against the current parent or original Trap, all from both seats. The first 16 generations use 26 seconds and the other 24 use 44. The search ranks variants by outcome, remaining health and damage. Hunt also gives credit for attacking up to 21.7% of a game, puts more weight on damage dealt, changes parameter ranges and learns how to adjust aim during a push. This comparison changes several things together.
+
+Eight snapshots per run compete on 20 separate starts in both seats for 60 seconds. Commit selects by wins minus 1.1 times losses. Hunt selects by wins minus 0.8 times losses. Each frozen checkpoint then plays 80 fresh starts in both seats against Tempo. Guard uses that checkpoint with attacks disabled by an unreachable health threshold, preserving its other changes. Compare within each run because the seed sets differ. The mirror panels use one game per start.
+
+| Run | Player vs Tempo | Wins | Losses | Draws |
+| --- | --- | ---: | ---: | ---: |
+| Commit | Commit | 5 | 19 | 136 |
+| Commit | Guard | 5 | 17 | 138 |
+| Commit | Trap | 12 | 19 | 129 |
+| Hunt | Hunt | 14 | 18 | 128 |
+| Hunt | Guard | 4 | 28 | 128 |
+| Hunt | Trap | 15 | 14 | 131 |
+| Hunt | Shifted schedule | 9 | 23 | 128 |
+
+Commit pushed in 10/160 games. Hunt pushed in every game and spent 46.5% of ticks pushing. A post-hoc control gave Hunt the next start's schedule in the same seat, wrapping around at the end and skipping pushes without a visible rival. Different game lengths and visibility can change exposure. The five extra wins with reactive timing are preliminary. Original Trap still won more. Hunt resolved 10/80 mirrors against original Trap's 22/80 and Tempo's 9/80 on those starts. Neither challenger replaces Tempo.
+
+Run sequentially from this folder with `node season6/commit.js`, `node season6/commit.js --hunt`, `node season6/schedule.js` and `node season6/commit-clips.js`. These overwrite the corresponding data. Replay one win with `npm run duel -- 12700017 Tempo standard 0 60 Hunt`. Training, selection and evaluation use separate ranges starting at 12.0, 12.1 and 12.2 million for Commit and 12.5, 12.6 and 12.7 million for Hunt.
+
 ### Reproduce Series 06
 
 Run the scripts sequentially from `rikhil/`. They overwrite the corresponding published data. The league resumes from `runs/s6/state.json` and checks for `runs/s6/STOP` at each generation. A clean checkout builds that state from scratch. The [evaluation](season6/evaluate.js) also works directly from the committed frozen weights. To replay one game without overwriting anything, use `npm run duel`.

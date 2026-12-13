@@ -38,6 +38,16 @@ tr.chosen{background:#e2f9ed}td,th{white-space:nowrap}h3{font-size:17px}
 <div class="heading row"><div><small>Series 06 &nbsp; / &nbsp; Level 45 &nbsp; / &nbsp; Penta Shot 1v1</small><h1>Break the draw</h1>
 <p id="intro">Vanguard ran out of time in 46 of 48 pilot duels. Can a new specialist finish the fight?</p></div>
 <div class="links"><a class="btn" href="http://127.0.0.1:8090/" target="_blank" rel="noopener">Play locally ↗</a><a class="btn" href="s6-training.json" download>↓ Training log</a><a class="btn dark" id="weights" href="tempo.json" download hidden>↓ Tempo weights</a></div></div>
+<section class="panel" id="commit">
+<div class="row"><h2>Commit · When should Trap push?</h2><a class="btn" href="#film">Replays ↓</a><a class="btn" href="s6-commit.json" download>↓ Commit</a><a class="btn" href="s6-hunt.json" download>↓ Hunt</a></div>
+<p>Commit learns a safe approach. Hunt adds a reward for spending up to 22% of the fight pushing and learns how tightly to focus its aim. Both use their own view of incoming shots, nearby walls and recent damage.</p>
+<p id="commitState">Waiting for training data…</p>
+<div id="commitBars" style="height:75px;display:flex;gap:3px"></div>
+<p>Green shows the fraction of time spent attacking against Tempo. Each column covers 64 games in one generation. Another 32 games test the current parent or original Trap. Training limits rise from 26 to 44 seconds after generation 16.</p>
+<div class="wrap"><table id="commitTable"></table></div>
+<p id="commitCompare"></p>
+<p id="commitVerdict">Each run uses separate seeds. Eight checkpoints compete on 20 starts per run. Final tests use 80 new starts, both seats and a 60-second limit. Shifted schedule uses the next start’s attack windows in the same seat while the rival is visible. Guard uses the chosen checkpoint with its push disabled. The attack column measures time in push mode. The chart follows the latest run. Mirrors count each start once.</p>
+</section>
 <section class="panel" id="press">
 <div class="row"><h2>Overtime · Beat Tempo in 60 seconds</h2><a class="btn" href="s6-press.json" download>↓ Press</a><a class="btn" href="s6-trap.json" download>↓ Trap</a><a class="btn" href="s6-rally.json" download>↓ Rally</a></div>
 <h3>Rally · Joint mirror training</h3>

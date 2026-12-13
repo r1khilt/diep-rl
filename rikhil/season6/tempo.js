@@ -21,10 +21,11 @@ const motion=Array.from({length:26},(_,t)=>{
   const coast=9*(1-.9**t), move=Math.max(0,t-2)
   return [coast, (move-9*(1-.9**move))*10*z*2.55*1.07**7/1.015**44]
 })
-export function createTempo({tempo, burst, counter, startDelay=0}, side) {
+export function createTempo({tempo, burst, gate, counter, startDelay=0}, side) {
   const p={...prior,...tempo}, boundary=side*z/2
+  let until=-1,ready=0,health=1,lastHit=-100,attacking=false
   let role, prev, target, action, shots=[], origin, vx=0,vy=0, spin=1
-  return f=>{
+  const pilot=f=>{
     if(!f?.alive) return {}
     if(prev?.tick===f.tick) return action
     const {tick,gridX:x,gridY:y}=f
@@ -73,16 +74,35 @@ export function createTempo({tempo, burst, counter, startDelay=0}, side) {
     spin=beat%2?-1:1
     // A second search can replace the steady orbit with short changes of pace.
     // Stagger the interval by side to avoid perfectly mirrored movement.
-    const active=burst && time>=burst.after && f.healthFraction>=burst.minHp &&
+    if(gate?.schedule){
+      attacking=!!enemy&&gate.schedule.some(([a,b])=>time>=a&&time<b)
+    }else if(gate){
+      if(f.healthFraction<health)lastHit=time
+      health=f.healthFraction
+      if(!enemy||time-lastHit<gate.abort||health<gate.hp)until=-1
+      if(enemy&&time>=ready&&health>=gate.hp&&time-lastHit>=gate.abort){
+        const edge=Math.max(Math.abs(target.x),Math.abs(target.y))/boundary
+        const closing=(nx*(ux-vx)+ny*(uy-vy))/10
+        const danger=hazards.reduce((n,path)=>n+Number(path.some(([a,b])=>a*a+b*b<85**2)),0)
+        const score=gate.base+gate.edge*(edge-.6)+gate.close*closing+
+          gate.range*(d-400)/200+gate.safe*(health-.75)-gate.risk*danger
+        if(score>0){
+          until=time+gate.span
+          ready=until+gate.wait
+        }
+      }
+      attacking=time<until
+    }
+    const active=gate?attacking:burst && time>=burst.after && f.healthFraction>=burst.minHp &&
       (time+(x>0?burst.stagger:0))%burst.interval < burst.interval*burst.duty
-    const gap=p.distance+(f.healthFraction<p.retreat?p.reset:0)-p.surge*Math.max(0,1-time/100)+p.rhythm*Math.sin(Math.PI*time/p.period)-(active?burst.close:0)
+    const gap=(gate&&!active?gate.guard:p.distance)+(f.healthFraction<p.retreat?p.reset:0)-p.surge*Math.max(0,1-time/100)+p.rhythm*Math.sin(Math.PI*time/p.period)-(active?burst.close:0)
     const forward=enemy?p.push*clamp((d-gap)/90):2
     const tx=known?p.pursuit*vx/9:0,ty=known?p.pursuit*vy/9:0
     const edge=v=>p.anchor*(v/boundary)**3+p.wall*clamp(Math.max(0,Math.abs(v)+95-boundary)/95)*Math.sign(v)
     const turn=active ? burst.turn*(burst.reverse>0?spin:1) : p.spin*spin
     const mx=nx*forward-ny*turn+tx-edge(x),my=ny*forward+nx*turn+ty-edge(y)
     let value=-Infinity,dx=0,dy=0
-    const safe=(48+p.margin)**2
+    const safe=(48+(gate&&!active?gate.margin:p.margin))**2
     for(const [ix,iy,a,b] of dirs){
       let merit=mx*a+my*b
       for(const path of hazards){
@@ -114,7 +134,7 @@ export function createTempo({tempo, burst, counter, startDelay=0}, side) {
       const dir=c.flip>0 ? sideSign : Math.sign(lateral)||1
       angle=Math.atan2(aimY,aimX)+bend+(fan===1?dir*c.inner:fan===2?dir*c.outer:0)
     }
-    if(p.trap && known){
+    if(p.trap && known && (!gate||active||gate.keep>0)){
       // Assign complementary approach styles from the visible starting side.
       role??=x>0?1:-1
       const lateral=nx*vy-ny*vx
@@ -127,7 +147,16 @@ export function createTempo({tempo, burst, counter, startDelay=0}, side) {
       angle=Math.atan2(clamp(target.y+vy*ahead,boundary)-y,clamp(target.x+vx*ahead,boundary)-x)
         +wing*[0,p.inner,p.outer][fan]+drift*p['bend'+fan]+cross*p.sweep+role*p.tilt
     }
+    if(attacking&&gate.focus!=null){
+      const fan=phase>=5?2:phase>=2?1:0
+      const ticks=gate.angleLead*clamp((d-70)/18,32)
+      const focus=Math.atan2(clamp(target.y+vy*ticks,boundary)-y,clamp(target.x+vx*ticks,boundary)-x)
+        +spin*fan*Math.PI/8+gate.flank*Math.tanh((nx*vy-ny*vx)/3)
+      angle+=gate.focus*Math.atan2(Math.sin(focus-angle),Math.cos(focus-angle))
+    }
     action={dx,dy,aimX:Math.cos(angle)*.55,aimY:Math.sin(angle)*.55*960/540,fire:time>=startDelay}
     return action
   }
+  if(gate)pilot.committed=()=>attacking
+  return pilot
 }

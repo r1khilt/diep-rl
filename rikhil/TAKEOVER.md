@@ -10,7 +10,7 @@ Tempo is the frozen duel specialist. Read [Experiment 06](README.md#experiment-0
 
 Three evolutionary searches ran 21,360 games. Tempo won all 192 one-minute games against the earlier bots, but every one of the 24 original mirror starts timed out. On 64 additional mirror starts only 5 ended within one minute and 58 within ten. Lag and jitter also cost 15 losses and 11 draws in 64 games. Neither the trained counter nor the opening delay broke the deadlock reliably.
 
-Series 06 overtime added Press, Trap and Rally. Read the Overtime section of README.md. Trap resolved 23/64 mirrors versus 6/64 for Tempo on the same starts, but went 8–18–102 against Tempo. Keep Tempo. Next, study when to commit based on incoming damage and visible openings. Use fresh starts and compare against frozen Tempo in both seats. Track wins, losses and draws separately at the same 60-second limit. Keep longer matches and lag tests separate. Preserve the published Series 06 results.
+Series 06 overtime added Press, Trap and Rally. Read the Overtime section of README.md. Trap resolved 23/64 mirrors versus 6/64 for Tempo on the same starts, but went 8–18–102 against Tempo. Keep Tempo. The Attack timing section of README.md covers the follow-up. Hunt went 14–18–128 against Tempo compared with Trap at 15–14–131. Next, compare alternative attack decisions from identical training prefixes before tuning more parameters. Use fresh starts and compare against frozen Tempo in both seats. Track wins, losses and draws separately at the same 60-second limit. Keep longer matches and lag tests separate. Preserve the published Series 06 results.
 
 ## Scope and preferences
 
