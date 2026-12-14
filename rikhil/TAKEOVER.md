@@ -4,7 +4,7 @@ You are taking over my ongoing Penta Lab project. Act as the engineer running th
 
 ## Danny vs Rikhil (2026-12-13)
 
-At the user's request, Danny's best checkpoint (`danny/models/fix3_2650.pt`, a PPO Booster) now runs in this engine through a validated JS port in `versus/`. It is also the first opponent in the local arena. Tempo beat it 256–0–0 across both seats in both duel formats. See "Danny vs Rikhil" in README.md. Read Danny's folder, but don't edit it. The port uses copies of his observation code, so later changes in his folder will not affect the exported fix3 weights.
+At the user's request, Danny's best checkpoint (`danny/models/fix3_2650.pt`, a PPO Booster) now runs in this engine through a validated JS port in `versus/`. It is also the first opponent in the local arena. Tempo beat it 256–0–0 across both seats in both duel formats. In Danny's own simulator, using his Tempo adapter, Tempo also went 400–0–0 (`versus/rival.py`). See "Danny vs Rikhil" in README.md. Read Danny's folder, but don't edit it. The port uses copies of his observation code, so later changes in his folder will not affect the exported fix3 weights.
 
 ## Fusion follow-up
 

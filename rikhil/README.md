@@ -35,11 +35,14 @@ The panel used fresh starts with both seats, stock physics and no latency for ei
 
 Danny's Booster damaged Tempo in 16 of 256 games, by at most 54 HP. Tempo never dropped below 77 of its 138 HP. The longest game took 31.3 seconds. In his own evaluator, 88% of the Booster's front-gun shots against scripted Penta Shot came from beyond 1,200 units, and 2.2% of them hit. His scripted Penta Shot has no movement points, while Tempo has 7.
 
+An independent check came from Danny's side. In aeb0de7 he wrote his own adapter that runs Tempo in his simulator. [versus/rival.py](versus/rival.py) used that adapter with his PyTorch model and his evaluator's settings, in his arena format at 90 seconds. Tempo won 200–0–0 with no latency for Danny and 200–0–0 with his evaluator's two ticks, on seeds 17200000 onward. Neither run uses this port.
+
 Danny's observation is the exact server state of everything on his screen, as his live server provides. Tempo works from rounded camera frames. That difference favors Danny. All games start at level 45. Sampled actions, latency and the level-1 progression game were not tested. Seeds start at 17000000 for Rikhil's format and 17100000 for Danny's, 64 each. Results are in [dashboard/versus.json](dashboard/versus.json). The 256 games took 60 seconds with four workers.
 
 ```sh
 node versus/panel.js                                    # replaces dashboard/versus.json
 node versus/check.js                                    # port check against his scripted Penta Shot
+python versus/rival.py --latency 2                      # his simulator and Tempo adapter (needs torch, built danny/sim)
 npm run duel -- 17000000 Tempo standard 0 60 Danny      # one game
 python versus/export.py                                 # re-export the weights (needs torch)
 ```
