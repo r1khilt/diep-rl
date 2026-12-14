@@ -2,8 +2,11 @@
 import { duelWorker } from '../sim/episode.js'
 import { createAgent } from '../season4/agents.js'
 import { rng } from '../sim/engine.js'
+import { loadNet, createBooster, boosterBuild } from '../versus/booster.js'
 
 let make
+const nets = {}
+const net = w => nets[w.booster] ??= loadNet(w.booster)
 export function options(seed, condition = 'standard') {
   const p = {seed, side:3000}
   if (condition === 'lag') Object.assign(p,{inputTicks:1,viewTicks:1,jitterTicks:1})
@@ -11,14 +14,29 @@ export function options(seed, condition = 'standard') {
     const r=rng(seed ^ 0xc1aa5)
     for (const k of ['reloadScale','movementScale','damageScale','projectileSpeedScale']) p[k]=.95+.1*r()
   } else if (condition === 'wide') p.side=6000
+  else if (condition === 'danny') {
+    // Danny's duel training format at stock physics: a 5,000–8,000 arena with 50–130 shapes.
+    const r=rng(seed ^ 0xda22e)
+    p.side=Math.round(5000+3000*r())
+    p.shapes=50+Math.floor(81*r())
+  }
   else if (condition !== 'standard' && condition !== 'arena') throw Error('Unknown condition '+condition)
   return p
 }
 
 export function duel({seed, condition='standard', seat=0, policies, limit=1500, stride=0}) {
-  const sim=(make ??= duelWorker())(options(seed,condition),condition==='arena'?'arena':'center')
-  const bots=policies.map(w=>createAgent(w, sim.profile.side))
+  // A policy {booster: weights} is Danny's PPO Booster, see versus/booster.js.
+  const builds=policies.map(w=>w.booster ? boosterBuild(net(w)) : undefined)
+  if (seat) builds.reverse()
+  const layout={arena:'arena',danny:'spread'}[condition] ?? 'center'
+  const sim=(make ??= duelWorker())(options(seed,condition),layout,builds)
+  const bots=policies.map(w=>w.booster ? null : createAgent(w, sim.profile.side))
   if (seat) bots.reverse()
+  bots.forEach((bot,i)=>{
+    if (bot) return
+    const {e,clients}=sim.server()
+    bots[i]=createBooster(net(policies[seat ? 1-i : i]),{e,game:e.game,client:clients[i],limit})
+  })
   const order=a=>seat ? [a[1],a[0]] : a
   const finish=sim.watchDamage()
   const trace=[], intervals=[], decisions=[]

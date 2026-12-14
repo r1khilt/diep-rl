@@ -158,9 +158,10 @@ export function createDuel(options = {}, layout = 'center') {
   return start({ side: 2500, ...options, players: 2, shapes: 0, startLevel:45 }, engine, true, false, layout)
 }
 
+// `builds` optionally replaces Penta Shot for a seat: { tank, stats } in server stat order.
 export function duelWorker() {
   const allocate = engineFactory()
-  return (options, layout = 'center') => start({ side: 2500, ...options, players: 2, shapes: 0, startLevel:45 }, allocate, true, true, layout)
+  return (options, layout = 'center', builds) => start({ side: 2500, shapes: 0, ...options, players: 2, startLevel:45 }, allocate, true, true, layout, builds)
 }
 
 export function progressionWorker() {
@@ -168,7 +169,7 @@ export function progressionWorker() {
   return options => start(options, allocate, false, true)
 }
 
-function start(options, allocate, duel, fast = false, layout = 'center') {
+function start(options, allocate, duel, fast = false, layout = 'center', builds = []) {
   const profile = settings(options)
   const e = allocate(profile.seed)
   configure(e, profile)
@@ -194,6 +195,22 @@ function start(options, allocate, duel, fast = false, layout = 'center') {
         first = false
         return position
       }
+    } else if (layout === 'spread') {
+      // The spawn rule of Danny's duel training: the first tank anywhere at
+      // least 300 from the walls, the second 600–2200 away from it.
+      const limit = profile.side / 2 - 300, clamp = v => Math.max(-limit, Math.min(limit, v))
+      const x = clamp((r() - .5) * profile.side), y = clamp((r() - .5) * profile.side)
+      let second = [clamp(-x), clamp(-y)]
+      for (let i = 0; i < 20; i++) {
+        const d = 600 + 1600 * r(), a = r() * 2 * Math.PI, u = clamp(x + Math.cos(a) * d), v = clamp(y + Math.sin(a) * d)
+        if (Math.hypot(u - x, v - y) >= 480) { second = [u, v]; break }
+      }
+      let first = true
+      e.game.arena.findPlayerSpawnLocation = () => {
+        const position = first ? { x, y } : { x: second[0], y: second[1] }
+        first = false
+        return position
+      }
     } else if (layout !== 'center') throw RangeError('Unknown duel layout')
   }
   const peers = Array.from({ length: profile.players }, (_, i) => connect(e, profile, i))
@@ -204,8 +221,9 @@ function start(options, allocate, duel, fast = false, layout = 'center') {
     camera.setLevel(level)
     // Curriculum starts still have to spend every stat and upgrade legally.
     if (!duel) continue
-    camera.cameraData.values.player.setTank(14)
-    duelStats.forEach((value, i) => camera.setStat(i, value))
+    const build = builds[i] ?? { tank: 14, stats: duelStats }
+    camera.cameraData.values.player.setTank(build.tank)
+    build.stats.forEach((value, i) => camera.setStat(i, value))
     camera.cameraData.statsAvailable = 0
   }
   e.advance() // Populate the first camera view.
@@ -227,7 +245,8 @@ function start(options, allocate, duel, fast = false, layout = 'center') {
     profile, tickMs: e.mspt, observe,
     step(actions) {
       if (!Array.isArray(actions) || actions.length !== peers.length) throw RangeError('One action per player')
-      const inputs = peers.map((peer, i) => packets(e, actions[i], peer.frame))
+      // A null action sends nothing: that controller wrote its inputs itself.
+      const inputs = peers.map((peer, i) => actions[i] === null ? [] : packets(e, actions[i], peer.frame))
       for (const [i, peer] of peers.entries()) {
         const client = peer.client
         if (tick % 250 === 0) client.onMessage(Uint8Array.of(e.ServerBound.Ping).buffer, true)
@@ -240,6 +259,9 @@ function start(options, allocate, duel, fast = false, layout = 'center') {
       publish()
       return observe()
     },
+    // Server access for Danny's Booster, whose observation is built from the
+    // server entities on its own screen, as on his live server.
+    server: () => ({ e, clients: peers.map(peer => peer.client) }),
     // Privileged diagnostics for offline comparisons only. Never pass to a policy.
     watchFarm() {
       if (tick !== 0 || peers.length !== 2) throw Error('Start the farm audit at tick zero of a 1v1')

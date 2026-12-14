@@ -2,6 +2,10 @@
 
 You are taking over my ongoing Penta Lab project. Act as the engineer running the experiments. Read the repo, implement the next useful experiment, actually run it, update the local dashboard and return measured results. I want to watch progress and try the player. Keep the existing working player available throughout.
 
+## Danny vs Rikhil (2026-12-13)
+
+At the user's request, Danny's best checkpoint (`danny/models/fix3_2650.pt`, a PPO Booster) now runs in this engine through a validated JS port in `versus/`. It is also the first opponent in the local arena. Tempo beat it 256–0–0 across both seats in both duel formats. See "Danny vs Rikhil" in README.md. Read Danny's folder, but don't edit it. The port uses copies of his observation code, so later changes in his folder will not affect the exported fix3 weights.
+
 ## Fusion follow-up
 
 The latest run used two macOS background workers with pauses. The user wants larger batches with low fan noise. All 4,656 games are finished. See Fusion in README.md and dashboard/series6.html. Tempo remains the default. Fusion went 8–7–241 against Tempo on fresh starts. It drew 33 of Inside’s losses and 19 of its wins. The next useful comparison would preserve longer pressure when safe, testing on unused starts. Keep the current frozen benchmarks separate.

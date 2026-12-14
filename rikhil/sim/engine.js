@@ -4,6 +4,7 @@ import { createRequire } from 'node:module'
 import { readFileSync } from 'node:fs'
 import { Script } from 'node:vm'
 import { fileURLToPath } from 'node:url'
+import { dannyExports, dannyPlugin } from '../versus/headless.js'
 
 const src = fileURLToPath(new URL('../diepcustom/src/', import.meta.url))
 const localRequire = createRequire(src + 'Client.ts')
@@ -22,9 +23,9 @@ const bundle = await build({
       export { default as tanks, TankCount } from './Const/TankDefinitions'
       export { StatCount, InputFlags, ServerBound, Color, StyleFlags } from './Const/Enums'
       export { mspt, magicNum, AccessLevel } from './config'
-    `
+    ` + dannyExports
   },
-  plugins: [{
+  plugins: [dannyPlugin(src), {
     // The upstream grid zeroes a 16.8 MB bitset of seen collision pairs on
     // every tick, which makes the whole simulation memory-bound and stops it
     // scaling across cores. Clear only the words that were set instead. The

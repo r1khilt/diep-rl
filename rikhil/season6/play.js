@@ -1,7 +1,7 @@
 import {duel} from './duel.js'
 import {fixed,read} from './common.js'
 const [seed='8300000',opponent='Vanguard',condition='standard',seat='0',seconds='60',player='Tempo']=process.argv.slice(2)
-const weights={...fixed,Tempo:read('models/tempo.json'),Base:read('models/tempo-base.json')}
+const weights={...fixed,Tempo:read('models/tempo.json'),Base:read('models/tempo-base.json'),Danny:{booster:'models/danny-fix3-2650'}}
 for(const name of ['Press','Trap','Rally','Commit','Hunt','Pivot','Inside','Corner','Fusion']){
   if(player===name||opponent===name)weights[name]=read('models/'+name.toLowerCase()+'.json')
 }

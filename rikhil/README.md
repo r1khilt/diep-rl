@@ -15,6 +15,35 @@ Open [Penta Lab](http://127.0.0.1:8765/) for the synchronized route replay, matc
 
 For training, install Node 22 and run `./setup.sh` in this directory. This downloads [the exact upstream revision](https://github.com/abcxff/diepcustom/tree/fabf3af46b18d203a2eed724e699b5bf9b3447e1), installs its locked dependencies and runs the tests. The nested checkout stays outside the parent Git history. Temporary run logs and intermediate encodings stay local. The published checkpoints, data and MP4s are included.
 
+## Danny vs Rikhil · Booster against Tempo
+
+**Tempo won all 256 games against Danny's best checkpoint.** Danny's agent is the PPO self-play Booster in `danny/`. Its best saved checkpoint is [fix3 update 2650](../danny/models/fix3_2650.pt) after 108.5 million steps, with build 0/2/3/0/7/7/7/7. Rikhil's best level-45 player is [Tempo](models/tempo.json), a Penta Shot with 7/7/7/7/5/0/0/0. Play Danny's bot yourself in [the local arena](#play-the-bots-yourself).
+
+[The port](versus/booster.js) runs the exported actor ([weights](models/danny-fix3-2650.json), 963,619 floats) in plain JS with argmax actions, as in his live play and held-out validation. His [Observation.ts and Tanks.ts](versus/headless.js) are compiled unchanged into the pinned upstream engine. With his physics multipliers at their default of 1, his vendored server matches that engine. As in his env, the bot decides every two ticks, picks one of 8 move directions, aims at a point 400 units out and holds fire. Penta Shot is a held-out class in his training, so its identity is hidden and only its class descriptor shows.
+
+Two checks back the port:
+
+- On 40 recorded observations the JS logits match his PyTorch model within 2e-5, and every action agrees. See [the test](test/versus.test.js).
+- Against his own full-skill scripted Penta Shot, using his evaluator's settings (his arena format, two ticks of latency, 90 seconds), the port went 29–66–105 in 200 games. His Python evaluator in his own simulator went 30–59–116 in 205 games. Run [versus/check.js](versus/check.js) with seeds 17900000 onward.
+
+The panel used fresh starts with both seats, stock physics and no latency for either player. Results are from Danny's side.
+
+| Format | Games | Danny wins | Tempo wins | Draws | Mean length | Danny damage dealt | Tempo damage dealt |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Rikhil's duel: 3,000 arena, no shapes, 60 s | 128 | 0 | 128 | 0 | 8.0 s | 1 HP | 179 HP |
+| Danny's training format: 5,000–8,000 arena, 50–130 shapes, 90 s | 128 | 0 | 128 | 0 | 13.9 s | 1 HP | 176 HP |
+
+Danny's Booster damaged Tempo in 16 of 256 games, by at most 54 HP. Tempo never dropped below 77 of its 138 HP. The longest game took 31.3 seconds. In his own evaluator, 88% of the Booster's front-gun shots against scripted Penta Shot came from beyond 1,200 units, and 2.2% of them hit. His scripted Penta Shot has no movement points, while Tempo has 7.
+
+Danny's observation is the exact server state of everything on his screen, as his live server provides. Tempo works from rounded camera frames. That difference favors Danny. All games start at level 45. Sampled actions, latency and the level-1 progression game were not tested. Seeds start at 17000000 for Rikhil's format and 17100000 for Danny's, 64 each. Results are in [dashboard/versus.json](dashboard/versus.json). The 256 games took 60 seconds with four workers.
+
+```sh
+node versus/panel.js                                    # replaces dashboard/versus.json
+node versus/check.js                                    # port check against his scripted Penta Shot
+npm run duel -- 17000000 Tempo standard 0 60 Danny      # one game
+python versus/export.py                                 # re-export the weights (needs torch)
+```
+
 ## Experiment 06 · Break the draw
 
 **[Tempo](models/tempo.json) is the new level-45 specialist.** Vanguard remains the Series 05 player for games that start at level 1. Open [the Series 06 dashboard](http://127.0.0.1:8765/series6.html) for the self-play matrix, seed comparisons and scrubber. The page reads atomic updates from the training scripts. Play against Tempo via `npm run arena` and [the local arena](http://127.0.0.1:8090/). For a reproducible headless duel, run the following from `rikhil/`.
@@ -316,7 +345,9 @@ The selection command needs the training snapshots under `runs/`, which are loca
 npm run arena
 ```
 
-Then open [http://127.0.0.1:8090](http://127.0.0.1:8090). Pick Tempo, Fusion, Inside, Trap, Pivot, Vanguard, Captain2, Captain, Commander, Sentry, Relay, Legacy or Rusher from the gamemode buttons. Type a name and press Enter.
+Then open [http://127.0.0.1:8090](http://127.0.0.1:8090). Pick Danny, Tempo, Fusion, Inside, Trap, Pivot, Vanguard, Captain2, Captain, Commander, Sentry, Relay, Legacy or Rusher from the gamemode buttons. Type a name and press Enter.
+
+- **Danny** is the other contributor's PPO Booster, checkpoint fix3 update 2650, run through the [JS port](#danny-vs-rikhil--booster-against-tempo). You are still a level-45 Penta Shot. His bot keeps his 0/2/3/0/7/7/7/7 Booster build and plays in the middle of his training format: a 6,500 arena with 90 shapes. His room keeps real scores because his policy observes them, so the round tally appears only in the notices and the terminal.
 
 - Every tank, yours included, spawns at level 45 as Penta Shot with all 33 points spent as 7/7/7/7/5/0/0/0, the build the bots were trained with. You cannot max all eight stats at level 45, so "max stats" here means every point spent.
 - The arena is 3,000 units square with no shapes, so the whole fight stays on screen. A round ends at the first knockout. After you win the next round starts in two seconds. After you lose, press Enter to respawn. Both tanks start each round at full health about 1,100 units apart.

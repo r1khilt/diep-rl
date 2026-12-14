@@ -1,7 +1,8 @@
 // Play the bots yourself. Runs the pinned DiepCustom server in real time on
 // this machine, with one 1v1 arena per bot. Every tank, yours included, spawns
 // at level 45 as Penta Shot with all 33 points spent as 7/7/7/7/5/0/0/0, the
-// build the bots were trained with. Pick the opponent from the gamemode
+// build the bots were trained with. The exception is Danny's PPO Booster, which
+// keeps his build and his larger arena. Pick the opponent from the gamemode
 // buttons in the game menu. A round ends at the first knockout; the
 // leaderboard shows rounds won. Bots act only on their own camera frames,
 // exactly as in the simulator.
@@ -13,6 +14,8 @@ import { fileURLToPath } from 'node:url'
 import { accept } from './socket.js'
 import { capture, packets, duelStats } from '../sim/episode.js'
 import { createAgent } from '../season4/agents.js'
+import { dannyExports, dannyPlugin } from '../versus/headless.js'
+import { loadNet, createBooster, boosterBuild } from '../versus/booster.js'
 
 const PORT = Number(process.env.PORT || 8090), SIDE = 3000, PENTA = 14
 const here = name => fileURLToPath(new URL('../' + name, import.meta.url))
@@ -34,9 +37,9 @@ const output = await build({
       export { commandDefinitions } from './Const/Commands'
       export { StatCount, InputFlags, ServerBound, Color, StyleFlags, ColorsHexCode } from './Const/Enums'
       export { mspt, magicNum, AccessLevel } from './config'
-    `
+    ` + dannyExports
   },
-  plugins: [{
+  plugins: [dannyPlugin(src), {
     name: 'no-http-entry',
     setup(api) {
       // Client imports only the ban list from the HTTP entry point.
@@ -52,6 +55,7 @@ const e = upstream.exports
 
 const relay = load('dashboard/relay.json')
 const bots = [
+  ['danny', 'Danny', { booster: 'models/danny-fix3-2650' }, "Danny's PPO Booster · fix3 update 2650 · his 6,500 arena with shapes"],
   ['tempo', 'Tempo', load('models/tempo.json'), 'Series 06 · level-45 specialist'],
   ['fusion', 'Fusion', load('models/fusion.json'), 'Series 06 · Inside pressure with Tempo defense'],
   ['inside', 'Inside', load('models/inside.json'), 'Series 06 · wall pressure'],
@@ -71,25 +75,29 @@ const bots = [
 mkdirSync(here('runs/arena/'), { recursive: true })
 const log = here('runs/arena/results.jsonl')
 const alive = c => { const p = c?.camera?.cameraData.values.player; return p?.hash && p.healthData.values.health > 0 ? p : null }
-const inside = v => Math.abs(v) < SIDE / 2 - 250
 
+// Danny's room uses the middle of his duel training format: a 6,500 arena with
+// 90 shapes. His Booster keeps his build and never trained in a 3,000 arena.
 function arena(key, label, weights) {
+  const net = weights.booster ? loadNet(weights.booster) : null
+  const side = net ? 6500 : SIDE, inside = v => Math.abs(v) < side / 2 - 250
   const game = new e.Game('ffa', label)
   game.gamemode = key
   const map = game.arena
-  map.updateBounds(SIDE, SIDE)
-  Object.defineProperty(map.shapes, 'wantedShapes', { value: 0 })
+  map.updateBounds(side, side)
+  Object.defineProperty(map.shapes, 'wantedShapes', { value: net ? 90 : 0 })
   map.onGameStarted() // no lobby countdown
   // Rounds place both tanks themselves. This also works outside a server tick,
   // where the upstream search cannot query the collision grid.
-  map.findPlayerSpawnLocation = () => ({ x: (Math.random() - .5) * SIDE * .6, y: (Math.random() - .5) * SIDE * .6 })
+  map.findPlayerSpawnLocation = () => ({ x: (Math.random() - .5) * side * .6, y: (Math.random() - .5) * side * .6 })
   const spawn = map.spawnPlayer.bind(map)
   map.spawnPlayer = (tank, owner) => {
     spawn(tank, owner)
     const camera = owner.camera
     camera.setLevel(45)
-    tank.setTank(PENTA)
-    duelStats.forEach((value, i) => camera.setStat(i, value))
+    const build = net && owner === bot ? boosterBuild(net) : { tank: PENTA, stats: duelStats }
+    tank.setTank(build.tank)
+    build.stats.forEach((value, i) => camera.setStat(i, value))
     camera.cameraData.statsAvailable = 0
   }
   const record = { win: 0, loss: 0, draw: 0 }
@@ -113,11 +121,13 @@ function arena(key, label, weights) {
       tank.setVelocity(0, 0)
       tank.healthData.health = tank.healthData.values.maxHealth
     }
-    agent = createAgent(weights, SIDE) // a fresh controller every life
+    // A fresh controller every life
+    agent = net ? createBooster(net, { e, game, client: bot }) : createAgent(weights, SIDE)
     round = { start: game.tick, number: ++count }
-    me.scoreData.score = record.win
-    it.scoreData.score = record.loss
-    human.notify('Round ' + count + ' · ' + label + ' · Penta Shot vs Penta Shot', 0x000000, 3000, 'round')
+    // Danny's Booster sees scores, so his room keeps the real ones and the tally stays in the notices.
+    if (!net) me.scoreData.score = record.win
+    if (!net) it.scoreData.score = record.loss
+    human.notify('Round ' + count + ' · ' + label + ' · Penta Shot vs ' + (net ? 'Booster' : 'Penta Shot'), 0x000000, 3000, 'round')
   }
 
   function endRound(result) {
@@ -125,8 +135,8 @@ function arena(key, label, weights) {
     const seconds = (game.tick - round.start) / 25, me = alive(human), it = alive(bot)
     const text = (result > 0 ? 'You won' : result < 0 ? label + ' won' : 'Draw') + ' round ' + round.number + ' · You ' + record.win + ' – ' + record.loss + ' ' + label
     human?.notify(text, result > 0 ? 0x00aa55 : result < 0 ? 0xcc3322 : 0x000000, 6000, 'result')
-    if (me) me.scoreData.score = record.win
-    if (it) it.scoreData.score = record.loss
+    if (me && !net) me.scoreData.score = record.win
+    if (it && !net) it.scoreData.score = record.loss
     console.log(label.padEnd(10), 'round', String(round.number).padStart(3), '·', text.split(' · ')[0].padEnd(16), 'in', seconds.toFixed(1).padStart(5), 's · record',
       record.win + '–' + record.loss + '–' + record.draw)
     appendFileSync(log, JSON.stringify({ at: new Date().toISOString(), bot: key, round: round.number, result: result > 0 ? 'win' : result < 0 ? 'loss' : 'draw',
@@ -144,7 +154,8 @@ function arena(key, label, weights) {
     if (!me && human.camera) human.camera.cameraData.respawnLevel = 45
     if (round && (!me || !it)) endRound(Number(!!me) - Number(!!it))
     else if (!round && me && (restart === null || game.tick >= restart)) startRound(restart === null)
-    if (round && agent) {
+    if (round && agent && net) agent() // writes the bot's inputs itself
+    else if (round && agent) {
       const frame = capture(bot, game.tick, e)
       frame.observation.gridX = Math.round(frame.camera.x * frame.camera.zoom)
       frame.observation.gridY = Math.round(frame.camera.y * frame.camera.zoom)
