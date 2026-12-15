@@ -32,12 +32,12 @@ export function streams(enemies=['Intercept','Wide','Quay','AutoFive'],first=134
   }
   return out
 }
-export function measure(data,models={Aurora,Polar},rounds=6){
+export function measure(data,models={Aurora,Polar},rounds=6,factory=createAgent){
   const ids=Object.keys(models),records={}
   const frames=data.reduce((n,q)=>n+q.frames.length,0)
   for(let r=-1;r<rounds;r++)for(let i=0;i<ids.length;i++){
     const id=ids[(i+r+ids.length)%ids.length]
-    const calls=data.map(q=>createAgent(models[id],q.side))
+    const calls=data.map(q=>factory(models[id],q.side))
     const values=records[id]??={cpu:[],wall:[]},times=[]
     const start=process.cpuUsage()
     for(const [j,stream] of data.entries())for(const f of stream.frames){

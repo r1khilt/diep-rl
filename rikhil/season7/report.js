@@ -193,6 +193,8 @@ export function status(){
   // Count both independent searches once, including component controls
   // only when they required another simulation.
   for(const [id,r] of Object.entries(read('season7/windrose/work.json')))archived(id,r)
+  archived('tiller-screen',read('season7/tiller/screen.json').usage)
+  for(const stage of ['pilot','scale'])archived('tiller-'+stage,read('season7/tiller/'+stage+'.json').total)
   archived('kitehawk-search',read('season7/kitehawk/work.json'))
   archived('arcade-opponents',read('season7/arcade/opponents.json'))
   for(const [name,stages] of Object.entries({
