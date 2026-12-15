@@ -1,3 +1,4 @@
+import { createYawl } from '../season7/yawl/index.js'
 import { createSkiff } from '../season7/skiff/index.js'
 import { createKnot } from '../season7/knot/index.js'
 import { createAuk } from '../season7/auk/index.js'
@@ -98,6 +99,14 @@ import { createCaptain } from '../season5/captain.js'
 
 // `random` is only passed while training, to sample and record a Commander.
 export function createAgent(weights, side, random) {
+  if (weights.yawl) {
+    const {yawl,...pilot}=weights
+    const w=yawl.weights?.Auto5?.w
+    if (weights.build?.tank!==42||!Array.isArray(w)||w.length!==8||!w.every(Number.isFinite)||
+      ![undefined,'Auto5','Streamliner'].includes(yawl.only)||
+      (yawl.drive!==undefined&&!Number.isFinite(yawl.drive))) throw Error('Invalid Yawl pilot')
+    return createYawl(yawl,side,createAgent(pilot,side))
+  }
   if (weights.skiff) {
     if (weights.build?.tank!==42) throw Error('Skiff needs Spread Shot')
     const {skiff,...pilot}=weights

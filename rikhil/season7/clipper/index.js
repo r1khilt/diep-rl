@@ -9,7 +9,7 @@ import {build} from '../builds.js'
 import {createRudder} from '../rudder/index.js'
 
 let make
-const outer='skiff knot auk luff trim ballast school kitehawk osprey tandem sextile'.split(' ')
+const outer='yawl skiff knot auk luff trim ballast school kitehawk osprey tandem sextile'.split(' ')
 export function batch(spec,task,share=true){
  const {seed,condition,seat,enemy}=task
  const {players,bench,limit}=spec

@@ -8,6 +8,10 @@ import {combined as haven} from './sirocco/release.js'
 import {panels as sirocco} from './sirocco/recipe.js'
 import {panels as cadence} from './sirocco/cadence.js'
 import {panels as extension} from './sirocco/extension.js'
+import {panels as sundial} from './sundial/recipe.js'
+import {panels as sunBuild} from './sundial/speed.js'
+import {panels as yawlMore} from './yawl/replicate.js'
+import {measured as yawl} from './yawl/compare.js'
 import {setup as skiff,path as skiffPath} from './skiff/study.js'
 import {setup as expectile,path as expectilePath} from './expectile/study.js'
 import {setup as knot,path as knotPath} from './knot/study.js'
@@ -27,6 +31,7 @@ import {panel as gustPanel} from './gust/panel.js'
 import {spec as gustStudy} from './gust/study.js'
 import {verify as checkGust} from './gust/evaluate.js'
 import {fields} from './gust/field.js'
+import {panels as gyreCross} from './gyre/cross.js'
 import {spec as gyre} from './gyre/selection.js'
 import {panels as ballast} from './ballast/recipe.js'
 import {panels as crossover} from './ballast/cross.js'
@@ -89,6 +94,20 @@ export function buildStudies(){
     add('haven2','Haven 2 · alternate roster','sirocco','alternate+steady','Haven2','Windrose',
       'One alternate pilot per class across all 14 settings. Five starts per cell, both seats. The four settings with a regular two-tick camera are controls.',
       compact(spec,games))
+  }
+  polar('gyregear','Gyre · six different mirror builds','gyre','regulargear',gyreCross,'Gyre','Variable',
+    'Six unfamiliar Spread Shot opponents and five full-rate settings. Static was optimized independently. Stripped removes the learned correction from Gyre while retaining all its other parameters.')
+  polar('sundialshort','Sundial · combining the specialists','sundial','short',sundial,'Sundial','Haven2',
+    'Eight opponents and six settings, three starts each. The five controllers use identical builds. Gyre changes the mirror response, Volley tests a two-volley cue, and Sundial uses both.')
+  polar('sundialspeed','Sundial · speed and durability','sundial','speed',sunBuild,'Rapid5','Haven2',
+    'Seven and Five differ only in equipped stats. Rapid5 and Rapid7 add a gated movement rule learned from paired games. This early screen compares twelve opponents.')
+  polar('yawlrepeat','Yawl · ten new Auto 5 pilots','yawl','repeat',yawlMore,'Forecast','Variable',
+    'Forecast uses the fitted Auto 5 correction alone. The larger replication includes seven starts per setting, both seats and 14 camera conditions.')
+  for(const [id,label] of [['fixed','two original pilots'],['fresh','ten changed opponents']]){
+    const {spec,rows}=yawl(id)
+    add('yawl'+id,'Yawl · '+label,'yawl',id,'Yawl','Variable',
+      'The controller uses a fitted lead against Auto 5 and a movement correction against Streamliner. The two classes react differently. Variable is the frozen pilot.',
+      compact(spec,rows))
   }
   for(const [stage,title,note] of [
     ['train','delayed cameras','Gust under eight irregular camera settings. Align is a fixed timing correction.'],

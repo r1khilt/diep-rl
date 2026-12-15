@@ -70,3 +70,20 @@ After 106,560 games of training, the six leading policies and the three controls
 Dynamic2 had the highest score and the best score against its weakest opponent, 53.33%. Its gain over Stripped2 was 18.46 points [15.42, 21.67]. Removing the jointly tuned correction made this setting much riskier. Against Fixed2, which was tuned independently, the gain was only 1.83 points [−0.92, 4.46]. This panel selected the winner. The intervals are unadjusted for selection and use the paired bootstrap within opponent and setting.
 
 Run `node season7/gyre/selection.js report trainregular` to reconstruct all ten standings. In a clean results directory, `node season7/gyre/selection.js run trainregular` replays every game. [The build transfer recipe](cross.js) moves the winning settings onto Variable and keeps the five opponents reserved for the combined qualification separate.
+
+## Six different mirror builds
+
+[Gear transfer](cross.js) puts Dynamic2 into the Variable pilot. Static uses Fixed2, the result of a separate parameter search without a network. Stripped keeps the settings optimized alongside Dynamic2 and removes just the learned movement correction. Each faced six unfamiliar opponents in both seats, eight starts per cell, five full-rate settings and a 1,500-tick limit.
+
+| Agent | Wins | Losses | Draws | Score | Difference from Variable in points |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Variable | 83 | 94 | 303 | 48.85% | Reference |
+| Gyre | 118 | 99 | 263 | 51.98% | +3.13 [−0.42, +6.46] |
+| Static | 64 | 54 | 362 | 51.04% | +2.19 [−0.83, +5.21] |
+| Stripped | 152 | 259 | 69 | 38.85% | −10.00 [−14.27, −5.94] |
+
+The strongest transfer gain was against the speed-six pilot. Gyre scored seven fewer points than Variable in 80 games against the speed-zero controller. The row with the most outright wins also had by far the most losses. The settings fitted with the network depended on it, while independently trained static settings remained competitive.
+
+```sh
+S4_MAX_WORKERS=1 node season7/gyre/cross.js run regulargear
+```

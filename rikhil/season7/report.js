@@ -222,6 +222,7 @@ export function status(){
   // Weir includes timing traces in its separate research ledger.
   for(const [key,usage] of Object.entries(read('season7/weir/ledger.json').ledger))
     if(!/streams$/i.test(key))archived('weir-'+key,usage)
+  archived('yawl-local',read('season7/yawl/audit.json'))
   archived('auk-local',read('season7/auk/audit.json').total)
   archived('auk-island-smoke',read('season7/auk/island.json').usage)
   const school=read('season7/school/report.json').total
@@ -241,6 +242,8 @@ export function status(){
     tiller:['transfer'],
     tandem:['dev','transfer'],
     auk:['volley-screen','volley-hard','volley-fixed','volley-other'],
+    sundial:['short','speed'],
+    yawl:['repeat'],
     // Expectile fits reuse Gust, Knot and Trim collection games.
     expectile:['trim-first','train-first','knot-first'],
     skiff:['smoke','first','second','fixture','skiff-dev','skiff-transfer'],
@@ -248,7 +251,7 @@ export function status(){
     luff:['fixture','dev','transfer'],
     trim:['trim-dev','trim-transfer'],
     ballast:['smoke','screen','scout','durable','overall','crossover','transfer','scoutelite','rematchelite','fender','fade','fendercheck'],
-    gyre:['pilot','gaptest','trainregular'],
+    gyre:['pilot','gaptest','trainregular','regulargear'],
     halyard:['smoke','main','shift','repeat'],
     capstan:['isolate','timing','scale','stress','cross','field'],
     leeward:['screen','pilot'],
