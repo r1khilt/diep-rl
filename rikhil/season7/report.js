@@ -221,7 +221,7 @@ export function status(){
     kitehawk:['transfer','general'],
     zephyr:['smoke','field','variants','mirror','timing'],
     compass:['smoke','preflight','transfer','field','interaction','breadth','shift'],
-    gust:['eval-pilot-pilot','eval-train-dev','probe','fresh','alt','controls','mirrors'],
+    gust:['eval-pilot-pilot','eval-train-dev','eval-train-verify','eval-train-shift','eval-train-other','eval-train-anatomy','probe','fresh','alt','controls','mirrors'],
     tiller:['transfer'],
     tandem:['dev','transfer'],
     luff:['fixture','dev'],

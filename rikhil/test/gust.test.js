@@ -159,3 +159,34 @@ test('Gust inference cost records have matched frame and decision denominators',
     }
   }
 })
+
+test('Unfamiliar timing and rivals confirm the value of keeping the timing rule',()=>{
+  let plays=0
+  const classes=bench=>new Set(Object.values(bench).map(p=>p.build.tank))
+  const train=stages.train,seen=new Set(Object.values(train.bench).map(digest))
+  for(const [id,size,w] of [['verify',4608,3873],['shift',2304,2065],['other',2880,2818],['anatomy',4608,4000]]){
+    const c=spec('train',id),data=read(path('train',id)),stats=report(c,data)
+    const tasks=plan(c)
+    assert.equal(tasks.length,size)
+    assert.ok(Object.values(c.bench).every(p=>!seen.has(digest(p))))
+    if(id==='shift')assert.ok(c.conditions.every(k=>!train.conditions.includes(k)))
+    if(id==='other')assert.equal(classes(c.bench).intersection(classes(train.bench)).size,0)
+    assert.equal((stats.Residual??stats.BothQ).after.w,w)
+    assert.ok(stats.Pilot.delta.hi<0)
+    if(id==='anatomy'){
+      for(const variant of Object.keys(variants)){
+        const diff=stats[variant+'Q vs MC'].delta
+        assert.ok(diff.lo>0&&diff.starts===2304)
+        const q=stats[variant+'Q'].delta
+        assert.ok(q.lo<0&&q.hi>0)
+      }
+    }else{
+      assert.ok(stats.Residual.delta.lo<0&&stats.Residual.delta.hi>0)
+      assert.ok(stats.DoubleQ.delta.hi<0)
+    }
+    for(const k of Object.keys(c.players))for(const i of [0,1])
+      assert.deepEqual(trial(c,tasks[i],k),data.records[k][i])
+    plays+=data.usage.jobs
+  }
+  assert.equal(plays,124416)
+})

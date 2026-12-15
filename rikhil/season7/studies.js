@@ -222,6 +222,16 @@ export function buildStudies(){
       'All learned arms use the same 72,618 games. Greedy uses no margin. Residual falls back to Align. Pilot is Windrose. These are development starts.',
       compact(spec,rows))
   }
+  for(const [id,label,after,base,note] of [
+    ['verify','36 new pilots','Residual','Align','All eight timing settings. Residual uses Double Q with an Align fallback. Pilot is Windrose.'],
+    ['shift','new camera timing','DoubleQ','Align','Four timing patterns absent from collection. Two new controllers for each of 18 familiar classes.'],
+    ['other','eight unfamiliar classes','Residual','Align','Three controllers from each of eight classes outside the training roster. Six timing settings.'],
+    ['anatomy','four network designs','BothQ','BothMC','Each design uses the same 72,618 training games and two fits per target. All learned policies fall back to Align. Compare Double Q (Q) with Monte Carlo (MC). Both combines object attention with a GRU.']
+  ]){
+    const spec=gustStudy('train',id)
+    const rows=checkGust(spec,read(gustPath('train',id)))
+    add('gust'+id,'Gust · '+label,'gust',id,after,base,note,compact(spec,rows))
+  }
   polar('kitehawk','Kitehawk · 4 Spread Shot rivals','kitehawk','transfer',kite,'Kitehawk','Gate',
     'Factory specialists on a common build. Gate is the playable Osprey checkpoint.')
   polar('factory','Kitehawk · 48 classes','kitehawk','general',kite,'Kitehawk','Gate',

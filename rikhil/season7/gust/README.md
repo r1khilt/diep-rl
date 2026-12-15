@@ -138,3 +138,28 @@ node season7/gust/cost.js
 ## Against other Spread Shot pilots
 
 On [nine opposing Spread Shot policies](http://127.0.0.1:8765/studies.html?study=alignmirrors) and five irregular settings, Align scored 54.35% against 64.35% for Windrose across 1,080 games each. The paired difference was −10.00 points [−13.10, −6.99]. Align had 104 fewer wins and 112 more losses. This independently reproduces the failure that led to [Haven's fan check](../sirocco/README.md). Reproduce with `S4_MAX_WORKERS=2 node season7/gust/field.js run mirrors`.
+
+## Four follow-up comparisons
+
+The 124,416 additional simulations below separate the value of the learning target from the value of the network. All scores give half credit for a draw. Every row uses fresh starts and new opposing policies. The two seats stay together in 4,000 bootstrap samples within each opponent and setting. The paired 95% intervals in the final column are in percentage points. They describe uncertainty over starts on these rosters, with no correction for repeated comparisons.
+
+| Opponents and timing | Games per arm | Windrose | Align | Double Q | Residual | Residual minus Align |
+|---|---:|---:|---:|---:|---:|---:|
+| [36 pilots, eight settings](eval-train-verify.json) | 4,608 | 77.91% | 84.52% | 83.18% | 84.93% | +0.41 [−0.10, +0.90] |
+| [Four unfamiliar settings](eval-train-shift.json) | 2,304 | 84.77% | 89.84% | 88.37% | 90.08% | +0.24 [−0.37, +0.85] |
+| [Eight unfamiliar classes](eval-train-other.json) | 2,880 | 94.83% | 98.19% | 97.31% | 98.18% | −0.02 [−0.24, +0.19] |
+
+The plain Double Q controller fell behind Align in all three comparisons. Giving the network the option to retain Align recovered much of that gap. In the largest comparison, Residual won 43 more times, lost five more times and drew 48 fewer games than Align. The remaining difference is small enough that the timing rule stays in the generalist.
+
+On [36 further opponents](eval-train-anatomy.json), each architecture used the same data, two fits per target, identical score thresholds and an Align fallback. Each played 4,608 games per target. Align scored **87.33%**, and Windrose scored 81.63%.
+
+| Architecture | Monte Carlo | Double Q | Double Q minus Monte Carlo |
+|---|---:|---:|---:|
+| Feed-forward | 84.17% | 87.20% | +3.03 [2.07, 3.96] |
+| Entity attention | 84.48% | 87.38% | +2.90 [1.96, 3.83] |
+| GRU | 84.27% | 87.26% | +3.00 [2.05, 3.94] |
+| Entity attention and GRU | 83.85% | 87.13% | +3.28 [2.32, 4.28] |
+
+Changing the learning target mattered across all four designs. Combining attention and memory had an estimated effect of −0.07 points [−0.60, +0.45] versus feed-forward Double Q. The fastest decision network remains competitive here.
+
+Recompute the four comparisons with `node season7/gust/study.js report train verify shift other anatomy`. To replay all games in a separate checkout with the archived weights, replace `report` with `run`. Use the [study viewer](http://127.0.0.1:8765/studies.html?study=gustanatomy) to compare any two arms.
