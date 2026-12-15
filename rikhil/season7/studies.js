@@ -166,6 +166,18 @@ export function buildStudies(){
     const spec=panels[k],games=check(spec,read(path(family,k)))
     add(id,title,family,k,after,base,note,compact(spec,games))
   }
+  polar('asterwall','Aster · wall corrections across 48 classes','aster','wall',aster,'AsterMap','VegaWide',
+    'Two starts per class and delay, both seats. The first two settings delay only the candidate. The last delays both players. Compare speed five with Vega and speed two with VegaWide.')
+  polar('astermap','Aster · 48 evolving rivals','aster','map',aster,'AsterMap','VegaWide',
+    'The opponent always gets every frame. Compare Rim and Map at the same speed to isolate the target boundary on top of the movement estimate.')
+  polar('asterneutral','Aster · delivery controls','aster','neutral',aster,'AsterMap','VegaWide',
+    'On full-rate, irregular and short-delay streams the corrections should stay off. The Five variants have the same build as Vega.')
+  polar('quasarrepeat','Quasar · twelve other rivals','quasar','repeat',quasar,'Monte','Press',
+    'Both seats of three starts per opponent and setting. Monte, Double and Advantage use the small collection. Press and Constant always choose one tactic. Guard retains the earlier timing.')
+  polar('selenewings','Selene · seven rivals and five alternatives','selene','largewings',seleneWide,'Selene','Fixed',
+    'Twenty starts in both seats per setting and opponent. Fixed keeps the scheduled wing. Straight centers the aim adjustment. The pilots share the same Vortex base.')
+  polar('aurigachanges','Auriga · 48 additional opponents','auriga','changes',auriga,'Strand','Auriga',
+    'Four variants of each of twelve classes. Every controller plays both seats of four new starts in each of fourteen conditions.')
   polar('asteredge','Aster · aiming near the map edge','aster','edge',aster,'AsterAim','VegaWide',
     'Three arena settings delay only the candidate. Both sides get the lag5 feed. Aim changes the target boundary alone, Rim changes the self forecast alone and Map changes both.')
   polar('asterpair','Aster · both builds with shared delays','aster','pair',aster,'AsterMap','VegaWide',

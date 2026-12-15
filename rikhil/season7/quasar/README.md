@@ -25,6 +25,22 @@ These are [development results](http://127.0.0.1:8765/studies.html?study=quasarp
 
 [Inference cost](cost.json) is the median of seven CPU-time measurements over 7,187 common delivered frames recorded from Strand. It includes the frozen pilot and all tracking. The [export check](archive.js) replays 900 scalar comparisons to PyTorch with maximum absolute error below 0.000001.
 
+## Transfer to twelve different opponents
+
+The [first replication](http://127.0.0.1:8765/studies.html?study=quasarrepeat) used three paired starts in each of four settings. Each pilot played 288 games. Guard used its original activation conditions. Press used the same eligibility checks as the learned actions and always chose the same approach.
+
+| Policy | Wins | Draws | Losses | Score |
+| --- | ---: | ---: | ---: | ---: |
+| Strand | 154 | 119 | 15 | 74.13% |
+| Guard | 166 | 109 | 13 | 76.56% |
+| Press | 194 | 75 | 19 | 80.38% |
+| Constant Nudge | 162 | 112 | 14 | 75.69% |
+| Double | 176 | 91 | 21 | 76.91% |
+| Monte | 180 | 87 | 21 | 77.60% |
+| Advantage | 186 | 80 | 22 | 78.47% |
+
+The small Monte policy beat Strand by 3.47 points [0.69, 6.25] when resampling paired starts. The interval widened to [−1.04, 7.47] when resampling opponents. Press led this panel and the [separate test of fixed actions](http://127.0.0.1:8765/studies.html?study=quasarclose). Its lead is a reason to keep this simple control in future evaluations.
+
 ## Learning rules
 
 The [value trainer](../gust/fit.py) uses a dueling value head, an action penalty and a paired first-action contrast. The terminal result is −1, 0 or 1. The training harness uses a health difference potential with zero terminal potential. Both value targets share three Monte Carlo warmup epochs. For Retrace, the current network selects the next greedy action and the preceding epoch prices it. Trace carry is 0.7 for a matching continuation and zero after an off-policy choice. Monte keeps the sampled terminal return throughout.
@@ -39,7 +55,7 @@ From `rikhil/`, use Node 26.5.0. The exported networks and game reports require 
 
 ```sh
 node season7/quasar/archive.js verify quasarsmall
-node season7/quasar/recipe.js report tactics pilot
+node season7/quasar/recipe.js report tactics pilot close repeat
 node --test --test-concurrency=1 test/quasar.test.js
 npm run duel -- 1792770303 Haven2 arena 1 60 Quasar
 ```
@@ -51,7 +67,7 @@ export S4_MAX_WORKERS=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 node season7/quasar/data.js run quasarsmall
 python3 -B season7/quasar/learn.py quasarsmall
 node season7/quasar/archive.js export quasarsmall
-node season7/quasar/recipe.js run tactics pilot
+node season7/quasar/recipe.js run tactics pilot close repeat
 node season7/quasar/recipe.js cost
 ```
 

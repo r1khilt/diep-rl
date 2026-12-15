@@ -94,6 +94,24 @@ test('Aster errors use the same destinations for all controls on both frozen pil
   }
 })
 
+test('The wider Aster panels keep both seats, fixed builds and exact control outputs',()=>{
+  for(const k of ['wall','map','neutral']){
+    const q=read('season7/aster/'+k+'.json'),g=check(panels[k],q)
+    if(k==='neutral'){
+      for(const [a,b] of [['VegaWide','AsterAim'],['VegaWide','AsterMap'],['Vega','AsterAimFive'],['Vega','AsterMapFive']])
+        assert.deepEqual(q.records[a],q.records[b])
+    }else{
+      assert.equal(new Set(g.AsterMap.map(a=>a.enemy)).size,48)
+      for(const id of ['AsterMap','AsterMapFive']){
+        const base=id.endsWith('Five')?'Vega':'VegaWide'
+        const i=g[id].findIndex((r,j)=>r.result!==g[base][j].result)
+        assert.ok(i>=0)
+        assert.deepEqual(match(panels[k],g[id][i],id),q.records[id][i])
+      }
+    }
+  }
+})
+
 test('The scaled Selene mirror comparison keeps both physical seats on all evolving mirrors',()=>{
   const g=check(selene.rivals,read('season7/selene/largerivals.json'))
   assert.equal(g.Layer.length,3360)

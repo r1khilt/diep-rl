@@ -19,6 +19,17 @@ Changing only the target boundary gave the largest gain. The paired 95% interval
 
 On a [separate panel](http://127.0.0.1:8765/studies.html?study=asterpair) with shared delays, AsterMap scored 84.38% against 82.81% for VegaWide in 128 games each. At speed five, AsterMapFive scored 83.59% against 78.91% for Vega.
 
+## Wider comparisons
+
+On a [48-class panel](http://127.0.0.1:8765/studies.html?study=asterwall), the first two feeds delayed only the bot by five or eight ticks. The third delayed both players. All policies played 576 games each. The paired score difference for AsterMap versus VegaWide was +3.47 points with a 95% interval of +1.91 to +4.95. Resampling opponents gave +1.04 to +6.42 points.
+
+| Build | Original | Target boundary only | Both corrections |
+| --- | ---: | ---: | ---: |
+| Speed two | 87.85% | 91.06% | 91.32% |
+| Speed five | 82.29% | 87.41% | 87.59% |
+
+On [48 evolving opponents](http://127.0.0.1:8765/studies.html?study=astermap) with the two bot-only delays, AsterMap scored 64.32% against 62.24% for VegaWide over 384 games per pilot. The paired interval for the difference, −0.26 to +4.30 points, includes a tie. The corrections at speed five raised the score from 54.04% to 57.16%. The [four control settings](http://127.0.0.1:8765/studies.html?study=asterneutral) preserved every result, tick count and health record for both builds. None of these tests established a clear advantage for the combination over the target boundary alone.
+
 ## What the online model learned
 
 [Recursive least squares](trajectory.js) predicts the correction to constant velocity. Its ten inputs per axis are velocity, velocity change, the previous firing direction and seven earlier movement commands. The two spatial axes share weights. Each predicted horizon has its own state, reset every game. A target is available only when the corresponding frame arrives. Missing frames discard the pending observation. The model is disabled on irregular and full-rate streams.
@@ -39,7 +50,7 @@ Node 26.5 is sufficient for the archived evaluations. Each report prints wins, l
 ```sh
 node season7/aster/measure.js report
 node season7/aster/measure.js report separate
-node season7/aster/recipe.js report first both edge pair
+node season7/aster/recipe.js report first both edge pair wall map neutral
 node --test --test-concurrency=1 test/aster.test.js
 npm run duel -- 2007307010 Triplet arenaFive 0 60 AsterAim
 npm run arena
@@ -52,6 +63,6 @@ mkdir -p runs/s7
 export S4_WORKERS=1 S4_MAX_WORKERS=1
 node season7/aster/measure.js run
 node season7/aster/measure.js run separate
-node season7/aster/recipe.js run first both edge pair
+node season7/aster/recipe.js run first both edge pair wall map neutral
 node season7/aster/recipe.js cost
 ```
