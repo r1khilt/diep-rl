@@ -1,3 +1,6 @@
+import { createDuelist } from '../season7/duelist/index.js'
+import { createFormation } from '../season7/formation/index.js'
+import { createTyphoon } from '../season7/typhoon/index.js'
 import { createGuard } from '../season7/wild/guard/index.js'
 import { createRecovery } from '../season7/recovery/index.js'
 import {createWild} from '../season7/wild/index.js'
@@ -29,6 +32,10 @@ import { createCaptain } from '../season5/captain.js'
 
 // `random` is only passed while training, to sample and record a Commander.
 export function createAgent(weights, side, random) {
+  if (weights.duelist) {
+    const {duelist,...base}=weights
+    return createDuelist(weights,side,createAgent(base,side))
+  }
   if (weights.guard) {
     const {guard,...base}=weights
     return createGuard(weights,side,createAgent(base,side))
@@ -66,12 +73,14 @@ export function createAgent(weights, side, random) {
     return createCrush(weights,side,createAgent(base,side))
   }
   if (weights.sight) return createSight(weights,side)
+  if (weights.formation) return createFormation(weights,side)
   if (weights.citadel) return createCitadel(weights, side)
   if (weights.vtrace) return createVTrace(weights, side)
   if (weights.student) return createStudent(weights, side)
   if (weights.oracle) return createOracle(weights, side)
   if (weights.flock) return createFlock(weights, side)
   if (weights.striker) return createStriker(weights, side)
+  if (weights.typhoon) return createTyphoon(weights,side)
   if (weights.wild) return createWild(weights,side)
   if (weights.pilot) return createPilot(weights, side)
   if (weights.tempo) return createTempo(weights, side)

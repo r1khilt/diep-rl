@@ -56,6 +56,10 @@ const e = upstream.exports
 const relay = load('dashboard/relay.json')
 const bots = [
   ['kestrel', 'Kestrel', load('models/kestrel.json'), 'Series 07 · Spread Shot with adaptive timing and anti-trap movement'],
+  ['summit', 'Summit', load('models/summit.json'), 'Series 07 · delay correction and Skimmer defense'],
+  ['duelist', 'Duelist', load('season7/duelist/local.json'), 'Series 07 · learned tactical plan'],
+  ['sail', 'Sail', load('season7/typhoon/sail.json'), 'Series 07 · Skimmer with minion response'],
+  ['formation', 'Formation', load('season7/formation/local.json'), 'Series 07 · fast Factory build'],
   ['sweep', 'Sweep', load('season7/wild/guard/sweep.json'), 'Series 07 · Spread Shot with Skimmer defense'],
   ['gale', 'Gale', load('season7/wild/gale.json'), 'Series 07 · Skimmer challenger'],
   ['maple', 'Maple', load('models/maple.json'), 'Series 07 · Overlord with paired action learning'],
@@ -135,7 +139,8 @@ function arena(key, label, weights) {
       me.positionData.x = x
       me.positionData.y = y
     }
-    if (!alive(bot)) bot.createAndSpawnPlayer(label)
+    const spawned = !alive(bot)
+    if (spawned) bot.createAndSpawnPlayer(label)
     const it = alive(bot), { x, y } = me.positionData.values
     const spots = Array.from({ length: 24 }, (_, i) => [x + 1100 * Math.cos(Math.PI * i / 12), y + 1100 * Math.sin(Math.PI * i / 12)]).filter(([a, b]) => inside(a) && inside(b))
     const [bx, by] = spots[Math.floor(Math.random() * spots.length)] ?? [-x, -y]
@@ -151,10 +156,22 @@ function arena(key, label, weights) {
         if (obj instanceof e.Bullet && obj.hash) obj.destroy(false)
       }
       me.setTank(humanBuild.tank)
-      it.setTank(botBuild.tank)
+      // Spawn already equipped the bot before spending its stats. Repeat
+      // that reload order only for survivors to match the first volley.
+      if (!spawned) {
+        bot.camera.setStat(1, 0)
+        it.setTank(botBuild.tank)
+        bot.camera.setStat(1, botBuild.stats[1])
+      }
       // A freshly created stand-in has no remote view to replace. Leaving
       // its camera flagged for deletion strips the team from its drones.
       bot.camera.entityState &= ~4
+    }
+    // A camera pilot waits for the next view. Do not carry a previous
+    // round's held movement or aim into that tick.
+    if (!net) {
+      bot.inputs.flags = bot.inputs.cachedFlags = 0
+      bot.inputs.mouse.x = bot.inputs.mouse.y = 0
     }
     // A fresh controller every life
     agent = net ? createBooster(net, { e, game, client: bot }) : createAgent(weights, SIDE)
@@ -190,7 +207,8 @@ function arena(key, label, weights) {
     if (round && (!me || !it)) endRound(Number(!!me) - Number(!!it))
     else if (!round && me && (restart === null || game.tick >= restart)) startRound(restart === null)
     if (round && agent && net) agent() // writes the bot's inputs itself
-    else if (round && agent) {
+    // startRound runs after the camera update. Its first view is stale.
+    else if (round && agent && game.tick > round.start) {
       const frame = capture(bot, game.tick, e)
       frame.observation.gridX = Math.round(frame.camera.x * frame.camera.zoom)
       frame.observation.gridY = Math.round(frame.camera.y * frame.camera.zoom)

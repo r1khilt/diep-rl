@@ -63,3 +63,20 @@ tr.active td{background:#e2f8eb}td .bar{display:inline-block;min-width:58px}th{p
 #trapStudy .links{margin-top:16px}#trapAfter{background:#163c38;color:#edfff0;border-color:#163c38}
 #replays{scroll-margin-top:84px}
 .evidence{display:inline-block;margin-top:12px;color:#086b52;font-weight:650;font-size:13px}
+#validation .row,#delay .row{flex-wrap:wrap;gap:10px}
+#validation .learn,#delay .learn{margin-top:12px}
+#validation h3,#delay h3{margin:8px 0 12px}
+#fairTable button,#timingTable button{border:0;background:none;color:#173738;font:650 14px -apple-system,BlinkMacSystemFont,Arial,sans-serif;padding:0;text-align:left}
+#fairTable tbody tr,#timingTable tbody tr{cursor:pointer}
+#fairTable tbody tr:hover,#timingTable tbody tr:hover{background:#eff8ef}
+#fairTable .active td,#timingTable .active td{background:#d5f3df}
+#fairTable td,#timingTable td{padding:9px 7px}
+#fairTable{max-height:415px}
+#fairTable thead th{background:white}
+#fairBars,#timingBars{display:grid;gap:12px;margin:20px 0;font-size:13px}
+#fairBars div,#timingBars div{display:grid;grid-template-columns:84px 1fr 56px;align-items:center}
+#fairBars i,#timingBars i{background:#d4e2d9;border-radius:6px;height:10px;overflow:hidden}
+#fairBars b,#timingBars b{background:#10825e;border-radius:6px;display:block;height:100%}
+#fairBars div:first-child b,#timingBars div:first-child b{background:#4476a1}
+#fairBars strong,#timingBars strong{font:600 13px ui-monospace,monospace;text-align:right}
+@media(max-width:650px){#fairTable button,#timingTable button{font-size:12px}#fairTable td,#timingTable td{padding:9px 4px}#delay .against,#validation .against{margin-top:4px}}

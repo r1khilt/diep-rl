@@ -5,7 +5,7 @@
 <link rel="stylesheet" href="base.css"><link rel="stylesheet" href="s7.css">
 </head>
 <body><header><nav><a class="brand" href="index.html"><i class="logo"></i>Penta Lab</a>
-<a href="#replays">Leaders</a><a href="#memory">Learning</a><a href="#league">Round robin</a><a href="#screen">Class trials</a><a href="series6.html">Series 06 ↗</a><span class="status mono" id="status">OFFLINE DUELS</span></nav></header>
+<a href="#replays">Leaders</a><a href="#memory">Learning</a><a href="#validation">Robustness</a><a href="#league">Round robin</a><a href="#screen">Class trials</a><a href="series6.html">Series 06 ↗</a><span class="status mono" id="status">OFFLINE DUELS</span></nav></header>
 <main>
 <div class="heading row"><div><small>Series 07 &nbsp; / &nbsp; Level 45 &nbsp; / &nbsp; 1v1</small><h1>Open league</h1></div>
 <div class="links"><a class="btn" href="s7-crest.json" download>↓ New results</a><a class="btn dark" href="http://127.0.0.1:8090/">Play the bots ↗</a></div></div>
@@ -40,6 +40,25 @@
 <p>Both players face the same Auto Trapper build. Each clip shows a recorded game near the median duration for its outcome.</p>
 <div class="links"><button id="trapBefore">Watch Rook</button><button id="trapAfter">Watch Kestrel</button></div>
 </div></div>
+</section>
+<section class="panel sub" id="validation">
+<div class="row"><div><small>Matched cameras &nbsp; / &nbsp; 11,520 games</small><h2>How much do the starting conditions matter?</h2></div>
+<select id="fairMetric" aria-label="Rank camera players by"><option value="native">Original spawn</option><option value="settled">Corrected spawn</option></select></div>
+<p>Sixteen bots played one another on the second simulator. Every pair swapped seats on 24 common starts. A temporary camera flag can cause a drone to hurt its owner at spawn. We repeated the tournament after clearing that flag for both players.</p>
+<div class="learn"><div><div class="wrap" id="fairTable"></div>
+<p>Scores award half a point for a draw. Change measures the effect of clearing the flag, in percentage points. Eight of the 16 players are Spread Shots.</p></div>
+<div class="against" aria-live="polite"><small id="fairClass"></small><h3 id="fairName"></h3>
+<p id="fairText"></p><div id="fairBars"></div><p id="fairLoss"></p>
+<p>Against their 14 common opponents, Pulse and Kestrel had identical results and game lengths in all 672 games under each setting.</p>
+<a class="evidence" href="s7-checks.json" download>Download paired outcomes ↓</a></div></div>
+</section>
+<section class="panel sub" id="delay">
+<div class="row"><div><small>Connection test &nbsp; / &nbsp; 24,576 games</small><h2>Playing through delayed inputs</h2></div>
+<select id="timingFilter" aria-label="Filter network test opponents"><option value="all">All six opponents</option></select></div>
+<div class="learn"><div><p>Quest and Sync share a pilot. Sync estimates delay from the camera and adjusts its aim. Each connection profile uses 64 starts, two layouts and both seats. Choose an opponent to see where the correction helps.</p>
+<div class="wrap" id="timingTable"></div></div>
+<div class="against" aria-live="polite"><small>Paired results &nbsp; / &nbsp; primary simulator</small><h3 id="timingName"></h3><div id="timingBars"></div>
+<p id="timingScore"></p><p id="timingDesc"></p><p>These are simulated connection conditions. The uncertainty shown is one standard error across starts.</p></div></div>
 </section>
 <section class="panel sub" id="transfer">
 <div class="row"><div><small id="compatCaption">Second simulator</small><h2>Do the bots work in a second simulator?</h2></div>

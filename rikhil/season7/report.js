@@ -37,7 +37,13 @@ export function status(){
     ...Array.from({length:45},(_,i)=>'atlas'+String(i+3).padStart(2,'0')),'atlas-first',
     'fairness-smoke','fairness-crest','fairness-settled',
     'wild7-guard','wild7-guard-final','wild7-guard-select','wild7-guard-jitter',
-    'summit','transfer7-summit',
+    'summit','transfer7-summit','summit-hard',
+    ...['pilot','control','both','gru','mlp'].map(k=>'pulse-test-'+k),
+    ...['smoke','pilot','pilot-eval','main','main-eval','large','large-eval','shadow'].map(k=>'duelist-'+k),
+    ...['base','check','confirm','trail'].map(k=>'recovery7-'+k),
+    ...['fit','choice','preview','turn','test','scale','scale-choice','scale-test','native'].map(k=>'formation-'+k),
+    ...['box','choose','factory','final','local','pilot','rim','route','rush','speed','spiral',
+      'sweep','citadel','mixed','stable'].map(k=>'typhoon-'+k),
     ...Array.from({length:14},(_,i)=>'wild7-fleet-'+i)]
   if(new Set(jobs).size!==jobs.length)throw Error('Duplicate run in ledger')
   const runs=[]

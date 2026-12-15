@@ -52,11 +52,11 @@ export function frames(){
   }
   return episodes
 }
-export function latency(episodes,policy,repeats=7){
+export function latency(episodes,policy,repeats=7,reference=pilot){
   let calls=0,total=0,noop=0
   const times=[]
   for(let i=-2;i<repeats;i++)for(const frames of episodes){
-    const agent=createAgent(policy,3000),ref=createAgent(pilot,3000)
+    const agent=createAgent(policy,3000),ref=createAgent(reference,3000)
     for(const f of frames){
       const t=performance.now(),a=agent(f)
       if(i<0)continue

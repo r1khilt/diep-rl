@@ -94,3 +94,12 @@ node season7/crest.js
 ```
 
 The away run requires the adjacent simulator and the exported Booster. The primary comparison runs independently. The dashboard includes only completed rows, with selected wins, losses and draws replayed and checked against the recorded health and duration.
+
+### Three specialist comparisons
+
+[Duelist](duelist/README.md) estimates the relative value of seven tactical plans from the first part of a game. Its small pilot converted draws into both wins and losses. [Formation](formation/README.md) improved Factory's score on a small panel. The winning configuration changed the build and retained Citadel's controls. [Sail](typhoon/README.md) adapts Skimmer movement when it sees square minions. The [camera and latency studies](../dashboard/series7.html#validation) show how performance changes under different spawn and connection settings.
+
+```sh
+npm run duel -- 63501001 Kestrel standard 0 60 Duelist
+npm run duel -- 63501002 Formation arena 0 60 Sail
+```

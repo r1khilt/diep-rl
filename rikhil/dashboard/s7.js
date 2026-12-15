@@ -277,3 +277,73 @@ el('kestrelNative').innerHTML=table(['Player','Class mean','Versus scripts','Boo
  }))
 const losses=transferCheck.results.Kestrel.exceptions.filter(g=>g.result<0)
 el('nativeExceptions').textContent='Kestrel lost to '+losses.map(g=>g.opponent).join(' and ')+'. It also timed out three times. Both players faced the same 128 starts in each seat against the Booster.'
+
+const {native:cameraStudy,latency:timingStudy}=await fetch('s7-checks.json').then(r=>r.json())
+const intervalText=ci=>pp(ci.lo)+' to '+pp(ci.hi)
+function meter(label,x){
+  return '<div><span>'+label+'</span><i><b style="width:'+pct(x)+'"></b></i><strong>'+pct(x)+'</strong></div>'
+}
+function interactiveRows(container,keys,active,choose){
+  const rows=Array.from(el(container).querySelectorAll('tbody tr'))
+  function focus(i){
+    rows.forEach((tr,j)=>{
+      tr.classList.toggle('active',i===j)
+      tr.querySelector('button').setAttribute('aria-pressed',i===j?'true':'false')
+    })
+    choose(keys[i])
+  }
+  rows.forEach((row,i)=>row.onclick=()=>focus(i))
+  focus(keys.indexOf(active))
+}
+let fairChoice='Kestrel'
+function nativePlayers(){
+  const metric=el('fairMetric').value,by=cameraStudy.score
+  const ids=cameraStudy.ids.slice().sort((a,b)=>by[b][metric].points-by[a][metric].points)
+  el('fairTable').innerHTML=table(['Player','Original','Corrected','Change','95% interval'],ids.map(id=>{
+    const {native,settled,delta}=by[id]
+    return ['<button>'+id+'</button>',pct(native.points),pct(settled.points),pp(delta.mean),intervalText(delta)]
+  }))
+  interactiveRows('fairTable',ids,fairChoice,id=>{
+    fairChoice=id
+    const {native,settled}=by[id]
+    el('fairClass').textContent=cameraStudy.tanks[id]+'  /  720 games per setting'
+    el('fairName').textContent=id
+    el('fairText').textContent='Wins, losses and draws went from '+rec(native)+' to '+rec(settled)+'.'
+    el('fairBars').innerHTML=meter('Original',native.points)+meter('Corrected',settled.points)+
+      meter('Class mean¹',by[id][metric].classMean)
+    const pairs=cameraStudy.pairs.filter(p=>p.id===id||p.enemy===id)
+    const weak=pairs.map(p=>{
+      const games=p.records[Number(metric==='settled')]
+      const score=games.reduce((s,r)=>s+(1+(p.id===id?r:-r))/2,0)/games.length
+      return {rival:p.id===id?p.enemy:p.id,score}
+    }).sort((a,b)=>a.score-b.score)[0]
+    el('fairLoss').textContent='Toughest matchup in this setting · '+weak.rival+' at '+pct(weak.score)+'. ¹ Each opposing class receives equal weight in the class mean.'
+  })
+}
+el('fairMetric').onchange=nativePlayers
+nativePlayers()
+
+let timingChoice='fixed'
+const timingNames={clean:'Clean',input:'Input delay',view:'View delay',fixed:'Two-way delay',
+  jitter:'Jitter',loss:'Packet loss',burst:'Burst loss',combined:'Combined'}
+for(const name of timingStudy.rivals)el('timingFilter').add(new Option('vs '+name,name))
+function displayTiming(){
+  const selected=el('timingFilter').value
+  const keys=Object.keys(timingNames),panel=k=>timingStudy.stats[k].panels[selected]
+  el('timingTable').innerHTML=table(['Connection','Quest','Sync','Change','± SE'],keys.map(k=>{
+    const [a,b]=panel(k)
+    return ['<button>'+timingNames[k]+'</button>',pct(a.points),pct(b.points),pp(b.delta.pointsDelta),
+      (100*b.delta.seAcrossSeeds).toFixed(2)]
+  }))
+  interactiveRows('timingTable',keys,timingChoice,k=>{
+    timingChoice=k
+    const [a,b]=panel(k),d=b.delta
+    const {viewTicks:v,inputTicks:i,jitterTicks:j,drop,burst}=timingStudy.profiles[k]
+    el('timingName').textContent=timingNames[k]+' · '+fmt(a.games)+' games each'
+    el('timingBars').innerHTML=meter('Quest',a.points)+meter('Sync',b.points)
+    el('timingScore').textContent='Sync improved '+fmt(d.better)+' outcomes and lost ground on '+fmt(d.worse)+'. Its score changed by '+pp(d.pointsDelta)+' percentage points.'
+    el('timingDesc').textContent='View delay '+v+' ticks · input delay '+i+' ticks · jitter '+j+' ticks · target loss '+pct(drop)+(drop&&burst>1?' in bursts.':'.')
+  })
+}
+el('timingFilter').onchange=displayTiming
+displayTiming()

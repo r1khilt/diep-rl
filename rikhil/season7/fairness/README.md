@@ -42,3 +42,17 @@ S4_MAX_WORKERS=2 node season7/fairness/benchmark.js fairness-crest 846000000 24 
 S4_MAX_WORKERS=2 node season7/fairness/benchmark.js fairness-settled 846000000 24 16 2250 settled
 node season7/fairness/compare.js runs/s7/fairness-crest.json runs/s7/fairness-settled.json fairness-contrast
 ```
+
+## Matched 16-player comparison
+
+We completed the two 5,760-game panels above. Every player has 720 games per setting. Kestrel scored 70.42% in the original setting and 68.54% after clearing the temporary flag. Atlas improved from 22.78% to 32.15% (+9.38 percentage points, paired 95% interval +5.28 to +13.26). Maple improved from 28.47% to 35.97%. The relative strength of Overlord is sensitive to this setup. Neither setting establishes live-game equivalence.
+
+Kestrel and Pulse had identical outcomes and durations in all 672 common-opponent games per setting. A [trace audit](../pulse/native.js) replays 90 games in the original setting. In 22,557 decisions the exported Pulse model changed zero commands. The network selected an aim correction in 5,711 frames with a recognized target, including frames holding a previous choice. The timing guard rejected every one. The two-tick cadence sets the pilot's delay indicator, so this tie provides no evidence for a learned advantage. The guard remains intact in the published Pulse model.
+
+The [dashboard](../../dashboard/series7.html#validation) reports both settings with a matched interval for their difference. [The data](../../dashboard/s7-checks.json) contain results from the first named player's perspective for each pair, in shared start order and then seat order. Replay the 90-game diagnostic and export the combined evidence after generating both tournaments and the [timing comparison](../transfer/latency/README.md).
+
+```sh
+node season7/pulse/native.js
+node season7/fairness/evidence.js
+node --test test/checks.test.js
+```

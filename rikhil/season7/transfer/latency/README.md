@@ -49,3 +49,20 @@ node season7/transfer/latency/recipe.js transfer7-pulse-cloud-in cloud 959000000
 node season7/transfer/stress-run.js transfer7-pulse-cloud runs/s7/transfer7-pulse-cloud-in.json
 node season7/transfer/stress-report.js runs/s7/transfer7-pulse-cloud.json
 ```
+
+## Six-opponent confirmation
+
+The [complete comparison](../../../dashboard/series7.html#delay) used Citadel, Rocketeer, Lake, Battleship, Factory and Hybrid. Each condition gave each player 1,536 games on the same 64 starts across two layouts. All three control panels retained the same results, durations and final health on every pair. The timing correction is applied here to Quest. The separate development league uses it on Kestrel.
+
+| Profile | Quest score | Sync score | Change ± one seed standard error in points |
+| --- | ---: | ---: | ---: |
+| Clean | 87.4% | 87.4% | 0 |
+| Input delay | 87.0% | 87.0% | 0 |
+| View delay | 87.0% | 87.0% | 0 |
+| Fixed two-way delay | 46.2% | 75.7% | +29.49 ± 1.09 |
+| Jitter | 60.3% | 77.9% | +17.61 ± 0.94 |
+| Packet loss | 49.3% | 77.9% | +28.68 ± 0.84 |
+| Burst loss | 48.4% | 77.0% | +28.58 ± 0.95 |
+| Combined | 59.8% | 77.1% | +17.29 ± 1.10 |
+
+With fixed two-way delay, 462 outcomes improved and nine got worse. Most of the wins came from a few matchups. Use the opponent filter to check individual effects. The compact timing record is in layout, opponent, start and seat order.
