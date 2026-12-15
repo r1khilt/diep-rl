@@ -40,6 +40,7 @@ for(const [i,[stage,key]] of [['briar','main'],['briarwide','wide'],['briarfull'
   if(!existsSync(file(path(stage))))continue
   const seed=2007810000+i*15000
   const players={Strand,Track:fixed.Track,Range:fixed.Range,...learned(stage)}
+  panels[key+'scan']=panel(seed+12000,3,subset,['arena','clean','near'],players)
   for(const [j,[name,bench,feeds,n]] of [['native',classic,standard,36],['train',train,standard,10],
     ['transfer',novel,standard,12],['loss',novel,gaps,10],['lag',novel,delayed,10],['solo',novel,solo,10]].entries())
     panels[key+name]=panel(seed+2000*j,n,bench,feeds,players)

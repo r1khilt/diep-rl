@@ -1,6 +1,9 @@
 import {createQuasar} from '../quasar/index.js'
 import {createBriar} from '../briar/index.js'
 import {createEclipse} from '../eclipse/index.js'
+import {createVesper} from '../vesper/index.js'
+import {soloFeeds} from '../orion/feeds.js'
+import {delayed} from '../tern/feeds.js'
 import assert from 'node:assert/strict'
 import {duelWorker} from '../../sim/episode.js'
 import {rng} from '../../sim/engine.js'
@@ -22,7 +25,7 @@ const types={
   wake:{condition:'open',transport:{inputTicks:3,viewTicks:1,jitterTicks:2,drop:.16,burst:2}},
   crest:{condition:'standard',transport:{inputTicks:2,viewTicks:1,jitterTicks:1,drop:.1,burst:4}}
 }
-export const variants={...modes,...types}
+export const variants={...modes,...types,...soloFeeds,...delayed}
 // Without replacement at the first intervention, uniform with a chance of
 // deferring to the pilot on later decisions. The anchor is always unaltered.
 export function behavior({seed,seat},replica,exploreAnchor=false){
@@ -63,7 +66,13 @@ export function play(spec,task,{replica=0,policy,view='stock',record=false}={}){
   const {seed,seat,enemy,condition}=task
   const foe=bench[enemy],ordered=v=>seat?[v[1],v[0]]:v
   const mode=variants[condition],p=options(seed,mode.condition)
-  if(mode.transport){
+  const links=mode.transport&&ordered([mode.transport,mode.rivalTransport??mode.transport])
+  if(mode.rivalTransport!==undefined){
+    p.seatTiming=links.map(settings=>{
+      const {inputTicks,viewTicks,jitterTicks}=profile(settings)
+      return {inputTicks,viewTicks,jitterTicks}
+    })
+  }else if(mode.transport){
     const {inputTicks,viewTicks,jitterTicks}=profile(mode.transport)
     Object.assign(p,{inputTicks,viewTicks,jitterTicks})
   }
@@ -84,7 +93,9 @@ export function play(spec,task,{replica=0,policy,view='stock',record=false}={}){
   }
   const optionsForActor=policy??{stride,constant:0},base=createAgent(pilot,p.side)
   const sampler=record?recorder:undefined
-  const main=spec.adapter==='eclipse'
+  const main=spec.adapter==='vesper'
+    ?createVesper(optionsForActor,p.side,base,pilot.build.stats,sampler)
+    :spec.adapter==='eclipse'
     ?createEclipse(optionsForActor,p.side,base,pilot.build.stats,sampler)
     :spec.adapter==='briar'
     ?createBriar(optionsForActor,p.side,base,pilot.build.stats,sampler)
@@ -98,7 +109,7 @@ export function play(spec,task,{replica=0,policy,view='stock',record=false}={}){
     ?createTrim(optionsForActor,p.side,base,pilot.build.stats[4],sampler)
     :createGust(optionsForActor,p.side,base,sampler)
   const actors=ordered([main,createAgent(foe,p.side)])
-  const peers=mode.transport&&actors.map((f,i)=>receiver(f,seed,i,mode.transport))
+  const peers=links&&actors.map((f,i)=>receiver(f,seed,i,links[i]))
   while(ticks<limit&&state.every(q=>q.health>0)){
     frames=sim.step(actors.map((f,i)=>peers?peers[i].sample(frames[i],ticks):f(frames[i])))
     ticks++

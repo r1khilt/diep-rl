@@ -10,7 +10,8 @@ import {Aurora,Polar,Full} from './recipe.js'
 import {modes} from './bench.js'
 import {delayed} from '../tern/feeds.js'
 
-export function streams(enemies=['Intercept','Wide','Quay','AutoFive'],first=1340400000,bench=Full,pilot=Aurora,feeds=['center','near','short','burst']){
+export function streams(enemies=['Intercept','Wide','Quay','AutoFive'],first=1340400000,bench=Full,pilot=Aurora,feeds=['center','near','short','burst'],horizon=600){
+  assert.ok(Number.isSafeInteger(horizon)&&horizon>0&&horizon<=3000)
   const make=duelWorker(),out=[]
   for(const enemy of enemies)for(const mode of feeds){
     const seed=first+out.length,foe=bench[enemy]
@@ -25,7 +26,7 @@ export function streams(enemies=['Intercept','Wide','Quay','AutoFive'],first=134
       return receiver(f=>{if(i===0)frames.push(f);return act(f)},seed,i,transport)
     })
     let observations=sim.observe(),ticks=0
-    while(ticks<600&&sim.audit().every(q=>q.health>0)){
+    while(ticks<horizon&&sim.audit().every(q=>q.health>0)){
       observations=sim.step(peers.map((q,i)=>q.sample(observations[i],ticks)))
       ticks++
     }

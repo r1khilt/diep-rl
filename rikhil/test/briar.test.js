@@ -50,6 +50,26 @@ test('Briar samples distinct opening actions after a shared camera prefix',()=>{
   }
 })
 
+test('The larger Briar collection supports three independent fits per architecture',()=>{
+  const data=read(path('briar'))
+  const {counts,checks,worst}=audit('briar',data)
+  assert.deepEqual(counts,{jobs:19200,ticks:7349026,decisions:73556,active:3840,informative:506})
+  assert.equal(checks,1026)
+  assert.ok(worst<1e-5)
+  const spec=panels.mainscan,q=load('mainscan'),games=check(spec,q)
+  assert.equal(q.usage.jobs,1296)
+  for(const [k,id] of [['Rank','BriarScale'],['MemoryRank','BriarMemoryScale']]){
+    assert.deepEqual(playable(id,read),spec.players[k])
+    assert.equal(games[k].filter(g=>g.result===1).length,144)
+    const index=games[k].findIndex((g,i)=>g.result!==games.Strand[i].result)
+    assert.ok(index>=0)
+    for(const j of [index&~1,index|1])assert.deepEqual(match(spec,games[k][j],k),q.records[k][j])
+  }
+  data.fits.Rank.pop()
+  assert.throws(()=>audit('briar',data))
+  assert.throws(()=>playable('BriarScale',p=>p===path('briar')?data:read(p)))
+})
+
 test('Briar waits for a visible ordinary enemy trap and a visible rival',()=>{
   const {Strand,Rank}=panels.first.players
   const p=createAgent(Rank,3000),base=createAgent(Strand,3000)

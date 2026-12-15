@@ -42,3 +42,16 @@ node season7/briar/recipe.js cost
 ```
 
 The same collection and fitting commands accept `briar`, `briarwide` and `briarfull`. Their maximum training sizes are 19,200, 76,800 and 41,600 games. The pilot results above use none of these larger collections.
+
+## Larger training collection
+
+The [three-replica models](briar-fit.json) use 19,200 complete games and 7,349,026 ticks from four shards. They contain 73,556 decisions. All 3,840 initial seat assignments branched, and 506 groups had more than one terminal outcome. The six architectures share those games. All 1,026 Python action-value probes agreed with JavaScript to within 0.000001.
+
+On a [first transfer screen](mainscan.json) with eight unseen Trapper variants, three camera settings and both seats of three starts per cell, Rank and MemoryRank each won all 144 games. Strand won 124, drew 13 and lost seven. The fixed Range option and the feed-forward ranking model each won 142 and drew two. This schedule leaves too little separation to attribute a gain to entity attention. The larger panels in the recipe use more rivals, longer comparison schedules and one-sided delays.
+
+```sh
+node season7/briar/archive.js verify briar
+node season7/briar/recipe.js report mainscan
+node season6/play.js 2007891000 AutoTrapper arena 0 60 BriarScale
+node season6/play.js 2007891000 AutoTrapper arena 0 60 BriarMemoryScale
+```

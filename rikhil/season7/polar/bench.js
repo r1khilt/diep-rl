@@ -48,6 +48,7 @@ export function plan(spec){
     (seed>=1991000000&&end<=1999000000)||
     (seed>=2001000000&&end<=2010000000)||
     (seed>=2027000000&&end<=2029000000)||
+    (seed>=2029300000&&end<=2029800000)||
     (seed>=2080000000&&end<=2090000000)||
     (seed>=2090000000&&end<=2100000000)||
     (seed>=2135000000&&end<=2139000000)||
@@ -150,7 +151,7 @@ export async function run(spec,path){
 // new family. Older jobs have their own packaging scripts.
 export const panelFamilies=Object.freeze(['halyard','windrose','zephyr','gust','compass','gyre','ballast','tiller',
   'sirocco','school','luff','skiff','yawl','sundial','veer','downbeat','refraction','overlook','gannet','foil',
-  'stride','tern','plover','kelp','shoal','monsoon','strand','towline','undertow2','swash','auriga','lumen','selene','kepler','ternion','vega','lyra','pulsar','orion','quasar','aster','helios','briar','zenith','cinder','rollout','cassini','juno','eclipse','azimuth'])
+  'stride','tern','plover','kelp','shoal','monsoon','strand','towline','undertow2','swash','auriga','lumen','selene','kepler','ternion','vega','lyra','pulsar','orion','quasar','aster','helios','briar','zenith','cinder','rollout','cassini','juno','eclipse','azimuth','vesper','parhelion'])
 const legacy=['polar','solstice','facets','lodestar','equinox','sextant','orrery','capstan','trellis']
 export function validateTag(tag){
   assert.match(tag,/^[a-z][a-z0-9]*-[a-z0-9-]+$/)

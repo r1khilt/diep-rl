@@ -28,6 +28,8 @@ import { accelerate } from '../season7/zenith/quick.js'
 import { playable as cinder } from '../season7/cinder/playable.js'
 import { playable as juno } from '../season7/juno/playable.js'
 import { playable as azimuth } from '../season7/meridian/azimuth/playable.js'
+import { playable as parhelion } from '../season7/parhelion/index.js'
+import { playable as vesper } from '../season7/vesper/playable.js'
 import { preset, types } from '../season7/builds.js'
 import { playable as lyra } from '../season7/lyra/playable.js'
 import { equip as pulsar, options as approaches } from '../season7/pulsar/index.js'
@@ -81,6 +83,10 @@ const e = upstream.exports
 const relay = readModel('dashboard/relay.json')
 const bots = [
   ['haven2', 'Haven 2', load('models/haven2.json'), 'Series 07 · Spread Shot with adaptive aim and movement from camera history'],
+  ['parhelion', 'Parhelion', () => parhelion('Parhelion',readModel), 'Series 07 · play the speed-two build against a speed-seven mirror pilot. The bot receives every other frame and two ticks of input delay.', { slow:true, stride:2, inputTicks:2 }],
+  ['parhelionmirror', 'Parhelion Mirror', () => parhelion('Parhelion',readModel), 'Series 07 · identical speed-seven builds. Only the bot loses 20% of frames and has four ticks of input delay.', { mirror:true, inputTicks:4, drop:.2 }],
+  ['vesper', 'Vesper', () => vesper('Vesper',readModel), 'Series 07 · play Auto Trapper against a learned late-game strategy. The bot receives alternate frames and two ticks of input delay.', { player:{ name:types[44].name, build:preset(44) }, stride:2, inputTicks:2 }],
+  ['vespercamera', 'Vesper Camera', () => vesper('VesperCamera',readModel), 'Series 07 · play Auto Trapper against the timing rule under the same bot handicap as Vesper.', { player:{ name:types[44].name, build:preset(44) }, stride:2, inputTicks:2 }],
   ['azimuthlinear', 'Azimuth Linear', () => azimuth('AzimuthLinear',readModel), 'Series 07 · play the Helios Press speed-two build against the speed-seven mirror specialist. Both get full-rate controls.', { slow:true }],
   ['azimuthmirror', 'Azimuth Mirror', () => azimuth('AzimuthLinear',readModel), 'Series 07 · play Azimuth Linear with identical speed-seven Spread Shot builds and full-rate controls.', { mirror:true }],
   ['azimuth', 'Azimuth', () => azimuth('Azimuth',readModel), 'Series 07 · the speed-seven bot learns to predict your lateral movement. You play the speed-two build.', { slow:true }],

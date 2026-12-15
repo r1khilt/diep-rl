@@ -1,0 +1,46 @@
+# Vesper
+
+Vesper makes one late tactical choice against Auto Trappers. It plays [Juno Linear](../juno/) until a decision at or after tick 600 with both a visible trap signature and evidence of a secondary gun. It then commits to one of eleven [Briar options](../briar/index.js), including keeping the pilot. Steering and aim still respond to each new frame.
+
+## Training
+
+The pilot used three evolving Auto Trappers, six camera and layout settings, two starts per cell and both seats. Of 72 seat assignments, 44 reached the late decision. Each eligible assignment replays the same prefix and branches into eleven choices. In 30 groups, at least one choice changed the terminal result. This cost 512 games and 521,405 ticks. The [portable packet](vesperpilot-fit.json) retains the 40 camera features and eleven terminal returns for each decision. The collection verifier checks shared history before extraction.
+
+Each of 48 trees estimates how the ten alternative actions change signed return and loss probability relative to Juno Linear. Random splits group both seats of a layout together. One part chooses tree structure and the other estimates leaf values with shrinkage toward the parent. The roles swap for a second tree. At deployment the policy can penalize losses or disagreement, reject actions that exceed the estimated loss budget, and keep the pilot if estimated improvement is too small. These estimates come from just 44 decisions.
+
+## First results
+
+Two additional evolving opponents were excluded from training, along with twelve variants derived from them. The first comparison uses six conditions, including shared frame loss and one-sided delay. The variant comparison uses three. All games have a 1,500-tick limit. Score gives draws half credit.
+
+| Strategy | Two opponents, 72 games | Twelve variants, 144 games |
+| --- | ---: | ---: |
+| Juno Linear | 60 / 12 / 0 · 91.67% | 118 / 23 / 3 · 89.93% |
+| Camera rule | 66 / 6 / 0 · 95.83% | 126 / 14 / 4 · 92.36% |
+| Vesper forest | 61 / 8 / 3 · 90.28% | 125 / 11 / 8 · 90.63% |
+
+The Camera rule closes when the largest observed gap so far is two to five ticks. In the [variant test](other.json) it gained 2.43 points over Juno Linear with a paired-start 95% interval of 1.04 to 3.82. It incurred one additional loss. The learned policy's gain was 0.69 points with an interval of −2.08 to 3.47. On [another 72 games](fixed.json) the health and timing rule called Risk scored 63 wins, nine draws and zero losses. This small screen favors further testing of the rules. The forest has yet to establish an advantage.
+
+The [timing test](cost.json) covers 7,124 delivered frames from sixteen shared streams with five timed passes. Five streams reached a commitment. Median process CPU time per frame was 140.33 µs for Linear, 143.58 µs for Camera and 153.42 µs for Vesper. This measures inference on a fixed tape of observations, including frames before the late decision.
+
+## Reproduce
+
+From `rikhil/`, reconstruct the forest from the published examples and verify its runtime export.
+
+```sh
+node season7/vesper/fit.js verify vesperpilot
+node season7/vesper/fit.js runtime vesperpilot
+node season7/vesper/recipe.js report first fixed other
+node season6/play.js 2008791000 AutoTrapper near 0 60 VesperCamera
+node --test --test-concurrency=1 test/vesper.test.js
+```
+
+To collect fresh games in a clean working directory, use the following sequence. The raw logs stay in the ignored runs directory. The archived model, features, counts and outcomes must reproduce. Wall times can differ.
+
+```sh
+S4_MAX_WORKERS=1 node season7/vesper/data.js run vesperpilot
+node season7/vesper/fit.js export vesperpilot
+S4_MAX_WORKERS=1 node season7/vesper/recipe.js run first fixed other
+node season7/vesper/recipe.js cost
+```
+
+Run `npm run arena` to play [Vesper](http://127.0.0.1:8090/play/vesper/) or [Vesper Camera](http://127.0.0.1:8090/play/vespercamera/) as Auto Trapper. Both rooms give only the bot alternate frames and a two-tick delay.

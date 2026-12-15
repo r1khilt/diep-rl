@@ -13,17 +13,23 @@ export function schedule(c){
   const {seed,n,bench,conditions,limit,part,parts,group,stride}=c
   const ids=Object.keys(bench)
   assert.ok([seed,n,limit,part,parts,group,stride].every(Number.isSafeInteger))
-  assert.ok(n>0&&n<=512&&limit>0&&limit<=1500&&parts>0&&parts<=128&&part>=0&&part<parts)
+  assert.ok(n>0&&n<=512&&limit>0&&limit<=(c.adapter==='vesper'?2250:1500)&&parts>0&&parts<=128&&part>=0&&part<parts)
   assert.ok(group>1&&group<=11&&stride>=12&&stride<=240&&['stock','silent'].includes(c.view))
   assert.ok(ids.length&&conditions.length&&new Set(conditions).size===conditions.length)
   assert.equal(new Set(Object.values(bench).map(digest)).size,ids.length)
   const end=seed+n*ids.length*conditions.length
   if(c.fork!==undefined){
-    assert.ok(['briar','eclipse'].includes(c.adapter)&&Number.isSafeInteger(c.fork)&&c.fork>=1&&c.fork<=12)
+    assert.ok(['briar','eclipse','vesper'].includes(c.adapter)&&Number.isSafeInteger(c.fork)&&c.fork>=1&&c.fork<=12)
     assert.ok(group===11&&c.exploreAnchor===false)
     if(c.adapter==='briar')assert.ok(seed>=2007740000&&end<=2007780000)
   }
-  if(c.adapter==='eclipse'){
+  if(c.adapter==='vesper'){
+    assert.ok(seed>=2008600000&&end<=2008650000&&c.fork===1&&limit>600)
+    assert.equal(c.pilot.build.tank,42)
+    assert.equal(c.pilot.build.stats.join(),'0,7,7,7,2,6,4,0')
+    assert.ok(!c.pilot.vesper&&c.stride===96)
+    for(const w of Object.values(bench))assert.equal(w.build.tank,44)
+  }else if(c.adapter==='eclipse'){
     assert.ok(seed>=2009800000&&end<=2009850000&&c.fork!==undefined)
     assert.equal(c.pilot.build.tank,42)
     assert.equal(c.pilot.build.stats.join(),'0,7,7,7,2,6,4,0')
@@ -107,7 +113,8 @@ export function verify(c,p,partial=false){
       if(changes===0)assert.deepEqual([r.ticks,hp],[main.ticks,main.hp])
       if(group.length>1)prefix(r,main,at)
       const choose=selector(c,task,k)
-      let earliest=28
+      if(c.adapter==='vesper')assert.ok(visits<=1)
+      let earliest=c.adapter==='vesper'?600:28
       for(const [j,[at,action,phi,data]] of rows.entries()){
         assert.ok(Number.isInteger(at)&&at>=earliest&&at<t)
         earliest=at+c.stride

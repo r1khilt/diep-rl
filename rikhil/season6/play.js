@@ -10,6 +10,8 @@ import {playable as juno,names as junoIds} from '../season7/juno/playable.js'
 import {playable as rollout,names as rolloutIds} from '../season7/rollout/playable.js'
 import {playable as eclipse,names as eclipseIds} from '../season7/eclipse/playable.js'
 import {playable as azimuth} from '../season7/meridian/azimuth/playable.js'
+import {playable as parhelion,names as parhelionIds} from '../season7/parhelion/index.js'
+import {playable as vesper,names as vesperIds} from '../season7/vesper/playable.js'
 import {soloFeeds} from '../season7/orion/feeds.js'
 import {playable as vega,names as vegaIds} from '../season7/vega/playable.js'
 import {playable as lyra,names as lyraIds} from '../season7/lyra/playable.js'
@@ -55,6 +57,8 @@ for(const id of new Set([player,opponent])){
   if(rolloutIds.includes(id)){weights[id]=rollout(id,read);continue}
   if(eclipseIds.includes(id)){weights[id]=eclipse(id,read);continue}
   if(id.startsWith('Azimuth')){weights[id]=azimuth(id,read);continue}
+  if(parhelionIds.includes(id)){weights[id]=parhelion(id,read);continue}
+  if(vesperIds.includes(id)){weights[id]=vesper(id,read);continue}
   if(['Bearing','TernionLearned'].includes(id)){weights[id]=ternion(id,read);continue}
   if(vegaIds.includes(id)){weights[id]=vega(id,read);continue}
   if(lyraIds.includes(id)){weights[id]=lyra(id,read);continue}
