@@ -93,3 +93,21 @@ test('The independent 36-opponent filter trial keeps the equipped build fixed an
     assert.deepEqual(match(c,tasks[index],'Rapid'),q.records.Rapid[index])
   }
 })
+test('The full field separates build, warmup and conditional steering on the same starts',()=>{
+  const c=panels.fenderfield,p=data('fenderfield'),g=check(c,p)
+  assert.deepEqual([p.usage.jobs,p.usage.ticks],[43008,15193394])
+  assert.equal(Object.keys(c.bench).length,48)
+  for(const level of [5,6]){
+    const normal=c.players['Rapid'+level],late=c.players['Wait'+level]
+    assert.deepEqual(late,protect(normal,'rapid',240))
+    assert.equal(normal.trim.warm,72)
+    assert.equal(normal.build.stats[4],level)
+  }
+  const q=table(g.Wait5,g.Rapid5,c.seed,false)
+  assert.deepEqual([q.after.w,q.after.l,q.after.d],[5045,239,92])
+  assert.deepEqual([q.base.w,q.base.l,q.base.d],[5038,245,93])
+  assert.ok(q.delta.lo<0&&q.delta.hi>0)
+  const i=g.Wait5.findIndex((x,j)=>x.result!==g.Rapid5[j].result)
+  assert.ok(i>=0)
+  for(const k of [i,i^1])assert.deepEqual(match(c,g.Wait5[k],'Wait5'),p.records.Wait5[k])
+})

@@ -211,6 +211,7 @@ export function status(){
   // These fits read the same saved trajectories. Count all 24 together once.
   archived('tandem-train',read('season7/tandem/train-both.json').manifest.counts)
   const rock=read('season7/spindle/rock/report.json')
+  archived('tack',read('season7/tack/report.json'))
   archived('arc-home',{jobs:rock.duels,ticks:rock.ticks})
   const spindle=read('season7/spindle/report.json')
   archived('spindle',{jobs:spindle.duels,ticks:spindle.ticks})
@@ -244,6 +245,7 @@ export function status(){
   archived('eddy-local',read('season7/eddy/audit.json'))
   archived('yawl-local',read('season7/yawl/audit.json'))
   archived('auk-local',read('season7/auk/audit.json').total)
+  archived('auk-islands',read('season7/auk/islands.json').usage)
   archived('auk-island-smoke',read('season7/auk/island.json').usage)
   const school=read('season7/school/report.json').total
   archived('school-local',{jobs:school.trials,ticks:school.ticks})
@@ -275,11 +277,11 @@ export function status(){
     expectile:['trim-first','train-first','knot-first'],
     skiff:['smoke','first','second','fixture','skiff-dev','skiff-transfer'],
     knot:['fixture','knot-dev','knot-transfer'],
-    arc:['sibling','other'],
-    overlook:['screen'],
+    arc:['sibling','other','repeat'],
+    overlook:['screen','outside','inside','other'],
     luff:['fixture','dev','transfer','shield','fresh'],
     trim:['trim-dev','trim-transfer'],
-    ballast:['smoke','screen','scout','durable','overall','crossover','transfer','scoutelite','rematchelite','fender','fade','fendercheck'],
+    ballast:['smoke','screen','scout','durable','overall','crossover','transfer','scoutelite','rematchelite','fender','fade','fendercheck','fenderfield'],
     downbeat:['first','second','control','late'],
     veer:['pilot','pilothold'],
     gyre:['pilot','gaptest','trainregular','regulargear','offclass','interval','gearpool'],

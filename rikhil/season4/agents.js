@@ -1,3 +1,4 @@
+import { createTack } from '../season7/tack/index.js'
 import { createArc } from '../season7/spindle/rock/index.js'
 import { createOverlook } from '../season7/overlook/index.js'
 import { createDownbeat } from '../season7/downbeat/index.js'
@@ -141,6 +142,12 @@ export function createAgent(weights, side, random) {
   if (weights.luff) {
     const {luff,...pilot}=weights
     return createLuff(luff,side,createAgent(pilot,side),weights.build.stats[4])
+  }
+  if (weights.tack) {
+    const {tack,trim,...pilot}=weights
+    if (pilot.build?.tank!==42||pilot.build.stats.join()!=='0,7,7,7,5,4,3,0'||trim?.gate!=='rapid'||
+        !tack.detector||!tack.routes||tack.keep) throw Error('Invalid Tack pilot')
+    return createTack(tack,side,createAgent(pilot,side),trim)
   }
   if (weights.trim) {
     const {trim,...pilot}=weights

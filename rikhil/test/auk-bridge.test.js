@@ -63,3 +63,23 @@ test('Two-volley activation replays both tested seats in the standard registry',
   assert.deepEqual(['jobs','ticks'].map(k=>stages.reduce((s,id)=>s+load(id).usage[k],0)),
     [5576,1631951])
 })
+
+import {appendFinished,auditShard} from '../season7/wild/auk-search.js'
+test('All fourteen Auk searches regenerate exactly after JSON serialization',()=>{
+  const p=load('islands')
+  assert.deepEqual(verify('main',p),{jobs:98560,ticks:37310372})
+  assert.equal(Object.keys(p.shards).length,14)
+  const q=p.shards[9],cost=auditShard('main',9,q)
+  assert.equal(cost.jobs,7040)
+  const original={...p,shards:{...p.shards},done:false,usage:{jobs:p.usage.jobs-cost.jobs,ticks:p.usage.ticks-cost.ticks}}
+  delete original.shards[9]
+  const updated=appendFinished('main',original,9,q)
+  assert.ok(updated.done&&updated.usage.recoveredWorkerMs>0)
+  assert.deepEqual(verify('main',updated),verify('main',p))
+  assert.ok(!Object.hasOwn(original.shards,9))
+  assert.throws(()=>appendFinished('main',updated,9,q))
+  assert.throws(()=>appendFinished('main',original,9,{...q,rounds:q.rounds.slice(0,10)}))
+  const broken=structuredClone(q)
+  broken.rounds[4].data.players.A0.drive=.00001
+  assert.throws(()=>appendFinished('main',original,9,broken))
+})

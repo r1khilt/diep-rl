@@ -17,6 +17,9 @@ const aimBounds={carry:[0,1.35],learn:[0,1],lead:[.08,1.4],extra:[-4,6],curve:[-
  sharp:[.4,2],width:[.35,2],shift:[-1.75,1.75],preserve:[0,.6],dist:[0,350],swap:[3,45],mix:[.35,1.15]}
 const ints=['turn','delay','horizon','track','life']
 const pick=(a,r)=>a[Math.floor(r()*a.length)]
+// JSON normalizes -0 to 0. Do this before playing, saving and replaying
+// any mutated pilot so that the exact audit survives a round trip.
+const rounded=(x,digits)=>Number(x.toFixed(digits))+0
 export function mutate(parent,r,scale=.15){
  const next={...parent}
  if(next.predict||r()<.45){
@@ -25,7 +28,7 @@ export function mutate(parent,r,scale=.15){
      if(r()>.36)continue
      const normal=Math.sqrt(-2*Math.log(1-r()))*Math.sin(2*Math.PI*r())
      const value=(next.predict[name]??settings[name])+normal*(hi-lo)*scale
-     next.predict[name]=+Math.min(hi,Math.max(lo,value)).toFixed(name==='swap'?0:3)
+     next.predict[name]=rounded(Math.min(hi,Math.max(lo,value)),name==='swap'?0:3)
    }
    if(r()<.28)next.predict.wings=pick([1,2,3,5],r)
    if(r()<.15)next.predict.learn=0
@@ -39,7 +42,7 @@ export function mutate(parent,r,scale=.15){
    if(r()>.24)continue
    const normal=Math.sqrt(-2*Math.log(1-r()))*Math.cos(2*Math.PI*r())
    const value=(next[name]??defaults[name])+normal*(hi-lo)*scale
-   next[name]=+Math.min(hi,Math.max(lo,value)).toFixed(ints.includes(name)?0:3)
+   next[name]=rounded(Math.min(hi,Math.max(lo,value)),ints.includes(name)?0:3)
  }
  if(r()<.18)next.second=pick([0,2,3,-1],r)
  if(r()<.22||next.predict)next.aim=0

@@ -48,3 +48,9 @@ node season7/arc/release.js verify
 node season7/arc/away.js report sibling other
 npm run duel -- 2130300000 Rocketeer standard 0 60 Arc
 ```
+
+## Second simulator replication
+
+The [larger replication](http://127.0.0.1:8765/studies.html?study=arcrepeatnative) used 12 further Rocketeer variants, each on 32 layouts and both seats. Their full actor hashes were distinct from the first nine. The 768 native games per player gave Rapid 5 **676 wins, 85 losses and seven draws**. Arc finished with **762 wins and six losses**. The score improved from 88.48% to 99.22%, a gain of 10.74 points [8.66, 12.89]. Three former wins and one draw became losses. Both camera variants produced the same outcomes and durations. Report the primary comparison once. The 3,072 executed duels across actors and cameras took 1,422,120 ticks.
+
+Check the saved evidence with `node season7/arc/away.js report repeat`. Use `S4_WORKERS=1 S4_MAX_WORKERS=1 node season7/arc/away.js run repeat` to regenerate it using the sibling simulator and a clean run directory.

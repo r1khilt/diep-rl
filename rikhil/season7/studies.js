@@ -14,6 +14,7 @@ import {panels as pressure} from './sundial/pressure.js'
 import {panel as tidepool} from './tidepool/compare.js'
 import {compare as fjord} from './fjord/evaluate.js'
 import {panels as overlook} from './overlook/recipe.js'
+import {compare as tack} from './tack/compare.js'
 import {compare as arc} from './arc/compare.js'
 import {unpack as arcAway} from './arc/away.js'
 import {compare as largeLuff,panels as luffPanels} from './luff/large.js'
@@ -129,7 +130,7 @@ export function buildStudies(){
         'A camera-only change to Rapid 5 against Rocketeer. Arc estimates a direction to search from visible tracks when the opposing body is out of view. Both seats play each layout in 14 settings.',
       compact(spec,games,step))
   }
-  for(const [k,title] of [['sibling','nine Rocketeers'],['other','eight other classes']]){
+  for(const [k,title] of [['sibling','nine Rocketeers'],['other','eight other classes'],['repeat','twelve fresh Rocketeers']]){
     for(const mode of ['native','settled']){
       const {spec,games}=arcAway(k,mode)
       add('arc'+k+mode,'Arc · '+title+' · '+mode,'arc',k,'Arc','Rapid5',
@@ -137,6 +138,17 @@ export function buildStudies(){
         compact(spec,games))
     }
   }
+  for(const [key,label] of [['strict-confirm','six new Penta Shot variants'],['confirm','initial Penta Shot check']]){
+    const {spec,games}=tack(key)
+    add(key==='confirm'?'tackinitial':'tackdirected','Tack · '+label,'tack',key,'Tack','Rapid5',
+      'Five removes the steering correction from Rapid 5. Tack changes that correction after detecting two pairs of objects near the opposing body. Intervals here resample within each opponent and setting. The separate study report resamples within each setting.',
+      compact(spec,games))
+  }
+  polar('fenderfield','Rapid 5 · early or late steering','ballast','fenderfield',fender,'Wait5','Rapid5',
+    'Eight policies on 48 classes with School and Haven 2 replacing two of the original pilots. Wait5 and Wait6 wait 240 ticks before the steering correction becomes available. Rapid5 and Rapid6 need 72 ticks. Base5 and Base6 never add the correction.')
+  for(const [k,title] of [['outside','twelve new variants'],['inside','ten additional settings'],['other','eight more classes']])
+    polar('overlook'+k,'Overlook · '+title,'overlook',k,overlook,'Guard','Rapid5',
+      'Three rules from the first screen. Guard changes only movement to avoid incoming tracks. Cover also searches and aims. Early limits that change to the period before the first sighting.')
   polar('overlookscreen','Overlook · searching outside the camera','overlook','screen',overlook,'Guard','Rapid5',
     'A development screen across six classes and four settings. Guard changes movement to avoid incoming objects. Direct follows the estimated direction. Cover combines both changes. All arms use the same 48 layouts and both seats.')
   polar('rapidfactories','Rapid 5 · six Factory opponents','sundial','factories',pressure,'Rapid5','Haven2',

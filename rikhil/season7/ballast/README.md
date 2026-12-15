@@ -123,3 +123,20 @@ S4_MAX_WORKERS=2 node season7/ballast/recipe.js run durable overall
 Rapid converted 215 of the original 257 draws to wins and 14 to losses. It also converted 32 losses to wins, while 30 original wins became losses and four became draws. The largest gains were on Flank Guard (+10.24 points) and Twin (+6.08). The five other classes with an improvement were Twin Flank, Penta Shot, Triple Twin, Machine Gun and Triplet. Differences depend on camera and layout. The gain on open starts was 9.49 points and the gain at half rate was 0.12 points. These controls isolate the stream rule on the slower build. The standard speed-7 bot is outside this comparison.
 
 Run `node --test test/fender.test.js` to audit the archived outcomes. To replay, use `S4_MAX_WORKERS=2 node season7/ballast/fender.js run fendercheck` with a clean results directory.
+
+## Delaying the steering change
+
+[Eight policies](http://127.0.0.1:8765/studies.html?study=fenderfield) played the same 5,376 games each across all 48 classes. This panel replaced the usual Spread Shot and Factory opponents with Haven 2 and School. The 14 settings each used four starts per class and both seats. Both speed-five variants traded two points of projectile speed for additional durability. Base5 retained the original Variable controller, Rapid5 could begin adjusting movement after 72 ticks and Wait5 waited until tick 240.
+
+| Player | Wins / losses / draws | Score | Change from Rapid5 in points, paired 95% interval |
+| --- | ---: | ---: | ---: |
+| Haven 2 | 5,010 / 270 / 96 | 94.08% | −0.49 [−1.05, 0.07] |
+| Variable | 5,009 / 271 / 96 | 94.07% | −0.51 [−1.06, 0.05] |
+| Base5 | 4,941 / 222 / 213 | 93.89% | −0.69 [−1.00, −0.38] |
+| Rapid5 | 5,038 / 245 / 93 | 94.58% | Reference |
+| Wait5 | 5,045 / 239 / 92 | 94.70% | +0.12 [−0.14, 0.39] |
+| Base6 | 4,980 / 251 / 145 | 93.98% | −0.60 [−1.18, −0.02] |
+| Rapid6 | 5,041 / 277 / 58 | 94.31% | −0.27 [−0.85, 0.31] |
+| Wait6 | 5,043 / 270 / 63 | 94.39% | −0.19 [−0.78, 0.40] |
+
+Waiting longer at speed five traded six losses and one draw for seven wins in aggregate. This difference remains inconclusive. Run `S4_MAX_WORKERS=2 node season7/ballast/fender.js run fenderfield` to regenerate the 43,008 games in a fresh results directory. Use `node --test test/fender.test.js` to check the published data.

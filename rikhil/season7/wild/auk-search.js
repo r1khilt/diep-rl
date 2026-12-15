@@ -2,10 +2,10 @@
 import assert from 'node:assert/strict'
 import {workerData,isMainThread,parentPort} from 'node:worker_threads'
 import {rng} from '../../sim/engine.js'
-import {read} from '../../season6/common.js'
+import {read,save} from '../../season6/common.js'
 import {evolve,rank,nextPool,environments} from '../auk/search.js'
 import {players} from '../auk/hypotheses.js'
-import {runResponse,verifyResponse,unpackResponse} from './islands.js'
+import {runResponse,verifyResponse,unpackResponse,resumeState} from './islands.js'
 
 export const profiles={
   smoke:{start:1,count:1,gens:1,size:2,n:1},
@@ -52,6 +52,35 @@ export const train=(name,stage)=>runResponse(spec,name,stage)
 export const verify=(stage,data,partial=false)=>verifyResponse(spec,stage,data,partial)
 export const unpack=stage=>unpackResponse(spec,stage)
 
+// A worker can have finished and saved its own file just before the
+// coordinator failed to append it. Require a fully verified shard and
+// its verified prefix. Never replace a partial shard or double count it.
+export function appendFinished(stage,data,i,q){
+  verify(stage,data,true)
+  assert.ok(!data.done&&!Object.hasOwn(data.shards,i))
+  const {jobs,ticks}=auditShard(stage,i,q)
+  const shards={...data.shards,[i]:q}
+  const usage={...data.usage,jobs:data.usage.jobs+jobs,ticks:data.usage.ticks+ticks}
+  // Record worker time separately. Missing coordinator wall time cannot
+  // be inferred by summing durations of concurrently running shards.
+  const elapsed=q.rounds.reduce((s,r)=>s+r.data.usage.ms,0)
+  assert.ok(Number.isSafeInteger(elapsed)&&elapsed>=0)
+  usage.recoveredWorkerMs=(usage.recoveredWorkerMs??0)+elapsed
+  const next={...data,usage,shards,done:Object.keys(shards).length===get(stage).count}
+  verify(stage,next,true)
+  return next
+}
+function recover(stage,i){
+  const root='runs/s7/wild7-auk-'+stage
+  const path=root+'.json',prefix=read(root+'-partial.json')
+  const local=resumeState(spec,stage,prefix,read(path))
+  const combined=appendFinished(stage,local,i,read(spec.local(i)))
+  resumeState(spec,stage,prefix,combined)
+  save(path,combined)
+  assert.deepEqual(read(path),combined)
+  return combined.usage
+}
+
 if(!isMainThread&&workerData?.wildResponse){
   const {gens,size,n}=get(workerData.wildResponse)
   parentPort.on('message',i=>{
@@ -61,7 +90,8 @@ if(!isMainThread&&workerData?.wildResponse){
 }
 if(isMainThread&&import.meta.main){
   const [op,stage]=process.argv.slice(2)
-  assert.ok(['unpack','verify','resume'].includes(op))
+  assert.ok(['unpack','verify','resume','recover'].includes(op))
+  if(op==='recover')console.log(recover(stage,Number(process.argv[4])))
   if(op==='resume')await runResponse(spec,'wild7-auk-'+stage,stage,true)
-  console.log(op==='unpack'?unpack(stage):verify(stage,read('runs/s7/wild7-auk-'+stage+'.json')))
+  if(op!=='recover')console.log(op==='unpack'?unpack(stage):verify(stage,read('runs/s7/wild7-auk-'+stage+'.json')))
 }

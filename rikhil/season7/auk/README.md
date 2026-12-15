@@ -100,3 +100,19 @@ auk_stage guard-cost --pair
 ```
 
 Searches numbered 1–14 use disjoint seeds. A separate combined study can run after all 15 search packets are present by invoking choose.js, verify.js and cost.js in order with `--merge`. Those outputs have the `auk-merge-` prefix and use new seeds. They are outside the evidence reported here.
+
+## Recovery and extended search
+
+The [14 additional searches](islands.json) cover 98,560 games and 37,310,372 ticks. Each search used 11 generations with 20 players and 32 games per player. The earlier search numbered zero remains separate. All 154 generations regenerate their player parameters, ranks, conditions and counts from their seeds. These are training games. Evaluation of the combined leaders uses fresh layouts.
+
+Twelve finished searches came from a verified partial cloud download. Two completed locally. One saved pilot rounded a tiny negative change in the `shift` parameter to negative zero, which JSON stored as zero. The exact comparison stopped when it re-created the signed zero. The generator now normalizes rounded zeroes before a game. The coordinator accepted the complete saved shard after regenerating its participants and validating all records. The archived total counts each match once. It excludes wall time because the interrupted coordinator did not measure the full local extension.
+
+From `rikhil/` run `node --test test/auk-bridge.test.js` to audit the archive. To regenerate just the 14 searches without provider access, use the following in a fresh run directory.
+
+```sh
+S4_MAX_WORKERS=1 node --input-type=module -e "import {train} from './season7/wild/auk-search.js'; await train('wild7-auk-main','main')"
+node season7/wild/auk-search.js verify main
+node season7/wild/auk-search.js unpack main
+```
+
+If a complete local shard exists after a coordinator failure, `node season7/wild/auk-search.js recover main 9` verifies and appends shard nine to an incomplete local bundle. This requires an unchanged verified download in `runs/s7/wild7-auk-main-partial.json`. A partial or previously counted shard is rejected.

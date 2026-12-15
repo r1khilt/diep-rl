@@ -17,3 +17,15 @@ node --test test/overlook.test.js
 S4_MAX_WORKERS=1 node season7/overlook/audit.js run
 S4_MAX_WORKERS=1 node season7/overlook/recipe.js run screen
 ```
+
+## Follow-up
+
+All three selected changes faced Rapid 5 on three more panels. Each entry is the difference in percentage points from Rapid 5, with 95% intervals from paired two-seat starts. The camera settings and pilots stay fixed during resampling.
+
+| Panel | Games per arm | Guard | Early | Cover |
+| --- | ---: | ---: | ---: | ---: |
+| [Twelve new variants](http://127.0.0.1:8765/studies.html?study=overlookoutside) | 192 | +1.30 [−1.30, 3.91] | +1.04 [0, 2.08] | −3.65 [−8.07, 0.52] |
+| [Ten further settings](http://127.0.0.1:8765/studies.html?study=overlookinside) | 240 | −1.25 [−3.54, 1.04] | −0.83 [−2.08, 0.42] | −7.08 [−9.79, −4.38] |
+| [Eight more classes](http://127.0.0.1:8765/studies.html?study=overlookother) | 128 | −0.78 [−3.91, 2.34] | +1.56 [−0.78, 3.91] | +2.34 [−0.78, 5.47] |
+
+Guard lost ground on two of three panels. Early changed only ten outcomes across 560 games. Cover gave up 17 wins on the new settings. None is a reliable replacement. Use `node season7/overlook/recipe.js report outside inside other` to check results or replace `report` with `run` to regenerate them.

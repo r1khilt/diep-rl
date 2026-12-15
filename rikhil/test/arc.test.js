@@ -58,3 +58,20 @@ test('Sibling Rocketeer gains use distinct starts and no outcome changes on othe
     assert.throws(()=>unpack(k,'settled',broken))
   }
 })
+test('Twelve further opponents and 384 fresh sibling layouts replicate the improvement',()=>{
+  const {games:g,spec}=unpack('repeat','native')
+  const seen=new Set(Object.values(schedules.sibling.bench).map(digest))
+  for(const actor of Object.values(spec.bench)){
+    const id=digest(actor)
+    assert.ok(!seen.has(id))
+    seen.add(id)
+  }
+  assert.equal(seen.size,21)
+  assert.equal(g.Arc.length,768)
+  const q=table(g.Arc,g.Rapid5,spec.seed,false)
+  assert.deepEqual(q.grid,[[2,0,83],[1,0,6],[3,0,673]])
+  assert.ok(q.delta.lo>.08)
+  assert.equal(q.after.w,762)
+  const s=read('dashboard/studies.json').arcrepeatnative
+  assert.deepEqual(score(s,'Arc','Rapid5').grid,q.grid)
+})

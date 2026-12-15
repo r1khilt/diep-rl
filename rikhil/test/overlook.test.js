@@ -75,3 +75,12 @@ test('The offscreen screen replays changed decisions in both seats',()=>{
   for(const j of [k,k^1])
     assert.deepEqual(match(c,games.Guard[j],'Guard'),p.records.Guard[j])
 })
+test('The follow-up preserves failed settings and uses only four frozen policies',()=>{
+  for(const [k,n,wins] of [['outside',768,[167,162,169,169]],['inside',960,[226,209,224,224]],['other',512,[112,117,110,114]]]){
+    const c=panels[k],p=read('season7/overlook/'+k+'.json'),games=check(c,p)
+    assert.deepEqual(Object.keys(c.players),['Rapid5','Cover','Guard','Early'])
+    assert.equal(p.usage.jobs,n)
+    assert.deepEqual(Object.values(games).map(v=>v.filter(x=>x.result===1).length),wins)
+    for(const id of Object.keys(c.players))assert.deepEqual(c.players[id],players[id])
+  }
+})
