@@ -171,6 +171,19 @@ export function buildStudies(){
     const spec=panels[k],games=check(spec,read(path(family,k)))
     add(id,title,family,k,after,base,note,compact(spec,games))
   }
+  polar('heliospreview','Helios · 18 opponents on ten settings','helios','preview',helios,'Helios','Strand',
+    'Twelve classes and six strong mirrors on the primary simulator. Three settings restrict the candidate alone. Separate the two groups using the opponent filter.')
+  for(const mode of ['native','settled']){
+    const {spec,games}=heliosAway('field',mode,['Strand','HeliosPress','HeliosMonte','HeliosFive'])
+    add('heliosfield'+mode,'Helios · 48 fixed classes in the sibling simulator · '+mode,'helios','field','HeliosPress','Strand',
+      'The same 288 layouts appear in both camera tests. Each policy plays both seats, with up to 2,250 ticks. Press and Monte use the speed-two build.',compact(spec,games))
+  }
+  polar('keplerothers','Kepler · 24 pilots from eight other classes','kepler','others',kepler,'Kepler','Lumen',
+    'Four starts in both seats per opponent and condition. Compare Flat, Pool, Attention, Memory and Kepler to isolate changes to the motion forecast.')
+  polar('keplerdelay','Kepler · seven even-delay settings','kepler','delay',phaseStudy,'Mixed','Linear',
+    'All 48 classes face the same five pilots. Linear enables even-delay correction with a basic forecast. Mixed uses recurrent attention and mixed training data.')
+  polar('keplerclean','Kepler · ordinary two-tick settings','kepler','clean',phaseStudy,'Mixed','Lumen',
+    'Test whether even-delay corrections carry a cost on ordinary two-tick streams. Each policy plays both seats of 960 layouts.')
   polar('briarcompare','Briar · four responses against 20 Trapper pilots','briar','compare',briar,'Track','Rank',
     'Track adjusts aim. Rank uses recurrent attention and paired opening preferences. Eight of these pilots appeared in an earlier development screen. Each policy plays both seats of 180 starts.')
   for(const [key,title] of [['transfer','seven additional Spread Shot pilots'],['leaders','five familiar opponents'],['ablate','movement and selector controls']]){

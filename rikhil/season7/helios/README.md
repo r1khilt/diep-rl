@@ -2,6 +2,12 @@
 
 The controller commits to one level-45 Spread Shot build before the round. The ordinary build uses two points in projectile speed, six in body damage and four in health. The Five variants use five, four and three respectively. Both spend seven each on reload, damage and penetration. No strategy has access to the rival's identity, simulator positions, the chosen feed or a timing label.
 
+## How well does it travel?
+
+The primary simulator's [18-opponent screen](../../dashboard/studies.html?study=heliospreview) included six Spread Shot mirrors, three settings that restricted only the challenger and seven symmetric settings. Helios won 498, drew 78 and lost 144 for a 74.58% score. VegaWide scored 71.53% and Strand 56.88%. These selected opponents make this a development comparison.
+
+In the [second simulator](../../dashboard/studies.html?study=heliosfieldnative) each controller played 576 games against 48 fixed classes per camera convention. Press and Strand both lost 25 native and 26 settled games. Press converted three additional draws on each feed. That is a 0.26-point difference on the same layouts, too small to establish a clear advantage. Monte won four fewer games than Press on each feed. A draw is worth half a win.
+
 ## Play locally
 
 Run `npm run arena` from `rikhil/`. The [directory](http://127.0.0.1:8090/bots/) lists every local opponent.
@@ -61,11 +67,12 @@ Across 252 games per pilot on those 14 mirrors with jitter, bursts and one-sided
 Node 26.5 can load all models from this checkout. Run the last two commands in a clean checkout to repeat the games and timing.
 
 ```sh
-node season7/helios/recipe.js report aim cadence five pair other watch
+node season7/helios/recipe.js report aim cadence five pair other watch preview
 node season7/helios/away.js report trial Strand HeliosPress HeliosMonte Helios HeliosFive
+node season7/helios/away.js report field Strand HeliosPress HeliosMonte HeliosFive
 node --test --test-concurrency=1 test/helios.test.js
 export S4_WORKERS=1 S4_MAX_WORKERS=1
-node season7/helios/recipe.js run aim cadence five pair other watch
+node season7/helios/recipe.js run aim cadence five pair other watch preview
 node season7/helios/recipe.js cost
 ```
 

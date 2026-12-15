@@ -131,3 +131,23 @@ test('Helios sibling trial checks starting hashes on both feeds and both seats',
     return raw
   }))
 })
+
+test('Helios compares 48 fixed classes in a second simulator on both feeds',()=>{
+  const keys=['Strand','HeliosPress','HeliosMonte','HeliosFive']
+  const seen=new Set()
+  for(const mode of ['native','settled']){
+    const {spec,games}=combine('field',mode,keys)
+    assert.equal(Object.keys(spec.bench).length,48)
+    for(const key of keys){
+      assert.equal(games[key].length,576)
+      for(const [i,g] of games[key].entries()){
+        assert.equal(g.seat,i%2)
+        assert.equal(g.condition,mode)
+        seen.add(g.seed)
+      }
+    }
+    assert.equal(games.HeliosPress.filter(r=>r.result<0).length,mode==='native'?25:26)
+    assert.equal(games.HeliosPress.filter(r=>r.result>0).length,546)
+  }
+  assert.equal(seen.size,288)
+})

@@ -1,4 +1,5 @@
 import test from 'node:test'
+import {ledger as rayLedger} from '../season7/ray/count.js'
 import assert from 'node:assert/strict'
 import {read} from '../season6/common.js'
 import {createRayAgent} from '../season7/ray/playable.js'
@@ -113,4 +114,7 @@ test('Ray wing comparison uses matched starts, frozen choice and separate panels
    })
  }
  assert.equal(load('pair/cost').length,200)
+})
+test('Ray counts the motion fit, probe, steering and wing studies once',()=>{
+  assert.deepEqual(rayLedger(),{jobs:24254,ticks:7808667})
 })

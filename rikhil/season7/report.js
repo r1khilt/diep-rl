@@ -1,3 +1,4 @@
+import {ledger as rayLedger} from './ray/count.js'
 import {ledger as closingLedger} from './argos/closing/comparison.js'
 import {ledger as ternionLedger} from './ternion/comparison.js'
 import {audit as coronaLedger} from './corona/public.js'
@@ -246,6 +247,7 @@ export function status(){
   archived('briar-collection-small',read('season7/briar/briarpilot-fit.json').manifest.counts)
   // Corona's ledger includes the paired panels and the additional Estrel arm.
   archived('corona',coronaLedger())
+  archived('ray',rayLedger())
   for(const [k,q] of Object.entries(closingLedger()))archived('argos-closing-'+k,q)
   archived('ternion-local',ternionLedger())
   for(const [k,q] of Object.entries(argosLedger()))archived('argos-'+k,q)
@@ -327,14 +329,16 @@ export function status(){
     pulsar:['early','cover','other','harder','old','confirm'],
     quasar:['tactics','pilot','close','repeat','direct'],
     briar:['actions','first','varied','compare','widecheck','safety'],
-    helios:['aim','cadence','five','pair','other','watch',...['strand','heliospress','heliosmonte','helios','heliosfive'].map(k=>'trial-'+k)],
+    helios:['aim','cadence','five','pair','other','watch','preview',
+      ...['strand','heliospress','heliosmonte','helios','heliosfive'].map(k=>'trial-'+k),
+      ...['strand','heliospress','heliosmonte','heliosfive'].map(k=>'field-'+k)],
     aster:['first','both','edge','pair','map','neutral','wall'],
     selene:['largerivals','largefield','largewings','largeduel','largeguard'],
     vega:['first','choice','speed','peers','joint'],
     lyra:['trial','matched','other'],
     undertow2:['pursuit','spacing','pressure'],
     strand:['factory','transfer','mirrors','other','first','standard','varied','half','general',...['vortex','strand','lagoon','halo','haven2'].map(k=>'challenge-'+k),...['vortex','haven2','one','two','lagoon','strand','halo','plover'].map(k=>'roster-'+k)],
-    kepler:['screen','blend','optical','routine','recheck','broader','unsampled','foreign','matches'],
+    kepler:['screen','blend','optical','routine','recheck','broader','unsampled','foreign','matches','others','delay','clean'],
     lumen:['compare','field','first','adjust','peers','preview','broader','rivals','controls','transfer','mirrors'],
     auriga:['start','target','counter','regular','gaps','half','offsets','changes','league','gunner',...['vortex','auriga','simple','strand','haven2','halo'].flatMap(k=>['field-'+k,'rivals-'+k])],
     swash:['initial','check','change','durable','mobile','deployed'],
