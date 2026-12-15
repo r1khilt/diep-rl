@@ -19,6 +19,20 @@ For training, use Node 26.5.0 for the Series 07 experiments and run `./setup.sh`
 
 **[Choose a local opponent](http://127.0.0.1:8090/bots/)** after starting `npm run arena`. Search by name or tactic, press the arrow keys to switch opponents and press Enter to open a room. Quick play keeps Haven 2 as the default.
 
+### Start with these matchups
+
+| Play locally | What it tests | Simulator evidence |
+| --- | --- | --- |
+| [Juno](http://127.0.0.1:8090/play/juno/) | General play with a speed-two Spread Shot | [3,608 wins, 130 draws and 102 losses](season7/juno/README.md) against the 48 stock classes at full rate. |
+| [Azimuth Linear](http://127.0.0.1:8090/play/azimuthlinear/) | A faster build in a full-rate mirror | [86 wins in 96 long games against Press](season7/azimuth/README.md). Press led on the evolving mirror roster. |
+| [Parhelion](http://127.0.0.1:8090/play/parhelion/) | A speed-seven pilot with delayed controls | [70.63% versus Linear's 31.56%](season7/parhelion/README.md) in a second simulator with alternate frames. Press scored 85.00%. |
+| [Vesper Core](http://127.0.0.1:8090/play/vespercore/) | Auto Trapper against a learned late-game response | [5,308 training duels](season7/vesper/README.md). Core beat Juno Linear on two withheld Auto Trappers in the first retest. |
+| [Eddyline Juno](http://127.0.0.1:8090/play/eddylinejuno/) | Factory against a learned interception maneuver | [Five extra wins in 420 games](season7/caldera/README.md). The difference is uncertain. |
+
+These scores give a draw half credit. The schedules differ, so compare pilots on the same row. The local rooms apply any listed handicap to the bot only.
+
+### Earlier experiments
+
 - [Bearing](http://127.0.0.1:8090/play/bearing/) and [Ternion Learned](http://127.0.0.1:8090/play/ternion/) face your speed-two Spread Shot while missing 20% of their camera frames. With irregular delivery for both sides, Bearing scored 56.04%, Ternion Learned 50.42% and Lumen 43.54% over [480 games each](season7/ternion/LOCAL.md). When [only the bot missed frames](http://127.0.0.1:8765/studies.html?study=ternionroom), Bearing managed one win in 96 games and 64 draws.
 - [Strand](http://127.0.0.1:8090/play/strand/) led Auriga 95.65% to 94.04% across [48 fixed opponents with uneven delivery](http://127.0.0.1:8765/studies.html?study=aurigagaps). The [full-rate gap](http://127.0.0.1:8765/studies.html?study=aurigaregular) was just 0.19 points. These scores count a draw as half a win.
 - [Guard vs Five](http://127.0.0.1:8090/play/guardfast/) gives you the faster build that triggers Guard's approach. On [560 fresh games per policy](http://127.0.0.1:8765/studies.html?study=pulsarconfirm), Guard earned 170 wins with 18 losses versus Strand's 89 wins and 32 losses. The increase came mostly on half-rate cameras. [Pulsar Guard](http://127.0.0.1:8090/play/pulsarguard/) keeps the original equal-build room.

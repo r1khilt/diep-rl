@@ -24,6 +24,25 @@ The [timing test](cost.json) covers 7,124 delivered frames from sixteen shared s
 
 ## Reproduce
 
+### Vesper Core
+
+The [second forest](vespercore-policy.json) increases the number of starts per cell to eight and uses sixteen timing and layout settings. It trains on the same three evolving opponents and excludes the same two. Of 768 seat assignments, 454 reached a decision. In 255 decisions the chosen option could change the result. The 5,308 physical games include 314 single runs with no decision and 454 groups of eleven. The [training archive](vespercore-fit.json) has the features and all paired returns.
+
+In the [first retest](corecheck.json), each pilot played 96 fresh games across six conditions against the two withheld opponents. Core won 81, drew 12 and lost three for 90.63%. Linear scored 66 / 27 / 3 for 82.81%. The paired-start gain was 7.81 points with a 95% interval from 3.65 to 11.46. Late scored 85 / 5 / 6 for 91.15%. The sample is too small to determine which of those two approaches is stronger. The original forest played different starts.
+
+Play [Vesper Core](http://127.0.0.1:8090/play/vespercore/) as Auto Trapper with the same bot handicap as the original forest.
+
+```sh
+node season7/vesper/fit.js verify vespercore
+node season7/vesper/fit.js runtime vespercore
+node season7/vesper/recipe.js report corecheck
+node season6/play.js 2008791001 AutoTrapper near 0 60 VesperCore
+```
+
+Use `S4_MAX_WORKERS=1 node season7/vesper/data.js run vespercore` to collect a fresh copy of the four shards. Then run `node season7/vesper/fit.js export vespercore` and `S4_MAX_WORKERS=1 node season7/vesper/recipe.js run corecheck`.
+
+### Original pilot
+
 From `rikhil/`, reconstruct the forest from the published examples and verify its runtime export.
 
 ```sh

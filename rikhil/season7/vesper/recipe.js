@@ -51,6 +51,11 @@ export const panels={
 for(const [i,[stage,tag]] of [['vespercore','core'],['vesperwide','wide'],['vesperlong','long']].entries()){
   if(!existsSync(file(path(stage))))continue
   const start=2008680000+35000*i,group=team(stage)
+  if(stage==='vespercore'){
+    const {Vesper,Cautious}=group.main
+    panels.compare=panel(2008667000,4,variations,sample,{Linear,Late,Camera,Pilot:pilot.main.Vesper,Vesper,Cautious})
+    panels.rematch=panel(2008667500,12,hold,sample,{Linear,Late,Camera,Close,Vesper,Cautious})
+  }
   panels[tag+'check']=panel(start,4,hold,sample,group.main)
   panels[tag+'classic']=panel(start+1000,48,hold,regular,group.main)
   panels[tag+'delay']=panel(start+3000,40,hold,delay,group.main)

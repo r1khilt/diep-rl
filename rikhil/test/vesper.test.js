@@ -100,6 +100,20 @@ test('Expected improvement, loss budget and uncertainty can yield different term
     assert.throws(()=>createAgent(equip(pilot,patch),3000))
 })
 
+test('The 454-decision forest rebuilds and replays the two withheld pilots in both seats',()=>{
+  const {model,counts}=audit('vespercore')
+  assert.deepEqual(counts,{jobs:5308,ticks:5238724,decisions:4994,active:454,informative:255})
+  assert.deepEqual(model,read('season7/vesper/vespercore-policy.json'))
+  const spec=panels.corecheck,q=read('season7/vesper/corecheck.json'),games=check(spec,q)
+  for(const [id,name] of [['VesperCore','Vesper'],['VesperCoreSafe','Cautious']]){
+    assert.deepEqual(playable(id,read),spec.players[name])
+    const i=games[name].findIndex((r,j)=>r.result!==games.Linear[j].result)
+    assert.ok(i>=0)
+    for(const j of [i&~1,i|1])assert.deepEqual(match(spec,games[name][j],name),q.records[name][j])
+  }
+  assert.deepEqual([1,0,-1].map(v=>games.Vesper.filter(g=>g.result===v).length),[81,12,3])
+})
+
 test('Both deployment paths reproduce the changed result from each side',()=>{
   const spec=panels.first,q=read('season7/vesper/first.json'),g=check(spec,q)
   for(const id of ['Vesper','Camera']){
