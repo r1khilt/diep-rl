@@ -14,6 +14,8 @@ The [opening screen](http://127.0.0.1:8765/studies.html?study=towlinetrial) uses
 | [Two](http://127.0.0.1:8765/studies.html?study=towlinetwo) | 120 | 62.50% | 64.17% | +1.67 [−6.67, +10.00] |
 | [Vortex against six different pilots](http://127.0.0.1:8765/studies.html?study=towlinecross) | 240 | 70.83% | 70.21% | −0.63 [−6.25, +4.79] |
 
+On the [One build](http://127.0.0.1:8765/studies.html?study=towlineone), Screen scored 66.67% versus 68.33% for Keep over 120 games each. On [two-tick delivery](http://127.0.0.1:8765/studies.html?study=towlinehalf) with Vortex, Screen scored 70.83% versus 69.10% in 144 games each. Neither difference excluded a tie.
+
 The first trial suggested keeping Screen and Guard for learning. The six-rival result argues against enabling Screen unconditionally. Draws count for half. The intervals resample paired starts within each opponent and condition and do not correct for the selection of a tactic.
 
 ## Collecting alternatives
@@ -25,7 +27,7 @@ The smoke test ran 36 games. The initial six-action pilot ran 2,422 games on 72 
 Run these commands from `rikhil/` with the pinned simulator. The archive contains the small training trees and the evaluation records. The last two commands recollect the trees in a fresh checkout.
 
 ```sh
-node season7/towline/panel.js report trial two cross
+node season7/towline/panel.js report trial two cross one half
 node --test --test-concurrency=1 test/towline.test.js
 export S4_MAX_WORKERS=1 S4_WORKERS=1
 node season7/towline/plan.js run smoke

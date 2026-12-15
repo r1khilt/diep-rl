@@ -13,6 +13,7 @@ import {panels as shoal} from './shoal/probe.js'
 import {panels as monsoon} from './monsoon/experiment.js'
 import {panels as matchedAim} from './monsoon/factorial.js'
 import {panels as strand} from './strand/study.js'
+import {combine as strandAway} from './strand/away.js'
 import {comparison as lagoon} from './lagoon/comparison.js'
 import {panels as towline} from './towline/panel.js'
 import {check} from './polar/bench.js'
@@ -140,6 +141,23 @@ export function buildStudies(){
     const spec=panels[k],games=check(spec,read(path(family,k)))
     add(id,title,family,k,after,base,note,compact(spec,games))
   }
+  for(const mode of ['native','settled']){
+    const keys=['Vortex','Haven2','One','Two','Lagoon','Strand','Halo','Plover']
+    const {spec,games}=strandAway('roster',mode,keys)
+    add('strandroster'+mode,'Strand · 48 classes · '+mode,'strand','roster','Strand','Halo',
+      'Second simulator. Halo and Strand use the same tracking change on two different builds. To isolate that change, compare Halo with Vortex or Strand with Lagoon. Both camera modes use the same layouts.',
+      compact(spec,games))
+  }
+  polar('vortexgeneralize','Vortex · 48 changed opponents','gannet','generalize',vortex,'Vortex','Rapid5',
+    'Three new variants of each of 16 classes on all 14 standard settings. No variant plays Spread Shot. Vortex and Neural have identical terminal records on this panel.')
+  for(const [k,title] of [['delayed','irregular delivery'],['sampled','two-tick delivery']])
+    polar('gannet'+k,'Neural · 48 classes, '+title,'gannet',k,gannet,'Neural','Pair',
+      'Eight paired starts per opponent and setting. Comparing Neural with Pair isolates the learned late adjustment on the same build.')
+  for(const [k,title] of [['wide','eight other classes'],['downlink','16 new variants']])
+    polar('tern'+k,'Tern · '+title,'tern',k,tern,'Tern','Vortex',
+      'The two-tick camera and control arrive with different delays. Compare Tern with Petrel to isolate the late intervention on a stable inferred offset.')
+  polar('monsoonrepeat','Monsoon · 16 new opponents on odd delays','monsoon','repeat',monsoon,'Locked','Exact',
+    'Five odd delays, five matched layouts per opponent and both seats. Locked is Monsoon. Both policies use the same timing rule. Locked adds a displacement correction and a learned motion forecast.')
   polar('monsoonmatched','Monsoon · motion and displacement','monsoon','matched',matchedAim,'Locked','Adjust',
     'All policies except Cirrus use the exact timing rule. Compare Exact against Adjust for self-motion correction alone. Brief and Learned use the two-frame and full-history models. AdjustBrief and Locked add displacement correction.')
   for(const [k,title] of [['transfer','16 changed opponents'],['outside','four other classes'],
@@ -156,7 +174,7 @@ export function buildStudies(){
   }
   polar('strandfirst','Strand · ten fixed pilots','strand','first',strand,'Lagoon','Vortex',
     'Three starts per opponent and setting in both seats. Two isolates the durable build, Lagoon adds the online correction and Strand also enables Halo. These opponents are a development subset.')
-  for(const [k,name] of [['trial','Vortex'],['two','Two'],['cross','six other rivals']])
+  for(const [k,name] of [['trial','Vortex'],['two','Two'],['cross','six other rivals'],['one','One'],['half','two-tick delivery']])
     polar('towline'+k,'Towline · Factory responses on '+name,'towline',k,towline,'Screen','Keep',
       'Twelve policies at the same speed. Each active policy makes the same two consecutive choices. Screen prioritizes escorts in close range. Keep is the unmodified pilot. Only the initial Vortex trial informed the menu of choices.')
   polar('terntransfer','Tern · 16 changed pilots','tern','transfer',tern,'Tern','Vortex',

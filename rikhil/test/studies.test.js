@@ -26,6 +26,7 @@ test('Comparison page reconstructs exactly from the committed game records',()=>
     replays['gannet'+k+'settled']='gannet'+k+'native'
   for(const k of ['nativeprobe','repeat','refine','course'])
     replays['plover'+k+'settled']='plover'+k+'native'
+  replays.strandrostersettled='strandrosternative'
   for(const [id,s] of Object.entries(studies)){
     assert.ok(s.n>=2)
     if(Object.hasOwn(replays,id)){

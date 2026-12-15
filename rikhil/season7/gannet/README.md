@@ -126,3 +126,15 @@ S4_WORKERS=1 S4_MAX_WORKERS=1 node season7/gannet/recipe.js run fixed
 ## Fixed two-tick field
 
 Vortex scored **96.25%** in the [48-class two-tick panel](http://127.0.0.1:8765/studies.html?study=vortexhalffive), winning 1,843 games, losing 67 and drawing ten. Each of the four players had five layouts per opponent and setting in both seats. The roster includes School and Haven 2. Vortex improved by 1.35 points [0.44, 2.29] against Haven 2 and by 0.44 points [−0.05, 0.96] against Rapid 5. Use `node season7/gannet/fusion.js report halffive` for the comparison with Rapid 5.
+
+## Changing opponents and delivery
+
+On [48 new variants](http://127.0.0.1:8765/studies.html?study=vortexgeneralize), Vortex scored **95.62% versus Rapid 5's 95.27%** in 5,376 games per player. The matched change was +0.35 percentage points [0.03, 0.69]. Each of 16 classes contributed three variants. Every variant faced every player in both seats of four layouts per setting across all 14 settings. There were no opposing Spread Shots. Neural and Vortex agreed on every terminal record.
+
+Two further tests isolate the learned late adjustment while holding the pilot and build fixed. Each fixed opponent and setting uses eight new layouts played in both seats. The [irregular feed](http://127.0.0.1:8765/studies.html?study=gannetdelayed) comparison gave Neural 94.58% versus 94.23% for Pair in 3,840 games per player, a difference of +0.35 points [−0.07, +0.74]. The [two-tick feed](http://127.0.0.1:8765/studies.html?study=gannetsampled) gave 96.13% versus 95.77% in 3,072 games each, a difference of +0.36 points [+0.07, +0.65]. Intervals resample the paired layouts within each opponent and setting.
+
+```sh
+node season7/gannet/fusion.js report generalize
+node season7/gannet/recipe.js report delayed sampled
+node --test --test-concurrency=1 test/gannet.test.js
+```

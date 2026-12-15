@@ -25,6 +25,23 @@ test('The learned late decision improves on Pair at full rate across the fixed r
   }
 })
 
+test('Changing the camera retains some benefit from the learned late decision',()=>{
+  for(const [k,w,l,d] of [['delayed',3615,191,34],['sampled',2934,100,38]]){
+    const c=panels[k],q=read('season7/gannet/'+k+'.json'),g=check(c,q)
+    const r=table(g.Neural,g.Pair,c.seed,false)
+    assert.deepEqual([r.after.w,r.after.l,r.after.d],[w,l,d])
+    assert.equal(r.delta.lo>0,k==='sampled')
+    const i=g.Neural.findIndex((v,i)=>v.result<g.Pair[i].result)
+    assert.ok(i>=0)
+    for(const id of ['Neural','Pair'])assert.deepEqual(match(c,g.Neural[i],id),q.records[id][i])
+  }
+  const c=joined.generalize,q=read('season7/gannet/generalize.json'),g=check(c,q)
+  assert.equal(g.Vortex.length,5376)
+  assert.deepEqual(q.records.Vortex,q.records.Neural)
+  assert.deepEqual(q.records.Pair,q.records.Core)
+  assert.ok(table(g.Vortex,g.Rapid5,c.seed,false).delta.lo>0)
+})
+
 test('The late decision and the two-tick component can be removed independently',()=>{
   assert.deepEqual(combine(Rapid5),read('models/arc.json'))
   assert.deepEqual(Core,combine(Dual5))

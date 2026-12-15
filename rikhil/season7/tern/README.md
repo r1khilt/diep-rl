@@ -51,3 +51,7 @@ node season7/tern/panel.js report Petrel turning
 ## New opponents at odd offsets
 
 In the [transfer test](http://127.0.0.1:8765/studies.html?study=terntransfer), Tern scored 72.66% against 16 new variants of the four target classes. Vortex scored 33.80%, Frozen 68.75% and Petrel 57.76%. Each played 960 games with six layouts per opponent and delay, each from both seats. The Tern gain over Vortex was 38.85 percentage points [36.20, 41.56]. Early was absent from this panel. Use `node season7/tern/panel.js report Vortex transfer` to reproduce the comparison.
+
+## Additional camera delays and new classes
+
+Against [16 variants with delayed camera delivery](http://127.0.0.1:8765/studies.html?study=terndownlink), Tern scored 70.83% versus 22.92% for Vortex, 66.35% for Frozen and 49.38% for Petrel in 960 games each. Tern gained 47.92 percentage points [45.21, 50.68] against Vortex. On [eight other classes](http://127.0.0.1:8765/studies.html?study=ternwide) with three variants each and ten settings, the gain fell to 15.73 points [14.56, 16.90]. In 1,920 games each, Tern scored 65.94%, Frozen 65.39%, Petrel 58.70% and Vortex 50.21%. These intervals retain both seats of each layout within every opponent and setting. Use `node season7/tern/panel.js report Vortex downlink wide` to inspect all four players.

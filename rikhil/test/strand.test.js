@@ -8,7 +8,8 @@ import {comparison} from '../season7/lagoon/comparison.js'
 import {check,plan,match} from '../season7/polar/bench.js'
 import {actors,panels,field} from '../season7/strand/study.js'
 import {lagoon,slower} from '../season7/strand/playable.js'
-import {cases} from '../season7/strand/away.js'
+import {cases,combine,path} from '../season7/strand/away.js'
+import {table} from '../season7/polar/paired.js'
 
 test('The arena and the training harness use the exact same durable builds and control stack',()=>{
   const v=read('models/vortex.json'),p=read('season7/lagoon/local.json'),before=digest(v)
@@ -74,4 +75,24 @@ test('Strand crosses speed, learning and tracking without sharing seeds with its
   assert.equal(cost.rounds,7)
   assert.equal(cost.frames,6974)
   assert.deepEqual(Object.keys(cost.results),Object.keys(actors))
+})
+test('The second simulator compares each durable build with both tracking controls on identical starts',()=>{
+  const keys=['Vortex','Haven2','One','Two','Lagoon','Strand','Halo','Plover']
+  for(const mode of ['native','settled']){
+    const {spec,games:g}=combine('roster',mode,keys)
+    for(const k of keys){
+      assert.equal(g[k].length,768)
+      assert.ok(g[k].every((r,i)=>r.seat===i%2&&r.condition===mode))
+    }
+    const {after,delta}=table(g.Strand,g.Halo,spec.seed,false)
+    assert.equal(after.l,31)
+    assert.ok(delta.lo<0&&delta.hi>0)
+    assert.ok(table(g.Halo,g.Vortex,spec.seed,false).delta.lo>0)
+    assert.ok(table(g.Strand,g.Lagoon,spec.seed,false).delta.lo>0)
+  }
+  assert.throws(()=>combine('roster','native',keys,k=>{
+    const q=read(path('roster',k))
+    if(k==='Halo')q.records.Halo[0][3]++
+    return q
+  }))
 })

@@ -67,3 +67,9 @@ node season7/monsoon/experiment.js verify
 node season7/monsoon/experiment.js run first transfer outside control replay
 node season7/monsoon/experiment.js cost
 ```
+
+## Repeating the odd-delay trial
+
+Against [16 further variants](http://127.0.0.1:8765/studies.html?study=monsoonrepeat), Monsoon won 756 and lost 44 in 800 games. Exact won 735, lost 58 and drew seven. Cirrus won 571, lost 217 and drew twelve. The scores were 94.50%, 92.31% and 72.13%. The 2.19-point gain over Exact [0.19, 4.19] includes both the motion model and the self-motion correction. Monsoon changed 45 losses into wins and 30 wins into losses. The factorial trial above shows why the improvement cannot be assigned to the network alone.
+
+Each new variant was played in both seats on five starts per input delay at one, three, five, seven and nine ticks. The 95% interval resamples paired starts within each variant and delay. Run `node season7/monsoon/experiment.js report repeat` for all seven arms.
