@@ -5,6 +5,9 @@ from pathlib import Path
 import unittest
 from budget import history, reservation, check_limit, hourly
 from status import counters
+import uuid
+from recover import selected,trainer,persist,executions
+from launch import dispatch
 
 def spec(name,**kw):
     return dict(cpu=4,gib=4,timeout=300,max_usd=.1,project_max_usd=.1,jobs=[{'name':name}])|kw
@@ -40,6 +43,14 @@ class Limits(unittest.TestCase):
             with self.assertRaises(ValueError):
                 with reservation(self.root,spec('one',project_max_usd=2)):self.fail()
 
+    def test_each_reservation_publishes_only_its_own_ceiling(self):
+        with reservation(self.root,spec('small',project_max_usd=.13)):
+            with reservation(self.root,spec('large',project_max_usd=2)):
+                rows=[json.loads(p.read_text()) for p in (self.root/'reservations').glob('*.json')]
+                self.assertEqual(sorted(q['limit'] for q in rows),[.13,2])
+                with self.assertRaises(ValueError):
+                    with reservation(self.root,spec('third',project_max_usd=2)):self.fail()
+
     def test_nonfinite_and_excessive_budgets(self):
         for overrides in [{'max_usd':.0001},{'project_max_usd':5001},{'max_usd':float('inf')},
                           {'project_max_usd':float('nan')},{'max_usd':float('nan')}]:
@@ -55,6 +66,57 @@ class Limits(unittest.TestCase):
             self.assertEqual(counters(name+' 12 999 4500 4',name),(12,999))
         self.assertEqual(counters('0 0.5 0.45 55 123 456 128 5000 88\ndone 1 1','venture-full00'),(128,5000))
         self.assertEqual(counters('128 5000 9000','venture-check00'),(128,5000))
+        self.assertEqual(counters('128 5000 9000','cascade-r01-s001'),(128,5000))
         self.assertEqual(counters('7 3 128 5000 1 10 1 0','wild7-fleet-7'),(128,5000))
+
+    def test_recovery_requires_a_unique_record_and_matching_training_command(self):
+        mid=str(uuid.uuid4())
+        row=dict(tag='wave-9',created='/'+mid,cpu=14,gib=8,at=100)
+        self.assertEqual(selected([row],['wave-9']),[row])
+        for tags in [[],['wave-9','wave-9'],['../wave-9'],['other']]:
+            with self.assertRaises(ValueError):selected([row],tags)
+        with self.assertRaises(ValueError):selected([row,row],['wave-9'])
+        with self.assertRaises(ValueError):selected([dict(row,created='/bad')],['wave-9'])
+        item=dict(machine_id=mid,execution_id='abc',
+                  command=['sh','-c','cd /tmp/work && S4_DEDICATED=1 ./node season7/cross.js wave-9 input.json'])
+        self.assertEqual(trainer(row,[item]),item)
+        for items in [[item,item],[],[dict(item,machine_id='other')],
+                      [dict(item,command=['sh','-c',item['command'][2].replace('wave-9','wave-90')])]]:
+            with self.assertRaises(ValueError):trainer(row,items)
+
+    def test_execution_cursor_is_encoded_and_does_not_cycle(self):
+        pages={'/task/executions':dict(items=[1],next_cursor='a+b/c='),
+               '/task/executions?cursor=a%2Bb%2Fc%3D':dict(items=[2])}
+        self.assertEqual(executions(pages.__getitem__,'/task'),[1,2])
+        with self.assertRaises(ValueError):
+            executions(lambda _:dict(items=[],next_cursor='forever'),'/task')
+
+    def test_verified_recovery_never_replaces_an_earlier_checkpoint(self):
+        def save(n,done,success=True,tag='duelist'):
+            q=dict(name=tag,usage=dict(jobs=n,ticks=10*n),done=done)
+            return persist(self.root,'duelist',json.dumps(q).encode(),success)
+        ok,first,_=save(10,False)
+        self.assertFalse(ok)
+        ok,second,_=save(20,True,False)
+        self.assertFalse(ok)
+        self.assertNotEqual(first,second)
+        self.assertEqual(json.loads(first.read_text())['usage']['jobs'],10)
+        ok,last,_=save(30,True)
+        self.assertTrue(ok)
+        self.assertEqual(save(30,True)[1],last)
+        self.assertNotEqual(save(31,True)[1],last)
+        self.assertEqual(json.loads(last.read_text())['usage']['jobs'],30)
+        with self.assertRaises(ValueError):save(1,True,tag='different')
+        with self.assertRaises(ValueError):save(0,True)
+
+    def test_parallel_dispatch_uses_the_correct_package_once_per_job(self):
+        seen=[]
+        def job(item,plan,package):
+            seen.append((item['name'],plan['pack'],package))
+            return True
+        plans=[(dict(pack=p,parallel=1,jobs=[dict(name=p+str(k)) for k in range(3)]),p.upper())
+               for p in ['one','two']]
+        self.assertEqual(dispatch(plans,job),[True]*6)
+        self.assertEqual(sorted(seen),[(p+str(k),p,p.upper()) for p in ['one','two'] for k in range(3)])
 
 if __name__=='__main__':unittest.main()

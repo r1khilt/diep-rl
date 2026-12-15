@@ -24,7 +24,7 @@ def counters(output,tag):
                 if 0<q['jobs']<=q['ticks']:return q['jobs'],q['ticks']
             except (ValueError,KeyError,TypeError):continue
         if tag.startswith('venture-') and len(cols)==9 and cols[0].isdigit():offset=6
-        elif tag.startswith(('final-','venture-')) and cols[0].isdigit():offset=0
+        elif tag.startswith(('final-','venture-','cascade-')) and cols[0].isdigit():offset=0
         elif cols[0]==tag and tag.startswith(('intercept-','contact-','squint-','lens-','response-')):offset=1
         elif cols[0] in ('selection','trial',tag):offset=2
         elif cols[0] in ('sampling','training'):offset=3

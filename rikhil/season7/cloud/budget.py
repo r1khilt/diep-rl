@@ -45,6 +45,7 @@ def reservation(root,spec):
     The local estimate does not include other machines in the same account.
     """
     amount,limit=check_limit(spec)
+    own_limit=limit
     names={j['name'] for j in spec['jobs']}
     releases=root/'reservations'
     releases.mkdir(exist_ok=True)
@@ -67,7 +68,9 @@ def reservation(root,spec):
             raise ValueError('Combined project estimates exceed the limit')
         if names & (pending|set(older)) or any((root/(name+'.json')).exists() for name in names):
             raise ValueError('Output name already in use')
-        record.write_text(json.dumps(dict(estimate=amount,names=sorted(names),limit=limit)))
+        # Respect all current limits while allocating. Only this plan's
+        # own limit survives beyond the lifetime of the other plans.
+        record.write_text(json.dumps(dict(estimate=amount,names=sorted(names),limit=own_limit)))
     try:
         yield
     finally:

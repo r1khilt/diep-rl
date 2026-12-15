@@ -1,104 +1,74 @@
 """Bounded, disposable CPU workers for a single offline training batch."""
 import base64, concurrent.futures as futures, gzip, io, json, os, re, sys, tarfile, threading, time
 from pathlib import Path
+from collections import deque
+from contextlib import ExitStack
+from recover import persist
 from budget import check_limit, hourly, reservation
 
-os.chdir(Path(__file__).resolve().parents[2]/"runs/s7")
+from transport import collect,execute,ledger,log,wait_destroy
+
 start=time.monotonic()
-lock=threading.Lock()
-if len(sys.argv)<2 or not re.fullmatch('[a-zA-Z0-9_-]+[.]json',sys.argv[1]):raise ValueError('Expected a plan under runs/s7/')
-plan=Path(sys.argv[1])
-if plan.is_symlink():raise ValueError('Use a regular local plan')
-spec=json.loads(plan.read_text())
-if set(spec)-{'pack','cpu','gib','timeout','parallel','queue_seconds','jobs','entry','max_usd','project_max_usd'}:
-    raise ValueError('Unknown plan key')
-folder=Path(spec['pack'])
-if not (re.fullmatch('cloud[0-9a-z_-]+',str(folder)) and folder.is_dir() and not folder.is_symlink()):
-    raise ValueError('Expected a package made by pack.js')
-if not 1<=len(spec['jobs'])<=80 or len({j['name'] for j in spec['jobs']})!=len(spec['jobs']):
-    raise ValueError('Use 1 to 80 jobs with unique names')
-for param,lo,hi in [('cpu',4,16),('gib',4,16),('timeout',90,4500),('parallel',1,20),('queue_seconds',1,7200)]:
-    if param not in spec and param not in ['cpu','gib']:continue
-    if type(spec[param]) is not int or not lo<=spec[param]<=hi:raise ValueError('Invalid '+param)
-entries={'search','polish','train','cross','bracket','flock/train','striker/train','oracle/train',
-    'student/train','citadel/train','vtrace/train','crush/train','sight/train','memory/control','memory/train','exploiters/train','exploiters/special','phase/search','duelist/train','formation/train','typhoon/train','ripple/train','distill/shard','harbor/cloud','quay/cloud','parallax/shard','veto/train','regret/train','wild/train','transfer/stress-run',
-    'contrast/shard','quay/balanced','undertow/train','final/run','regret/evaluate','duelist/evaluate','parallax/evaluate','contrast/evaluate',
-    'cohort/train','current/train','current/evaluate','breakwater/train','throughput/cloud','intercept/shard','intercept/evaluate',
-    'contact/shard','contact/evaluate','drift/train','response/evaluate','orbitals/shard','orbitals/evaluate','squint/shard',
-    'venture/train','venture/evaluate','polar/bench'}
-for item in spec['jobs']:
-    if set(item)-{'name','args','entry'}:raise ValueError('Unknown job key')
-    name=item['name']
-    entry=item.get('entry',spec.get('entry','search'))
-    if not re.fullmatch('[a-z0-9][a-z0-9_-]{0,89}',name) or Path(name+'.json').exists():raise ValueError('Use a new, plain output name')
-    ext='.py' if entry=='memory/train' else '.js'
-    if entry not in entries or not (folder/'season7'/(entry+ext)).is_file():raise ValueError('Missing or unsupported trainer')
-    args=item['args']
-    if len(args)>512 or not re.fullmatch(r'[0-9a-zA-Z_., /-]*',args) or '..' in args or 'dsk-' in args.lower():raise ValueError('Invalid training arguments')
-    if entry=='memory/train' and not re.fullmatch(r'(mlp|attention|gru|both|depth) --config (runs/s7|season7/recipes)/[a-z0-9_-]+[.]json',args):
-        raise ValueError('Invalid recurrent training recipe')
-    for word in args.split():
-        if word.startswith('/') or (word.endswith('.json') and not (folder/word).is_file()):raise ValueError('Missing input file')
-    if entry=='final/run' and not re.fullmatch(r'runs/s7/final-[a-z0-9_-]+[.]json [0-9]+ [a-f0-9]{64}',args):
-        raise ValueError('Expected a pinned final packet')
-buffer=io.BytesIO()
-with tarfile.open(mode='w:gz',fileobj=buffer) as t:
-    for p in sorted(folder.rglob('*')):
-        if p.is_symlink():raise ValueError('Unexpected symlink')
-        if any(v.startswith('.') and v!='.DS_Store' for v in p.relative_to(folder).parts):
-            raise ValueError('Unexpected hidden package entry')
-        if re.search(r'(^|/)(population|blind|danny)(/|$)',p.as_posix(),re.I):
-            raise ValueError('Excluded package path')
-        if p.is_file() and p.name!='.DS_Store' and not p.name.startswith('.'):
-            if p.relative_to(folder).parts[0] not in {'season2','season3','season4','season5','season6','season7','sim','duel','versus','models','diepcustom','node_modules','runs','package.json'}:
-                raise ValueError('File outside training package')
-            if 'runs' in p.parts and not re.fullmatch(r'runs/s7/[a-zA-Z0-9_-]+[.]json',p.relative_to(folder).as_posix()):
-                raise ValueError('Unexpected run file')
-            if p.suffix=='.py' and p.relative_to(folder).as_posix() not in ('season7/memory/train.py','season7/memory/model.py'):
-                raise ValueError('Unexpected Python file')
-            if p.suffix not in ('.py','.js','.json','.ts','.cjs','.md','') and 'node_modules' not in p.parts:raise ValueError('Unexpected package file')
-            if re.search(rb'dsk-[a-f0-9]{16,}|ghp_[a-z0-9]{30,}|-----BEGIN [^\n]*PRIVATE KEY',p.read_bytes(),re.I):raise ValueError('Refusing credential-like data')
-            t.add(p,p.relative_to(folder))
-payload=base64.b64encode(buffer.getvalue()).decode()
-def log(tag,*args):
-    with lock:print('%4.2f'%(time.monotonic()-start),tag,*args,flush=True)
-def ledger(tag,record):
-    with lock,open('costs.jsonl','a') as f:
-        f.write(json.dumps(dict(tag=tag,at=time.time(),**record))+'\n')
-def wait_destroy(path,name):
-    for _ in range(4):
-        try:
-            api(path,'DELETE')
-            for _ in range(25):
-                if api(path)['status']['phase']=='destroyed':return True
-                time.sleep(1)
-        except ApiError as e:
-            if e.args[0] in [404,410]:return True
-            log(name,'DELETE',str(e)[:175])
-        except Exception as e:log(name,'cleanup',type(e).__name__)
-        time.sleep(2)
-    return False
-def execute(path,command,stdin,timeout,name):
-    ep=path+'/executions'
-    try:r=api(ep,'POST',{'command':['sh','-c',command],'stdin':stdin,'timeout_ms':timeout*1000})
-    except ApiError as e:
-        if timeout<1500 or e.args[0] not in (400,422):raise
-        timeout=1450
-        log(name,'shorter timeout',str(e)[:180])
-        command=command.replace('S4_DEDICATED=1','S7_SECONDS=1200 S4_DEDICATED=1')
-        r=api(ep,'POST',{'command':['sh','-c',command],'stdin':stdin,'timeout_ms':timeout*1000})
-    ep+='/'+r['execution_id']
-    began=time.monotonic()
-    while r['status'] in ('queued','running','wake_in_progress') and time.monotonic()-began<timeout+15:
-        time.sleep(1 if time.monotonic()-began<8 or timeout<60 else 16)
-        if Path('STOP').exists() and timeout>60:raise RuntimeError('stopped')
-        r=api(ep)
-    output=api(ep+'/output')
-    if r.get('exit_code')!=0:
-        log(name,'exit',r['status'],r.get('exit_code'),r.get('error_code'),output.get('stderr','')[-850:],output.get('stdout','')[:200])
-        raise RuntimeError('nonzero exit')
-    if output.get('stdout_truncated') and timeout<=60:raise RuntimeError('truncated output')
-    return output.get('stdout','')
+
+def prepare(filename):
+    if not re.fullmatch('[a-zA-Z0-9_-]+[.]json',filename):raise ValueError('Expected a plan under runs/s7/')
+    plan=Path(filename)
+    if plan.is_symlink():raise ValueError('Use a regular local plan')
+    spec=json.loads(plan.read_text())
+    if set(spec)-{'pack','cpu','gib','timeout','parallel','queue_seconds','jobs','entry','max_usd','project_max_usd'}:
+        raise ValueError('Unknown plan key')
+    folder=Path(spec['pack'])
+    if not (re.fullmatch('cloud[0-9a-z_-]+',str(folder)) and folder.is_dir() and not folder.is_symlink()):
+        raise ValueError('Expected a package made by pack.js')
+    if not 1<=len(spec['jobs'])<=80 or len({j['name'] for j in spec['jobs']})!=len(spec['jobs']):
+        raise ValueError('Use 1 to 80 jobs with unique names')
+    for param,lo,hi in [('cpu',4,16),('gib',4,16),('timeout',90,4500),('parallel',1,20),('queue_seconds',1,7200)]:
+        if param not in spec and param not in ['cpu','gib']:continue
+        if type(spec[param]) is not int or not lo<=spec[param]<=hi:raise ValueError('Invalid '+param)
+    entries={'search','polish','train','cross','bracket','flock/train','striker/train','oracle/train',
+        'student/train','citadel/train','vtrace/train','crush/train','sight/train','memory/control','memory/train','exploiters/train','exploiters/special','phase/search','duelist/train','formation/train','typhoon/train','ripple/train','distill/shard','harbor/cloud','quay/cloud','parallax/shard','veto/train','regret/train','wild/train','transfer/stress-run',
+        'contrast/shard','quay/balanced','undertow/train','final/run','regret/evaluate','duelist/evaluate','parallax/evaluate','contrast/evaluate',
+        'cohort/train','current/train','current/evaluate','breakwater/train','throughput/cloud','intercept/shard','intercept/evaluate',
+        'contact/shard','contact/evaluate','drift/train','response/evaluate','orbitals/shard','orbitals/evaluate','squint/shard',
+        'venture/train','venture/evaluate','polar/bench','cascade/shard','cascade/evaluate','posterior/scale','sonar/shard'}
+    for item in spec['jobs']:
+        if set(item)-{'name','args','entry'}:raise ValueError('Unknown job key')
+        name=item['name']
+        entry=item.get('entry',spec.get('entry','search'))
+        if not re.fullmatch('[a-z0-9][a-z0-9_-]{0,89}',name) or Path(name+'.json').exists():raise ValueError('Use a new, plain output name')
+        ext='.py' if entry=='memory/train' else '.js'
+        if entry not in entries or not (folder/'season7'/(entry+ext)).is_file():raise ValueError('Missing or unsupported trainer')
+        args=item['args']
+        if len(args)>512 or not re.fullmatch(r'[0-9a-zA-Z_., /-]*',args) or '..' in args or 'dsk-' in args.lower():raise ValueError('Invalid training arguments')
+        if entry=='memory/train' and not re.fullmatch(r'(mlp|attention|gru|both|depth) --config (runs/s7|season7/recipes)/[a-z0-9_-]+[.]json',args):
+            raise ValueError('Invalid recurrent training recipe')
+        for word in args.split():
+            if word.startswith('/') or (word.endswith('.json') and not (folder/word).is_file()):raise ValueError('Missing input file')
+        if entry=='final/run' and not re.fullmatch(r'runs/s7/final-[a-z0-9_-]+[.]json [0-9]+ [a-f0-9]{64}',args):
+            raise ValueError('Expected a pinned final packet')
+    buffer=io.BytesIO()
+    with tarfile.open(mode='w:gz',fileobj=buffer) as t:
+        for p in sorted(folder.rglob('*')):
+            if p.is_symlink():raise ValueError('Unexpected symlink')
+            if any(v.startswith('.') and v!='.DS_Store' for v in p.relative_to(folder).parts):
+                raise ValueError('Unexpected hidden package entry')
+            if re.search(r'(^|/)(population|blind|danny)(/|$)',p.as_posix(),re.I):
+                raise ValueError('Excluded package path')
+            if p.is_file() and p.name!='.DS_Store' and not p.name.startswith('.'):
+                if p.relative_to(folder).parts[0] not in {'season2','season3','season4','season5','season6','season7','sim','duel','versus','models','diepcustom','node_modules','runs','package.json'}:
+                    raise ValueError('File outside training package')
+                if 'runs' in p.parts and not re.fullmatch(r'runs/s7/[a-zA-Z0-9_-]+[.]json',p.relative_to(folder).as_posix()):
+                    raise ValueError('Unexpected run file')
+                if p.suffix=='.py' and p.relative_to(folder).as_posix() not in ('season7/memory/train.py','season7/memory/model.py'):
+                    raise ValueError('Unexpected Python file')
+                if p.suffix not in ('.py','.js','.json','.ts','.cjs','.md','') and 'node_modules' not in p.parts:raise ValueError('Unexpected package file')
+                if re.search(rb'dsk-[a-f0-9]{16,}|ghp_[a-z0-9]{30,}|-----BEGIN [^\n]*PRIVATE KEY',p.read_bytes(),re.I):raise ValueError('Refusing credential-like data')
+                t.add(p,p.relative_to(folder))
+    payload=base64.b64encode(buffer.getvalue()).decode()
+    cap,_=check_limit(spec)
+    log(filename,'bytes',len(payload),'planned estimate',round(cap,3))
+    return spec,payload
+
 install="""set -eu
 cd /tmp
 mkdir work
@@ -119,28 +89,10 @@ ln -s "$name/bin/node" node
 ./node -v
 nproc
 """
-def collect(path,name):
-    size=int(execute(path,'cd /tmp/work && gzip -c runs/s7/'+name+'.json | base64 -w0 >/tmp/'+name+'.b64 && wc -c </tmp/'+name+'.b64','',30,name))
-    if not 1<=size<=64000000:raise ValueError('Unexpected result size')
-    def fetch(i):
-        expected=min(44000,size-i)
-        for attempt in range(3):
-            try:
-                part=execute(path,'dd if=/tmp/'+name+'.b64 bs=44000 count=1 skip='+str(i//44000)+' 2>/dev/null','',30,name)
-                if len(part)==expected:return part
-            except (ApiError,OSError,RuntimeError):
-                if attempt==2:raise
-            time.sleep(2+attempt)
-        raise RuntimeError('Missing output chunk')
-    # Share at most three concurrent reads per VM. Reassemble in order.
-    with futures.ThreadPoolExecutor(max_workers=3) as pool:
-        encoded=''.join(pool.map(fetch,range(0,size,44000)))
-    if len(encoded)!=size:raise RuntimeError('incomplete file transfer')
-    return encoded
 # A full account returns 409. Only one thread attempts new allocations
 # at a time, so we can back off without building a storm of requests.
 alloc=threading.Lock()
-def allocate(item,vcpu,gib):
+def allocate(item,vcpu,gib,spec):
     name=item['name']
     until=start+min(7200,spec.get('queue_seconds',3600))
     choices=[c for c in (16,15,14,12,10,8,4) if c<=vcpu]
@@ -161,13 +113,13 @@ def allocate(item,vcpu,gib):
                     log(name,'allocation failed',code[:200])
                     return None
     return None
-def machine(item):
+def machine(item,spec,payload):
     name=item['name']
     args=item['args']
     entry=item.get('entry',spec.get('entry','search'))
     vcpu=int(spec.get('cpu',16))
     gib=int(spec.get('gib',6))
-    ticket=allocate(item,vcpu,gib)
+    ticket=allocate(item,vcpu,gib,spec)
     if not ticket:return False
     r,vcpu,gib=ticket
     began=time.monotonic()
@@ -176,7 +128,7 @@ def machine(item):
     started=False
     try:
         log(name,'created',vcpu,'cores')
-        ledger(name,dict(created=path,cpu=vcpu,gib=gib))
+        ledger(name,dict(created=path,cpu=vcpu,gib=gib,pack=spec['pack'],entry=entry))
         for _ in range(145):
             if Path('STOP').exists():raise RuntimeError('stopped')
             detail=api(path)
@@ -207,38 +159,73 @@ def machine(item):
         out=execute(path,command,'',timeout,name)
         log(name,'end',out.strip().splitlines()[-1][:360] if out.strip() else 'ok')
         encoded=collect(path,name)
-        results=json.loads(gzip.decompress(base64.b64decode(encoded)))
-        if not results['usage']['jobs']>0:raise ValueError('Empty run')
-        tmp=Path(name+'.part')
-        tmp.write_text(json.dumps(results,separators=(',',':')))
-        tmp.replace(name+'.json')
-        log(name,results['usage'])
-        success=True
+        raw=gzip.decompress(base64.b64decode(encoded,validate=True))
+        success,target,usage=persist(Path.cwd(),name,raw,True)
+        log(name,'saved',target.name,usage['jobs'],usage['ticks'])
     except Exception as e:
         log(name,'error',type(e).__name__,str(e)[:240])
         try:
             if not started:raise RuntimeError('training did not start')
             raw=gzip.decompress(base64.b64decode(collect(path,name)))
-            if json.loads(raw)['usage']['jobs']>0:
-                Path(name+'-partial.json').write_bytes(raw)
-                log(name,'saved partial checkpoint')
-        except Exception:pass
+            _,target,usage=persist(Path.cwd(),name,raw,False)
+            log(name,'saved checkpoint',target.name,usage['jobs'],usage['ticks'])
+        except Exception as failure:log(name,'no checkpoint',type(failure).__name__)
     finally:
         gone=wait_destroy(path,name)
         elapsed=time.monotonic()-began
         estimate=hourly(vcpu,gib)*(elapsed+1)/3600
         log(name,'confirmed deleted' if gone else 'CHECK CLEANUP in costs.jsonl','$%.5f'%estimate)
-        ledger(name,dict(removed=path if gone else None,elapsed=elapsed,estimate=estimate,completed=success))
+        if gone:
+            ledger(name,dict(removed=path,elapsed=elapsed,estimate=estimate,completed=success))
+        else:
+            # history() accrues the full open interval until a confirmed deletion.
+            ledger(name,dict(cleanup_pending=path,elapsed=elapsed,completed=success))
     return success and gone
-cap,_=check_limit(spec)
-log('fleet','bytes',len(payload),'planned estimate',round(cap,3))
-if sys.argv[2:]==['--check']:sys.exit(0)
-if sys.argv[2:]:raise ValueError('Unknown arguments')
-if Path('STOP').exists():raise RuntimeError('Stopped locally')
-from api import api,ApiError
-with reservation(Path.cwd(),spec):
-    with futures.ThreadPoolExecutor(max_workers=spec.get('parallel',8)) as pool:
-        pending=[pool.submit(machine,item) for item in spec['jobs']]
-        ok=[future.result() if not future.exception() else False for future in pending]
-print('completed',sum(ok),'of',len(ok))
-sys.exit(int(not all(ok)))
+def dispatch(plans,worker=machine):
+    # Round-robin across plans while respecting each individual concurrency cap.
+    queues=[deque(spec['jobs']) for spec,_ in plans]
+    active=[0]*len(plans)
+    pending={}
+    done=[]
+    with futures.ThreadPoolExecutor(max_workers=20) as pool:
+        while any(queues) or pending:
+            while len(pending)<20:
+                before=len(pending)
+                for i,(spec,package) in enumerate(plans):
+                    if not queues[i] or active[i]>=spec.get('parallel',8):continue
+                    item=queues[i].popleft()
+                    pending[pool.submit(worker,item,spec,package)]=i
+                    active[i]+=1
+                    if len(pending)>=20:break
+                if len(pending)==before:break
+            if not pending:break
+            completed,_=futures.wait(pending,return_when=futures.FIRST_COMPLETED)
+            for task in completed:
+                active[pending.pop(task)]-=1
+                if task.exception():log('worker','failed',type(task.exception()).__name__)
+                done.append(False if task.exception() else task.result())
+    return done
+
+def main():
+    global api,ApiError
+    os.chdir(Path(__file__).resolve().parents[2]/'runs/s7')
+    args=sys.argv[1:]
+    check=args[-1:]==['--check']
+    if check:args=args[:-1]
+    if not 1<=len(args)<=20:raise ValueError('Expected 1 to 20 plans')
+    plans=[prepare(name) for name in args]
+    names=[j['name'] for spec,_ in plans for j in spec['jobs']]
+    if len(set(names))!=len(names):raise ValueError('Duplicate output across plans')
+    total=sum(check_limit(s)[0] for s,_ in plans)
+    if total>min(250,*[check_limit(s)[1] for s,_ in plans]):
+        raise ValueError('Combined estimate exceeds limit')
+    log('fleet',len(names),'jobs, estimated maximum under plan timing',round(total,3))
+    if check:return
+    if Path('STOP').exists():raise RuntimeError('Stopped locally')
+    from api import api,ApiError
+    with ExitStack() as stack:
+        for spec,_ in plans:stack.enter_context(reservation(Path.cwd(),spec))
+        ok=dispatch(plans)
+    print('completed',sum(ok),'of',len(names))
+    sys.exit(int(not (all(ok) and len(ok)==len(names))))
+if __name__=='__main__':main()

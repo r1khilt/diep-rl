@@ -81,3 +81,31 @@ A Venture training job gets an early stop budget 280 seconds below the
 execution timeout, with a minimum of ten seconds. Use the [checkpoint
 instructions](../venture/README.md) to resume an unfinished run and count
 the recovered prefix only once.
+
+## Recover an interrupted launch
+
+First confirm that the old launcher has stopped and identify its open tags
+in the local ledger. List the exact names to inspect. The first command
+only validates those entries. The second one contacts the provider.
+
+```sh
+python3 -B season7/cloud/recover.py example-two
+python3 -B season7/cloud/recover.py --apply example-two
+```
+
+Recovery never allocates a worker or starts another training job. It checks
+the machine ID, CPU, memory and matching trainer command across execution
+pages. It waits for a running trainer. Retrieving a finished job can wake
+a sleeping worker. A local cache in `runs/s7/transfers` retains chunks by
+SHA-256 so that a retry can reuse them. The worker is removed only after a
+verified local save. Conflicting snapshots get separate names. A missing
+command, missing checkpoint or unconfirmed deletion requires investigation.
+A completed transfer still needs the trainer's own completeness checks
+before a result can enter a comparison.
+
+The launcher can accept several plans in one invocation with a single
+hidden prompt. Test them together with a trailing `--check`. It checks all
+packages before allocation, rejects repeated names, applies the combined
+cost ceiling, and schedules up to 20 workers across all plans. Transfers
+share four simultaneous API requests per process. Separate launcher
+processes still share the local reservation ledger.
