@@ -5,7 +5,7 @@ import {values} from './tree.js'
 import {fan} from '../prismarc/index.js'
 import {lagFilter} from '../drift/filter.js'
 import {sensor} from '../sextant/sense.js'
-import {apply} from '../trim/index.js'
+import {apply,streamGate} from '../trim/index.js'
 import {scene,intercept} from '../gust/index.js'
 import {choose,prediction,window} from '../tandem/index.js'
 
@@ -33,6 +33,8 @@ export function createLuff(p,side,base,level,select){
   const decide=select??(constant===undefined?
     rows=>choose(forest?values(forest,rows):prediction(rows,nets),margin,penalty):()=>constant)
   const lag=lagFilter(),watch=sensor(side*z/2),mirror=fan(),rows=[]
+  const permit=p.guard?streamGate(p.guard):null,detector=p.guard?fan():null
+  let blocked=false
   let last,first,out,hp=1,heat=0,lastHit=0,code,at,seen=false,interval=0
   let minimum=Infinity,maximum=0,distance=0,visible=0,frames=0,shots=0,large=0,turns=0,spin=0
   let lastSample=-Infinity,changes=0
@@ -41,6 +43,14 @@ export function createLuff(p,side,base,level,select){
     if(f.tick===last)return out
     last=f.tick
     const a=base(f),t=f.tick-(first??=f.tick)
+    // The optional gate watches the entire duel. Preserve the original
+    // feature window and pilot state when the gate permits a decision.
+    if(permit){
+      if(blocked)return out=a
+      const status=permit(f)
+      if(status<0||detector(f)){blocked=true;return out=a}
+      if(!status&&t>=warm){blocked=true;return out=a}
+    }
     // Save the cost of object tracking during ordinary short games.
     if(code===0||t<warm-192)return out=a
     const l=lag.observe(f),s=watch(f,l),loss=Math.max(0,hp-f.healthFraction)

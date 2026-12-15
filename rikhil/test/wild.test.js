@@ -97,6 +97,16 @@ test('Wild restores the mutation stream at a complete generation boundary',async
   assert.equal(fork.random(),stream(c,q).random())
   const next=stream(c,{...q,stream:structuredClone(fork.state),forkAt:fork.forkAt})
   assert.equal(next.random(),fork.random())
+  const {descendant}=await import('../season7/wild/checkpoint.js')
+  const {digest}=await import('../season7/matched.js')
+  const child={...q,cursor:q.cursor+c.starts+c.deep,stream:{...fork.state},forkAt:1,
+    parent:{rounds:1,hash:digest(q),jobs:q.usage.jobs,ticks:q.usage.ticks},
+    history:[q.history[0],q.history[0]],usage:{jobs:4224,ticks:2061000,ms:22000}}
+  assert.equal(descendant(q,[{data:child}]).data,child)
+  const changed={...child.history[0],fitness:.6}
+  for(const patch of [{parent:{...child.parent,hash:'bad'}},{stream:undefined},
+    {history:[changed,changed]},{parent:{...child.parent,ticks:1}}])
+    assert.throws(()=>descendant(q,[{data:{...child,...patch}}]))
   const verify=change=>inspect({...q,...change},q.name,8,c.scale)
   for(const change of [{done:true},{name:'wild7-fleet-2'},{cursor:c.seed},{stream:{seed:c.seed,count:-1}},
     {usage:{...q.usage,jobs:2111}},{elite:[]},{bank:[{seed:q.cursor,policy}]},{best:c.starters[1]}]){
@@ -112,5 +122,6 @@ test('Wild continuation plans require a distinct audited prefix per unfinished s
   assert.equal(p.jobs[0].args,'12 large runs/s7/wild7-fleet-12-partial.json')
   for(const parts of [[12,12],[],[-1],[196]])assert.throws(()=>plan(131,parts,source))
   assert.throws(()=>plan(131,[12],()=>source('mismatched')))
+  assert.throws(()=>plan(131,[12],name=>({...source(name),source:'runs/s7/wild7-fleet-10-partial.json'})))
   assert.throws(()=>plan(131,[12],name=>({...source(name),partial:false})))
 })

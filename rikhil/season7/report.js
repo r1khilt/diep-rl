@@ -2,7 +2,7 @@
 import {existsSync} from 'node:fs'
 import {read,save,file} from '../season6/common.js'
 import {types} from './builds.js'
-import {inspect as inspectWild} from './wild/checkpoint.js'
+import {loadShard as loadWild} from './wild/checkpoint.js'
 import {ledger as reefLedger} from './harbor/reef/ledger.js'
 import {ledger as rudderLedger} from './rudder/archive.js'
 export const get=name=>existsSync(file('runs/s7/'+name+'.json'))?read('runs/s7/'+name+'.json'):null
@@ -97,9 +97,9 @@ export function status(){
     // One ledger entry per experiment. A completed replacement supersedes
     // an earlier saved prefix, even if both are present on disk.
     const wild=id.startsWith('wild7-fleet-')
-    const r=get(id)??(wild?get(id+'-partial'):null)
+    if(wild&&!['.json','-partial.json'].some(ext=>existsSync(file('runs/s7/'+id+ext))))continue
+    const r=wild?loadWild(id,Number(id.split('-').at(-1))).data:get(id)
     if(!r)continue
-    if(wild)inspectWild(r,id,Number(id.split('-').at(-1)),r.scale)
     if(id.startsWith('posterior-')&&!r.complete)continue
     if((id.startsWith('lodestar-')||id.startsWith('cascade-'))&&!r.done)continue
     if(id.startsWith('sonar-scale-')&&r.usage.jobs!==6144)continue
@@ -247,13 +247,13 @@ export function status(){
     auk:['volley-screen','volley-hard','volley-fixed','volley-other'],
     sundial:['short','speed','isolation','demo-haven2','demo-rapid5','demo-rapid7',
       'sibling-haven2','sibling-rapid5','sibling-rapid7','rematch',
-      'crossed-haven2','crossed-rapid5','crossed-rapid7'],
+      'crossed-haven2','crossed-rapid5','crossed-rapid7','exchange'],
     yawl:['repeat','field'],
     // Expectile fits reuse Gust, Knot and Trim collection games.
     expectile:['trim-first','train-first','knot-first'],
     skiff:['smoke','first','second','fixture','skiff-dev','skiff-transfer'],
     knot:['fixture','knot-dev','knot-transfer'],
-    luff:['fixture','dev','transfer'],
+    luff:['fixture','dev','transfer','shield'],
     trim:['trim-dev','trim-transfer'],
     ballast:['smoke','screen','scout','durable','overall','crossover','transfer','scoutelite','rematchelite','fender','fade','fendercheck'],
     gyre:['pilot','gaptest','trainregular','regulargear'],

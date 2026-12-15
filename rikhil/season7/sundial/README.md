@@ -109,3 +109,16 @@ node season7/sundial/transport.js crossed
 node season7/sundial/recipe.js run rematch
 node --test --test-concurrency=1 test/rapid.test.js test/studies.test.js
 ```
+
+## Separating Penta Shot builds and steering
+
+The [primary simulator follow-up](http://127.0.0.1:8765/studies.html?study=rapidexchange) crossed two Penta Shot builds with the two policies from the sibling replication. Each of the four pairings faced five players on 10 fresh starts in both seats under four camera settings. These are targeted diagnostics after observing a reversal. The effects are conditional on these two opponents.
+
+| Bot | Wins / losses / draws | Score | Difference from the same build without Rapid, in points |
+| --- | ---: | ---: | ---: |
+| Haven 2 and Variable, each | 281 / 7 / 32 | 92.81% | Reference at 7 |
+| Rapid 7 | 274 / 46 / 0 | 85.63% | −7.19 [−10.31, −4.06] |
+| Five | 254 / 7 / 59 | 88.59% | Reference at 5 |
+| Rapid 5 | 275 / 42 / 3 | 86.41% | −2.19 [−5.63, +1.25] |
+
+The largest loss came on the full-rate large arena with shapes. In that setting both speed-seven pilots won 46 of 80, but Rapid 7 lost 34 while Variable lost two and drew 32. Over all four modes, Rapid 7 converted only three Variable losses to wins and reversed 26 wins. This motivates learning when to keep the existing pilot in control. Test with `node season7/sundial/fan.js run exchange` and `node --test test/steering.test.js` from the project directory.

@@ -268,3 +268,17 @@ The [Sextile](../sextile/README.md) response search uses the same worker
 entry with a separate argument. Run `node season7/wild/response-pack.js 101`
 to prepare its fourteen independent searches. The returned packet is
 checked and split by `node season7/wild/responses.js unpack main`.
+
+## Recover interrupted continuations
+
+A continuation can itself be interrupted. The [transfer tool](../cloud/recover.py) preserves an earlier partial result and saves a different recovered result under a filename containing the first 16 digits of its SHA-256 digest. The [loader](checkpoint.js) checks that digest, the parent hash, the full history prefix, cumulative work and the random stream for each continuation. A broken lineage or conflicting history stops packaging. An incomplete search can resume from the longest validated continuation. A complete result takes precedence. The dashboard counts each shard once.
+
+For example, one interrupted large search returned 78 generations after starting from 68. This retained 21,120 additional games, for 164,736 games and 119,166,834 ticks through generation 78. To prepare the remaining generations for that shard once the previous cloud reservation has cleared, choose a fresh plan number and run
+
+```sh
+node season7/wild/resume-pack.js 188 12
+python3 -B season7/cloud/launch.py plan188.json --check
+node --test test/wild.test.js
+```
+
+This needs your locally retrieved outputs. Machine records, long-run checkpoints and credentials stay out of Git.

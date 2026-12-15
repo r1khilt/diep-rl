@@ -71,3 +71,9 @@ The initial gain **reversed** on [640 different layouts and both seats](http://1
 The [record](transfer.json) represents 8,580 simulations and 5,273,725 ticks. Of 1,280 games per controller, 730 reached the decision and 352 had different outcomes among the eleven options. The recurrent model turned 46 draws into wins and 44 wins into losses. Against the two Annihilator pilots alone it forfeited 15.5 points out of 128. Careful intervened 258 times, compared with 622 for Paired. The small positive interval for Careful excludes selection among the many methods. We kept Variable as the default for further tests.
 
 Recompute from the stored outcomes with `node season7/luff/evaluate.js report transfer pilot`. To repeat collection in a fresh results directory, run `S4_MAX_WORKERS=2 node season7/luff/recipe.js run transfer` followed by `node season7/luff/evaluate.js save transfer pilot`.
+
+## Delaying a change until a stream appears
+
+The [stream gate trial](http://127.0.0.1:8765/studies.html?study=luffshield) allowed a late Luff choice only after detecting repeated small circles, retiring it for the duel on a large circle or recognized Spread Shot fan. Eight opponents each faced six delivery settings, three starts and both seats. All 36 mirror games retained the pilot's outcome, duration and health with the gate enabled.
+
+Of 288 games Variable won 253, lost 28 and drew seven. Guarded, the recurrent model behind this check, won 255, lost 29 and drew four. The gain of 0.17 points has a paired interval of [−1.56, +2.08]. The corresponding tree lost 0.69 points, with both points lost against Penta Shot. This first check does not justify deploying it. Run `node season7/luff/filter.js run shield` and `node --test test/steering.test.js` from `rikhil/`.

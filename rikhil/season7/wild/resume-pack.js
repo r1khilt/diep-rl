@@ -12,8 +12,10 @@ export function plan(id,parts,load=loadShard){
   assert.ok(parts.length>=1&&parts.length<=9&&new Set(parts).size===parts.length)
   const jobs=parts.map(i=>{
     assert.ok(Number.isInteger(i)&&i>=0&&i<196)
-    const name='wild7-fleet-'+i,source='runs/s7/'+name+'-partial.json'
-    const {partial,data}=load(name,i)
+    const name='wild7-fleet-'+i
+    const prefix='runs/s7/'+name+'-'
+    const {partial,data,source=prefix+'partial.json'}=load(name,i)
+    assert.ok(source.startsWith(prefix)&&/^(partial|recovered-[a-f0-9]{16})[.]json$/.test(source.slice(prefix.length)))
     assert.ok(partial&&data.name===name&&!data.done&&data.scale==='large')
     return {entry:'wild/train',name,args:i+' large '+source}
   })

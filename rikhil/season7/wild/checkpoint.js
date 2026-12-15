@@ -2,7 +2,8 @@
 // A legacy prefix lacks RNG state. Continue from it with an explicit fork
 // of the search RNG while leaving the rollout layout cursor untouched.
 import assert from 'node:assert/strict'
-import {existsSync} from 'node:fs'
+import {existsSync,readdirSync,readFileSync} from 'node:fs'
+import {createHash} from 'node:crypto'
 import {file,read} from '../../season6/common.js'
 import {rng} from '../../sim/engine.js'
 import {build} from '../builds.js'
@@ -53,6 +54,25 @@ export function inspect(q,name,shard,scale){
   }
   return q
 }
+// A failed continuation may leave both its original input and one or more
+// separately recovered descendants. Only use an intact chain from the input.
+export function descendant(q,items){
+  if(!items.length)return {data:q}
+  const linked=items.filter(({data:r})=>r.parent?.hash===digest(q))
+  assert.ok(linked.length,'Recovered shard has no matching parent')
+  const best=linked.sort((a,b)=>b.data.history.length-a.data.history.length)[0]
+  for(const {data:r} of linked){
+    inspect(r,q.name,q.shard,q.scale)
+    assert.deepEqual(r.parent,{rounds:q.history.length,hash:digest(q),jobs:q.usage.jobs,ticks:q.usage.ticks})
+    assert.ok(r.history.length>q.history.length&&r.usage.ticks>q.usage.ticks)
+    assert.deepEqual(r.history.slice(0,q.history.length),q.history)
+    assert.deepEqual(best.data.history.slice(0,r.history.length),r.history)
+    assert.ok(r.stream&&r.stream.seed===(q.stream?.seed??1560000000+q.shard*1000+q.history.length))
+    assert.ok(r.stream.count>(q.stream?.count??0))
+  }
+  const remaining=items.filter(item=>!linked.includes(item))
+  return remaining.length?descendant(best.data,remaining):best
+}
 export function loadShard(name,id){
   const path='runs/s7/'+name
   const complete=existsSync(file(path+'.json')),partial=!complete
@@ -60,6 +80,17 @@ export function loadShard(name,id){
   assert.ok(q.name===name||q.name+'-'+id===name)
   inspect(q,q.name,id,q.scale)
   if(partial)assert.equal(q.done,false)
+  if(partial&&name==='wild7-fleet-'+id){
+    const prefix=name+'-recovered-'
+    const items=readdirSync(file('runs/s7/')).filter(s=>s.startsWith(prefix)&&/^[a-f0-9]{16}[.]json$/.test(s.slice(prefix.length))).map(s=>{
+      const source='runs/s7/'+s
+      const raw=readFileSync(file(source))
+      assert.equal(prefix+createHash('sha256').update(raw).digest('hex').slice(0,16)+'.json',s)
+      return {data:JSON.parse(raw),source}
+    })
+    const result=descendant(q,items)
+    return {...result,partial:!result.data.done}
+  }
   return {data:q,partial:!q.done}
 }
 export function stream(c,prior){

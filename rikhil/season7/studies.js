@@ -11,6 +11,8 @@ import {panels as extension} from './sirocco/extension.js'
 import {unpack as transport} from './sundial/transport.js'
 import {compare as eddy} from './eddy/compare.js'
 import {panels as sundial} from './sundial/recipe.js'
+import {panels as fanTrial} from './sundial/fan.js'
+import {panels as delayGate} from './luff/filter.js'
 import {panels as sunBuild} from './sundial/speed.js'
 import {panels as yawlMore} from './yawl/replicate.js'
 import {measured as yawl} from './yawl/compare.js'
@@ -104,6 +106,10 @@ export function buildStudies(){
       'A second panel with 26 opponents and 18 fresh starts per opponent. This table counts each pilot equally. The report also gives each class equal weight. The two camera modes share starts.',
       compact(spec,games))
   }
+  polar('rapidexchange','Rapid · Penta Shot builds and steering','sundial','exchange',fanTrial,'Rapid7','Variable',
+    'Cross the two Penta Shot policies from the sibling replication with both of their builds on fresh primary-simulator starts. Compare Rapid7 to Variable or Rapid5 to Five for the effect of steering at fixed speed.')
+  polar('luffshield','Luff · waiting for a stream','luff','shield',delayGate,'Guarded','Variable',
+    'Eight opponents and six timing settings. Careful uses the tree. Gated adds the stream check. Guarded uses the recurrent model with that check. Inside always chooses the same tactic after the check.')
   polar('sunrematch','Sundial · five Spread Shot opponents','sundial','rematch',sundial,'Sundial','Haven2',
     'All five rivals share the same equipped build and many components. Sixteen fresh starts in each of 14 settings, in both seats. Includes each player against itself.')
   for(const [mode,label,note] of [
