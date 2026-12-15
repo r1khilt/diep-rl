@@ -25,6 +25,12 @@ The comparison page loads a small index and one family of results at a time. Run
 
 The league uses legal level-45 builds in the pinned simulator. Players observe their own rounded camera frames and the public map size. All claims here concern offline games. The public game and human win rates have not been measured.
 
+**[Play the latest candidates](http://127.0.0.1:8090/)** in the local arena. Lagoon and One use durable builds on a full-rate camera. Exact and Monsoon each give the bot a two-tick camera and five ticks of input delay. Haven 2 remains the default.
+
+- [Monsoon and Exact](season7/monsoon/README.md) scored 98.44% and 98.05% on 16 variants of four classes under delayed camera delivery. On four other classes they scored 82.19% and 81.95%. Most of the improvement came from the simpler timing rule. Run `npm run duel -- 1794200036 Twin lag7 0 60 Exact` to see a 6.04-second win.
+- [Lagoon](season7/lagoon/README.md) gained 4.02 points over Vortex on familiar opponents. Against 21 new training-league opponents it lost 19 fewer games but also won 23 fewer. [Strand](http://127.0.0.1:8765/studies.html?study=strandfirst) tests this build with Halo tracking.
+- [Vortex](http://127.0.0.1:8765/studies.html?study=vortexhalffive) scored 96.25% against 48 fixed classes on the four standard two-tick settings. The comparison with Haven 2 improved by 1.35 points [0.44, 2.29] across 1,920 games per policy.
+
 - [Gyre](season7/gyre/README.md#held-out-mirror-comparison) gained 3.47 percentage points over its own settings with the network removed. [Neural](season7/gannet/README.md#full-rate-ablation) gained 0.68 points over Pair on 48 opponents. Both tests kept the build fixed.
 - [Sounder](season7/sounder/README.md) learned to estimate the bearing of an unseen Factory. Better predictions translated into mixed game results.
 

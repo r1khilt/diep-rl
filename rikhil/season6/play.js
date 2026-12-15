@@ -4,6 +4,8 @@ import {modes} from '../season7/polar/bench.js'
 import {delayed} from '../season7/tern/feeds.js'
 import {delayedPilot} from '../season7/tern/index.js'
 import {cirrus,changeTracking} from '../season7/plover/playable.js'
+import {exact,monsoon} from '../season7/monsoon/playable.js'
+import {lagoon,slower} from '../season7/strand/playable.js'
 import {fixed,read} from './common.js'
 const [seed='8300000',opponent='Vanguard',condition='standard',seat='0',seconds='60',player='Tempo']=process.argv.slice(2)
 const weights={...fixed,Tempo:read('models/tempo.json'),Base:read('models/tempo-base.json'),Danny:{booster:'models/danny-fix3-2650'}}
@@ -23,6 +25,14 @@ for(const id of ['Halo','Plover','Cirrus']){
     const vortex=read('models/vortex.json')
     weights[id]=id==='Cirrus'?cirrus(vortex):changeTracking(vortex,id==='Halo'?{cadence:false}:{third:true})
   }
+}
+for(const id of new Set([player,opponent])){
+  if(!['Exact','Monsoon','Lagoon','Strand','One','Two'].includes(id))continue
+  const v=read('models/vortex.json')
+  if(id==='Exact')weights[id]=exact(v)
+  else if(id==='Monsoon')weights[id]=monsoon(v,read('season7/monsoon/fit.json'))
+  else if(id==='One'||id==='Two')weights[id]=slower(v,id==='One'?1:2)
+  else weights[id]=lagoon(v,read('season7/lagoon/local.json'),id==='Strand')
 }
 // Reproduce representative class trials with the frozen Wild roster.
 for(const [name,id] of Object.entries({Twin:1,Triplet:2,PentaShot:14,Ranger:22,Assassin:15,Predator:28,Hunter:19,AutoTrapper:44,GunnerTrapper:32,AutoGunner:39,Sprayer:29,Hybrid:25,Rocketeer:55,MegaTrapper:34,TriTrapper:35})){

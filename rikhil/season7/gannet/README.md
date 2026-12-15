@@ -122,3 +122,7 @@ The [fixed field](http://127.0.0.1:8765/studies.html?study=gannetfixed&reference
 node season7/gannet/recipe.js report fixed
 S4_WORKERS=1 S4_MAX_WORKERS=1 node season7/gannet/recipe.js run fixed
 ```
+
+## Fixed two-tick field
+
+Vortex scored **96.25%** in the [48-class two-tick panel](http://127.0.0.1:8765/studies.html?study=vortexhalffive), winning 1,843 games, losing 67 and drawing ten. Each of the four players had five layouts per opponent and setting in both seats. The roster includes School and Haven 2. Vortex improved by 1.35 points [0.44, 2.29] against Haven 2 and by 0.44 points [−0.05, 0.96] against Rapid 5. Use `node season7/gannet/fusion.js report halffive` for the comparison with Rapid 5.

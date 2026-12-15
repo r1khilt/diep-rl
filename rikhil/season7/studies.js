@@ -10,6 +10,11 @@ import {panels as cirrus} from './plover/combined.js'
 import {combine as cirrusAway} from './plover/wide.js'
 import {panels as kelp} from './kelp/recipe.js'
 import {panels as shoal} from './shoal/probe.js'
+import {panels as monsoon} from './monsoon/experiment.js'
+import {panels as matchedAim} from './monsoon/factorial.js'
+import {panels as strand} from './strand/study.js'
+import {comparison as lagoon} from './lagoon/comparison.js'
+import {panels as towline} from './towline/panel.js'
 import {check} from './polar/bench.js'
 import {combined as haven} from './sirocco/release.js'
 import {panels as sirocco} from './sirocco/recipe.js'
@@ -135,6 +140,29 @@ export function buildStudies(){
     const spec=panels[k],games=check(spec,read(path(family,k)))
     add(id,title,family,k,after,base,note,compact(spec,games))
   }
+  polar('monsoonmatched','Monsoon · motion and displacement','monsoon','matched',matchedAim,'Locked','Adjust',
+    'All policies except Cirrus use the exact timing rule. Compare Exact against Adjust for self-motion correction alone. Brief and Learned use the two-frame and full-history models. AdjustBrief and Locked add displacement correction.')
+  for(const [k,title] of [['transfer','16 changed opponents'],['outside','four other classes'],
+    ['first','initial timing screen'],['control','even and irregular feeds'],['replay','three fixed opponents']])
+    polar('monsoon'+k,'Monsoon · '+title,'monsoon',k,monsoon,k==='replay'?'Monsoon':'Locked','Cirrus',
+      'Locked is the playable Monsoon controller. Exact restricts likely delivery times using observed releases. Locked adds a learned motion forecast and compensates for camera displacement. Compare against Exact to test their combined contribution.')
+  for(const [k,title,actor,base] of [['repeat','ten familiar opponents','Lagoon','Vortex'],
+    ['league','21 evolving opponents','Lagoon','Vortex'],['screen','speed and durability','Two','Vortex'],
+    ['adapt','choosing the online correction','Press','Two']]){
+    const {spec,games,step}=lagoon(k)
+    add('lagoon'+k,'Lagoon · '+title,'lagoon',k,actor,base,
+      'One and Two allocate one or two points to projectile speed. Lagoon adds learned tracking to Two. The screen and adaptation trials selected the policy. The evolving opponents are public training lines from the second epoch.',
+      compact(spec,games,step))
+  }
+  polar('strandfirst','Strand · ten fixed pilots','strand','first',strand,'Lagoon','Vortex',
+    'Three starts per opponent and setting in both seats. Two isolates the durable build, Lagoon adds the online correction and Strand also enables Halo. These opponents are a development subset.')
+  for(const [k,name] of [['trial','Vortex'],['two','Two'],['cross','six other rivals']])
+    polar('towline'+k,'Towline · Factory responses on '+name,'towline',k,towline,'Screen','Keep',
+      'Twelve policies at the same speed. Each active policy makes the same two consecutive choices. Screen prioritizes escorts in close range. Keep is the unmodified pilot. Only the initial Vortex trial informed the menu of choices.')
+  polar('terntransfer','Tern · 16 changed pilots','tern','transfer',tern,'Tern','Vortex',
+    'Both seats of six layouts per opponent on each of the five odd delays. All four contenders use the same build. Frozen removes the later protections and Petrel retains them.')
+  polar('vortexhalffive','Vortex · 48 classes, two-tick delivery','gannet','halffive',vortex,'Vortex','Haven2',
+    'The fixed 48-class comparison with a regular two-tick camera on four layouts and timing settings. Five starts in both seats for each case. School and Haven 2 represent Factory and Spread Shot.')
   polar('gyreconfirm','Gyre · five held-out mirror opponents','gyre','trainconfirm',{trainconfirm:gyre('trainconfirm')},'Gyre','Windrose',
     'Twenty-four starts, both seats and fourteen camera settings per opponent. Stripped removes the learned movement adjustments while retaining the other settings selected in the same searches.')
   polar('gannetfixed','Neural · 48 full-rate opponents','gannet','fixed',gannet,'Neural','Rapid5',
@@ -491,10 +519,10 @@ export function buildStudies(){
       'The controller uses a fitted lead against Auto 5 and a movement correction against Streamliner. The two classes react differently. Variable is the frozen pilot.',
       compact(spec,rows))
   }
-  for(const [stage,title] of [['train','delayed frames'],['trim','breaking a stalemate']]){
+  for(const [stage,title] of [['train','delayed frames'],['trim','breaking a stalemate'],['knot','Spread Shot mirrors']]){
     const spec=expectile(stage,'repeat'),rows=checkGust(spec,read(expectilePath(stage,'repeat')))
     add('iqlrepeat'+stage,'IQL replication · '+title,'expectile',stage+'-repeat','IQL','DoubleQ',
-      'Both seats of six starts per opponent and setting. Each actor uses the original training data. Ratio subtracts the behavior clone logits. Limited adds a margin for keeping the original command.',
+      (stage==='knot'?'Both seats of five':'Both seats of six')+' starts per opponent and setting. Each actor uses the original training data. Ratio subtracts the behavior clone logits. Limited adds a margin for keeping the original command.',
       compact(spec,rows))
   }
   for(const [stage,title,note] of [

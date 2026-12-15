@@ -88,8 +88,8 @@ test('Every measured first comparison replays through the ordinary camera-only a
     assert.throws(()=>results(c,p))
   }
 })
-test('Double Q gains against the pilot and IQL on new delayed and stalemate starts',()=>{
-  for(const [stage,count] of [['train',27648],['trim',16128]]){
+test('Double Q gains against the pilot and IQL on new delayed, stalemate and mirror starts',()=>{
+  for(const [stage,count] of [['train',27648],['trim',16128],['knot',11760]]){
     const c=setup(stage,'repeat'),p=read(studyPath(stage,'repeat')),q=results(c,p)
     assert.equal(p.usage.jobs,count)
     const points=k=>q[k].reduce((s,r)=>s+1+r.result,0)

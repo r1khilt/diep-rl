@@ -47,3 +47,7 @@ Early recovered 412 Vortex losses as wins but also changed 36 wins into losses. 
 S4_MAX_WORKERS=1 node season7/tern/panel.js run turning
 node season7/tern/panel.js report Petrel turning
 ```
+
+## New opponents at odd offsets
+
+In the [transfer test](http://127.0.0.1:8765/studies.html?study=terntransfer), Tern scored 72.66% against 16 new variants of the four target classes. Vortex scored 33.80%, Frozen 68.75% and Petrel 57.76%. Each played 960 games with six layouts per opponent and delay, each from both seats. The Tern gain over Vortex was 38.85 percentage points [36.20, 41.56]. Early was absent from this panel. Use `node season7/tern/panel.js report Vortex transfer` to reproduce the comparison.

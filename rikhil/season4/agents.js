@@ -1,5 +1,7 @@
 import { createTack } from '../season7/tack/index.js'
 import { createDelayed } from '../season7/tern/index.js'
+import { createStrand } from '../season7/strand/index.js'
+import { createTowline } from '../season7/towline/index.js'
 import { createArc } from '../season7/spindle/rock/index.js'
 import { createOverlook } from '../season7/overlook/index.js'
 import { createDownbeat } from '../season7/downbeat/index.js'
@@ -105,9 +107,11 @@ import { createCaptain } from '../season5/captain.js'
 
 // `random` is only passed while training, to sample and record a Commander.
 export function createAgent(weights, side, random) {
+  if (weights.towline) return createTowline(weights, side, createAgent)
   if (weights.petrel) {
     return createDelayed(weights, side, createAgent)
   }
+  if (weights.lagoonPolicy) return createStrand(weights, side, createAgent)
   if (weights.arc && weights.pilot) {
     const {build,arc,pilot}=weights
     if (build?.tank!==42||pilot.build?.tank!==42||pilot.arc||

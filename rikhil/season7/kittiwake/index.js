@@ -10,7 +10,7 @@ const dist=(x,y)=>Math.abs(Math.atan2(Math.sin(x-y),Math.cos(x-y)))
 // Each candidate bearing aims a single barrel at the predicted intercept
 // or lies between two such bearings. Score every plausible release under
 // that same bearing, including the other wing when the target is close.
-export function optimize(p,s,b,a,edge,weights){
+export function optimize(p,s,b,a,edge,weights,forecast){
  const slotsNow=slots(s,{center:1,sharp:1})
  const d=Math.hypot(b.x-s.x,b.y-s.y),base=Math.atan2(a.aimY*540,a.aimX*960)
  const mx=Math.max(...slotsNow.map(q=>weights[q.h-2]))
@@ -23,11 +23,19 @@ export function optimize(p,s,b,a,edge,weights){
    if(mass<mx*.06)continue
    if(g===0)mass*=p.center
    const eta=Math.min(15,s.t-b.t)+(h-1)+total*p.lead
-   const dx=clamp(b.x+eta*b.u,edge)-s.x-s.ux*(h-1)
-   const dy=clamp(b.y+eta*b.v,edge)-s.y-s.uy*(h-1)
+   const plain={x:b.x+eta*b.u,y:b.y+eta*b.v}
+   const goal=forecast?.project?forecast.project(h-1+total,plain):plain
+   const dx=clamp(goal.x,edge)-s.x-s.ux*(h-1)
+   const dy=clamp(goal.y,edge)-s.y-s.uy*(h-1)
    const bearing=Math.atan2(dy,dx)
    for(const sign of g?[1,-1]:[0]){
-     const theta=bearing+sign*g*step
+     let theta=bearing+sign*g*step
+     // A mouse position is encoded from the current camera. Account for
+     // our own expected lateral displacement before the command arrives.
+     if(forecast?.shift){
+       const perpendicular=s.uy*Math.cos(theta)-s.ux*Math.sin(theta)
+       theta+=Math.asin(clamp((h-1)*perpendicular/(.55*960),1))
+     }
      directions.push({theta,mass})
      if(!spin||!sign||sign===spin)candidates.push(theta)
    }

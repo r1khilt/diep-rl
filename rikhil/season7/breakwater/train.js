@@ -11,7 +11,17 @@ import {defaults} from './index.js'
 
 const [name='breakwater-pilot',path='runs/s7/'+name+'-in.json']=process.argv.slice(2)
 const c=read(path)
-if(c.family==='fjord'){
+if(c.family==='towline'){
+  if(!/^breakwater-towline-(?:smoke|pilot|train|more|varied|check|shift)-[0-9]+$/.test(name)||
+    name!=='breakwater-towline-'+c.stage+'-'+c.part||path!=='runs/s7/'+name+'-in.json')
+    throw Error('Invalid Towline training task')
+  const {run}=await import('../towline/tree.js')
+  const {digest}=await import('../matched.js')
+  const weights=read('runs/s7/towline-'+c.stage+'-roster.json')
+  if(digest(weights)!==c.rosterHash)throw Error('Changed Towline pilots')
+  const {rosterHash,...rest}=c
+  await run({...rest,...weights},'runs/s7/'+name+'.json')
+}else if(c.family==='fjord'){
   if(!/^breakwater-fjord-(?:smoke|pilot|dev|train|check|hold|adapt)-[0-9]+$/.test(name)||
     name!=='breakwater-fjord-'+c.stage+'-'+c.part||path!=='runs/s7/'+name+'-in.json')
     throw Error('Invalid Fjord collection')

@@ -227,6 +227,8 @@ export function status(){
   for(const [id,q] of Object.entries(read('season7/petrel/report.json').ledger))
     if(id!=='speed')archived('petrel-'+id,q)
   archived('keelson',read('season7/keelson/ledger.json'))
+  archived('lagoon',read('season7/lagoon/ledger.json'))
+  for(const [id,q] of Object.entries(read('season7/monsoon/manifest.json')))archived('monsoon-camera-'+id,q)
   // Sounder recorded two single-arm collections and an additional centroid
   // comparison. Initial visibility checks and timing replays are excluded.
   for(const name of ['survey','train','selection','hidden','fresh','ordinary','repeat','negative','centroid']){
@@ -293,7 +295,10 @@ export function status(){
     relay:['smoke','dev-0','risk-0'],
     tandem:['dev','transfer'],
     refraction:['first','second','rapid','stout','gated'],
-    tern:['timing','opener','turning'],
+    tern:['timing','opener','turning','transfer'],
+    monsoon:['first','transfer','outside','control','replay','matched'],
+    strand:['first'],
+    towline:['trial','two','cross','smoke-0','pilot-0'],
     plover:['scout','confirm','fixed','simple','guard','refine','safety','join',
       ...['vortex','halo','cirrus','narrow'].map(k=>'course-'+k),
       ...['vortex','halo','momentum','route','aim','step'].map(k=>'nativeprobe-'+k),
@@ -308,7 +313,7 @@ export function status(){
       'crossed-haven2','crossed-rapid5','crossed-rapid7','exchange','factories','fans','sixbuilds','shuffled','head'],
     yawl:['repeat','field'],
     // Expectile fits reuse Gust, Knot and Trim collection games.
-    expectile:['trim-first','train-first','knot-first','trim-repeat','train-repeat'],
+    expectile:['trim-first','train-first','knot-first','trim-repeat','train-repeat','knot-repeat'],
     kelp:['first'],
     shoal:['alone','compare','second','half'],
     skiff:['smoke','first','second','fixture','skiff-dev','skiff-transfer'],
@@ -327,7 +332,7 @@ export function status(){
       'evolved-rapid5','evolved-dual5',
       ...['rapid5','dual5','rapid7','dual7'].map(k=>'mirrors-'+k),
       ...['rapid5','haven2','vortex'].map(k=>'expanded-'+k),
-      'fixedfive','latefive','timing','fixed',
+      'fixedfive','latefive','timing','fixed','halffive',
       ...['rapid5','pair','gannet','neural','vortex'].map(k=>'sibling-'+k),
       ...['rapid5','pair','gannet','neural','wait','haven2'].map(k=>'flight-'+k)],
     halyard:['smoke','main','shift','repeat'],

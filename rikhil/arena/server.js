@@ -15,6 +15,8 @@ import { capture, packets, duelStats } from '../sim/episode.js'
 import { createAgent } from '../season4/agents.js'
 import { delayedPilot } from '../season7/tern/index.js'
 import { cirrus } from '../season7/plover/playable.js'
+import { exact, monsoon } from '../season7/monsoon/playable.js'
+import { lagoon, slower } from '../season7/strand/playable.js'
 import { cameraLink } from './link.js'
 import { dannyExports, dannyPlugin } from '../versus/headless.js'
 import { loadNet, createBooster, boosterBuild } from '../versus/booster.js'
@@ -62,6 +64,10 @@ const relay = readModel('dashboard/relay.json')
 const bots = [
   ['haven2', 'Haven 2', load('models/haven2.json'), 'Series 07 · Spread Shot with adaptive aim and movement from camera history'],
   ['vortex', 'Vortex', load('models/vortex.json'), 'Series 07 · Dual 5 with Rocketeer tracking and a neural late-game policy'],
+  ['lagoon', 'Lagoon', () => lagoon(readModel('models/vortex.json'), readModel('season7/lagoon/local.json')), 'Series 07 · durable Spread Shot with adaptive tracking on full-rate frames'],
+  ['one', 'One', () => slower(readModel('models/vortex.json'), 1), 'Series 07 · Vortex with one projectile speed point, extra health and body damage'],
+  ['monsoon', 'Monsoon', () => monsoon(readModel('models/vortex.json'), readModel('season7/monsoon/fit.json')), 'Series 07 · learned motion forecast with a two-tick camera and five ticks of input delay on the bot', { stride: 2, inputTicks: 5 }],
+  ['exact', 'Exact', () => exact(readModel('models/vortex.json')), 'Series 07 · timing-only comparison with the same two-tick camera and five ticks of bot input delay', { stride: 2, inputTicks: 5 }],
   ['cirrus', 'Cirrus', () => cirrus(readModel('models/vortex.json')), 'Series 07 · Early timing and Halo tracking with a two-tick camera and one tick of input delay on the bot', { stride: 2, inputTicks: 1 }],
   ['petrel', 'Petrel', () => delayedPilot(readModel('models/vortex.json'), 'Petrel'), 'Series 07 · Vortex with two-tick camera sampling and a one-tick input delay on the bot', { stride: 2, inputTicks: 1 }],
   ['dual5', 'Dual 5', load('models/dual5.json'), 'Series 07 · You both play Spread Shot. Dual 5 reads its camera every other tick.', { mirror: true, stride: 2 }],
