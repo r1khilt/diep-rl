@@ -15,6 +15,17 @@ The Mac used a single local worker, the Dedalus Linux job used 14 workers, and b
 
 All 21 disagreements replayed exactly against the Mac record on a fresh Mac run, down to the recorded health and duration. The dashboard lists both versions of each player in the same study. Only the original schedule contributes to the unique game count. Linux repeats supply a sensitivity check. None of these are live games.
 
+## Evolving opponents
+
+Five starts in both seats were used for every combination of the 48 evolving opponents and the specified camera settings. These are symmetric feed delays. Each panel compares the same pilot with different timing corrections.
+
+| Effective offsets | Games per arm | Lumen | Shield | Vega | Strand | VegaStrand |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [Eight odd settings](evolve.json) | 3,840 | 87.67% | 87.67% | 88.66% | 37.98% | 89.08% |
+| [Seven even settings](late.json) | 3,360 | 42.77% | 85.67% | 85.67% | 44.29% | 84.21% |
+
+The base pilot matters most on odd offsets. On even offsets the Shield timing correction already delivers the entire observed gain for Vega. Run `node season7/vega/recipe.js report evolve late` for the paired comparisons.
+
 ## Reproduce
 
 From `rikhil/`, verify both sets of records and recompute the uncertainty intervals. The optional Mac command replays every case whose winner or draw differed and compares the result, time and health with the original Mac record. Use `Linux` to compare to the second set instead. A failed replay is a discrepancy to investigate.

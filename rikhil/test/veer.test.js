@@ -10,6 +10,25 @@ import {validate,init,generation,schedule,update,effects,play,audit} from '../se
 import {config,path,bench,stages} from '../season7/veer/recipe.js'
 import {hold,qualify,report,confirmation} from '../season7/veer/panel.js'
 
+test('The four Veer searches reconstruct all 1,440 updates from paired perturbations',()=>{
+  const models=new Set()
+  let jobs=0,ticks=0
+  for(let i=0;i<16;i++){
+    const c=config('train',i),q=read(path('train',i))
+    const model=audit(c,q)
+    assert.equal(model.id,families[i%4])
+    assert.equal(q.history.length,90)
+    assert.equal(q.usage.jobs,12960)
+    models.add(digest(model))
+    jobs+=q.usage.jobs
+    ticks+=q.usage.ticks
+  }
+  assert.equal(models.size,16)
+  assert.deepEqual([jobs,ticks],[207360,208298058])
+  const panel=qualify('train')
+  assert.equal(plan(panel).length*Object.keys(panel.players).length,11520)
+})
+
 test('Veer keeps confirmation separate and masks the existing model without another fit',()=>{
   const c=confirmation('pilot'),q=read('season7/veer/pilothold.json')
   const games=check(c,q),prior=new Set(plan(qualify('pilot')).map(x=>x.seed))

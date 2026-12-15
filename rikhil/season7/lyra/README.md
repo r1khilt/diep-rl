@@ -30,6 +30,18 @@ Both panels used 192 games per rule, each with 16 rival variants, three timing s
 
 [Runtime measurements](cost.json) on 6,546 delivered frames with seven timed passes used the smaller fit, which has the same architecture. Median CPU time per delivered frame was 97.16 µs for Lumen, 126.39 µs for Blend and 129.93 µs for Lyra. The 95th percentile of elapsed time was 359 µs for Lyra. This excludes simulator time and model initialization.
 
+## More irregular cameras
+
+All eleven candidates play each layout in both seats on five camera schedules. The two familiar-class panels contain different mutations of 12 classes, with three opponents per class. The last panel has four variants of each of eight other classes. No exact opponent is in the fitting set.
+
+| Panel | Games per candidate | Lumen | Tree | Lyra | Actor | Cautious |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [Repeat](repeat.json) | 1,440 | 93.61% | 96.01% | 95.83% | 95.21% | 96.42% |
+| [Check](check.json) | 1,440 | 93.58% | 95.28% | 94.55% | 94.69% | 95.35% |
+| [Other eight classes](unseen.json) | 1,280 | 96.64% | 97.38% | 97.54% | 97.85% | 97.38% |
+
+Cautious leads the first two panels. Actor leads the last, by a single point over Memory in 1,280 games. Run `node season7/lyra/recipe.js report repeat check unseen` to inspect all eleven arms and paired differences.
+
 ## Reproduce from rikhil/
 
 Node 26.5 and a CPU build of PyTorch with NumPy are sufficient. The two training archives and both trained ensembles are included. A clean checkout can skip collection and refit directly from the archives. The scripts never need cloud credentials.

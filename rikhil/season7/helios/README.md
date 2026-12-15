@@ -64,6 +64,19 @@ Against 14 evolving mirrors at speed five, Helios Five scored 84.82% over 224 ga
 
 Across 252 games per pilot on those 14 mirrors with jitter, bursts and one-sided drops, Watch raised the speed-five score from 64.68% to 65.87% and lowered the speed-two score from 70.83% to 69.64%. Disabling irregular aim entirely scored 66.27% and 70.04% respectively. These mixed results leave the default Helios gates unchanged.
 
+## Longer mirrors in the sibling simulator
+
+Each candidate faced Haven2, Vortex, Strand, Press, Monte and Five over 24 starts from both seats. The 3,000-tick limit allows more time to break a stalemate. The native and settled camera passes produced the same aggregate scores on the same 288 cases per candidate.
+
+| Pilot | Wins | Draws | Losses | Score |
+| --- | ---: | ---: | ---: | ---: |
+| Strand | 72 | 113 | 103 | 44.62% |
+| Helios Press | 197 | 46 | 45 | 76.39% |
+| Helios Monte | 188 | 66 | 34 | 76.74% |
+| Helios Five | 93 | 46 | 149 | 40.28% |
+
+Press won nine more games than Monte and lost eleven more, leaving the two one point apart over 288 games. The [Azimuth study](../azimuth/) tests another build against Press directly.
+
 ## Reproduce
 
 Node 26.5 can load all models from this checkout. Run the last two commands in a clean checkout to repeat the games and timing.
@@ -73,6 +86,7 @@ node season7/helios/recipe.js report aim cadence five pair other watch preview
 node season7/helios/away.js report trial Strand HeliosPress HeliosMonte Helios HeliosFive
 node season7/helios/away.js report field Strand HeliosPress HeliosMonte HeliosFive
 node season7/helios/away.js report league Strand HeliosPress HeliosMonte HeliosFive
+node season7/helios/away.js report duel Strand HeliosPress HeliosMonte HeliosFive
 node --test --test-concurrency=1 test/helios.test.js
 export S4_WORKERS=1 S4_MAX_WORKERS=1
 node season7/helios/recipe.js run aim cadence five pair other watch preview

@@ -246,6 +246,9 @@ export function status(){
   archived('quasar-collection-small',read('season7/quasar/quasarsmall-fit.json').manifest.counts)
   archived('briar-collection-small',read('season7/briar/briarpilot-fit.json').manifest.counts)
   archived('rollout-collection-pilot',read('season7/rollout/rollpilot-fit.json').manifest.counts)
+  archived('eclipse-collection-pilot',read('season7/eclipse/eclipsepilot-fit.json').manifest.counts)
+  const azi=read('season7/meridian/azimuth/ledger.json')
+  archived('azimuth-selection',{jobs:azi.games,ticks:azi.ticks})
   // Fjord's four encoders train on the same trees. Each of the 33
   // evaluation rules selects one of the same physical continuations.
   archived('fjord-collection-train',read('season7/fjord/train-both.json').manifest.counts)
@@ -280,7 +283,7 @@ export function status(){
   for(const stage of ['smoke','pilot','train'])for(let i=0;i<(stage==='train'?18:6);i++)
     archived('gyre-'+stage+'-'+i,read('season7/gyre/'+stage+'-'+i+'.json').usage)
   for(let i=0;i<2;i++)archived('neapcheck-'+i,read('season7/gyre/neapcheck-'+i+'.json').usage)
-  for(const stage of ['smoke','pilot'])for(let i=0;i<4;i++)
+  for(const stage of ['smoke','pilot','train'])for(let i=0;i<(stage==='train'?16:4);i++)
     archived('veer-'+stage+'-'+i,read('season7/veer/'+stage+'-'+i+'.json').usage)
   for(const [id,q] of Object.entries(read('season7/marlin/report.json')))
     if(id!=='windrose')archived('marlin-'+id,{jobs:q.trials,ticks:q.ticks})
@@ -335,18 +338,21 @@ export function status(){
     quasar:['tactics','pilot','close','repeat','direct'],
     briar:['actions','first','varied','compare','widecheck','safety'],
     rollout:['pilot','single','shift','repeat','switch','broader'],
-    juno:['components','heavy','sight','evolved',
+    azimuth:['first','evolved','direct'],
+    eclipse:['fixed','first','actions','regular','other','shift','safe'],
+    juno:['components','heavy','sight','evolved','late',
+      ...['heliospress','juno','junolate'].map(k=>'replay-'+k),
       ...['heliospress','juno','junolate','junolinear','junohidden'].map(k=>'trial-'+k)],
     cassini:['first','paired','control','uneven','repeat','confirm'],
     cinder:['pilot','regular','change','shift','typical'],
     zenith:['probe','newlines','branches','leading','automatic','reactions','timing'],
     helios:['aim','cadence','five','pair','other','watch','preview',
       ...['strand','heliospress','heliosmonte','helios','heliosfive'].map(k=>'trial-'+k),
-      ...['strand','heliospress','heliosmonte','heliosfive'].flatMap(k=>['field-'+k,'league-'+k])],
+      ...['strand','heliospress','heliosmonte','heliosfive'].flatMap(k=>['field-'+k,'league-'+k,'duel-'+k])],
     aster:['first','both','edge','pair','map','neutral','wall'],
     selene:['largerivals','largefield','largewings','largeduel','largeguard'],
-    vega:['first','choice','speed','peers','joint','broad','timing'],
-    lyra:['trial','matched','other'],
+    vega:['first','choice','speed','peers','joint','broad','timing','evolve','late'],
+    lyra:['trial','matched','other','repeat','check','unseen'],
     undertow2:['pursuit','spacing','pressure'],
     strand:['factory','transfer','mirrors','other','first','standard','varied','half','general',...['vortex','strand','lagoon','halo','haven2'].map(k=>'challenge-'+k),...['vortex','haven2','one','two','lagoon','strand','halo','plover'].map(k=>'roster-'+k)],
     kepler:['screen','blend','optical','routine','recheck','broader','unsampled','foreign','matches','others','delay','clean',

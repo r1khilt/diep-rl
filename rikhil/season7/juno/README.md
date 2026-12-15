@@ -34,6 +34,20 @@ Across 48 evolving opponents, with one ordinary and one candidate-only delay set
 
 In the [sibling simulator](../plover/CIRRUS.md#second-simulator), five evolving Auto Trappers and five representative Trapper classes each played four layouts in both seats. On the native camera, Juno Late won 79 and drew one while Press won 75, drew three and lost two. Their scores were 99.38% and 95.63%. Juno scored 98.13%, Linear 96.88% and Hidden 97.50%. The settled camera produced the same aggregate scores on the same starts. Six of the ten opponents were Auto Trappers, so treat this result as matchup-specific.
 
+## Retest on fresh starts
+
+In [400 more primary-simulator games per pilot](late.json) against five evolving Auto Trappers, Press won 322, drew 71 and lost seven. Juno won 324, drew 73 and lost three. Juno Late won 353, drew 27 and lost 20. Late's +2.25 percentage points against Press had a paired-start interval of +0.12 to +4.38. The opponent interval was −0.37 to +4.50. Against shared burst loss, Late lost eight out of 80 and Juno lost two. When only the candidate lost frames, Late won 79 out of 80 and Juno won 64.
+
+The extended sibling replay used 24 fresh starts in both seats per opponent, a limit of 2,250 ticks and the same ten Trapper opponents as the first comparison. The cameras share the same 480 layouts and seats per arm and returned identical aggregate scores.
+
+| Pilot | Wins | Draws | Losses | Score |
+| --- | ---: | ---: | ---: | ---: |
+| Press | 466 | 13 | 1 | 97.19% |
+| Juno | 476 | 3 | 1 | 99.27% |
+| Juno Late | 475 | 5 | 0 | 98.96% |
+
+The difference between Juno and Press was concentrated in Gunner Trapper and Tri-Trapper. Their scores on the six Auto Trappers were equal. This sample does not establish a gain for every class.
+
 ## Gunner Trapper and local play
 
 Against 16 generated Gunner Trapper pilots on four settings, Press won 230, drew nine and lost 17 for 91.60%. Juno won 240, drew 15 and lost one for 96.68%. A linear forecast won 248, drew seven and lost one for 98.24%. The hidden-target correction won 245, drew 11 and lost none for 97.85%. The latter two differ by a single point across 256 games each. [Inspect the results](sight.json).
@@ -54,8 +68,9 @@ Run `npm run arena` from `rikhil/` and choose a matchup.
 From `rikhil/`, use Node 26.5 and the checked-in models. Run these commands to verify the panels and play a short simulated mirror.
 
 ```sh
-node season7/juno/recipe.js report components heavy sight evolved
+node season7/juno/recipe.js report components heavy sight evolved late
 node season7/juno/away.js report trial HeliosPress Juno JunoLate JunoLinear JunoHidden
+node season7/juno/away.js report replay HeliosPress Juno JunoLate
 node season6/play.js 2009602300 HeliosPress arena 0 15 Juno
 node --test --test-concurrency=1 test/juno.test.js
 ```

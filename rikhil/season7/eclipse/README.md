@@ -41,13 +41,19 @@ Mean's differences from Press were +1.19 percentage points with a 95% paired-sta
 
 On 24 different variants in two full-rate settings, Joint won 179, drew 11 and lost two in 192 games. Press won 171, drew 21 and lost none. Joint's score was 96.09% compared with 94.53% for Press. Its opponent-level interval still spans zero. Mean scored 94.27% on this panel.
 
+## Asymmetric delay
+
+On [three camera settings affecting only the candidate](shift.json), Press scored 73.81% in 84 games. Joint scored 64.29%, a paired-start difference of −9.52 points with a 95% interval of −15.48 to −2.38. Mean scored 70.24%, Memory 69.64% and the fixed Long option 66.07%. Shared timing during fitting did not prepare Joint for this asymmetric setting. Keep the pilot as the reference in this regime.
+
+Across [48 classes](safe.json) and two camera settings, Dodge matched the pilot's 378 wins, three draws and three losses exactly. Long turned one win into a loss. The panel is small within each class.
+
 ## Reproduction
 
 From `rikhil/`, with Node 26.5, verify the portable models and results, then play a local duel.
 
 ```sh
 node season7/eclipse/archive.js verify eclipsepilot
-node season7/eclipse/recipe.js report first fixed actions other regular
+node season7/eclipse/recipe.js report first fixed actions other regular shift safe
 node --test --test-concurrency=1 test/eclipse.test.js
 node season6/play.js 2009852000 HeliosPress arena 0 60 EclipseMean
 ```
@@ -59,7 +65,7 @@ export S4_MAX_WORKERS=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 node season7/eclipse/data.js run eclipsepilot
 python3 -B season7/eclipse/learn.py eclipsepilot
 node season7/eclipse/archive.js export eclipsepilot
-node season7/eclipse/recipe.js run first fixed actions other regular
+node season7/eclipse/recipe.js run first fixed actions other regular shift safe
 node season7/eclipse/recipe.js cost
 ```
 

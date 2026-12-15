@@ -34,6 +34,8 @@ test('Comparison page reconstructs exactly from the committed game records',()=>
   replays.heliosfieldsettled='heliosfieldnative'
   replays.heliosleaguesettled='heliosleaguenative'
   replays.junotrialsettled='junotrialnative'
+  replays.junoreplaysettled='junoreplaynative'
+  replays.heliosduelsettled='heliosduelnative'
   for(const [id,s] of Object.entries(studies)){
     assert.ok(s.n>=2)
     if(Object.hasOwn(replays,id)){

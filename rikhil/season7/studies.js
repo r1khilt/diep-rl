@@ -7,6 +7,8 @@ import {panels as briar} from './briar/recipe.js'
 import {panels as zenith} from './zenith/recipe.js'
 import {panels as cinder} from './cinder/recipe.js'
 import {panels as rollout} from './rollout/recipe.js'
+import {panels as eclipse} from './eclipse/recipe.js'
+import {panels as azimuth} from './azimuth/recipe.js'
 import {panels as cassini} from './cassini/recipe.js'
 import {panels as juno} from './juno/recipe.js'
 import {combine as junoAway} from './juno/away.js'
@@ -178,6 +180,39 @@ export function buildStudies(){
     const spec=panels[k],games=check(spec,read(path(family,k)))
     add(id,title,family,k,after,base,note,compact(spec,games))
   }
+  for(const k of ['first','evolved','direct']){
+    const [title,desc]={
+      first:['eight strong mirror pilots','Both seats of three layouts per rival on arena and clean. The five players include speed-two, speed-five and speed-seven builds.'],
+      evolved:['14 evolving Spread Shots','Both seats of two layouts per rival on arena and clean. Compare the draw and loss counts as well as the score.'],
+      direct:['long head-to-head games','Each player faces both itself and the other player for up to 3,000 ticks. Filter by opponent for the direct matchup.']
+    }[k]
+    polar('azimuth'+k,'Azimuth · '+title,'azimuth',k,azimuth,'Linear','HeliosPress',desc)
+  }
+  for(const [k,title,after,note] of [
+    ['shift','only the candidate misses frames','Joint','Seven evolving rivals on three one-sided timing settings. This is a transfer test for the model fitted on symmetric games.'],
+    ['first','seven opponents excluded from fitting','Mean','Each method uses the same 726 training games, with an independent pair of initializations. The scalar Mean model has fewer parameters.'],
+    ['regular','24 new variants at full rate','Joint','Eight variants each of Hybrid, Skimmer and Annihilator on two settings. Both seats are played.'],
+    ['other','21 mutations of seven reserved training lines','Joint','Three mutations of each rival on ordinary arena and shared burst loss. Both seats share a layout.'],
+    ['fixed','ten fixed responses on training opponents','Dodge','Fresh arena and burst openings on the six training opponents. The chosen option is fixed at every opportunity.'],
+    ['actions','risk tolerance and intervention frequency','Cautious','Once takes the first nonzero correction. First acts only at the first opportunity. Risk doubles the cost of losing.'],
+    ['safe','48 classes on two camera settings','Dodge','Two fixed options use the same detector. Compare outcome changes and surviving draws in both seats.']
+  ])polar('eclipse'+k,'Eclipse · '+title,'eclipse',k,eclipse,after,'Press',note)
+  for(const mode of ['native','settled']){
+    const j=junoAway('replay',mode,['HeliosPress','Juno','JunoLate'])
+    add('junoreplay'+mode,'Juno · extended Trapper replay · '+mode,'juno','replay','Juno','HeliosPress',
+      'The sibling simulator runs 24 starts in both seats against ten opponents. The two camera conventions share layouts and do not provide independent evidence.',compact(j.spec,j.games))
+    const h=heliosAway('duel',mode,['Strand','HeliosPress','HeliosMonte','HeliosFive'])
+    add('heliosduel'+mode,'Helios · long mirrors on the sibling simulator · '+mode,'helios','duel','HeliosPress','Strand',
+      'Six Spread Shot rivals, 24 layouts each, both seats and 3,000 ticks. The two cameras use identical starts.',compact(h.spec,h.games))
+  }
+  polar('junolate','Juno · closing after tick 600','juno','late',juno,'JunoLate','HeliosPress',
+    'Eight starts and both seats against five evolving Auto Trappers in five settings. Late turns draws into both wins and losses. Two settings restrict only the candidate.')
+  for(const [k,title] of [['evolve','eight odd offsets'],['late','seven even offsets']])
+    polar('vega'+k,'Vega · 48 evolving opponents on '+title,'vega',k,vega,'Vega','Shield',
+      'Five starts in both seats per rival per setting. Vega and Shield use the same pilot. Compare Strand against VegaStrand for the other pilot.')
+  for(const [k,title] of [['repeat','36 new variants of familiar classes'],['check','36 more variants on separate starts'],['unseen','32 pilots from eight other classes']])
+    polar('lyra'+k,'Lyra · '+title,'lyra',k,lyra,'Cautious','Lumen',
+      'Five irregular timing conditions with four starts per rival, in both seats. Cautious and Lyra share a network. Their decision thresholds differ.')
   for(const mode of ['native','settled']){
     const {spec,games}=junoAway('trial',mode,['HeliosPress','Juno','JunoLate','JunoLinear','JunoHidden'])
     add('junotrial'+mode,'Juno · ten Trapper pilots in the sibling simulator · '+mode,'juno','trial','JunoLate','HeliosPress',

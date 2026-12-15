@@ -62,4 +62,15 @@ node season7/veer/panel.js run pilothold
 node season7/veer/cost.js pilot
 ```
 
-The larger training schedule uses 90 updates, 12 directions, three starts, both signs and both seats per run. Four independent restarts of each model give 16 jobs and 207,360 planned games. Use `node season7/veer/recipe.js show train 0 16` to inspect it without starting any training. For each family, the highest score on a new qualification panel chooses the one restart to evaluate on separate opponents.
+## Larger searches
+
+All 16 training jobs finished, covering 207,360 games and 208,298,058 ticks. Each of the four architectures has four restarts. Every search ran 90 updates with 12 directions, three starts per direction, both signs and both seats. Each game was limited to 1,120 ticks. The portable histories retain all 1,440 updates. The [verifier](search.js) reconstructs the proposal and optimizer state after each one.
+
+```sh
+node season7/veer/recipe.js verify train 0 16
+S4_MAX_WORKERS=1 node season7/veer/recipe.js run train 0 16
+S4_MAX_WORKERS=1 node season7/veer/panel.js run train
+S4_MAX_WORKERS=1 node season7/veer/panel.js run trainhold
+```
+
+Only the first command uses existing results. The remaining commands reproduce the searches and evaluations in a clean checkout. The highest score on the 11,520-game qualification panel selects one restart per family for the separate opponents.
