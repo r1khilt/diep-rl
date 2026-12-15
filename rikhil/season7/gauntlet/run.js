@@ -4,7 +4,6 @@ import {pool} from '../lee/panel.js'
 import {locked,schedule} from './field.js'
 import {hash} from '../population/population.js'
 
-const bank=locked()
 export function compact(jobs,rows){
   assert.equal(rows.length,jobs.length)
   return jobs.map(({seed,seat,enemy,map,mode},i)=>{
@@ -14,7 +13,7 @@ export function compact(jobs,rows){
   })
 }
 if(import.meta.main)await pool(async(play,usage)=>{
-  const outcomes={},all=schedule(bank),base=schedule(bank,true)
+  const bank=locked(),outcomes={},all=schedule(bank),base=schedule(bank,true)
   for(const player of ['Original',...Object.keys(bank.players)]){
     const control=player==='Original'
     const jobs=control?base:all

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Gauntlet · Penta Lab</title>
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="gauntlet.css">
+<script type="module" src="gauntlet.js"></script>
+</head>
+<body>
+<header><nav>
+  <a class="brand" href="index.html"><i class="logo"></i>Penta Lab</a>
+  <a href="series7.html">Open league</a>
+  <a href="population.html">Adversarial league</a>
+  <span class="status mono">OFFLINE DUELS</span>
+</nav></header>
+<main>
+  <div class="heading row">
+    <div><small>Series 07 &nbsp; / &nbsp; Level 45 &nbsp; / &nbsp; 1v1</small><h1>The Gauntlet</h1></div>
+    <div class="links">
+      <a href="population.html" class="btn">Adversarial league</a>
+      <a href="gauntlet.json" class="btn dark" download>↓ Results</a>
+    </div>
+  </div>
+  <p id="message" role="status">Loading duel results…</p>
+  <div id="app" hidden>
+    <div id="lanes" role="group" aria-label="Match conditions"></div>
+    <p id="conditions"></p>
+    <div class="layout">
+      <section class="panel night" aria-labelledby="comparisonTitle" aria-live="polite">
+        <small id="comparisonType"></small>
+        <h2 id="comparisonTitle"></h2>
+        <div class="headline"><strong id="score"></strong><span id="summary"></span></div>
+        <div id="comparison"></div>
+        <p id="context"></p>
+      </section>
+      <section class="panel" aria-labelledby="rankingTitle">
+        <small id="schedule"></small>
+        <h2 id="rankingTitle">Standings</h2>
+        <div id="ranking"></div>
+        <p>Choose a bot to inspect its results. A win earns one point and a draw earns half.</p>
+      </section>
+    </div>
+    <section class="panel" id="matchups">
+      <div class="row">
+        <div><small>Individual matchups</small><h2 id="versus"></h2></div>
+        <div class="filters">
+          <label>Bot <select id="player"></select></label>
+          <label>Compare with <select id="reference"></select></label>
+          <label>Sort <select id="sort">
+            <option value="tough">Toughest first</option>
+            <option value="gain">Biggest gain</option>
+            <option value="loss">Most losses</option>
+            <option value="name">Name</option>
+          </select></label>
+        </div>
+      </div>
+      <p id="subtitle"></p>
+      <div id="table"></div>
+      <p id="footnote">Differences are in percentage points. Expand a matchup to inspect the conditions and both bots’ records.</p>
+    </section>
+    <footer>
+      <p id="method"></p>
+      <p class="mono" id="lock"></p>
+      <a href="series7.html">← Open league</a>
+      <a href="population.html">Adversarial league</a>
+    </footer>
+  </div>
+</main>
+</body>
+</html>
