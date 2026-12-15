@@ -151,7 +151,7 @@ export async function run(spec,path){
 // new family. Older jobs have their own packaging scripts.
 export const panelFamilies=Object.freeze(['halyard','windrose','zephyr','gust','compass','gyre','ballast','tiller',
   'sirocco','school','luff','skiff','yawl','sundial','veer','downbeat','refraction','overlook','gannet','foil',
-  'stride','tern','plover','kelp','shoal','monsoon','strand','towline','undertow2','swash','auriga','lumen','selene','kepler','ternion','vega','lyra','pulsar','orion','quasar','aster','helios','briar','zenith','cinder','rollout','cassini','juno','eclipse','azimuth','vesper','parhelion'])
+  'stride','tern','plover','kelp','shoal','monsoon','strand','towline','undertow2','swash','auriga','lumen','selene','kepler','ternion','vega','lyra','pulsar','orion','quasar','aster','helios','briar','zenith','cinder','rollout','cassini','juno','eclipse','azimuth','vesper','parhelion','caldera','metagame'])
 const legacy=['polar','solstice','facets','lodestar','equinox','sextant','orrery','capstan','trellis']
 export function validateTag(tag){
   assert.match(tag,/^[a-z][a-z0-9]*-[a-z0-9-]+$/)

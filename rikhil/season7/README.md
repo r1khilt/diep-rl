@@ -4,6 +4,10 @@ Run these commands from `rikhil/` after [setup](../README.md#setup). The recorde
 
 ## Play the latest candidates
 
+For a Factory matchup try [Eddyline Juno](http://127.0.0.1:8090/play/eddylinejuno/). For an Auto Trapper matchup try [Caldera Rank](http://127.0.0.1:8090/play/calderarank/), [Vesper](http://127.0.0.1:8090/play/vesper/) or [Vesper Camera](http://127.0.0.1:8090/play/vespercamera/). [Parhelion](http://127.0.0.1:8090/play/parhelion/) tests the speed-seven mirror specialist with delayed bot commands. See [Caldera](caldera/), [Vesper](vesper/) and [Parhelion](parhelion/) for the training recipes, match conditions and results.
+
+The [mixed-strategy study](metagame/) compares a fixed pilot with a pre-game draw over whole builds. The experiment uses its own round-robin training games.
+
 Run `npm run arena` and open [the local bot list](http://127.0.0.1:8090/bots/). To face [Azimuth Linear](http://127.0.0.1:8090/play/azimuthlinear/), use the speed-two Spread Shot build or [match its speed-seven build](http://127.0.0.1:8090/play/azimuthmirror/). [Azimuth](http://127.0.0.1:8090/play/azimuth/) learns a lateral movement forecast as it plays. See the [head-to-head results](azimuth/) for the strengths and limits of this build.
 
 For a full-rate mirror with identical speed-two builds, try [Helios Press](http://127.0.0.1:8090/play/heliospress/) or [Juno](http://127.0.0.1:8090/play/juno/). For a different matchup, play Auto Trapper against [Juno Late](http://127.0.0.1:8090/play/junolate/) or Gunner Trapper against [Juno Linear](http://127.0.0.1:8090/play/junolinear/) and [Juno Hidden](http://127.0.0.1:8090/play/junohidden/). The Gunner Trapper rooms delay only the bot.
