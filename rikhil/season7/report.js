@@ -1,4 +1,5 @@
 import {ledger as rayLedger} from './ray/count.js'
+import {ledger as eddylineLedger} from './eddyline/comparison.js'
 import {ledger as closingLedger} from './argos/closing/comparison.js'
 import {ledger as ternionLedger} from './ternion/comparison.js'
 import {audit as coronaLedger} from './corona/public.js'
@@ -247,10 +248,12 @@ export function status(){
   archived('briar-collection-small',read('season7/briar/briarpilot-fit.json').manifest.counts)
   archived('briar-collection-main',read('season7/briar/briar-fit.json').manifest.counts)
   archived('vesper-collection-pilot',read('season7/vesper/vesperpilot-fit.json').manifest.counts)
+  archived('vesper-collection-core',read('season7/vesper/vespercore-fit.json').manifest.counts)
   archived('rollout-collection-pilot',read('season7/rollout/rollpilot-fit.json').manifest.counts)
   archived('eclipse-collection-pilot',read('season7/eclipse/eclipsepilot-fit.json').manifest.counts)
   const azi=read('season7/meridian/azimuth/ledger.json')
   archived('azimuth-selection',{jobs:azi.games,ticks:azi.ticks})
+  archived('eddyline',eddylineLedger())
   // Fjord's four encoders train on the same trees. Each of the 33
   // evaluation rules selects one of the same physical continuations.
   archived('fjord-collection-train',read('season7/fjord/train-both.json').manifest.counts)
@@ -339,13 +342,14 @@ export function status(){
     pulsar:['early','cover','other','harder','old','confirm'],
     quasar:['tactics','pilot','close','repeat','direct','unseen'],
     briar:['actions','first','varied','compare','widecheck','safety','mainscan'],
-    vesper:['first','fixed','other'],
-    parhelion:['first',...['aim','both','linear','move','press'].map(k=>'test-'+k)],
+    vesper:['first','fixed','other','corecheck'],
+    caldera:['first','other','traps','gate','counter'],
+    parhelion:['first','aim','move',...['aim','both','linear','move','press'].flatMap(k=>['test-'+k,'extended-'+k])],
     rollout:['pilot','single','shift','repeat','switch','broader'],
     azimuth:['first','evolved','direct','challenge',
       ...['heliospress','linear','azimuth'].flatMap(k=>['trial-'+k,'mirror-'+k])],
     eclipse:['fixed','first','actions','regular','other','shift','safe'],
-    juno:['components','heavy','sight','evolved','late','duel','traps','steady','gunner',
+    juno:['components','heavy','sight','evolved','late','duel','traps','steady','gunner','classic',
       ...['heliospress','juno','junolate'].map(k=>'replay-'+k),
       ...['heliospress','juno','junolate','junolinear','junohidden'].map(k=>'trial-'+k)],
     cassini:['first','paired','control','uneven','repeat','confirm'],

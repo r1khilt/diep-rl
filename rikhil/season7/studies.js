@@ -12,6 +12,8 @@ import {panels as azimuth} from './azimuth/recipe.js'
 import {combine as azimuthAway} from './azimuth/away.js'
 import {panels as parhelion} from './parhelion/recipe.js'
 import {combine as parhelionAway} from './parhelion/away.js'
+import {comparison as eddylineStudy} from './eddyline/comparison.js'
+import {panels as caldera} from './caldera/recipe.js'
 import {panels as vesper} from './vesper/recipe.js'
 import {panels as cassini} from './cassini/recipe.js'
 import {panels as juno} from './juno/recipe.js'
@@ -184,9 +186,32 @@ export function buildStudies(){
     const spec=panels[k],games=check(spec,read(path(family,k)))
     add(id,title,family,k,after,base,note,compact(spec,games))
   }
+  for(const [k,title,after,base,note] of [
+    ['first','Factory opening over Juno','EddylineJuno','Juno','Two reference Factory pilots. The same opening over Juno Linear gives the same outcomes here.'],
+    ['other','evolving Factory opponents','Caldera','Juno','Five evolving Factory pilots with four combinations of arena and camera timing.'],
+    ['counter','seven Factory opponents','CalderaRank','Juno','Six starts per condition and opponent. Both seats play the five schedules, including delay applied to the candidate alone.'],
+    ['traps','learned responses to Auto Trappers','CalderaRank','Juno','Five evolving opponents. Compare Rank with Memory and Vesper under three timing settings.'],
+    ['gate','48 stock classes','CalderaRank','Linear','Two starts in each seat on each of two schedules. Linear here is Juno Linear.']
+  ])polar('caldera'+k,'Caldera · '+title,'caldera',k,caldera,after,base,note)
+  for(const [k,title,note] of [
+    ['primary','Factory interception','Corona and School on ten settings after freezing the learned opening.'],
+    ['transfer','seven other Factory pilots','Independent layouts and seven other Factory controllers. Some share ancestry with School.'],
+    ['helios','same opening over Helios Press','The reference pilot changes to Press. Eddyline still uses the frozen interception parameters.'],
+    ['ablate','what matters in the opening','Compare removal of center pull, lead or the original pilot direction on matched starts.']
+  ]){
+    const {spec,games,step,base}=eddylineStudy(k)
+    add('eddyline'+k,'Eddyline · '+title,'eddyline',k,'Eddyline',base,note,compact(spec,games,step))
+  }
+  polar('parhelionaim','Parhelion · release timing','parhelion','aim',parhelion,'Minus','Both',
+    'Minus shifts the two release slots one tick earlier. Plus shifts them one tick later. Each uses 64 games with alternate frames.')
+  polar('parhelionmove','Parhelion · steering variants','parhelion','move',parhelion,'Fast','Both',
+    'This exploratory screen uses eight mirror opponents. Fast starts earlier and moves closer. Inspect both wins and losses.')
   polar('parhelionfirst','Parhelion · restoring mirror corrections on alternate frames','parhelion','first',parhelion,'Both','Linear',
     'Both applies movement and aim corrections. Compare Aim and Move separately against the original speed-seven pilot. Press uses a speed-two build.')
   for(const mode of ['native','settled']){
+    const extended=parhelionAway('extended',mode,['Linear','Both','Press','Move','Aim'])
+    add('parhelionextended'+mode,'Parhelion · longer sibling mirrors · '+mode,'parhelion','extended','Both','Linear',
+      'Ten new starts in both seats per rival. The two cameras replay the same layouts with a 2,250-tick cap.',compact(extended.spec,extended.games))
     const p=parhelionAway('test',mode,['Linear','Both','Press','Move','Aim'])
     add('parheliontest'+mode,'Parhelion · sibling mirror screen · '+mode,'parhelion','test','Both','Linear',
       'Two starts for each of eight opponents, with each seat played. The two camera initializations share starts.',compact(p.spec,p.games))
@@ -199,6 +224,7 @@ export function buildStudies(){
   polar('azimuthchallenge','Azimuth · shorter direct games against Press','azimuth','challenge',azimuth,'Azimuth','Linear',
     'Each pilot plays both seats of 160 starts across five full-rate settings. This panel ends at 1,500 ticks. It uses different starts and layouts from the longer direct panel.')
   for(const [k,title,after,note] of [
+    ['corecheck','larger forest on two withheld Auto Trappers','Vesper','The 5,308-game training run yielded 454 decisions. All strategies get the same 96 games each. Vesper here is Vesper Core.'],
     ['first','two additional Auto Trappers','Vesper','A late decision forest learned from 44 eligible groups. Compare Camera for a simple timing rule.'],
     ['fixed','timing, health and spacing rules','Risk','Eight fixed choices on the same two rivals with fresh starts. All strategies use the same Juno Linear pilot.'],
     ['other','twelve new Auto Trapper variants','Vesper','Each rival descends from one of two lines excluded from training. The schedule mixes regular, burst and candidate-only loss.']
@@ -206,6 +232,7 @@ export function buildStudies(){
   polar('briarmainscan','Briar · ranking after 19,200 training games','briar','mainscan',briar,'Rank','Strand',
     'Three initializations per architecture. Each model sees eight Trapper variants and three conditions. Compare Rank with MemoryRank, PlainRank, Range and Track for simpler controls.')
   for(const [k,title,after,note] of [
+    ['classic','48 stock classes at full rate','Juno','Eight starts per class and setting. Five layouts and physics profiles, with both seats played.'],
     ['duel','five evolving Auto Trappers','Juno','Each strategy plays 2,640 games across 22 settings. Compare Late and Juno for the trade between wins and losses.'],
     ['traps','24 Trapper variants','Juno','Four classes, six variants per class and nine camera and arena combinations.'],
     ['steady','full-rate Gunner Trappers','JunoLinear','Sixteen variants on five ordinary camera settings. JunoFull applies its forecast on full-rate frames.'],
