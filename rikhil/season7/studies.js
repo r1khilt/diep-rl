@@ -16,6 +16,7 @@ import {panel as gustPanel} from './gust/panel.js'
 import {verify as checkGust} from './gust/evaluate.js'
 import {fields} from './gust/field.js'
 import {spec as gyre} from './gyre/selection.js'
+import {panels as ballast} from './ballast/recipe.js'
 
 const path=(family,k)=>'season7/'+family+'/'+k+'.json'
 export function compact(spec,games){
@@ -77,6 +78,14 @@ export function buildStudies(){
       'Group uses a leave-one-out baseline. PPO learns a value function. Both trained for '+count+
       ' games against six Factory rivals. Pilot is frozen Sextant GRU.',compact(spec,games))
   }
+  polar('ballastscreen','Ballast · build screen','ballast','screen',ballast,'Plain0','Windrose',
+    'Six rivals weighted equally. Plain0 moves all seven speed points into durability. Several alternatives were screened here.')
+  polar('ballastscout','Ballast · 48 classes','ballast','scout',ballast,'Plain6','Windrose',
+    'Each Plain arm changes the actual build and keeps the original pilot. The number is its projectile speed stat.')
+  polar('gustcontrols','Align · alternative timing rules','gust','controls',fields,'Align','Windrose',
+    'The rivals are two changed policies from each of 18 classes. Lead aims farther ahead and Cushion averages across possible delays.')
+  polar('alignalternate','Align · alternate roster','gust','alt',fields,'Align','Windrose',
+    'One different rival from each of 48 classes and five irregular delivery patterns.')
   for(const k of ['pilot','gaptest']){
     const first=k==='pilot'
     polar('gyre'+k,'Gyre · '+(first?'Spread Shot self-play':'irregular frames'),'gyre',k,{[k]:gyre(k)},

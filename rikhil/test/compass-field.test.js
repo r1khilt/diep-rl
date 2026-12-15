@@ -26,7 +26,7 @@ test('The guarded forecast uses only the observed gaps in earlier frames',()=>{
 
 test('Windrose forecast and Gust controls replay the published schedules',()=>{
   const used=new Set()
-  for(const [group,cases,keys] of [['gust',fields,['probe','fresh']],['compass',panels,['smoke','preflight','transfer','field','interaction']]]){
+  for(const [group,cases,keys] of [['gust',fields,['probe','fresh','alt','controls']],['compass',panels,['smoke','preflight','transfer','field','interaction']]]){
     for(const key of keys){
       const c=cases[key],q=read('season7/'+group+'/'+key+'.json')
       check(c,q)

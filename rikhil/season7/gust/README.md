@@ -73,4 +73,8 @@ An additional 6,720 starts covered the full fixed roster under all 14 settings. 
 
 All 8,640 regular delivery games per player had identical outcomes, health and duration. The aggregate hides regressions, including a 1.1-point drop on the single Spread Shot opponent. The five changes above are exploratory breakdowns. The data support using this correction as the default comparison for the next learner.
 
+On a different roster with one opponent per class, the five irregular settings produced 3,840 games per controller. Align finished 3,708 / 104 / 28 against Windrose's 3,589 / 194 / 57. The score rose from 94.21% to 96.93%, a gain of 2.72 points [2.10, 3.33]. The Spread Shot subgroup lost 3.1 points, reinforcing the need to test a handoff to the existing mirror specialist.
+
+On 36 more mutated opponents, each of four controllers played 2,160 games. Windrose scored 88.36%. Align reached 94.28% [+4.86, +7.06 points relative to Windrose], Cushion reached 93.22% [+3.63, +6.04] and the longer anticipation in Lead scored 86.78% [−2.96, −0.16].
+
 Run `node season7/gust/field.js show` to see the schedule or `node season7/gust/field.js run fresh` to repeat the panel locally in a fresh checkout. To attach the fixed correction to a new actor, set `gust: {stride: 56, constant: 1}` on a copy of the Windrose weights and pass the resulting object to `createAgent`.
