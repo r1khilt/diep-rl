@@ -38,7 +38,7 @@ function retime(s,a,rows,near,far,p,speed,edge,c){
  const angle=Math.atan2(out.aimY*540,out.aimX*960)-2*tilt
  return {...out,aimX:.55*Math.cos(angle),aimY:.55*960/540*Math.sin(angle)}
 }
-export function createAdapt({build,adapt},side,pilot){
+export function createAdapt({build,adapt},side,pilot,adjust){
  if(build.tank!==42||build.stats.join()!=='0,7,7,7,7,3,2,0')throw Error('Adapt requires Tidal stats')
  const baseline={...defaults,gap:370,protect:2.6,future:0}
  const changed={...baseline,...adapt,future:0}
@@ -54,12 +54,13 @@ export function createAdapt({build,adapt},side,pilot){
    if(!s||!seen||s.lag)return action=base
    const timing=clock(f,s)
    const altered=!c.nominal||Math.abs(c.scale-1)>(adapt.threshold??1)&&c.n>=20
-   const p=altered?changed:baseline
+   let p=altered?changed:baseline
    if(!c.ready||altered&&adapt.fallback||t<p.warm||s.d>700)return action=base
    const rows=bank.project(f,s,timing,p)
    s.ax=s.ay=0
    const near=paths(s,rows.foes,false,p,speed,edge)
    const far=paths(s,rows.allies,true,p,speed,edge)
+   if(adjust)p=adjust(f,s,near,far,p)
    const aimed=altered?retime(s,base,rows,near,far,p,speed,edge,c):fire(s,base,rows,far,p,speed,edge,near)
    if(adapt.collect)sample={...c,altered,aimed:aimed!==base}
    return action=move(s,aimed,near,far,p,edge)
