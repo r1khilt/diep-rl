@@ -48,7 +48,8 @@ export function analyze(q,c=config){
 }
 export async function run(c,name){
   assert.match(name,/^[a-z0-9-]+$/)
-  assert.equal(Object.keys(c.players).length,2)
+  // A frozen extra arm may reuse a validated control on the same schedule.
+  assert.ok([1,2].includes(Object.keys(c.players).length))
   const jobs=tasks(c),output={hash:digest(c),records:Object.fromEntries(Object.keys(c.players).map(k=>[k,[]]))}
   await pool(c.bench,conditions,async(play,usage)=>{
     const nameList=Object.keys(c.players)

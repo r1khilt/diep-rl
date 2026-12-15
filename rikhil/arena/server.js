@@ -55,6 +55,9 @@ const e = upstream.exports
 
 const relay = load('dashboard/relay.json')
 const bots = [
+  ['sextant', 'Sextant', load('models/sextant.json'), 'Series 07 · picks a tactic from visible motion and shot patterns'],
+  ['sextantgru', 'Sextant GRU', load('models/sextantgru.json'), 'Series 07 · attention and recurrent memory choose the tactic'],
+  ['outlier', 'Outlier', load('season7/outlier/local.json'), 'Series 07 · Auto Gunner counter to earlier Spread Shot players'],
   ['equinox', 'Equinox', load('models/equinox.json'), 'Series 07 · camera-based counters to paired shots and traps'],
   ['solstice', 'Solstice', load('models/solstice.json'), 'Series 07 · Polar with a learned forecast for fast opponents'],
   ['facets', 'Facets', load('models/facets.json'), 'Series 07 · experimental long-range forecast on Polar'],

@@ -73,7 +73,8 @@ const earlier=await fetch('s7-clips.json').then(r=>r.json())
 const [crest,study]=await Promise.all(['crest','kestrel'].map(id=>fetch('s7-'+id+'.json').then(r=>r.json())))
 Object.assign(earlyLeague.reports,crest.reports)
 const clash=await fetch('s7-clash.json').then(r=>r.json())
-const clips=[...clash.clips,...crest.clips,...earlyLeague.clips,...earlier.clips]
+const matched=await fetch('s7-sextant-clips.json').then(r=>r.json())
+const clips=[...matched,...clash.clips,...crest.clips,...earlyLeague.clips,...earlier.clips]
 const palette=['#87efbf','#ff986c'],plot=el('plot'),ctx=plot.getContext('2d')
 let clip,playing=false,clock=0,previous,raf,preview=true
 for(const [i,r] of clips.entries())el('clip').add(new Option(r.a+' vs '+r.b+' · '+r.condition,i))
@@ -107,15 +108,40 @@ function frame(){
    el('fill'+k).style.width=Math.max(0,Math.min(100,h*100/clip.hp[k]))+'%'
  }
  ctx.restore()
+ if(clip.panel){
+   el('decision').textContent=clip.at===null?'Equinox follows the original policy.':
+     (t<clip.at?'Opening · choice at '+(clip.at/25).toFixed(2)+' s':
+      clip.option+' selected at '+(clip.at/25).toFixed(2)+' s')
+ }
  el('time').value=t;el('elapsed').textContent=(stamp/25).toFixed(1)+' / '+(ticks/25).toFixed(1)+' s'
 }
 function play(v){cancelAnimationFrame(raf);playing=v;el('toggle').textContent=v?'Pause':clock===clip.ticks?'Replay':'Play'}
-function select(){
- clip=clips[+el('clip').value];clock=preview?Math.floor(clip.ticks*.46):0;play(false)
+function select(at=0){
+ clip=clips[+el('clip').value];clock=preview?Math.floor(clip.ticks*.46):Math.min(clip.ticks,at);play(false)
  el('time').max=clip.ticks
  el('pair').textContent=clip.a+' vs '+clip.b
  el('bars').innerHTML=[clip.a,clip.b].map((v,k)=>'<div><div class="row" style="color:'+palette[k]+'"><b>'+(k?'B':'A')+' · '+v+'</b><span id="hp'+k+'"></span></div><div class="track"><b id="fill'+k+'" style="background:'+palette[k]+'"></b></div></div>').join('')
  el('description').textContent=clip.classes.join(' vs ')+' · Seed '+clip.seed+' · '+clip.a+' in seat '+(clip.seat+1)+' · '+(clip.result===0?'Draw':(clip.result>0?clip.a:clip.b)+' won')
+ el('matchedSwitch').hidden=!clip.panel
+ if(clip.panel){
+   const group=matched.filter(c=>c.seed===clip.seed)
+   el('switchBot').replaceChildren(...group.map(c=>{
+     const button=document.createElement('button')
+     button.textContent=c.a
+     button.setAttribute('aria-pressed',String(c===clip))
+     button.onclick=()=>{
+       const resume=playing
+       preview=false
+       el('clip').value=String(clips.indexOf(c))
+       select(clock)
+       el('switchBot').querySelector('[aria-pressed=true]').focus({preventScroll:true})
+       if(resume&&clock<clip.ticks)el('toggle').click()
+     }
+     return button
+   }))
+   const at=group.find(c=>c.at!==null).at
+   el('jumpChoice').onclick=()=>{preview=false;clock=at;play(false);frame()}
+ }
  frame()
 }
 function loop(now){

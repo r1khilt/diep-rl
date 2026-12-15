@@ -16,6 +16,10 @@
 <div id="bars"></div>
 <canvas id="plot" width="1080" height="720" aria-label="Recorded player positions, paths and visible projectiles"></canvas>
 <div class="controls"><button id="toggle">Play</button><input id="time" aria-label="Replay time" type="range" value="0" min="0" step="1"><span id="elapsed" class="mono"></span><select id="rate" aria-label="Playback speed"><option value=".25">¼×</option><option value="1" selected>1×</option><option value="4">4×</option><option value="12">12×</option></select></div>
+<div id="matchedSwitch" hidden>
+<div class="row"><small>Same start</small><div id="switchBot"></div></div>
+<div class="row"><p id="decision" aria-live="polite"></p><button id="jumpChoice">Jump to decision</button></div>
+</div>
 <p id="description"></p></div>
 <div class="panel" id="development">
 <small id="devCaption">Development league</small>
@@ -30,6 +34,25 @@
 <p id="devMatch"></p>
 </div>
 </div>
+</section>
+<section class="panel sub" id="sextant">
+<div class="row sx-heading"><div><small>Policy comparison &nbsp; / &nbsp; Seven tactics</small><h2 id="sxHeader">Sextant against Equinox</h2></div>
+<div class="links"><select id="sxStudy" aria-label="Sextant evaluation"></select>
+<select id="sxBot" aria-label="Sextant policy"><option value="Sextant">Sextant</option><option value="Recurrent">Sextant GRU</option></select></div></div>
+<div class="sx-grid">
+<div aria-live="polite">
+<p id="sxCondition"></p>
+<div class="eq-lead"><strong id="sxLead"></strong><span id="sxRange"></span></div>
+<table><thead><tr><th>Bot</th><th>Score</th><th>Wins / losses / draws</th></tr></thead><tbody id="sxScores"></tbody></table>
+<p id="sxGap"></p>
+</div>
+<div><div class="row"><h3>By rival class</h3><select id="sxOrder" aria-label="Break down Sextant scores"><option value="gain">Largest gain</option><option value="low">Lowest score</option><option value="name">Class name</option><option value="modes">By condition</option></select></div>
+<div id="sxScroll" tabindex="0" aria-label="Score changes"><table><thead><tr><th>Matchup</th><th>Equinox</th><th id="sxPlayer">Sextant</th><th>Gain, pp</th></tr></thead><tbody id="sxRows"></tbody></table></div>
+<p><span id="sxStarts"></span>. Draws count for half a point. Each class has equal weight.</p>
+</div></div>
+<details><summary>How the bot chooses a tactic</summary>
+<p>The same pilot plays the opening. Once the camera reveals a shot pattern, Sextant chooses a tactic learned for that pattern. Sextant GRU also uses a short history of motion and visible objects to predict the best action. Neither sees the opponent’s class label. <a href="#replays">Compare replays</a></p>
+<p id="sxEvidence"></p><p id="sxRuntime"></p></details>
 </section>
 <section class="panel sub" id="equinox">
 <div class="row"><div><small>Equinox vs Solstice &nbsp; / &nbsp; Four target classes</small><h2>Can the new tactics transfer?</h2></div>
@@ -188,4 +211,4 @@
 <p>Eight starts in both seats per build. These are early controller tests. Builds use the in-game display order, from regen to movement speed.</p><div id="trials" class="wrap"></div></section>
 <section class="panel sub"><small>Experiment log</small><h2>Simulation batches</h2><p>Counts include saved checkpoints only. The page refreshes the totals automatically.</p><div class="wrap" id="log"></div></section>
 <footer>25 ticks per second · 60-second opening tournament · Offline DiepCustom simulator · Live-game performance unverified</footer>
-</main><script type="module" src="s7.js"></script><script type="module" src="s7-cameras.js"></script><script type="module" src="s7-classes.js"></script><script type="module" src="s7-equinox.js"></script></body></html>
+</main><script type="module" src="s7.js"></script><script type="module" src="s7-cameras.js"></script><script type="module" src="s7-classes.js"></script><script type="module" src="s7-equinox.js"></script><script type="module" src="s7-sextant.js"></script></body></html>

@@ -31,7 +31,8 @@ export function plan(spec){
   assert.ok(ids.length>0&&enemies.length>0&&conditions.length>0)
   assert.equal(new Set(conditions).size,conditions.length)
   const end=seed+n*enemies.length*conditions.length
-  assert.ok((seed>=1340000000&&end<=1350000000)||(seed>=1440000000&&end<=1450000000))
+  assert.ok((seed>=1340000000&&end<=1350000000)||(seed>=1440000000&&end<=1450000000)||
+    (seed>=1510000000&&end<=1520000000)||(seed>=1570000000&&end<=1580000000))
   for(const items of [bench,players]){
     const names=Object.keys(items)
     assert.equal(new Set(Object.values(items).map(digest)).size,names.length)
@@ -126,6 +127,6 @@ export async function run(spec,path){
 }
 if(isMainThread&&import.meta.main){
   const [tag,path]=process.argv.slice(2)
-  assert.match(tag,/^(?:polar|solstice|facets|lodestar|equinox)-[a-z0-9-]+$/)
+  assert.match(tag,/^(?:polar|solstice|facets|lodestar|equinox|sextant|orrery)-[a-z0-9-]+$/)
   await run(read(path),'runs/s7/'+tag+'.json')
 }

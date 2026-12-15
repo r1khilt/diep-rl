@@ -30,7 +30,8 @@ def prepare(filename):
         'contrast/shard','quay/balanced','undertow/train','final/run','regret/evaluate','duelist/evaluate','parallax/evaluate','contrast/evaluate',
         'cohort/train','current/train','current/evaluate','breakwater/train','throughput/cloud','intercept/shard','intercept/evaluate',
         'contact/shard','contact/evaluate','drift/train','response/evaluate','orbitals/shard','orbitals/evaluate','squint/shard',
-        'venture/train','venture/evaluate','polar/bench','cascade/shard','cascade/evaluate','posterior/scale','sonar/shard','compassaim/shard','helixmove/shard'}
+        'venture/train','venture/evaluate','polar/bench','cascade/shard','cascade/evaluate','posterior/scale','sonar/shard','compassaim/shard','helixmove/shard',
+        'sextant/shard'}
     for item in spec['jobs']:
         if set(item)-{'name','args','entry'}:raise ValueError('Unknown job key')
         name=item['name']

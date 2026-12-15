@@ -114,6 +114,8 @@ export function status(){
     lens:['screen','controls','confirmation','known','fallback','guarded','turrets','replay','verify','tight'],
     corral:['base','clock','confirm','contact','follow','late','maple','probe','search','wide'],
     facets:['screen','retest'],
+    closeout:['confirm','finish','screen','second'],
+    helixmove:['pilot','probe','dev-pilot','off-pilot','repeat-pilot','rescue-pilot','smoke'],
     glint:['screen','ranger','source','development','confirmation','known','near','repeat',
       'scaled-confirm','scaled-known','scaled-near'],
     sonar:['pilot','sonar-scale-training'],
@@ -166,6 +168,9 @@ export function status(){
   for(const [k,p] of Object.entries(read('season7/equinox/first.json')))archived('equinox-'+k,p.usage)
   for(const tag of ['away','sidereal','general'])archived('equinox-'+tag,read('season7/equinox/'+tag+'.json').usage)
   for(const tag of ['screen','training','verification'])archived('outlier-'+tag,read('season7/outlier/'+tag+'.json').usage)
+  for(const [id,r] of Object.entries(read('season7/orrery/work.json')))archived(id,r)
+  for(const tag of ['guard','returns','counter','fresh','full','away','away-gru'])
+    archived('sextant-'+tag,read('season7/sextant/'+tag+'.json').usage)
   const orbitals=read('season7/orbitals/pilot.json')
   const venture=read('season7/venture/pilot.json')
   const {games:lensGames,ticks:lensTicks}=read('season7/lens/training.json').usage

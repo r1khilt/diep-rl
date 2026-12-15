@@ -176,3 +176,28 @@ tr.active td{background:#e2f8eb}td .bar{display:inline-block;min-width:58px}th{p
 #eqTake{margin-top:20px}#eqCost{margin-bottom:0;border-top:1px solid #e3ede6;padding-top:14px}
 @media(max-width:900px){.eq-grid{grid-template-columns:minmax(0,1fr);gap:4px}#equinox>.row{flex-wrap:wrap;gap:10px}}
 @media(max-width:500px){#eqRivals>div{grid-template-columns:1fr auto;font-size:14px}#eqRivals span{grid-area:2/1/3/3;text-align:left;font-size:12px}#eqPanel{font-size:12px}}
+#matchedSwitch{border-top:1px solid #315057;margin-top:14px;padding-top:12px}
+#matchedSwitch .row{gap:7px}#matchedSwitch .row+.row{margin-top:8px}
+#matchedSwitch button{font-size:12px;line-height:1.2;padding:7px 9px;letter-spacing:0}
+#switchBot{display:flex;gap:4px;flex-wrap:wrap}
+#switchBot [aria-pressed=true]{background:#87efbf;color:#0b302f;border-color:#87efbf}
+#matchedSwitch #decision{margin:0;color:#d6ede6;font-variant-numeric:tabular-nums}
+#jumpChoice{border-color:transparent;background:transparent;text-decoration:underline;text-underline-offset:3px}
+#replays #description{font-size:12px;margin-bottom:0}
+.sx-grid{display:grid;grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr);gap:5%;margin:18px 0 8px}
+.sx-grid h3{font-size:17px;letter-spacing:-.45px}
+.sx-grid p:first-child{margin-top:0;max-width:560px}
+#sextant table{width:100%;font-variant-numeric:tabular-nums}
+#sextant th,#sextant td{font-size:13px;text-align:right}
+#sextant th:first-child,#sextant td:first-child{text-align:left}
+#sextant .sx-up{color:#087957}#sextant .sx-down{color:#b63d22}#sextant .sx-even{color:#546969}
+#sxRows td:last-child{font-weight:700}
+#sxScroll{overflow:auto;max-height:322px;margin-top:4px}
+.sx-grid .eq-lead{margin:14px 0 18px;line-height:1.12}
+.sx-grid .eq-lead span{display:block;margin-top:7px}
+#sxScores .sx-active td{font-weight:650;background:#e3f8eb}
+#sextant details{border-top:1px solid #dce6e1;padding-top:16px;color:#325456}
+#sextant summary{cursor:pointer;font-weight:650;font-size:14px}
+#sextant a{color:#087957}
+@media(max-width:1000px){.sx-grid{grid-template-columns:minmax(0,1fr);gap:15px}#sextant>.row,#sextant .links{gap:8px;flex-wrap:wrap}}
+@media(max-width:540px){#sextant th,#sextant td{font-size:11px;padding:8px 3px}#sextant th{font-size:10px}#sextant td:first-child{white-space:normal}#sextant select{max-width:100%;font-size:12px;padding:8px}#sextant h3{font-size:15px}#sextant .row{flex-wrap:wrap;gap:6px}}

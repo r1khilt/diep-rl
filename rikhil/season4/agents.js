@@ -1,3 +1,6 @@
+import { createBramble } from '../season7/bramble/index.js'
+import { createTurnstile } from '../season7/turnstile/index.js'
+import { createSextant } from '../season7/sextant/index.js'
 import { createCompass } from '../season7/compassaim/index.js'
 import { createSurgeTrap } from '../season7/surge/breach.js'
 import { createHaloAim } from '../season7/haloaim/index.js'
@@ -75,6 +78,18 @@ import { createCaptain } from '../season5/captain.js'
 // `random` is only passed while training, to sample and record a Commander.
 export function createAgent(weights, side, random) {
   // Rollout workers pull options from the outermost policy.
+  if (weights.bramble) {
+    const {bramble,...base}=weights
+    return createBramble(bramble,side,createAgent(base,side))
+  }
+  if (weights.turnstile) {
+    const {turnstile,...base}=weights
+    return createTurnstile(turnstile,side,createAgent(base,side))
+  }
+  if (weights.sextant) {
+    const {sextant,...base}=weights
+    return createSextant(weights,side,createAgent(base,side))
+  }
   if (weights.surgeTrap) {
     const {surgeTrap,...base}=weights
     return createSurgeTrap(surgeTrap,side,createAgent(base,side))
