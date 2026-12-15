@@ -1,6 +1,7 @@
 import { createSextile } from '../season7/sextile/index.js'
 import { createRudder } from '../season7/rudder/index.js'
 import { makeTiller } from '../season7/tiller/index.js'
+import { createTrim } from '../season7/trim/index.js'
 import { createBallast } from '../season7/ballast/index.js'
 import { createKitehawk } from '../season7/kitehawk/index.js'
 import { createOsprey } from '../season7/osprey/index.js'
@@ -90,6 +91,10 @@ import { createCaptain } from '../season5/captain.js'
 
 // `random` is only passed while training, to sample and record a Commander.
 export function createAgent(weights, side, random) {
+  if (weights.trim) {
+    const {trim,...pilot}=weights
+    return createTrim(trim,side,createAgent(pilot,side),weights.build.stats[4])
+  }
   if (weights.ballast) return createBallast(weights, side, createAgent)
   if (weights.kitehawk) return createKitehawk(weights, side)
   if (weights.osprey) return createOsprey(weights, side)

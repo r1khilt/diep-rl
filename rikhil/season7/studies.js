@@ -21,6 +21,9 @@ import {verify as checkGust} from './gust/evaluate.js'
 import {fields} from './gust/field.js'
 import {spec as gyre} from './gyre/selection.js'
 import {panels as ballast} from './ballast/recipe.js'
+import {panels as crossover} from './ballast/cross.js'
+import {config as trimConfig} from './trim/data.js'
+import {trained as trimFit,spec as trimPanel} from './trim/study.js'
 import {spec as rudder,verify as rudderRows} from './rudder/archive.js'
 import {schedule as sextileJobs,baseline,targets} from './sextile/games.js'
 import {held as sextileHeld} from './sextile/verify.js'
@@ -111,6 +114,18 @@ export function buildStudies(){
   }
   polar('tillertransfer','Tiller · Windrose transfer','tiller','transfer',tillerTransfer,'PPO','Windrose',
     'All four trained controllers were moved onto Windrose. PPO and Group are the second fits. The six opposing Factory pilots differ from the training and earlier test sets.')
+  {
+    const {arms}=audit('trim',trimFit('trim'),'both',trimConfig)
+    for(const [k,level] of [['dev',3],['transfer',5]]){
+      const spec=trimPanel(k,arms)
+      const rows=checkGust(spec,read(path('trim','trim-'+k)))
+      add('trim'+k,'Trim · speed '+level+(k==='transfer'?' transfer':''),'trim',k,'DoubleQ','Pilot',
+        'All arms use the same build with speed '+level+'. Pilot uses the original Windrose behavior. MC and DoubleQ trained on the same 3,063 games.'+
+        (k==='transfer'?' Speed 5 was absent from training.':' This is the development setting.'),compact(spec,rows))
+    }
+  }
+  polar('crossover','Trim · original builds','ballast','crossover',crossover,'Hybrid5','Haven2',
+    'A separate comparison with the original speed-seven bots. Hybrid5 adds the learned movement to a speed-five Haven 2 pilot. The number in each experimental label is its speed stat.')
   polar('ballastscreen','Ballast · build screen','ballast','screen',ballast,'Plain0','Windrose',
     'Six rivals weighted equally. Plain0 moves all seven speed points into durability. Several alternatives were screened here.')
   polar('ballastscout','Ballast · 48 classes','ballast','scout',ballast,'Plain6','Windrose',
