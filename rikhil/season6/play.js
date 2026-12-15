@@ -7,6 +7,7 @@ import {playable as zenith,names as zenithIds} from '../season7/zenith/playable.
 import {accelerate} from '../season7/zenith/quick.js'
 import {playable as cinder,names as cinderIds} from '../season7/cinder/playable.js'
 import {playable as juno,names as junoIds} from '../season7/juno/playable.js'
+import {playable as corvus,names as corvusIds} from '../season7/corvus/playable.js'
 import {playable as rollout,names as rolloutIds} from '../season7/rollout/playable.js'
 import {playable as eclipse,names as eclipseIds} from '../season7/eclipse/playable.js'
 import {playable as azimuth} from '../season7/meridian/azimuth/playable.js'
@@ -57,6 +58,7 @@ for(const id of new Set([player,opponent])){
   if(zenithIds.includes(id)){weights[id]=accelerate(zenith(id,read));continue}
   if(cinderIds.includes(id)){weights[id]=cinder(id,read);continue}
   if(junoIds.includes(id)){weights[id]=juno(id,read);continue}
+  if(corvusIds.includes(id)){weights[id]=corvus(id,read);continue}
   if(rolloutIds.includes(id)){weights[id]=rollout(id,read);continue}
   if(eclipseIds.includes(id)){weights[id]=eclipse(id,read);continue}
   if(id.startsWith('Azimuth')){weights[id]=azimuth(id,read);continue}

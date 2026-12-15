@@ -23,6 +23,7 @@ For training, use Node 26.5.0 for the Series 07 experiments and run `./setup.sh`
 
 | Play locally | What it tests | Simulator evidence |
 | --- | --- | --- |
+| [Corvus](http://127.0.0.1:8090/play/corvus/) | Play Penta Shot against Juno with a new movement response | [135 wins, 2 draws and 55 losses against Tempo](season7/corvus/README.md). Juno won 95 on the same 192 games. |
 | [Juno](http://127.0.0.1:8090/play/juno/) | General play with a speed-two Spread Shot | [3,608 wins, 130 draws and 102 losses](season7/juno/README.md) against the 48 stock classes at full rate. |
 | [Azimuth Linear](http://127.0.0.1:8090/play/azimuthlinear/) | A faster build in a full-rate mirror | [86 wins in 96 long games against Press](season7/azimuth/README.md). Press led on the evolving mirror roster. |
 | [Parhelion](http://127.0.0.1:8090/play/parhelion/) | A speed-seven pilot with delayed controls | [70.63% versus Linear's 31.56%](season7/parhelion/README.md) in a second simulator with alternate frames. Press scored 85.00%. |

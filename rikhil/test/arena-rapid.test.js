@@ -20,6 +20,7 @@ for(const [id,name,human='Penta Shot',opponent='Spread Shot'] of [['rapid5','Rap
   ['azimuthlinear','Azimuth Linear','Spread Shot'],['azimuthmirror','Azimuth Mirror','Spread Shot'],
   ['azimuth','Azimuth','Spread Shot'],
   ['juno','Juno','Spread Shot'],['junolate','Juno Late','Auto Trapper'],
+  ['corvus','Corvus'],
   ['junolinear','Juno Linear','Gunner Trapper'],['junohidden','Juno Hidden','Gunner Trapper'],
   ['cinderlearn','Cinder Learn','Gunner Trapper'],['cinderfull','Cinder Full','Gunner Trapper'],
   ['zenith','Zenith','Spread Shot'],['zenithfive','Zenith Five','Spread Shot'],

@@ -1,3 +1,4 @@
+import { createCorvus } from '../season7/corvus/playable.js'
 import { createCorona } from '../season7/corona/index.js'
 import { createCinder } from '../season7/cinder/index.js'
 import { createQuick } from '../season7/zenith/quick.js'
@@ -132,6 +133,7 @@ import { createCaptain } from '../season5/captain.js'
 
 // `random` is only passed while training, to sample and record a Commander.
 export function createAgent(weights, side, random) {
+  if (weights.corvus) return createCorvus(weights, side, createAgent)
   if (weights.vital) return createVital(weights, side, createAgent)
   if (weights.cinder) return createCinder(weights, side, createAgent)
   if (weights.fastZenith) return createQuick(weights, side, createAgent)

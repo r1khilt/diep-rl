@@ -27,6 +27,7 @@ import { playable as zenith } from '../season7/zenith/playable.js'
 import { accelerate } from '../season7/zenith/quick.js'
 import { playable as cinder } from '../season7/cinder/playable.js'
 import { playable as juno } from '../season7/juno/playable.js'
+import { playable as corvus } from '../season7/corvus/playable.js'
 import { playable as azimuth } from '../season7/meridian/azimuth/playable.js'
 import { playable as equinox7 } from '../season7/meridian/equinox7/playable.js'
 import { playable as parhelion } from '../season7/parhelion/index.js'
@@ -105,6 +106,7 @@ const bots = [
   ['azimuthmirror', 'Azimuth Mirror', () => azimuth('AzimuthLinear',readModel), 'Series 07 · play Azimuth Linear with identical speed-seven Spread Shot builds and full-rate controls.', { mirror:true }],
   ['azimuth', 'Azimuth', () => azimuth('Azimuth',readModel), 'Series 07 · the speed-seven bot learns to predict your lateral movement. You play the speed-two build.', { slow:true }],
   ['juno', 'Juno', () => juno('Juno',readModel), 'Series 07 · mirror duel with identical speed-two Spread Shot builds and full-rate controls.', { mirror:true }],
+  ['corvus', 'Corvus', () => corvus('Corvus',readModel), 'Series 07 · play Penta Shot against Juno’s speed-two Spread Shot with a new response to volleys it sees on camera.'],
   ['junolate', 'Juno Late', () => juno('JunoLate',readModel), 'Series 07 · play Auto Trapper against a pilot that can close the distance after 24 seconds.', { player: { name:types[44].name, build:preset(44) } }],
   ['junolinear', 'Juno Linear', () => juno('JunoLinear',readModel), 'Series 07 · play Gunner Trapper against a linear motion forecast. The bot receives alternate frames.', { player: { name:types[32].name, build:preset(32) }, stride:2, inputTicks:2 }],
   ['junohidden', 'Juno Hidden', () => juno('JunoHidden',readModel), 'Series 07 · play Gunner Trapper against a neural forecast that corrects aim when you leave the camera.', { player: { name:types[32].name, build:preset(32) }, stride:2, inputTicks:2 }],
