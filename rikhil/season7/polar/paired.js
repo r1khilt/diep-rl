@@ -1,9 +1,20 @@
 import assert from 'node:assert/strict'
 import {check} from './bench.js'
 import {estimate} from './score.js'
-import {conversion} from '../orrery/report.js'
 import {digest} from '../matched.js'
 
+export function conversion(a,b){
+  const grid=Array.from({length:3},()=>[0,0,0])
+  let changed=0,tickChanges=0
+  for(const [i,g] of a.entries()){
+    assert.deepEqual([g.seed,g.seat,g.condition,g.enemy],[b[i].seed,b[i].seat,b[i].condition,b[i].enemy])
+    grid[b[i].result+1][g.result+1]++
+    changed+=+(g.result!==b[i].result)
+    tickChanges+=+(g.ticks!==b[i].ticks)
+  }
+  const unique=[...new Set(a.map(q=>q.seed))]
+  return {grid,starts:unique.length,changed,tickChanges}
+}
 export function table(a,b,seed){
   function tally(rows){
     const {mean,w,l,d}=estimate(rows,null,true,seed,1)

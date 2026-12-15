@@ -119,3 +119,46 @@ test('Timing uses identical streams, with one sample per model in each round',()
     assert.ok(q.medianWall>0&&q.p95>=q.medianWall&&q.p99>=q.p95)
   }
 })
+
+import {away,comparison} from '../season7/windrose/away.js'
+test('Expanded and altered rosters have separate starts and independently checked totals',()=>{
+  const p=read('dashboard/s7-windrose.json')
+  assert.equal(p.full.whole.starts,8064)
+  assert.equal(p.full.whole.after.w,14774)
+  assert.equal(p.full.whole.after.l,1026)
+  assert.equal(p.full.whole.after.d,328)
+  assert.equal(p.full.whole.grid[0][2],282)
+  assert.equal(p.full.whole.grid[2][0],47)
+  assert.ok(p.full.whole.delta.lo>.021&&p.full.whole.delta.hi<.026)
+  assert.equal(Object.keys(p.full.conditions).length,14)
+  assert.equal(p.full.conditions.burst.after.l,225)
+  assert.equal(p.variants.whole.starts,4536)
+  assert.equal(Object.keys(p.variants.classes).length,12)
+  assert.ok(p.variants.whole.delta.lo>.063)
+  assert.equal(p.novel.whole.starts,6720)
+  assert.equal(Object.keys(p.novel.classes).length,48)
+  assert.ok(p.novel.whole.delta.hi<.003)
+  for(const id of ['full','variants','novel']){
+    const c=panels[id],rows=plan(c),archive=get(id)
+    const i=archive.records.Windrose.findIndex(([r],i)=>archive.records.Orrery[i][0]!==r)
+    assert.ok(i>=0)
+    for(const key of Object.keys(c.players)){
+      for(const j of [i,i^1])assert.deepEqual(match(c,rows[j],key),archive.records[key][j])
+    }
+  }
+})
+test('The second simulator preserves paired camera layouts and reports both weighting schemes',()=>{
+  const archive=get('away'),q=comparison(archive)
+  assert.deepEqual(q,read('dashboard/s7-windrose-away.json'))
+  assert.equal(q.starts,1056)
+  assert.equal(q.opponents,33)
+  assert.equal(q.classes,13)
+  assert.equal(q.usage.jobs,q.starts*8)
+  assert.equal(q.usage.jobs,Object.keys(away.bench).length*away.n*8)
+  assert.deepEqual(q.cameras.native,q.cameras.settled)
+  assert.deepEqual(q.changes.Windrose,{terminal:126,outcome:0})
+  assert.ok(q.cameras.native.classes.delta.lo>0)
+  assert.ok(q.cameras.native.opponents.delta.mean<q.cameras.native.classes.delta.mean)
+  archive.records.Windrose[2][3]='0'.repeat(16)
+  assert.throws(()=>comparison(archive))
+})

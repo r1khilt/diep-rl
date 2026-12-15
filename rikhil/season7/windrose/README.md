@@ -49,6 +49,47 @@ Overtrapper. Against Triplet it won 39 games instead of 28 but lost
 The burst condition alone accounted for 79 of 196 losses. See the
 [interactive breakdown](http://127.0.0.1:8765/series7.html#windrose).
 
+## Larger comparisons
+
+The four rows use disjoint starts and the same frozen Windrose and Orrery.
+Each game ends on knockout or at 1,500 ticks. Each class has equal weight
+and draws earn half a point. Intervals resample pairs of seats as above.
+
+| Panel | Games per bot | Windrose W/L/D | Windrose | Orrery | Change in pp [95%] |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [First](short.json) · 48 classes | 3,072 | 2,824/196/52 | 92.77% | 90.76% | +2.02 [1.60, 2.44] |
+| [Expanded](full.json) · 48 classes | 16,128 | 14,774/1,026/328 | 92.62% | 90.26% | +2.36 [2.18, 2.54] |
+| [Changed](variants.json) · 36 pilots in 12 target classes | 9,072 | 8,449/399/224 | 94.37% | 87.59% | +6.77 [6.38, 7.17] |
+| [Alternate](novel.json) · 48 simpler pilots | 13,440 | 12,702/419/319 | 95.70% | 95.51% | +0.19 [0.11, 0.27] |
+
+The expanded comparison covers all 14 conditions with 12 new starts per
+class and condition. Windrose turned 282 prior losses into wins while
+47 prior wins became losses. The 13 target classes improved by 8.64
+points and the other 35 by 0.03 points [−0.02, 0.07]. The three lowest
+scores were 52.38% against Spread Shot, 73.36% against Triplet and
+75.00% against Factory. Spread Shot alone accounted for 129 losses.
+The burst condition accounted for 225 across all classes. The result
+on simpler alternate pilots shows how strongly the gain depends on
+the opposing tactics. See the [matched counts](../../dashboard/s7-windrose.json).
+
+### Second simulator
+
+On [1,056 fresh starts](away.json) each bot faced 24 changed pilots
+plus nine Spread Shot rivals. Both cameras replayed every layout in both
+seats with a 2,250-tick limit. Windrose went 1,800/300/12 and Orrery
+went 1,777/321/14 per camera. Giving each of the 13 classes equal weight
+yields 90.84% versus 89.10%, a gain of 1.74 points [0.69, 2.75].
+Weighting all 33 rivals equally gives 85.51% versus 84.47%, a gain of
+1.04 points [0.17, 1.87]. This second figure gives nine times as much
+weight to Spread Shot as a single rival.
+
+Changing from native to settled camera timing changed 126 Windrose
+completion records and 125 Orrery records. All win, loss and draw
+outcomes stayed the same. The two cameras are paired sensitivity tests.
+The [breakdown](../../dashboard/s7-windrose-away.json) reports each
+without pooling their observations. No human or public server games
+enter this comparison.
+
 ### Runtime
 
 On [12,370 shared camera frames](cost.json) across 64 streams generated
@@ -68,7 +109,10 @@ overwriting or confusing experiment outputs.
 npm run duel -- 1711310000 Hunter standard 0 60 Windrose
 node season7/windrose/recipe.js show
 S4_MAX_WORKERS=1 node season7/windrose/recipe.js run short
-node season7/windrose/report.js short
+node season7/windrose/report.js short full variants novel
+node season7/windrose/away.js publish
+# Regenerate the transfer duels with the sibling simulator installed
+S4_MAX_WORKERS=1 node season7/windrose/away.js run
 node season7/windrose/cost.js
 S4_MAX_WORKERS=1 node season7/windrose/recipe.js run smoke
 node season7/windrose/specialists.js

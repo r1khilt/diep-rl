@@ -236,6 +236,10 @@ tr.active td{background:#e2f8eb}td .bar{display:inline-block;min-width:58px}th{p
 #windrose>.row,#windrose .links{flex-wrap:wrap;gap:9px}
 .wrLayout{display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1.6fr);gap:4%;margin-top:18px}
 #wrPair{font-size:17px;letter-spacing:-.45px}
+#wrTransfer{border-top:1px solid #dce6e1;margin-top:23px;padding-top:18px}
+#wrTransfer .row{flex-wrap:wrap;gap:10px}
+#wrAway{font-weight:600;color:#234747}
+#wrCaveat{font-size:13px}
 #windrose .eq-lead{margin:16px 0;line-height:1.15}
 #wrInterval{display:block;margin-top:6px}
 #wrLead.wr-up{color:#067457}#wrLead.wr-down{color:#af411c}

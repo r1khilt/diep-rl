@@ -39,13 +39,14 @@
 <div class="row">
 <div><small>Windrose &nbsp; / &nbsp; Integrated policy</small><h2>Where does the new bot still lose?</h2></div>
 <div class="links"><select id="wrPanel" aria-label="Windrose comparison"></select>
-<select id="wrMetric" aria-label="Sort results and choose a measure"><option value="loss">Most losses</option><option value="gain">Biggest gains</option><option value="down">Biggest setbacks</option></select></div>
+<select id="wrMetric" aria-label="Sort results and choose a measure"><option value="weak">Lowest scores</option><option value="loss">Most losses</option><option value="gain">Biggest gains</option><option value="down">Biggest setbacks</option></select></div>
 </div>
 <div class="wrLayout">
 <div class="wrSummary" aria-live="polite">
 <h3 id="wrPair"></h3>
 <div class="eq-lead"><strong id="wrLead"></strong><span id="wrInterval"></span></div>
 <p id="wrRecords"></p><p id="wrChange"></p>
+<p id="wrThird" hidden></p>
 <p>Each win earns one point and each draw earns half. Each cell compares the same opponent, starts, seats and delivery condition. Select any cell to see the record.</p>
 <p id="wrDetail"></p>
 <a class="evidence" href="s7-windrose.json" download>↓ Download the matchup data</a>
@@ -56,6 +57,15 @@
 <table><thead id="wrHead"></thead><tbody id="wrBody"></tbody></table>
 </div>
 </div>
+</div>
+<div id="wrTransfer">
+<div class="row"><h3>Does the lead carry over to another simulator?</h3>
+<div class="links">
+<select id="wrCamera" aria-label="Second simulator camera"><option value="native">Native camera</option><option value="settled">Settled camera</option></select>
+<select id="wrWeight" aria-label="Second simulator weighting"><option value="classes">Equal classes</option><option value="opponents">Equal opponents</option></select>
+</div></div>
+<p id="wrAway" aria-live="polite"></p><p id="wrCaveat"></p>
+<a class="evidence" href="s7-windrose-away.json" download>↓ Download the second simulator results</a>
 </div>
 </section>
 <section class="panel sub" id="orrery">
