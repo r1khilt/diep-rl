@@ -1,0 +1,76 @@
+"""Local reservations for simultaneous launchers sharing one run directory."""
+from contextlib import contextmanager
+import fcntl
+import json
+import math
+from pathlib import Path
+import time
+import uuid
+
+# USD/hour used for planning. Recheck provider rates before a new experiment.
+def hourly(cores,gib):
+    return .04536*cores+.01458*gib+.001
+
+def history(root,now=None):
+    log=root/'costs.jsonl'
+    rows=[json.loads(line) for line in log.read_text().splitlines() if line] if log.is_file() else []
+    gone={r['removed'] for r in rows if r.get('removed')}
+    active=[r for r in rows if r.get('created') and r['created'] not in gone]
+    price=sum(r.get('estimate',0) for r in rows)
+    if now is None:now=time.time()
+    for r in active:
+        price+=hourly(r['cpu'],r['gib'])*(max(0,now-r['at'])+1)/3600
+    return active,len(gone),price
+
+def projected(spec):
+    # Include transfer, setup, retries and deletion time in addition to training.
+    price=hourly(spec['cpu'],spec['gib'])*(spec.get('timeout',900)+600)/3600
+    return price*len(spec['jobs'])
+
+def check_limit(spec):
+    amount=projected(spec)
+    budget=float(spec['max_usd'])
+    if not math.isfinite(budget) or amount>min(budget,250):
+        raise ValueError('Batch exceeds configured cost limit')
+    limit=float(spec.get('project_max_usd',250))
+    if not math.isfinite(limit) or not 0<limit<=5000 or amount>limit:
+        raise ValueError('Invalid project estimate limit')
+    return amount,limit
+
+@contextmanager
+def reservation(root,spec):
+    """Hold the planned price and output names across parallel launches.
+
+    Keep stale records after an abrupt exit, so a restart is conservative.
+    The local estimate does not include other machines in the same account.
+    """
+    amount,limit=check_limit(spec)
+    names={j['name'] for j in spec['jobs']}
+    releases=root/'reservations'
+    releases.mkdir(exist_ok=True)
+    record=releases/(uuid.uuid4().hex+'.json')
+    with (root/'budget.lock').open('a') as gate:
+        fcntl.flock(gate,fcntl.LOCK_EX)
+        open_jobs,_,price=history(root)
+        # Treat VMs launched by older tools as if another two hours remained.
+        older={r['tag']:r for r in open_jobs}
+        pending=set()
+        for path in releases.glob('*.json'):
+            state=json.loads(path.read_text())
+            price+=state['estimate']
+            pending.update(state['names'])
+            limit=min(limit,state['limit'])
+        for tag,row in older.items():
+            if tag not in pending:
+                price+=2*hourly(row['cpu'],row['gib'])
+        if not math.isfinite(price) or price+amount>limit:
+            raise ValueError('Combined project estimates exceed the limit')
+        if names & (pending|set(older)) or any((root/(name+'.json')).exists() for name in names):
+            raise ValueError('Output name already in use')
+        record.write_text(json.dumps(dict(estimate=amount,names=sorted(names),limit=limit)))
+    try:
+        yield
+    finally:
+        with (root/'budget.lock').open('a') as gate:
+            fcntl.flock(gate,fcntl.LOCK_EX)
+            record.unlink()

@@ -1,0 +1,69 @@
+# Offline training on Dedalus Machines
+
+All commands run from `rikhil/`. Use Node 26.5.0, Python 3.10 or later on a POSIX machine and the simulator dependencies in [setup](../../README.md#setup). These tools are optional. The simulator and deployment use no cloud credentials.
+
+## Try a 48-game PPO batch
+
+```sh
+node season7/cloud/example.js one
+python3 -B season7/cloud/launch.py example-one-plan.json --check
+python3 -B season7/cloud/test_budget.py
+node --test test/cloud.test.js
+```
+
+These commands are offline. The example shortens the published Pioneer recipe to three updates, 16 games each, and a 300-tick horizon. To test the actual packaged code locally, switch to the disposable package and run
+
+```sh
+(cd runs/s7/cloud-example-one && S4_MAX_WORKERS=2 node season7/train.js local runs/s7/example-one-in.json)
+```
+
+Generate a **fresh package** with another name such as `two` before any upload. Keep only the packaged inputs in it. Local trials create extra files in that directory. The following commands allocate one billable machine and then read the local cost log.
+
+```sh
+node season7/cloud/example.js two
+python3 -B season7/cloud/launch.py example-two-plan.json --check
+python3 -B season7/cloud/launch.py example-two-plan.json
+python3 -B season7/cloud/status.py --local
+```
+
+The launcher prompts with terminal echo disabled. Do not paste a key into code, shell commands or recipes. A successful run saves `runs/s7/example-two.json` locally. Its final weights are in the last archive entry. The example caps the batch estimate at $0.10 and the project estimate at $1. Previous local spending counts, so use a fresh project or an explicitly budgeted plan for larger runs.
+
+## Larger experiments
+
+[Current](../current/README.md) provides six full training recipes. For one 14-vCPU job, generate the input as in that study, then run
+
+```sh
+node season7/cloud/pack.js cloud-current current/train runs/s7/current-balanced-in.json
+```
+
+For an offline preview save this JSON under `runs/s7/current-plan.json` and run `python3 -B season7/cloud/launch.py current-plan.json --check`.
+
+```json
+{
+  "pack": "cloud-current",
+  "cpu": 14,
+  "gib": 8,
+  "timeout": 4400,
+  "queue_seconds": 3600,
+  "parallel": 1,
+  "max_usd": 1.25,
+  "project_max_usd": 5,
+  "jobs": [
+    {"entry":"current/train","name":"current-balanced","args":"runs/s7/current-balanced-in.json"}
+  ]
+}
+```
+
+The launch command prepends the output name. Each entry must be on the trainer list in [launch.py](launch.py). The packager follows JavaScript imports, includes the offline simulator compiled locally and supplies a fixed set of baseline policies. Files read dynamically by a trainer must also be listed explicitly. Use only trusted project recipes. Inspect the new package before launch. The packager rejects links and recognizable credential formats, and the launcher checks paths and scans the archive again. Scanning cannot prove that a file is safe to upload.
+
+A recurrent job uses entry `memory/train` with arguments such as `both --config season7/recipes/memory.json`. This invokes [torch.sh](torch.sh) on the worker. A 14-core Linux x64 probe using PyTorch 2.8.0+cpu finished 24 batches of 64 games with 615,840 ticks and 38,784 decisions. The largest sampled log-probability discrepancy between PyTorch and the JavaScript actor was below 0.000001. This measured compatibility on one worker.
+
+## Cost and cleanup
+
+- The estimate in [budget.py](budget.py) uses $0.04536 per vCPU-hour, $0.01458 per GiB-hour, and $0.001 per machine-hour. Confirm provider pricing before relying on it. The planner adds ten minutes per job beyond the timeout. Retries, delays, account-wide usage and provider rounding can differ from this estimate. The provider invoice is authoritative.
+- A local reservation holds the projected total and names across simultaneous launches in the same working directory. Completed expenses and running machines also count conservatively. The code rejects projected batches over $250 and project limits over $5,000. These numbers are safety limits for this experiment. The launcher cannot enforce a billing cap on the account. Use your own smaller plan limits.
+- The launcher backs off when the account is full. Queue time is measured from the beginning of the plan. Jobs still waiting at expiry remain unstarted. Each allocated VM uses a two-minute autosleep setting and explicit deletion in the worker's cleanup path. The client checks the destroyed status or an HTTP 404 or 410.
+- Use `python3 -B season7/cloud/status.py --interactive` for fresh progress checks. Only VMs recorded by this project are queried. A local `runs/s7/STOP` file asks launchers to stop allocating and to clean up on their next poll. Keep the launching process alive through deletion.
+- After an interruption, inspect the ignored `costs.jsonl` and `reservations/` in `runs/s7/`. Confirm the recorded machines have been removed before clearing any stale reservation. A zero open count covers only recorded allocations. A lost network response can require checking the provider's console. Never delete unrelated machines.
+
+Machine identifiers, raw job logs, disposable packages, reservations and unselected model files stay under the ignored `runs/` directory.

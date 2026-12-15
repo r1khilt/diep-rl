@@ -1,3 +1,4 @@
+import { createCurrent } from '../season7/current/index.js'
 import { createLee } from '../season7/lee/index.js'
 import { createUndertow } from '../season7/undertow/index.js'
 import { createContrast } from '../season7/contrast/index.js'
@@ -43,6 +44,10 @@ import { createCaptain } from '../season5/captain.js'
 // `random` is only passed while training, to sample and record a Commander.
 export function createAgent(weights, side, random) {
   // Rollout workers pull options from the outermost policy.
+  if (weights.current) {
+    const {current,...base}=weights
+    return createCurrent(weights,side,createAgent(base,side))
+  }
   if (weights.memory) {
     const {memory,...base}=weights
     return createMemory(weights,side,createAgent(base,side))

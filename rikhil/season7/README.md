@@ -103,3 +103,20 @@ The away run requires the adjacent simulator and the exported Booster. The prima
 npm run duel -- 63501001 Kestrel standard 0 60 Duelist
 npm run duel -- 63501002 Formation arena 0 60 Sail
 ```
+
+## Development league and timing
+
+The [challengers panel](clash/README.md) compares Tidal, Ribbon and Helm
+on the same 4,000 games per entrant. [Tempest](resync/README.md) adds a
+Skimmer correction under fixed delay. [Squall](squall/README.md) combines
+that response with [Lee](lee/README.md). [Current](current/README.md)
+uses mirrored perturbations to train a recurrent controller on top of
+Tidal. [Undertow](undertow/README.md) probes movement responses against
+the same incumbent.
+
+[Contrast](contrast/README.md) compares five aim choices from the same
+game state. [Flux](flux/README.md) compares clipped PPO and recurrent
+Double Q learning. [Cloud experiments](cloud/README.md) include a
+48-game example that runs locally or on a disposable CPU worker.
+The [verification protocol](final/README.md) stays separate from
+development and the evolving opponent pool.

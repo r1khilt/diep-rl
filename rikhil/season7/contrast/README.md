@@ -51,3 +51,26 @@ node --test test/contrast.test.js
 ```
 
 The trainer also accepts the bundled `season7/contrast/paired.json` directly or multiple disjoint shards. Shard offsets range from zero to just under two million relative to 970,000,000. Validation reserves 972,000,000 through 973,999,999. The evaluation accepts `-` instead of a fitted file to run the exact saved model and fixed control. Its repetition count multiplies 30 matched starts per actor. Use distinct fresh start ranges when confirming selected models.
+
+## Independent check of the small model
+
+The [larger replication](independent.json) froze the same 33-example
+head and used 600 new starts across the same ten opponents and three
+layouts. Both seats played to 1,500 ticks maximum. The 3,600 simulations
+ran for 4,141,970 ticks.
+
+| Actor | Wins | Losses | Draws | Points | Four excluded rivals |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Ribbon | 534 | 253 | 413 | 61.71% | 61.67% |
+| Fixed left | 566 | 229 | 405 | 64.04% | 63.96% |
+| Contrast | 547 | 236 | 417 | 62.96% | 62.81% |
+
+Contrast gained 1.25 points over Ribbon [−1.04, 3.33] and trailed the
+constant by 1.08 points [−3.13, 1.08]. The initial lead over fixed left
+did not replicate. Both comparisons remain uncertain. A larger training
+set needs its own evaluation on new starts.
+
+```sh
+S4_MAX_WORKERS=4 node season7/contrast/evaluate.js contrast-independent - 973100000 20
+node season7/contrast/replicate.js
+```

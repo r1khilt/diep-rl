@@ -62,3 +62,26 @@ test('Tempest retains Tidal outside the calibrated exception and never reads the
   }
   assert.ok(changes>0)
 })
+test('The integrated check changes only the four Skimmer matchups and preserves the 16 paired starts',()=>{
+  const q=read('season7/resync/results.json').check
+  assert.deepEqual(q.ids,['Tidal','Tempest'])
+  assert.equal(q.games,9216)
+  for(const [m,s] of Object.entries(q.stats)){
+    const records=s.records.map(outcomes=>{
+      const list=[]
+      for(const map of q.conditions)for(const rival of q.rivals)
+        for(let i=0;i<q.count;i++)for(const seat of [0,1]){
+          const result=outcomes[list.length]
+          list.push({seed:q.seed+i,condition:m,seat,enemy:rival+'/'+map,result})
+        }
+      assert.equal(outcomes.length,768)
+      return list
+    })
+    assert.deepEqual(interval(records[1],records[0],4000,q.seed),s.gain)
+    if(['input','view','fixed'].includes(m)){
+      assert.deepEqual(s.rivals,['Gale','Sail','Slide','Drift'])
+      assert.ok(s.gain.lo>.19)
+    }else assert.equal(s.changed,0)
+  }
+  assert.deepEqual(q.stats.view.records,q.stats.input.records)
+})

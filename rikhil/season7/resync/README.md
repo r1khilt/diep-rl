@@ -35,10 +35,29 @@ and both seats stay together in every resample. Two ticks of input or
 view delay produced the same outcomes on this roster. These rows are
 related. The combined impairment remains difficult.
 
-[Tempest](../../models/tempest.json) applies the same option to Tidal.
-The figures above compare the option on the earlier Summit. A separate
-mixed panel checks Tempest against Tidal and includes Quay, Sail, Maple
-and Orbit.
+## Integration with Tidal
+
+[Tempest](../../models/tempest.json) adds only the adaptive guard to Tidal.
+They produced the same 3,263 wins, 309 losses and 428 draws in 4,000
+games each on the [development league](../clash/README.md). The separate
+[9,216-game timing panel](results.json) used 16 fresh starts on two layouts,
+both seats and 12 opponents. Each table row gives 768 games per policy.
+
+| Delivery | Tidal W–L–D | Tempest W–L–D | Difference, 95% paired interval |
+| --- | ---: | ---: | ---: |
+| Clean | 594–95–79 | 594–95–79 | 0 |
+| View delayed two ticks | 435–233–100 | 600–68–100 | +21.48 pp [19.92, 22.92] |
+| Input delayed two ticks | 435–233–100 | 600–68–100 | +21.48 pp [19.92, 22.92] |
+| Two ticks each way | 281–427–60 | 451–257–60 | +22.14 pp [20.31, 23.96] |
+| Jitter and burst loss | 384–384–0 | 384–384–0 | 0 |
+| Every second camera, two ticks input delay | 681–76–11 | 681–76–11 | 0 |
+
+All changes in outcome, final health or duration were against Gale,
+Sail, Slide and Drift. Those four Skimmer controllers account for a
+third of the opponents. Identical input and view delay records provide
+one piece of evidence. The two profiles use the same starts. All
+other opponents, including Maple and Orbit, kept their previous results.
+The [Lee experiment](../lee/README.md) addresses these next two matchups.
 
 ```sh
 node season7/resync/recipe.js confirm
