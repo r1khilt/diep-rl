@@ -76,3 +76,137 @@ node season7/wild/merge.js wild7-pilot wild7-local 14,15 pilot 1
 node season7/wild/replay.js wild7-replayed wild7-local 14,15
 node season7/wild/ablate.js
 ```
+
+## Seed reservations
+
+- Initial probes and tests use 810000000–810999999.
+- Training shard `i` begins at `811000000 + 100000*i`. Each shard has
+  100,000 reserved starts. The local pilot used shards 14 and 15. The
+  smoke test used 22. Other machines should use different IDs when
+  independent evidence is required.
+- Merge run `j` reserves 10,000 selection starts from
+  `831000000 + 10000*j` and 10,000 holdout starts from
+  `836000000 + 10000*j`. Valid run IDs are 0–99. Local pilot and smoke
+  use 1 and 2. Run 0 and IDs above 2 are available for independent merges.
+- Gale's five-condition ablation uses 835000000–835000029.
+  The separate jitter confirmation uses 835100000–835100023 against
+  Kestrel, 835100100–835100107 against Cross and 835100200–835100207
+  against Sparrow. These are reserved evaluation starts.
+- The optional Skimmer defense uses 837000000–839999999.
+- Replays use the original loss seeds and are never fresh evidence.
+
+## Local results
+
+The generic class survey had 94 losses at one start per class in both
+seats. Small screens were noisy. Streamliner's 7 wins in 8 games became
+9 in 28 on a different schedule. Two pilot shards played 672 training
+games. Their merge played 416 more games and selected [Gale](gale.json),
+a Skimmer with stats 4/7/7/7/6/2/0/0 in server order. This is a
+matchup specialist. The 60-game equal-opponent holdout gave Gale 45.0%,
+Kestrel 70.83% and Cross 62.5%. The merge's direct 18-game Kestrel
+subset went 8–10 for Gale. Its confidence interval is unstable because
+several modes had very few starts.
+
+Gale targets a gap of 760 and a vertical separation of 615 in normalized
+screen units. It changes strafe direction every 37 ticks, gives incoming
+projectiles a high dodge cost and aims with almost no velocity lead.
+The slow carrier releases pairs of rounds on a rotating axis. A player
+evading each one can give up contact while still taking chip damage.
+
+On a separate 30-start comparison against Kestrel, each build played
+both seats. All three policies had Gale's exact class and stats. The
+radial version disabled the vertical positioning and strafe rule.
+The generic pilot used ordinary tracking and the class-aware camera.
+
+| Mode | Gale | Radial | Generic pilot |
+| --- | ---: | ---: | ---: |
+| Standard | 5–7–0 | 5–7–0 | 1–11–0 |
+| Arena | 3–9–0 | 4–7–1 | 0–12–0 |
+| Open | 7–4–1 | 4–8–0 | 0–12–0 |
+| Jitter | 12–0–0 | 12–0–0 | 0–12–0 |
+| Perturbed physics | 6–6–0 | 5–6–1 | 0–12–0 |
+| All | 33–26–1 | 30–28–2 | 1–59–0 |
+
+Gale's 55.83% points had a paired 95% bootstrap interval of 46.67% to
+65.00%. The gain over the generic pilot was 54.17 percentage points
+[45.00, 63.33]. The gain over radial steering was only 4.17 points
+[−7.50, 17.50]. Vertical positioning alone does not explain the win rate.
+
+A fresh jitter-only check with `node season7/wild/verify.js` yielded
+47 wins in 48 games against Kestrel, 16 in 16 against Cross and 9 in
+16 against Sparrow. The direct jitter result against Kestrel was 97.92%
+with a 95% resampled interval of 93.75% to 100%. These tests do not
+establish a general advantage outside this simulator or delay profile.
+
+## Multi-machine recipe
+
+Package `wild/train,wild/merge,wild/replay` with the normal simulator
+bundle and these additional JSON inputs.
+
+```sh
+node season7/cloud/pack.js cloudwild wild/train,wild/merge,wild/replay \
+  models/kestrel.json models/oracle.json season7/vtrace/cross.json \
+  season7/crush/local.json season7/recipes/elite.json \
+  season7/exploiters/snare.json season7/citadel/local.json
+```
+
+On seven independent hosts use one shard ID per host, 0 through 6.
+Use 7 through 13 for another replica of each family. A 12-core
+dedicated host running shard 5 uses this command.
+
+```sh
+S4_MAX_WORKERS=12 S4_DEDICATED=1 node season7/wild/train.js wild7-fleet-5 5 full
+```
+
+| Scale | Generations | Population | Starts | Finalists | Recheck starts | Maximum games per shard | Soft seconds |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Smoke | 1 | 5 | 1 | 2 | 1 | 14 | 90 |
+| Pilot | 4 | 10 | 3 | 3 | 4 | 336 | 300 |
+| Full | 45 | 32 | 10 | 6 | 24 | 41,760 | 3,000 |
+| Large | 90 | 48 | 16 | 8 | 36 | 190,080 | 3,550 |
+
+The full seven-shard schedule has a ceiling of 292,320 search games.
+The large seven-shard ceiling is 1,330,560. These are planned maxima.
+Use each output's `usage.jobs` and `usage.ticks` for measured scale.
+Checkpoints are written after each generation. The time budget and
+`runs/s7/STOP` are checked between generations. An interrupted file
+can participate in a merge if a generation completed. The merge records
+which shards are incomplete.
+
+Collect every shard's output under the exact corresponding
+`runs/s7/wild7-fleet-<id>.json` filename. Add all these JSONs as
+explicit inputs when making the merge and replay bundle. With one
+replica per family on a dedicated 12-core host, run the following.
+
+```sh
+export S4_MAX_WORKERS=12 S4_DEDICATED=1
+node season7/wild/merge.js wild7-summary wild7-fleet 0,1,2,3,4,5,6 full 0
+node season7/wild/replay.js wild7-regression wild7-fleet 0,1,2,3,4,5,6
+```
+
+The merge file's `best` is the selected challenger. The full merge
+screens 30 starts against Kestrel per distinct proposal and selects
+eight finalists using ten starts against each of ten opponents. It
+then evaluates each of three policies on 32 fresh starts per opponent,
+plus another 64 against Kestrel. Every start is played in both seats.
+The large merge uses 60 screening starts, 12 finalists, 16 selection
+starts and 64 final starts per opponent plus 128 against Kestrel.
+
+Each shard also saves up to 24 Kestrel losses, balancing classes and
+conditions and preferring opponents that rarely won their batch.
+Replay checks the original result and tick count, then runs the other
+seat. An optional fourth argument after the ID list supplies a revised
+defender JSON for regression testing. The pilot reproduced 48 original
+losses exactly across 41 distinct policy/start pairs. The biased bank
+is useful for catching regressions and cannot estimate a win rate.
+
+## Counterplay
+
+The [Guard experiment](guard/README.md) tests an optional Kestrel
+response to Skimmer. [Compact paired outcomes](outcomes.json) include
+the pilot holdout, Gale ablation, independent jitter follow-up and two
+fresh Guard tests. Each start is a triple of seed, condition and enemy.
+The outcome arrays use two consecutive values per start, seat zero
+first. Values are 1 for a win, 0 for a draw and −1 for a loss.
+After the pilot and Guard tests, run `node season7/wild/report.js` to
+check the schedules and rebuild these records.

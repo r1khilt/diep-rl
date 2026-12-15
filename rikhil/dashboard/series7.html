@@ -8,7 +8,7 @@
 <a href="#replays">Leaders</a><a href="#memory">Learning</a><a href="#league">Round robin</a><a href="#screen">Class trials</a><a href="series6.html">Series 06 ↗</a><span class="status mono" id="status">OFFLINE DUELS</span></nav></header>
 <main>
 <div class="heading row"><div><small>Series 07 &nbsp; / &nbsp; Level 45 &nbsp; / &nbsp; 1v1</small><h1>Open league</h1></div>
-<div class="links"><a class="btn" href="s7-development.json" download>↓ League results</a><a class="btn dark" href="http://127.0.0.1:8090/">Play the bots ↗</a></div></div>
+<div class="links"><a class="btn" href="s7-crest.json" download>↓ New results</a><a class="btn dark" href="http://127.0.0.1:8090/">Play the bots ↗</a></div></div>
 <section class="stats" id="stats" aria-label="Experiment statistics"></section>
 <section class="layout" id="replays">
 <div class="panel night">
@@ -18,7 +18,7 @@
 <div class="controls"><button id="toggle">Play</button><input id="time" aria-label="Replay time" type="range" value="0" min="0" step="1"><span id="elapsed" class="mono"></span><select id="rate" aria-label="Playback speed"><option value=".25">¼×</option><option value="1" selected>1×</option><option value="4">4×</option><option value="12">12×</option></select></div>
 <p id="description"></p></div>
 <div class="panel" id="development">
-<small>Development league &nbsp; / &nbsp; 19,200 games</small>
+<small id="devCaption">Development league</small>
 <div class="row"><h2>Current contenders</h2><select id="devRival" aria-label="Filter opponents"><option value="">All opponents</option></select></div>
 <p>20 opponents, five formats and 16 starts in both seats. Eight opponents are Overlords. Each draw counts half. Select a row to inspect a player.</p>
 <div id="devRecords" class="wrap"></div>
@@ -29,14 +29,29 @@
 </div>
 </div>
 </section>
+<section class="panel sub" id="trapStudy">
+<div class="row"><div><small>Counterplay study &nbsp; / &nbsp; 12,240 games</small><h2>Breaking a trap defense</h2></div>
+<select id="trapFilter" aria-label="Select a trap opponent"><option value="">All 34 entries</option></select></div>
+<div class="learn"><div>
+<p>Auto Trapper beat the original Spread Shot pilot. Nettle identifies the barrier from visible shapes and approaches on a tangent. Kestrel adds timing and tracking corrections. Compare on fresh starts against a deliberately trap-heavy field.</p>
+<div id="trapRows" class="wrap"></div>
+<p id="trapGain"></p></div><div class="against">
+<small>Replay the same matchup</small><h3>Rook or Kestrel vs Snare</h3>
+<p>Both players face the same Auto Trapper build. Each clip shows a recorded game near the median duration for its outcome.</p>
+<div class="links"><button id="trapBefore">Watch Rook</button><button id="trapAfter">Watch Kestrel</button></div>
+</div></div>
+</section>
 <section class="panel sub" id="transfer">
-<div class="row"><div><small>Second simulator &nbsp; / &nbsp; 8,388 games</small><h2>How well do these tactics transfer?</h2></div>
+<div class="row"><div><small id="compatCaption">Second simulator</small><h2>Do the bots work in a second simulator?</h2></div>
 <a class="btn" href="#league">Opening tournament ↓</a></div>
 <div class="learn"><div>
-<p>Each player faced 59 builds at full strength. Class mean weights each of 32 classes equally. The next column pools all 1,298 scripted games. The last column shows 100 separate games against the latest PPO Booster.</p>
+<p>Each listed player faced 59 scripted builds at full strength. These opponents are weaker than the competitive pilots. Class mean weights each of 32 classes equally. The next column pools all 1,298 scripted games. The last column shows 100 separate games against one PPO Booster checkpoint.</p>
 <div class="wrap" id="devAway"></div>
 <p>Both controllers use native two-tick decision and delay queues. The Booster always occupied the first slot in this screen. Observations differ. These results apply to the offline simulator.</p>
-<details open><summary>Booster rematch · 200 fresh starts in both slots</summary>
+<details open><summary>Larger compatibility test · 2,832 scripted games per player</summary>
+<div class="wrap" id="kestrelNative"></div>
+<p id="nativeExceptions"></p><a class="evidence" href="s7-kestrel.json" download>Download both Kestrel checks ↓</a></details>
+<details><summary>Booster rematch · 200 fresh starts in both slots</summary>
 <div class="wrap" id="roleTable"></div>
 <p>Wins, losses and draws from the named player’s perspective. All four faced the same Booster checkpoint, trained for about 200 million steps. One opponent and 200 starts per slot cannot establish performance against new players.</p></details></div>
 <div class="against"><small>Earlier 9,600-game screen</small><h3>First finalists</h3>

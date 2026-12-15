@@ -56,6 +56,11 @@ const e = upstream.exports
 const relay = load('dashboard/relay.json')
 const bots = [
   ['kestrel', 'Kestrel', load('models/kestrel.json'), 'Series 07 · Spread Shot with adaptive timing and anti-trap movement'],
+  ['sweep', 'Sweep', load('season7/wild/guard/sweep.json'), 'Series 07 · Spread Shot with Skimmer defense'],
+  ['gale', 'Gale', load('season7/wild/gale.json'), 'Series 07 · Skimmer challenger'],
+  ['maple', 'Maple', load('models/maple.json'), 'Series 07 · Overlord with paired action learning'],
+  ['atlas', 'Atlas', load('models/atlas.json'), 'Series 07 · Overlord trained in a prioritized PPO league'],
+  ['pulse', 'Pulse', load('models/pulse.json'), 'Series 07 · Kestrel with recurrent tactical choices'],
   ['snare', 'Snare', load('season7/exploiters/snare.json'), 'Series 07 · Auto Trapper challenger'],
   ['echo', 'Echo', load('models/echo.json'), 'Series 07 · object attention and recurrent PPO'],
   ['vtrace', 'VTrace', load('season7/vtrace/local.json'), 'Series 07 · off-policy Spread Shot'],

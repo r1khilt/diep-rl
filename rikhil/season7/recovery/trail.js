@@ -21,6 +21,7 @@ export function trail(edge,p){
     for(const o of objects){
       if(o.sides===1&&o.radius===8)plume=true
       const trap=o.sides===3&&o.radius===12
+      if(p.trapsOnly&&!trap)continue
       if(!trap&&!(o.sides===1&&(o.radius===24||o.radius===33||o.radius===18)))continue
       const q={x:x+o.x,y:y+o.y,r:o.radius}
       current.push(q)
@@ -50,6 +51,7 @@ export function trail(edge,p){
     if(t-lastSeen<(hinted||prior?p.after:p.blind))return
     let focus
     if(waypoint&&t-waypoint.t<p.memory&&Math.hypot(x-waypoint.x,y-waypoint.y)>95)focus=waypoint
+    else if(p.trapsOnly)return
     else if(prior&&t-prior.t<p.memory&&Math.hypot(x-prior.x,y-prior.y)>95)focus=prior
     if(!focus){
       if(!goal||t>=until||Math.hypot(x-goal.x,y-goal.y)<108){

@@ -80,3 +80,15 @@ test('an observed plume retains the existing offscreen tracker',()=>{
   assert.equal(act(frame(196,[round])),base)
   assert.equal(act(frame(600)),base)
 })
+
+test('trail-only fallback requires a recent trap and suppresses blind and orbit overrides',()=>{
+  const narrow=read('season7/recovery/traps.json')
+  const act=createRecovery({build,recovery:narrow},6000,()=>base)
+  assert.equal(act(frame(0)),base)
+  assert.equal(act(frame(430,[trap])),base)
+  assert.equal(act(frame(450)).dy,-1)
+  assert.equal(act(frame(670)),base)
+  assert.equal(act(frame(1280,[round])),base)
+  assert.equal(act(frame(1282,[{...round,y:-480}])),base)
+  assert.equal(act(frame(1400,[body,{...round,radius:18},{...round,radius:8}],.1)),base)
+})

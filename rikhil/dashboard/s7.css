@@ -56,3 +56,10 @@ tr.active td{background:#e2f8eb}td .bar{display:inline-block;min-width:58px}th{p
 #memTable tbody tr{cursor:pointer}#memTable tbody tr:hover{background:#eef5e9}
 #memTable .active td{background:#d5f3df}#memTable td{padding:10px 6px}
 @media(max-width:650px){#memTable button{font-size:12px}#memory .links{gap:6px}#memory select{font-size:12px;max-width:100%}}
+#devRecords{max-height:362px;overscroll-behavior:contain}
+#devRecords thead th{background:#fff}
+#trapStudy .row,#trapStudy .links{flex-wrap:wrap;gap:9px}
+#trapStudy .learn{margin-top:8px}#trapStudy .against h3{margin:8px 0}
+#trapStudy .links{margin-top:16px}#trapAfter{background:#163c38;color:#edfff0;border-color:#163c38}
+#replays{scroll-margin-top:84px}
+.evidence{display:inline-block;margin-top:12px;color:#086b52;font-weight:650;font-size:13px}

@@ -24,6 +24,12 @@ if(!isMainThread){
       Wide:{health:.85,turn:84,aim:false},Early:{after:45,blind:340},Far:{start:2,after:320,blind:720},
       Later:{start:1,after:520,blind:760},Slope:{start:5,width:.5,height:.68,after:320,blind:820}
     }))add(id,q)
+  }else if(mode==='late'){
+    const base={wait:100000,after:1400,blind:1400}
+    add('Crossing',base)
+    add('Upper',{...base,after:1600,blind:1600,start:0})
+    add('Lower',{...base,after:1600,blind:1600,start:1})
+    add('Across',{...base,start:3,width:.58,height:.74})
   }else if(mode==='orbit'){
     const base={keepPlume:true,health:.81,wait:122}
     for(const [id,q] of Object.entries({
@@ -42,7 +48,7 @@ if(!isMainThread){
       id:'Kestrel',enemy:55,delay:2,settle:false,mode:'script',timeout:false}))
   }
   const jobs=paths.flatMap(path=>load(path).filter(g=>g.id==='Kestrel'&&g.mode==='script'&&
-    (mode==='orbit'?g.enemy===55&&g.ticks>80:mode==='matched'||g.result!==1)))
+    (mode==='late'?g.ticks>1400:mode==='orbit'?g.enemy===55&&g.ticks>80:mode==='matched'||g.result!==1)))
   if(!jobs.length)throw Error('Empty panel')
   const source=compileAway()
   const n=Math.max(1,Math.min(2,Number(process.env.S4_MAX_WORKERS)||2))

@@ -1,3 +1,4 @@
+import { createGuard } from '../season7/wild/guard/index.js'
 import { createRecovery } from '../season7/recovery/index.js'
 import {createWild} from '../season7/wild/index.js'
 import { createRegret } from '../season7/regret/index.js'
@@ -28,6 +29,10 @@ import { createCaptain } from '../season5/captain.js'
 
 // `random` is only passed while training, to sample and record a Commander.
 export function createAgent(weights, side, random) {
+  if (weights.guard) {
+    const {guard,...base}=weights
+    return createGuard(weights,side,createAgent(base,side))
+  }
   if (weights.recovery) {
     const {recovery,...base}=weights
     return createRecovery(weights,side,createAgent(base,side))

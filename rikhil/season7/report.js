@@ -35,6 +35,9 @@ export function status(){
     ...['target','confirm','control','extended','home','latency','recover','round','select','stress','swarm','sync-check','wide','pulse-cloud'].map(k=>'transfer7-'+k),
     ...['a','b','c','q','qt','qc'].map(k=>'oracle-'+k+'-check'),
     ...Array.from({length:45},(_,i)=>'atlas'+String(i+3).padStart(2,'0')),'atlas-first',
+    'fairness-smoke','fairness-crest','fairness-settled',
+    'wild7-guard','wild7-guard-final','wild7-guard-select','wild7-guard-jitter',
+    'summit','transfer7-summit',
     ...Array.from({length:14},(_,i)=>'wild7-fleet-'+i)]
   if(new Set(jobs).size!==jobs.length)throw Error('Duplicate run in ledger')
   const runs=[]

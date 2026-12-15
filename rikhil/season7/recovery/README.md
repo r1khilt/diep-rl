@@ -32,6 +32,24 @@ A separate first comparison used 64 starts per build. Both policies finished 1,0
 
 Seven follow-up variants replayed 273 Rocketeer games longer than 80 ticks from those earlier runs. Two tied at 271 wins. The selected variant changed seven results or durations, versus 24 for the other. It corrected two losses and introduced one. These selected observations do not estimate the true benefit.
 
+## Fresh comparison
+
+On 96 fresh starts for each build of the eight classes, the selected settings underperformed. Neither this variant nor the earlier recovery warrants automatic promotion. All five historical examples became wins in 346, 274, 490, 1,188 and 844 ticks respectively. Those five outcomes are in-sample.
+
+| Rival | Kestrel W / L / D | Recovery W / L / D |
+| --- | ---: | ---: |
+| Rocketeer | 190 / 1 / 1 | 189 / 2 / 1 |
+| Annihilator | 192 / 0 / 0 | 192 / 0 / 0 |
+| Destroyer | 191 / 1 / 0 | 190 / 2 / 0 |
+| Hybrid | 190 / 2 / 0 | 189 / 3 / 0 |
+| Tri-Trapper | 189 / 1 / 2 | 190 / 2 / 0 |
+| Overtrapper | 191 / 1 / 0 | 191 / 1 / 0 |
+| Gunner Trapper | 192 / 0 / 0 | 192 / 0 / 0 |
+| Mega Trapper | 189 / 3 / 0 | 189 / 3 / 0 |
+| Total | 1,524 / 9 / 3 | 1,522 / 13 / 1 |
+
+The two Tri-Trapper draws became wins. Four previously won games became losses. Reducing total ticks from 298,596 to 266,124 did not compensate for those losses.
+
 ## Reproduce
 
 Run from `rikhil` alongside the existing sibling simulator checkout. The default panel uses scripted opponents with native two-tick sampling, two-tick delay, default spawn behavior, a 2,250-tick cap and the usual agent seat. Fresh starts are disjoint between stages.
@@ -62,3 +80,29 @@ node season7/recovery/recipe.js recovery7-cloud-in full 800000000 320
 node season7/away-run.js recovery7-cloud runs/s7/recovery7-cloud-in.json
 node season7/recovery/compare.js runs/s7/recovery7-cloud.json
 ```
+
+## Late search and trap trails
+
+The next screen took the 63 games longer than 1,400 ticks from the historical run and the three earlier local panels. [long.json](long.json) preserves the historical subset. This selected panel included 55 wins and eight draws. Four late patrols started after 1,400 or 1,600 ticks out of contact and never intervened in combat.
+
+| Variant | Wins / losses / draws | Improved outcomes | Worse outcomes |
+| --- | --- | ---: | ---: |
+| Crossing | 54 / 0 / 9 | 4 | 5 |
+| Upper | 53 / 1 / 9 | 4 | 6 |
+| Lower | 54 / 0 / 9 | 5 | 6 |
+| Across | 49 / 0 / 14 | 2 | 8 |
+
+Each changed enough earlier wins to offset the timeouts it resolved. The separate [TrailOnly](traps.json) setting removes blind patrols and the combat override. It follows only a recent observed radius-12 triangle after 450 ticks without a sighting.
+
+```sh
+node season7/recovery/replay.js recovery7-late late season7/recovery/long.json runs/s7/recovery7-base.json runs/s7/recovery7-check.json runs/s7/recovery7-confirm.json
+node season7/recovery/recipe.js recovery7-trail-in trail 793000000 100
+S4_MAX_WORKERS=2 node season7/away-run.js recovery7-trail runs/s7/recovery7-trail-in.json
+node season7/recovery/compare.js runs/s7/recovery7-trail.json TrailOnly
+```
+
+The independent TrailOnly panel used 100 starts per build of five classes. Kestrel finished 994 / 4 / 2. TrailOnly finished 991 / 4 / 5. All 400 Rocketeer and Annihilator controls retained both duration and result. The only outcome changes were three Overtrapper wins that became draws (793067029, 793066032, 793067038). The fresh Overtrapper timeout persisted. Keep this alternative disabled.
+
+## Recommendation
+
+Retain Kestrel unchanged. Following a visible trap can lead back along an old path. Blindly changing direction can also move away from a rival just outside the viewport. A next experiment could estimate the probable location from the age and motion of several observations and score the risk of leaving the current path. Keep the fresh comparison separate from the development exceptions.

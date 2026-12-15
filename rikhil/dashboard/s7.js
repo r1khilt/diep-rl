@@ -70,7 +70,9 @@ comparison();el('enemy').onchange=comparison
 el('away').innerHTML=table(['Player','Win','Loss','Draw','vs Booster'],Object.entries(away).map(([id,r])=>[id==='Reference'?'Booster':id,pct(r.w),pct(r.l),pct(r.d),r.head.games?[r.head.w,r.head.l,r.head.d].join('–'):'—']))
 const development=await fetch('s7-development.json').then(r=>r.json())
 const earlier=await fetch('s7-clips.json').then(r=>r.json())
-const clips=[...development.clips,...earlier.clips]
+const [crest,study]=await Promise.all(['crest','kestrel'].map(id=>fetch('s7-'+id+'.json').then(r=>r.json())))
+Object.assign(development.reports,crest.reports)
+const clips=[...crest.clips,...development.clips,...earlier.clips]
 const palette=['#87efbf','#ff986c'],plot=el('plot'),ctx=plot.getContext('2d')
 let clip,playing=false,clock=0,previous,raf,preview=true
 for(const [i,r] of clips.entries())el('clip').add(new Option(r.a+' vs '+r.b+' · '+r.condition,i))
@@ -155,6 +157,7 @@ learned()
 
 
 const dev=Object.entries(development.reports).sort((a,b)=>b[1].score.mean-a[1].score.mean)
+el('devCaption').textContent='Development league  /  '+fmt(dev.reduce((sum,[,r])=>sum+r.w+r.l+r.d,0))+' games'
 let focused=dev[0][0]
 for(const enemy of development.enemies)el('devRival').add(new Option('vs '+enemy,enemy))
 function devTally(player,enemy,mode){
@@ -194,7 +197,9 @@ function contenders(){
 }
 el('devRival').onchange=contenders
 contenders()
-el('devAway').innerHTML=table(['Player','Class mean','Pooled W–L–D','vs Booster'],dev.map(([id,p])=>[
+const compat=dev.filter(([,p])=>p.away)
+el('compatCaption').textContent='Second simulator  /  '+fmt(compat.reduce((sum,[,r])=>sum+r.away.head.games+r.away.total.games,0))+' games'
+el('devAway').innerHTML=table(['Player','Class mean','Pooled W–L–D','vs Booster'],compat.map(([id,p])=>[
   id,pct(p.away.mean),rec(p.away.total),rec(p.away.head)]))
 
 const [{summary:memory},{results:roles}]=await Promise.all(['memory','roles'].map(id=>fetch('s7-'+id+'.json').then(r=>r.json())))
@@ -240,3 +245,35 @@ function architecture(){
 el('memRef').onchange=architecture
 el('memSplit').onchange=architecture
 architecture()
+
+const {traps:trapResults,away:transferCheck}=study
+for(const id of trapResults.enemies)el('trapFilter').add(new Option(id.replace('_',' · build '),id))
+function traps(){
+ const id=el('trapFilter').value,index=trapResults.enemies.indexOf(id)
+ const results=Object.entries(trapResults.results).map(([name,r])=>{
+   const g=r.outcomes.filter((_,i)=>!id||Math.floor(i/(2*trapResults.n))%trapResults.enemies.length===index)
+   const w=g.filter(v=>v>0).length,l=g.filter(v=>v<0).length,d=g.length-w-l
+   return {name,w,l,d,score:(w+.5*d)/g.length}
+ })
+ el('trapRows').innerHTML=table(['Player','Wins','Losses','Draws','Score'],results.map(r=>[r.name,fmt(r.w),fmt(r.l),fmt(r.d),'<b>'+pct(r.score)+'</b>']))
+ const x=trapResults.results.Kestrel.change
+ el('trapGain').textContent=id?'Each controller played 12 starts per format, always from both seats.':
+   'Kestrel gained '+pp(x.mean)+' points over Rook. The paired 95% interval spans '+pp(x.lo)+' to '+pp(x.hi)+' points across 60 starts.'
+}
+el('trapFilter').onchange=traps
+traps()
+for(const [id,player] of [['trapBefore','Rook'],['trapAfter','Kestrel']]){
+ el(id).onclick=()=>{
+    el('clip').value=String(clips.findIndex(c=>c.a===player&&c.b==='Snare'))
+    preview=false;select()
+    el('replays').scrollIntoView({block:'start'})
+    el('toggle').click()
+ }
+}
+el('kestrelNative').innerHTML=table(['Player','Class mean','Versus scripts','Booster · both slots'],
+ Object.entries(transferCheck.results).map(([id,r])=>{
+   const [a,b]=r.boosters
+   return [id,(100*r.mean).toFixed(2)+'%',wld(r.total),wld({w:a.w+b.w,l:a.l+b.l,d:a.d+b.d})]
+ }))
+const losses=transferCheck.results.Kestrel.exceptions.filter(g=>g.result<0)
+el('nativeExceptions').textContent='Kestrel lost to '+losses.map(g=>g.opponent).join(' and ')+'. It also timed out three times. Both players faced the same 128 starts in each seat against the Booster.'

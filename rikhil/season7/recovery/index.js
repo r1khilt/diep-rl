@@ -32,7 +32,7 @@ export function createRecovery({recovery,build},side,pilot){
     const {group}=clock(t,dt,center,wings)
     const base=pilot(f)
     const roam=find(t,dt,x,y,body,objects,group)
-    const dodge=escape(t,x,y,f,body,objects,group,base)
+    const dodge=!p.trapsOnly&&escape(t,x,y,f,body,objects,group,base)
     return action=dodge||roam||base
   }
 }

@@ -1,0 +1,23 @@
+{"rows":[
+  {"seed":76098002,"side":7647,"enemy":49,"fast":false,"mode":"script","delay":2,"settle":false,"result":1,"ticks":1512,"timeout":false,"id":"Kestrel"},
+  {"seed":76041002,"side":6374,"enemy":20,"fast":true,"mode":"script","delay":2,"settle":false,"result":1,"ticks":1608,"timeout":false,"id":"Kestrel"},
+  {"seed":76070003,"side":7252,"enemy":35,"fast":false,"mode":"script","delay":2,"settle":false,"result":0,"ticks":2250,"timeout":true,"id":"Kestrel"},
+  {"seed":76053004,"side":7543,"enemy":26,"fast":true,"mode":"script","delay":2,"settle":false,"result":1,"ticks":1684,"timeout":false,"id":"Kestrel"},
+  {"seed":76051011,"side":7083,"enemy":25,"fast":true,"mode":"script","delay":2,"settle":false,"result":1,"ticks":1518,"timeout":false,"id":"Kestrel"},
+  {"seed":76057013,"side":7908,"enemy":28,"fast":true,"mode":"script","delay":2,"settle":false,"result":1,"ticks":1706,"timeout":false,"id":"Kestrel"},
+  {"seed":76111013,"side":7654,"enemy":55,"fast":true,"mode":"script","delay":2,"settle":false,"result":1,"ticks":1440,"timeout":false,"id":"Kestrel"},
+  {"seed":76024014,"side":7736,"enemy":12,"fast":false,"mode":"script","delay":2,"settle":false,"result":1,"ticks":1664,"timeout":false,"id":"Kestrel"},
+  {"seed":76067014,"side":7274,"enemy":33,"fast":true,"mode":"script","delay":2,"settle":false,"result":1,"ticks":1564,"timeout":false,"id":"Kestrel"},
+  {"seed":76011019,"side":5010,"enemy":5,"fast":true,"mode":"script","delay":2,"settle":false,"result":1,"ticks":1576,"timeout":false,"id":"Kestrel"},
+  {"seed":76057021,"side":6692,"enemy":28,"fast":true,"mode":"script","delay":2,"settle":false,"result":1,"ticks":1446,"timeout":false,"id":"Kestrel"},
+  {"seed":76021023,"side":7463,"enemy":10,"fast":true,"mode":"script","delay":2,"settle":false,"result":1,"ticks":1450,"timeout":false,"id":"Kestrel"},
+  {"seed":76096026,"side":7555,"enemy":48,"fast":false,"mode":"script","delay":2,"settle":false,"result":1,"ticks":1700,"timeout":false,"id":"Kestrel"},
+  {"seed":76067026,"side":7034,"enemy":33,"fast":true,"mode":"script","delay":2,"settle":false,"result":0,"ticks":2250,"timeout":true,"id":"Kestrel"},
+  {"seed":76004027,"side":7140,"enemy":2,"fast":false,"mode":"script","delay":2,"settle":false,"result":1,"ticks":1846,"timeout":false,"id":"Kestrel"},
+  {"seed":76081027,"side":6822,"enemy":40,"fast":true,"mode":"script","delay":2,"settle":false,"result":1,"ticks":1480,"timeout":false,"id":"Kestrel"},
+  {"seed":76068031,"side":6530,"enemy":34,"fast":false,"mode":"script","delay":2,"settle":false,"result":1,"ticks":1606,"timeout":false,"id":"Kestrel"},
+  {"seed":76078033,"side":7533,"enemy":39,"fast":false,"mode":"script","delay":2,"settle":false,"result":1,"ticks":1554,"timeout":false,"id":"Kestrel"},
+  {"seed":76021037,"side":7681,"enemy":10,"fast":true,"mode":"script","delay":2,"settle":false,"result":0,"ticks":2250,"timeout":true,"id":"Kestrel"},
+  {"seed":76079039,"side":7865,"enemy":39,"fast":true,"mode":"script","delay":2,"settle":false,"result":1,"ticks":1724,"timeout":false,"id":"Kestrel"},
+  {"seed":76053043,"side":7367,"enemy":26,"fast":true,"mode":"script","delay":2,"settle":false,"result":1,"ticks":1862,"timeout":false,"id":"Kestrel"}
+]}

@@ -75,3 +75,22 @@ node season7/away-run.js role runs/s7/role-in.json
 ```
 
 The role check holds the initial positions fixed, swaps controller assignments and uses the native observation row and action slot for the Booster. Dance won all 200 starts in each slot in this comparison. The Booster is one opponent. The result does not imply a perfect record in the wider league.
+
+## Stronger controls and the next league
+
+[Atlas](atlas/README.md) compares three larger PPO runs with their untrained pilots. [Sweep](wild/guard/README.md) responds to rotating Skimmer projectiles. [The native checks](fairness/README.md) show how much an opponent's controller matters. Cross won all 40 games against the scripted Spread Shot and 22 of the same 40 against another Cross. We report scripted and camera-controlled results separately.
+
+The second development group uses the same 3,200 games per player as Dance. Kestrel scored 92.00% with 2,776 wins, 88 losses and 336 draws. Dance scored 88.61%. Rook, Sync and Kestrel are close on this panel. Tests against targeted challengers and poor network conditions help distinguish them. The [Pulse checkpoint](../models/pulse.json) in this league uses the recurrent Pulse network on top of Kestrel. The matched architecture comparison uses its original training pilot.
+
+```sh
+node season7/cross.js climb season7/recipes/elite.json 63710000 16 1500
+node season7/crest.js prepare
+node season7/cross.js crest runs/s7/crest-in.json 63710000 16 1500
+node season7/nettle/recipe.js
+node season7/cross.js thorns runs/s7/thorns-in.json 68400000 12 1500
+node season7/crest.js
+node season7/away-run.js crest-away runs/s7/crest-away-in.json
+node season7/crest.js
+```
+
+The away run requires the adjacent simulator and the exported Booster. The primary comparison runs independently. The dashboard includes only completed rows, with selected wins, losses and draws replayed and checked against the recorded health and duration.
