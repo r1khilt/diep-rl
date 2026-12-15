@@ -1,5 +1,33 @@
 # Testing a successor to Haven 2
 
+## Rapid 5 against all 48 classes
+
+**Rapid 5 scored 95.00% against Haven 2's 94.24%.** The [paired comparison](http://127.0.0.1:8765/studies.html?study=rapidfield) used one fixed opponent per class, eight new layouts per setting, both seats, a 1,500-tick limit and all 14 delivery and arena settings. Each bot played 10,752 games. The full run covered 32,256 duels and 10,523,354 ticks. The measured advantage describes this simulator roster.
+
+| Bot | Wins | Losses | Draws | Score | Change from Haven 2 in points |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Haven 2 | 10,050 | 536 | 166 | 94.24% | Reference |
+| Rapid 5 | 10,107 | 431 | 214 | 95.00% | +0.75 [+0.33, +1.19] |
+| Rapid 7 | 10,102 | 568 | 82 | 94.34% | +0.09 [−0.10, +0.28] |
+
+Rapid 5 converted 323 of Haven 2's losses to wins and 246 wins to losses. It scored higher against 22 opponents, lower against 16 and tied against 10. The largest gain was against Factory, +9.38 points. Auto Gunner cost 4.02 points and Penta Shot cost 3.57 points. The most difficult opponent remained Spread Shot. Rapid 5 won 63, lost 60 and drew 101. These individual matchups are exploratory.
+
+| Camera settings | Games per bot | Rapid 5 | Haven 2 | Paired change in points |
+| --- | ---: | ---: | ---: | ---: |
+| Five regular | 3,840 | 94.80% | 94.18% | +0.63 [−0.05, +1.33] |
+| Five irregular | 3,840 | 94.31% | 93.54% | +0.77 [−0.03, +1.55] |
+| Four two-tick | 3,072 | 96.09% | 95.20% | +0.90 [+0.21, +1.58] |
+
+The full comparison weights each setting equally. Intervals use 4,000 paired bootstrap samples within each opponent and setting. A separate sensitivity check resampled 48 whole opponents with replacement 10,000 times, yielding a central 95% range of +0.07 to +1.49 points. Omitting any single opponent left a gain between 0.57 and 0.85 points. Neither analysis establishes performance against a different pilot for every class. The independent sibling-engine replication below remains inconclusive.
+
+From `rikhil/` the first command reads the saved records. The last command replays the experiment in a clean results directory.
+
+```sh
+node season7/sundial/field.js full
+node --test --test-concurrency=1 test/field.test.js test/rapid.test.js
+S4_MAX_WORKERS=1 S4_WORKERS=1 node season7/sundial/rapid.js run regular uneven two
+```
+
 The priority is a better fixed controller on varied opponents. Score gives a win one point, a draw half and a loss zero. All candidates can see their own equipped stats and the same delivered camera frames. The evaluator keeps opponent identity, connection settings, layout seeds and game outcomes out of policy inputs.
 
 ## Keep the build fixed

@@ -9,6 +9,7 @@ import {panels as sirocco} from './sirocco/recipe.js'
 import {panels as cadence} from './sirocco/cadence.js'
 import {panels as extension} from './sirocco/extension.js'
 import {unpack as transport} from './sundial/transport.js'
+import {combine as rapidField} from './sundial/field.js'
 import {compare as eddy} from './eddy/compare.js'
 import {panels as sundial} from './sundial/recipe.js'
 import {compare as relay} from './relay/contrast.js'
@@ -95,6 +96,12 @@ export function buildStudies(){
   function polar(id,title,family,k,panels,after,base,note){
     const spec=panels[k],games=check(spec,read(path(family,k)))
     add(id,title,family,k,after,base,note,compact(spec,games))
+  }
+  {
+    const {spec,games}=rapidField()
+    add('rapidfield','Rapid 5 · 48 classes, 14 settings','sundial','regular+uneven+two','Rapid5','Haven2',
+      'Each of 48 classes has one fixed opponent. All three players face both seats of eight starts per setting. Rapid 5 trades two speed points for durability. Rapid 7 keeps the original speed. The interval resamples starts, keeping the roster fixed.',
+      compact(spec,games))
   }
   {
     const {spec,games}=haven()
