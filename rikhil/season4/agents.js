@@ -1,3 +1,6 @@
+import { createIntercept } from '../season7/intercept/index.js'
+import { createAdapt } from '../season7/adapt/index.js'
+import { createLookout } from '../season7/lookout/index.js'
 import { createCurrent } from '../season7/current/index.js'
 import { createFlank } from '../season7/flank/index.js'
 import { createBreakwater } from '../season7/breakwater/index.js'
@@ -46,6 +49,20 @@ import { createCaptain } from '../season5/captain.js'
 // `random` is only passed while training, to sample and record a Commander.
 export function createAgent(weights, side, random) {
   // Rollout workers pull options from the outermost policy.
+  if (weights.intercept) {
+    const {intercept,...base}=weights
+    return createIntercept(weights,side,createAgent(base,side))
+  }
+  // Generic pilots already use adapt for class-specific styles (e.g. Forge).
+  // Only the V-trace family uses it for tracking Spread Shot cadence.
+  if (weights.adapt && weights.vtrace && !weights.pilot) {
+    const {adapt,...base}=weights
+    return createAdapt(weights,side,createAgent(base,side))
+  }
+  if (weights.lookout) {
+    const {lookout,...base}=weights
+    return createLookout(weights,side,createAgent(base,side))
+  }
   if (weights.current) {
     const {current,...base}=weights
     return createCurrent(weights,side,createAgent(base,side))

@@ -56,6 +56,17 @@ const e = upstream.exports
 const relay = load('dashboard/relay.json')
 const bots = [
   ['tidal', 'Tidal', load('models/tidal.json'), 'Series 07 · Spread Shot with timed mirror and Factory responses'],
+  ['intercept', 'Intercept', load('season7/intercept/local.json'), 'Series 07 · learned movement forecasts in Spread Shot duels'],
+  ['flip', 'Flip', load('season7/adapt/flip.json'), 'Series 07 · estimates changes in Spread Shot timing'],
+  ['beacon', 'Beacon', load('models/beacon.json'), 'Series 07 · experimental combined Spread Shot controller'],
+  ['forecast', 'Forecast', load('models/forecast.json'), 'Series 07 · Beacon with future fan prediction'],
+  ['squall', 'Squall', load('models/squall.json'), 'Series 07 · adapts to fixed delays and dropped frames'],
+  ['safe', 'Safe', load('season7/breakwater/safe.json'), 'Series 07 · Breakwater with future fan prediction'],
+  ['safestill', 'SafeStill', load('season7/breakwater/safe-still.json'), 'Series 07 · Breakwater using visible shots'],
+  ['current', 'Current', load('season7/current/local.json'), 'Series 07 · recurrent movement and aim corrections'],
+  ['flank', 'Flank', load('season7/flank/local.json'), 'Series 07 · Streamliner with a wider view'],
+  ['direct', 'Direct', load('season7/flank/direct.json'), 'Series 07 · Streamliner with calibrated Factory tracking'],
+  ['flow', 'Flow', load('season7/undertow/flow.json'), 'Series 07 · responsive Spread Shot pursuit'],
   ['tempest', 'Tempest', load('models/tempest.json'), 'Series 07 · experimental delayed Skimmer response'],
   ['ribbon', 'Ribbon', load('season7/swell/ribbon.json'), 'Series 07 · handles two-tick camera updates'],
   ['helm', 'Helm', load('season7/ripple/helm.json'), 'Series 07 · projected projectile contacts'],

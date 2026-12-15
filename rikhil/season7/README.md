@@ -120,3 +120,20 @@ Double Q learning. [Cloud experiments](cloud/README.md) include a
 48-game example that runs locally or on a disposable CPU worker.
 The [verification protocol](final/README.md) stays separate from
 development and the evolving opponent pool.
+
+[Breakwater](breakwater/README.md) models the paths of opposing Spread Shot fans.
+[Flank and Direct](flank/README.md) play Streamliner. [Lookout](lookout/README.md)
+estimates a Streamliner's position from visible shots. Try [Beacon and Forecast](beacon/README.md)
+in the arena or run a duel from the terminal.
+
+[Flip](adapt/README.md) estimates a changing launch period from the camera.
+[Offline throughput](throughput/README.md) measures two optional simulator
+optimizations and checks their observations against the original engine.
+
+The [3,980-game rematch](rematch/README.md) pairs the updated Booster PPO
+and camera pilots in both slots on the secondary simulator. It reports
+scripted class scores, camera opponents and spawn sensitivity separately.
+
+[Intercept](intercept/README.md) predicts a distribution of future movement
+from camera history. To compare its learned correction with the original pilot,
+run `npm run duel -- 1200802014 SafeStill standard 0 60 Intercept`.

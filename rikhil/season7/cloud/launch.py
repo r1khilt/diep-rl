@@ -23,7 +23,7 @@ for param,lo,hi in [('cpu',4,16),('gib',4,16),('timeout',90,4500),('parallel',1,
 entries={'search','polish','train','cross','bracket','flock/train','striker/train','oracle/train',
     'student/train','citadel/train','vtrace/train','crush/train','sight/train','memory/control','memory/train','exploiters/train','exploiters/special','phase/search','duelist/train','formation/train','typhoon/train','ripple/train','distill/shard','harbor/cloud','quay/cloud','parallax/shard','veto/train','regret/train','wild/train','transfer/stress-run',
     'contrast/shard','quay/balanced','undertow/train','final/run','regret/evaluate','duelist/evaluate','parallax/evaluate','contrast/evaluate',
-    'cohort/train','current/train','current/evaluate','breakwater/train'}
+    'cohort/train','current/train','current/evaluate','breakwater/train','throughput/cloud','intercept/shard','intercept/evaluate'}
 for item in spec['jobs']:
     if set(item)-{'name','args','entry'}:raise ValueError('Unknown job key')
     name=item['name']
