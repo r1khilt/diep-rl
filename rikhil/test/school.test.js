@@ -74,6 +74,25 @@ test('School reproduces both seats of a changed fresh layout',()=>{
 import {score as viewer} from '../dashboard/study-score.js'
 import {compare} from '../season7/school/compare.js'
 import {match} from '../season7/polar/bench.js'
+import {merge} from '../season7/school/rematch.js'
+test('School replication joins only identical schedules, with the original outcomes and seats',()=>{
+  const {spec,games,packet}=merge('rematch')
+  assert.deepEqual(packet.usage,{jobs:13440,ticks:3456810})
+  const study=read('dashboard/studies.json').schoolrematch
+  const diff=viewer(study,'School','Kitehawk')
+  assert.equal(diff.starts,2240)
+  assert.deepEqual(diff.grid,[[2512,3,755],[2,0,4],[355,2,847]])
+  assert.ok(diff.lo>.075&&diff.hi<.105)
+  assert.ok(viewer(study,'School','Pursuit').lo<0)
+  for(const seat of [0,1]){
+    const i=games.School.findIndex((g,i)=>g.seat===seat&&g.result>games.Kitehawk[i].result)
+    assert.ok(i>=0)
+    assert.deepEqual(match(spec,games.School[i],'School'),packet.records.School[i])
+  }
+  const forged=get('trained')
+  forged.hash=get('rematch').hash
+  assert.throws(()=>merge('rematch',undefined,forged))
+})
 test('The Factory roster plays through the public registry on the original paired layouts',()=>{
   const report=get('report'),studies=read('dashboard/studies.json')
   for(const stage of ['fresh','altered','ablate']){

@@ -44,6 +44,18 @@ The training set has 971 games and 691,758 ticks from 256 seat openings. Its 715
 
 On 4,686 identical delivered frames across 16 streams, the median CPU per frame over five passes was 67.70 µs for Pilot, 76.94 for Rapid, 74.64 for scalar Direct, 84.50 for objects, 77.64 for memory and 74.54 for both. The 95th percentile wall time for both was 161.25 µs. The streams come from Pilot and include periods without offers. Treat small speed differences as machine-dependent.
 
+## Four high-risk Penta Shot matchups
+
+On the [Penta Shot rematch](http://127.0.0.1:8765/studies.html?study=relayrisk) the pilot, Rapid and Direct all scored **87.70%**. Their styles differed considerably. The pilot went 195/2/59 in wins, losses and draws. Rapid went 222/29/5. Direct went 223/30/3, reversing seven Rapid wins into losses and six losses into wins. Direct's paired difference from Rapid was 0.00 points [−2.54, +2.54]. No learned rule beat Rapid on this sample.
+
+This panel repeated the two builds crossed with two pilots from the [Penta Shot investigation](../sundial/README.md#separating-penta-shot-builds-and-steering). It used eight new starts per setting in both seats, with the same 24 fitted models as before. In 85 of 256 games a change in timing altered the outcome. A selector that knew every future result could earn 254.5 points, 30 more than Rapid. The 858 offers cost 1,114 simulations and 845,880 ticks. The gap between the attainable score in hindsight and actual predictions motivates testing more diverse training paths.
+
+```sh
+node season7/relay/recipe.js run risk
+node season7/relay/evaluate.js save risk
+node season7/relay/contrast.js risk
+```
+
 ## Run from the project directory
 
 After [setup](../../README.md#setup), inspect the stored checkpoints with Node alone.

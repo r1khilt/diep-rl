@@ -24,6 +24,8 @@ import {dataset as luff} from './luff/evaluate.js'
 import {dataset as tandem,score as replayTandem} from './tandem/evaluate.js'
 import {panels as wind} from './windrose/recipe.js'
 import {panels as depth} from './halyard/recipe.js'
+import {merge as rematch} from './school/rematch.js'
+import {panel as council} from './council/compare.js'
 import {compare as school} from './school/compare.js'
 import {panels as kite} from './kitehawk/transfer.js'
 import {panels as forecast} from './zephyr/recipe.js'
@@ -100,11 +102,24 @@ export function buildStudies(){
       'One alternate pilot per class across all 14 settings. Five starts per cell, both seats. The four settings with a regular two-tick camera are controls.',
       compact(spec,games))
   }
-  {
-    const {spec,games,step}=relay('dev')
-    add('relaydev','Relay · when to change course','relay','dev','Direct','Rapid',
-      'All rules share one speed-five build. Rapid accepts the first offer. Delay waits until tick 300. Unprefixed neural policies combine attention and a GRU. Scalar removes both. Objects keeps attention alone and Memory keeps the GRU alone. Each rule uses only the available prefix.',
+  for(const [k,title,detail] of [
+    ['dev','when to change course','Eight changed pilots on four settings.'],
+    ['risk','Penta Shot rematch','Two Penta Shot policies crossed with two builds, eight new starts per setting and both seats.']
+  ]){
+    const {spec,games,step}=relay(k)
+    add('relay'+k,'Relay · '+title,'relay',k,'Direct','Rapid',
+      detail+' All rules share one speed-five build. Rapid accepts the first offer. Delay waits until tick 300. Unprefixed neural policies combine attention and a GRU. Scalar removes both. Objects keeps attention alone and Memory keeps the GRU alone. Each rule uses only the available prefix.',
       compact(spec,games,step))
+  }
+  {
+    const {spec,games}=rematch('rematch')
+    add('schoolrematch','School · independent replication','school','rematch+trained','School','Kitehawk',
+      'Three Factory players against the same four familiar Spread Shot rivals. Each appeared on 40 new layouts per setting, in both seats. Pursuit has the hand-selected response and School has its fitted parameters.',compact(spec,games))
+  }
+  for(const k of ['fresh','fixed']){
+    const {spec,games}=council(k)
+    add('council'+k,'Council · '+(k==='fresh'?'ten changed pilots':'eight new settings'),'council',k,'Council','Haven2',
+      'All three pilots use the same Spread Shot build and begin with Haven2 commands for 32 ticks. Council can switch once. Relaxed lowers the margin. Equinox and Kestrel always take control after the shared prefix.',compact(spec,games))
   }
   for(const mode of ['native','settled']){
     const {spec,games}=transport('crossed',mode)

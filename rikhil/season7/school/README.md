@@ -26,6 +26,20 @@ The reference and School columns compare two Factory players facing the same Spr
 
 Altered rivals include previously unused speed allocations, extra lead, forward pressure, a mobile build and a turning correction. They share a pilot family. Intervals measure variability across starts with these rivals held fixed. Subgroup intervals have no multiple-comparison correction. Some full-rate settings weakened, including a 7.03-point decline under perturbed physics on familiar rivals. Irregular delivery improved most, but scores remained low in several settings. The simulator results do not establish performance in the live game.
 
+## Independent replication on four familiar rivals
+
+The [larger rematch](http://127.0.0.1:8765/studies.html?study=schoolrematch) kept all three Factory controllers fixed and added 40 layouts in each of 14 settings against each rival. Each controller played both seats of all 2,240 starts. In 13,440 simulations the score advantage over Kitehawk persisted, with a gain against each rival. The smaller difference between the fitted controller and hand-selected pursuit is uncertain.
+
+| Factory controller | Wins | Losses | Draws | Score | Paired gain over Kitehawk in points |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Kitehawk | 1,204 | 3,270 | 6 | 26.94% | Reference |
+| Pursuit | 1,560 | 2,914 | 6 | 34.89% | +7.95 [6.60, 9.31] |
+| School | 1,606 | 2,869 | 5 | 35.90% | +8.96 [7.59, 10.40] |
+
+School gained 1.02 points over Pursuit [−0.38, +2.38]. Relative to Kitehawk it changed 755 losses to wins and 355 wins to losses. Its strongest score was 46.25% against Windrose and its weakest was 25.80% against Plain0. This is evidence for pursuit on these matchups. Spread Shot still won most of the games.
+
+To inspect the saved data use `node season7/school/rematch.js rematch`. To simulate the new schedules from scratch in a clean results directory, run `S4_MAX_WORKERS=1 S4_WORKERS=1 node season7/school/independent.js run rematch trained`. The rematch starts at seed 1,918,100,000.
+
 ## How it works
 
 Kitehawk still moves the Factory and controls the formation between volleys. A separate camera tracker associates visible friendly minions and estimates each release phase from nearby newly observed pellets. Gaps in delivered ticks broaden the timing window. Minions close to firing vote on a common cursor, with more weight on closer and more precisely timed releases.

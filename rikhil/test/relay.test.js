@@ -112,6 +112,19 @@ test('Matched neural fits retain the decision, warmup and collection contracts',
   assert.equal(t.streams.length,16)
   for(const r of Object.values(t.results))assert.equal(r.medianCPU,r.cpu.toSorted((a,b)=>a-b)[2])
 })
+test('The risky rematch exposes equal scores with different loss rates and deferred choices',()=>{
+  const {spec,games,usage,rows}=compare('risk')
+  assert.deepEqual(usage,{jobs:1114,ticks:845880})
+  const score=k=>games[k].reduce((s,r)=>s+(r.result+1)/2,0)
+  assert.deepEqual(['Pilot','Rapid','Direct'].map(score),[224.5,224.5,224.5])
+  assert.deepEqual(['Pilot','Rapid','Direct'].map(k=>games[k].filter(r=>r.result<0).length),[2,29,30])
+  assert.equal(rows.reduce((n,{r})=>n+Math.max(...r.rows.map(row=>(1+row[0])/2)),0),254.5)
+  for(const seat of [0,1]){
+    const g=games.Direct.find((g,i)=>g.seat===seat&&g.pick>1&&g.ticks!==games.Rapid[i].ticks)
+    assert.ok(g)
+    assert.deepEqual(match(spec,g,'Direct').slice(0,2),[g.result,g.ticks])
+  }
+})
 test('A deployed Relay controller replays the selected continuation in either seat',()=>{
   const {games,spec,usage,step,rows}=compare()
   assert.deepEqual(usage,{jobs:935,ticks:649721})

@@ -226,6 +226,7 @@ export function status(){
   for(const [key,usage] of Object.entries(read('season7/weir/ledger.json').ledger))
     if(!/streams$/i.test(key))archived('weir-'+key,usage)
   archived('reef-local',reefLedger().total)
+  archived('council-local',read('season7/council/audit.json'))
   archived('eddy-local',read('season7/eddy/audit.json'))
   archived('yawl-local',read('season7/yawl/audit.json'))
   archived('auk-local',read('season7/auk/audit.json').total)
@@ -245,7 +246,8 @@ export function status(){
     compass:['smoke','preflight','transfer','field','interaction','breadth','shift'],
     gust:['eval-pilot-pilot','eval-train-dev','eval-train-verify','eval-train-shift','eval-train-other','eval-train-anatomy','probe','fresh','alt','controls','mirrors'],
     tiller:['transfer'],
-    relay:['smoke','dev-0'],
+    school:['rematch','trained'],
+    relay:['smoke','dev-0','risk-0'],
     tandem:['dev','transfer'],
     auk:['volley-screen','volley-hard','volley-fixed','volley-other'],
     sundial:['short','speed','isolation','demo-haven2','demo-rapid5','demo-rapid7',
