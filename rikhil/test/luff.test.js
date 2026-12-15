@@ -119,3 +119,28 @@ test('The late decision includes unresolved games and the viewer preserves layou
     assert.ok(r.medianCPU>0&&r.p99>=r.p95)
   }
 })
+
+test('Unfamiliar rivals reverse the recurrent pilot gain on 640 fresh paired layouts',()=>{
+  const c=dataset('transfer','pilot'),p=get('transfer')
+  const {counts,base,upper,pairs}=analyze(c,p)
+  assert.deepEqual([p.records.length,counts.jobs,counts.active,counts.informative,base,upper],
+    [1280,8580,730,352,1137,1205])
+  assert.equal(counts.ticks,5273725)
+  assert.equal(Object.keys(c.bench).length,20)
+  assert.deepEqual(pairs.Paired.grid,[[85,3,16],[14,18,46],[44,11,1043]])
+  assert.ok(pairs.Paired.delta.hi<0&&pairs.Careful.delta.lo>0)
+  const study=read('dashboard/studies.json').lufftransfer
+  assert.ok(study.cells.every(cell=>cell.step===160))
+  const {rows}=score(c,p)
+  for(const k of ['Paired','Careful']){
+    const a=browser(study,k,'Pilot'),b=pairs[k]
+    assert.equal(a.starts,640)
+    for(const [x,y] of [[a.delta,b.delta.mean],[a.lo,b.delta.lo],[a.hi,b.delta.hi]])assert.ok(Math.abs(x-y)<1e-10)
+    const game={...c,players:{[k]:deployed(c,k)}}
+    for(const seat of [0,1]){
+      const r=rows[k].find((q,i)=>q.code&&q.seat===seat&&q.result!==rows.Pilot[i].result)
+      assert.ok(r)
+      assert.deepEqual(match(game,r,k).slice(0,2),[r.result,r.ticks])
+    }
+  }
+})

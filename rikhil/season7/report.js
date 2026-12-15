@@ -231,7 +231,7 @@ export function status(){
     gust:['eval-pilot-pilot','eval-train-dev','eval-train-verify','eval-train-shift','eval-train-other','eval-train-anatomy','probe','fresh','alt','controls','mirrors'],
     tiller:['transfer'],
     tandem:['dev','transfer'],
-    luff:['fixture','dev'],
+    luff:['fixture','dev','transfer'],
     trim:['trim-dev','trim-transfer'],
     ballast:['smoke','screen','scout','crossover','transfer','scoutelite','rematchelite','fender','fade'],
     gyre:['pilot','gaptest'],

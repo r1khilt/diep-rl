@@ -55,3 +55,19 @@ node season7/luff/cost.js pilot
 For a larger run use `node season7/luff/recipe.js run train 0 16`, then substitute `train` for `pilot` in the prepare, fit and export commands. The [cloud](../cloud/README.md) alternative packages four shards with `node season7/luff/recipe.js pack train 0 4 138`. Use offsets 4, 8 and 12 with distinct plan numbers for the rest. Packing alone starts no machines.
 
 To run one actor programmatically, import `dataset` and `deployed` from [evaluate.js](evaluate.js). Pass `deployed(dataset('dev','pilot'),'Paired')` or its Forest equivalent to `createAgent` with the public arena size. The dataset call loads weights and checks the schedule. An actor receives only its usual camera frames.
+
+## Transfer to 20 unfamiliar opponents
+
+The initial gain **reversed** on [640 different layouts and both seats](http://127.0.0.1:8765/studies.html?study=lufftransfer). This comparison changed several things together. It doubled the number of delivery settings to eight, replaced all opponent policies and extended the horizon from 1,080 to 1,500 ticks. No single cause is identified by the aggregate score.
+
+| Policy | W / L / D | Score | Change from pilot in percentage points with 95% interval |
+|---|---:|---:|---:|
+| Variable | 1,098 / 104 / 78 | 88.83% | Reference |
+| Paired recurrent | 1,105 / 143 / 32 | 87.58% | −1.25 [−2.30, −0.23] |
+| Paired with a margin | 1,119 / 127 / 34 | 88.75% | −0.08 [−0.94, +0.78] |
+| Regression forest | 1,113 / 134 / 33 | 88.24% | −0.59 [−1.52, +0.39] |
+| Forest with a margin (Careful) | 1,129 / 116 / 35 | 89.57% | +0.74 [+0.04, +1.41] |
+
+The [record](transfer.json) represents 8,580 simulations and 5,273,725 ticks. Of 1,280 games per controller, 730 reached the decision and 352 had different outcomes among the eleven options. The recurrent model turned 46 draws into wins and 44 wins into losses. Against the two Annihilator pilots alone it forfeited 15.5 points out of 128. Careful intervened 258 times, compared with 622 for Paired. The small positive interval for Careful excludes selection among the many methods. We kept Variable as the default for further tests.
+
+Recompute from the stored outcomes with `node season7/luff/evaluate.js report transfer pilot`. To repeat collection in a fresh results directory, run `S4_MAX_WORKERS=2 node season7/luff/recipe.js run transfer` followed by `node season7/luff/evaluate.js save transfer pilot`.

@@ -104,6 +104,14 @@ export function buildStudies(){
       'The late-game policy can intervene once after 384 ticks. Every option was played to the end. Pilot uses the unchanged Variable controller. These starts use eight familiar rivals.',
       compact(spec,rows,step))
   }
+  {
+    const spec=luff('transfer','pilot'),p=read(path('luff','transfer'))
+    const {rows}=replayTandem(spec,p)
+    const step=Object.keys(spec.bench).length*spec.conditions.length
+    add('lufftransfer','Luff · twenty unfamiliar opponents','luff','transfer','Paired','Pilot',
+      'The original recurrent controller lost ground on new opponents. Careful is the more selective regression forest. All arms share 640 starts and both seats.',
+      compact(spec,rows,step))
+  }
   for(const k of ['dev','transfer']){
     const spec=tandem(k),p=read(path('tandem',k))
     const {rows}=replayTandem(spec,p)
