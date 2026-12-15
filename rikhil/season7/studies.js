@@ -59,6 +59,8 @@ import {panels as pairedGyre} from './gyre/paired.js'
 import {panels as foil,compare as crossfit} from './foil/recipe.js'
 import {panels as gannet} from './gannet/recipe.js'
 import {panels as vortex} from './gannet/fusion.js'
+import {study as kittiwake} from './kittiwake/study.js'
+import {panels as stride} from './stride/recipe.js'
 import {combine as gannetAway} from './gannet/away.js'
 import {spec as gyre} from './gyre/selection.js'
 import {spec as veer} from './veer/panel.js'
@@ -127,8 +129,23 @@ export function buildStudies(){
   }
   polar('vortex','Vortex · combining the specialists','gannet','combined',vortex,'Vortex','Rapid5',
     'Ten opponents, four conditions, two starts and both seats. Pair uses Arc and full-rate Gyre. Neural adds Luff. Core adds the two-tick response to Pair. Vortex adds both. These are initial development results.')
+  polar('vortexdirect','Vortex · four strong pilots','gannet','direct',vortex,'Vortex','Rapid5',
+    'Haven 2, Rapid 5, Armor and School face each policy on six starts per setting in both seats. Rapid 5 also plays itself. The score gain is concentrated on the four two-tick settings.')
+  for(const [id,label,note] of [
+    ['main','twenty new variants','Five classes, four new opponents per class, five new starts per setting. The sampled branch uses Drift. The burst branch can also use the learned timing model.'],
+    ['shift','five delivery changes','Two starts per rival and setting. The slower connection exposed a drop. Inspect the settings separately.'],
+    ['off','sixteen other classes','Two layouts per opponent and condition check for unintended changes outside the target classes.']
+  ]){
+    const {spec,games}=kittiwake(id)
+    add('kittiwake'+id,'Kittiwake · '+label,'kittiwake','strict-'+id+'-rows','Kittiwake','Rapid5',
+      note+' Both arms use the same Rapid 5 movement. These intervals resample layouts within each opponent and setting.',compact(spec,games))
+  }
   polar('gyrehalves','Dual 5 · five Spread Shot opponents','gyre','halves',pairedGyre,'Dual5','Rapid5',
     'Both pilots spend five points on projectile speed. The camera delivers one frame every two ticks. Dual5 uses the winning fixed two-tick response after detecting a mirror. Dual7 and Rapid7 repeat the comparison with the faster build.')
+  polar('stridefirst','Stride · holding actions for two ticks','stride','first',stride,'Even','Dual5',
+    'Even and Odd give the two-tick specialist alternating camera frames. Motion and Aim take only part of its output. Continuous runs the movement law at full frequency. Two layouts per opponent and setting.')
+  polar('stridecontrol','Stride · camera controls','stride','control',stride,'Even','Dual5',
+    'On two-tick and irregular feeds the original pilot should retain control. All three arms returned identical results, health and durations.')
   polar('gyrehalf','Gyre · two-tick qualification','gyre','trainhalf',{trainhalf:gyre('trainhalf')},'Fixed0','Windrose',
     'Selection on five training pilots. Each of the ten contenders faces 24 starts per opponent and setting in both seats. Fixed0 won this round. Use the separate Dual 5 panels for transfer.')
   for(const [key,title,ids,after,note] of [
@@ -237,6 +254,13 @@ export function buildStudies(){
   for(const [k,base] of [['first','Rapid 5'],['second','Stout']])
     polar('refraction'+k,'Refraction · '+base+' pilot','refraction',k,optics,'Both','Pilot',
       'Small development screen. Own and Rival update separate travel estimates. Both updates the two estimates together. NoCarry switches off the first-step correction. The pilot keeps its original estimates.')
+  for(const [k,base] of [['rapid','Rapid 5'],['stout','Stout']])
+    polar('refraction'+k,'Refraction · '+base+' across eight rivals','refraction',k,optics,'Both','Pilot',
+      'Twelve layouts in each full-rate setting. Own uses the equipped speed. Rival estimates the other speed from observed motion. Both combines the changes. NoCarry removes the first-step velocity correction.')
+  polar('refractiongated','Refraction · timing control','refraction','gated',optics,'Both','Pilot',
+    'Two-tick and irregular delivery should leave the calibration inactive. All 288 terminal records matched the original pilot.')
+  polar('sunsensors','Sundial · 24 changed rivals','sundial','sensors',sundial,'Volley','Variable',
+    'Six variants each of Hunter, Predator, Rocketeer and Sprayer on all fourteen settings. Compare Volley with Variable to isolate the additional camera response.')
   for(const k of ['radial','rapid']){
     const {spec,games,step,base}=spoke(k)
     add('spoke'+k,'Spoke · '+base+' vs Octo Tank','spoke',k,'Spoke',base,

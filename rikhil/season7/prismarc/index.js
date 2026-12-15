@@ -1,4 +1,5 @@
 import {route as foil} from '../foil/index.js'
+import {split} from '../stride/index.js'
 import {cross} from './cross.js'
 import {fan} from './fan.js'
 export {fan}
@@ -27,7 +28,7 @@ export function createPrismArc(p,side,base,create){
          expert=cross(w.cross,base)
          return action=expert(f)
        }
-       expert=create(w,side)
+       expert=p.stride&&key==='regular'?split(p.stride,w,p.experts.Gyrehalf,side,create):create(w,side)
        for(const frame of prefix)expert(frame)
        prefix.length=0
        return action=expert(f)

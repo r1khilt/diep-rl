@@ -248,6 +248,9 @@ export function status(){
   archived('auk-local',read('season7/auk/audit.json').total)
   archived('auk-islands',read('season7/auk/islands.json').usage)
   archived('auk-island-smoke',read('season7/auk/island.json').usage)
+  // Exclude the marked latency teacher and cost-only camera streams.
+  for(const [key,usage] of Object.entries(read('season7/kittiwake/report.json').ledger))
+    if(key!=='fit'&&!key.endsWith('cost'))archived('kittiwake-'+key,usage)
   const school=read('season7/school/report.json').total
   archived('school-local',{jobs:school.trials,ticks:school.ticks})
   archived('kitehawk-search',read('season7/kitehawk/work.json'))
@@ -266,12 +269,13 @@ export function status(){
     school:['rematch','trained','players','held','breadth','wide'],
     relay:['smoke','dev-0','risk-0'],
     tandem:['dev','transfer'],
-    refraction:['first','second'],
+    refraction:['first','second','rapid','stout','gated'],
+    stride:['first','control'],
     fjord:['smoke','pilot','dev'],
     auk:['volley-screen','volley-hard','volley-fixed','volley-other',
       'merge-short','merge-qualify','merge-screen','merge-hard','merge-fixed','merge-other'],
     estuary:['first','screen','league','peers','variants','factory'],
-    sundial:['regular','uneven','two','changed','intense','short','speed','isolation','demo-haven2','demo-rapid5','demo-rapid7',
+    sundial:['regular','uneven','two','changed','intense','short','speed','isolation','sensors','demo-haven2','demo-rapid5','demo-rapid7',
       'sibling-haven2','sibling-rapid5','sibling-rapid7','rematch',
       'crossed-haven2','crossed-rapid5','crossed-rapid7','exchange','factories','fans','sixbuilds','shuffled','head'],
     yawl:['repeat','field'],
@@ -289,7 +293,7 @@ export function status(){
     gyre:['pilot','gaptest','trainregular','trainhalf','halves','regulargear','offclass','interval','gearpool'],
     // Foil cross-validation selects already counted gearpool games.
     foil:['first'],
-    gannet:['first','peer','combined','scout-rapid5','scout-dual5','scout-rapid7','scout-dual7',
+    gannet:['first','peer','combined','direct','scout-rapid5','scout-dual5','scout-rapid7','scout-dual7',
       'evolved-rapid5','evolved-dual5',
       ...['rapid5','dual5','rapid7','dual7'].map(k=>'mirrors-'+k),
       ...['rapid5','haven2','vortex'].map(k=>'expanded-'+k),

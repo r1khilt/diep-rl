@@ -25,18 +25,21 @@ function steer(a,s,clock,p,edge){
   const angle=Math.atan2(ay,ax)+wing*group*Math.PI/12*p.stack
   return {...a,aimX:.55*Math.cos(angle),aimY:.55*960/540*Math.sin(angle)}
 }
-export function createSwell({build,swell,ripple:parent},side,pilot){
+export function createSwell({build,swell,ripple:parent},side,pilot,continuous=false){
   if(build.tank!==42||build.stats.join()!=='0,7,7,7,7,3,2,0')throw Error('Expected Helm build')
   const common={...defaults,...parent,aim:0,...swell}
   const stable={...common,...swell.stable},jitter={...common,...swell.jitter}
   const edge=side*z/2,speed=10*accel(build.stats[0]),watch=observe(edge),confirm=recognize(),timer=timing()
-  let first,last,action,health=1,damage=-Infinity,open=-Infinity,old=[],previous,report
+  let first,last,action,health=1,damage=-Infinity,open=-Infinity,old=[],previous,report,regular=true
   const act=f=>{
     if(!f?.alive)return pilot(f)
     if(f.tick===last)return action
+    if(continuous&&last!==undefined&&f.tick!==last+1)regular=false
     last=f.tick
     const base=pilot(f),t=f.tick-(first??=f.tick),s=watch(f,t,base),seen=confirm(f,t)
-    const when=timer.observe(f,t)
+    // Under full-rate testing, only the stable movement law is reused.
+    // No skipped command enters the queue and aim stays with the pilot.
+    const when=continuous?(regular?{kind:'stable',delay:2,active:false}:null):timer.observe(f,t)
     const finish=q=>action=timer.remember(t,q)
     if(f.healthFraction<health)damage=t
     health=f.healthFraction

@@ -89,3 +89,17 @@ test('The two-tick mirror gain repeats on both builds with twenty fresh starts p
   assert.deepEqual(tally(b.base),[124,137,59])
   assert.ok(a.delta.lo>.12&&b.delta.lo>.03)
 })
+
+test('Vortex isolates the two-tick gain against four strong pilots in the primary simulator',()=>{
+  const c=panels.direct
+  const g=check(c,read('season7/gannet/direct.json'))
+  const r=table(g.Vortex,g.Rapid5,c.seed,false)
+  assert.deepEqual(tally(r.after),[231,166,275])
+  assert.deepEqual(tally(r.base),[184,177,311])
+  const half=g=>['half','sampled','near','far'].includes(g.condition)
+  const score=f=>table(g.Vortex.filter(f),g.Rapid5.filter(f),c.seed,false)
+  assert.ok(score(half).delta.lo>.1)
+  assert.ok(score(q=>!half(q)).delta.mean<0)
+  assert.ok(score(q=>q.enemy==='Rapid5').after.mean>.58)
+  assert.equal(score(q=>q.enemy==='School').delta.mean,0)
+})

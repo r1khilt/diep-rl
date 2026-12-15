@@ -17,7 +17,11 @@ Each screen uses 48 games per player against four opponents in three settings. A
 | [Rapid 5](http://127.0.0.1:8765/studies.html?study=refractionfirst) | 50.00% | 44.79% | 42.71% | 46.88% | 48.96% |
 | [Stout](http://127.0.0.1:8765/studies.html?study=refractionsecond) | 52.08% | 46.88% | 50.00% | 55.21% | 52.08% |
 
-Reproduce from the project directory with the pinned simulator installed. The last command regenerates both panels in a fresh checkout. The larger scheduled comparisons use rapid, stout and gated in place of first and second.
+## Follow-up
+
+Across eight different builds, five full-rate settings, both seats and twelve starts per cell, each of five policies played 960 games. Correcting both estimates moved [Rapid 5](http://127.0.0.1:8765/studies.html?study=refractionrapid) from 48.80% to 49.84%, a gain of 1.04 points [−0.73, 2.86]. [Stout](http://127.0.0.1:8765/studies.html?study=refractionstout) rose from 49.84% to 51.25%, a gain of 1.41 points [−0.31, 3.13]. Stout recorded 45 additional wins and 18 additional losses. Both paired intervals include zero. In [288 other games per player](http://127.0.0.1:8765/studies.html?study=refractiongated), two-tick and irregular delivery left all terminal records unchanged.
+
+Reproduce from the project directory with the pinned simulator installed. For the larger comparisons use `node season7/refraction/recipe.js run rapid stout gated` in a clean results directory followed by `node season7/refraction/recipe.js report rapid stout gated`.
 
 ```sh
 node season7/refraction/probe.js

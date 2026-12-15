@@ -10,6 +10,12 @@ In the [combined trial](http://127.0.0.1:8765/studies.html?study=vortex), Vortex
 
 The [second simulator](http://127.0.0.1:8765/studies.html?study=gannetsiblingnative) used the same development layouts as the earlier Gannet comparison. Vortex gained **3.17 points [1.88, 4.45]** against Rapid 5 by opponent. Results vary with the opponent pool. In a [separate test of the two-tick component](http://127.0.0.1:8765/studies.html?study=gannetevolvednative) against fourteen evolved Spread Shots, Dual 5 and Rapid 5 tied at 88.06% over 448 games each. Dual 5 had six more wins and six more losses. The faster build also failed to improve in the small [eight-opponent pilot](http://127.0.0.1:8765/studies.html?study=gannetscoutnative).
 
+## Four strong opponents on fourteen settings
+
+In the [first simulator](http://127.0.0.1:8765/studies.html?study=vortexdirect), Vortex went 231 / 166 / 275 and Rapid 5 went 184 / 177 / 311 across 672 games each. The corresponding scores were **54.84% and 50.52%**, a gain of 4.32 points [2.60, 6.03]. Half credit for a draw matters in these matchups. Vortex scored 58.04% in its direct games with Rapid 5, 54.46% against Haven 2, 51.49% against Armor and 55.36% against School.
+
+The four two-tick conditions accounted for all of the overall gain. At full rate the difference ranged from −4.17 points on the center and physics settings to +2.08 on arena. The five irregular conditions gave the same scores. Each slice uses only six layouts per opponent in each condition. We are keeping the default unchanged while testing the full-rate response on more opponents.
+
 ## Fifty-opponent replication
 
 [This larger replication](http://127.0.0.1:8765/studies.html?study=gannetexpandednative) uses 48 new variants of sixteen classes plus School and Haven 2, with twelve fresh layouts per opponent in both seats. The two singletons have three times the weight of a variant in the class average. The earlier 26-opponent study and this one both use the second simulator.
@@ -51,8 +57,8 @@ export S4_MAX_WORKERS=1 S4_WORKERS=1
 node season7/gannet/recipe.js run first peer
 node season7/gannet/recipe.js report first peer
 node season7/gannet/away.js run flight Rapid5 Pair Gannet Neural Wait Haven2
-node season7/gannet/fusion.js run combined
-node season7/gannet/fusion.js report combined
+node season7/gannet/fusion.js run combined direct
+node season7/gannet/fusion.js report combined direct
 node season7/gannet/away.js run sibling Rapid5 Pair Gannet Neural Vortex
 node season7/gannet/away.js report sibling Rapid5 Pair Gannet Neural Vortex
 node season7/gannet/away.js report sibling Pair Neural
