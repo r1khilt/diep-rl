@@ -202,7 +202,7 @@ el('compatCaption').textContent='Second simulator  /  '+fmt(compat.reduce((sum,[
 el('devAway').innerHTML=table(['Player','Class mean','Pooled W–L–D','vs Booster'],compat.map(([id,p])=>[
   id,pct(p.away.mean),rec(p.away.total),rec(p.away.head)]))
 
-const [{summary:memory},{results:roles}]=await Promise.all(['memory','roles'].map(id=>fetch('s7-'+id+'.json').then(r=>r.json())))
+const [{summary:echo},{results:roles},{summary:pulse}]=await Promise.all(['memory','roles','pulse'].map(id=>fetch('s7-'+id+'.json').then(r=>r.json())))
 const wld=r=>[r.w,r.l,r.d].join('–')
 el('roleTable').innerHTML=table(['Player','First slot','Second slot','All games'],Object.entries(roles).map(([id,{first:f,second:s}])=>
  [id,wld(f),wld(s),wld({w:f.w+s.w,l:f.l+s.l,d:f.d+s.d})]))
@@ -216,12 +216,30 @@ const hints={pilot:'The same pilot runs every frame in all seven tests.',control
  depth:'The model also learns to weight four intermediate representations across layers.'}
 const pp=n=>(n>0?'+':'')+(100*n).toFixed(2)
 let memChoice='both'
+const general={design:el('memDesign').textContent,conclusion:el('memConclusion').textContent}
+const formats={
+ memory:{data:echo,num:8,count:22400,...general},
+ pulse:{data:pulse,num:6,count:19200,design:'Four learners played the same 16,384 training games each. They chose among 11 tactics over a fixed pilot. The final policies faced 12 Spread Shot rivals on 160 fresh starts in both seats.',
+   conclusion:'Original PPO scored 65.63%. Pulse scored 64.74%. The interval for their difference includes zero. The MLP and GRU matched every outcome of the frozen pilot.'}
+}
 function architecture(){
- const ref=el('memRef').value,split=el('memSplit').value
+ const kind=el('memStudy').value,{data:memory,num,count,design,conclusion}=formats[kind]
+ const isPulse=kind==='pulse',labels={...armNames,...(isPulse?{both:'Pulse · attention + GRU'}:{})}
+ el('memCount').textContent='Architecture study  /  '+fmt(count)+' test games'
+ el('memDesign').textContent=design
+ el('memConclusion').textContent=conclusion
+ el('memDownload').href='s7-'+kind+'.json'
+ const groups=el('memSplit').options
+ groups[0].textContent='All '+(2*num)+' opponents'
+ groups[1].textContent=num+' unseen opponents'
+ groups[2].textContent=num+' training opponents'
+ const choice=el('memRef').value,ref=isPulse?{delta:'vsControl',pilot:'vsPilot',mlp:'vsMLP'}[choice]:choice
+ const split=el('memSplit').value
+ if(!memory[memChoice])memChoice='both'
  const sorted=Object.entries(memory).sort((a,b)=>b[1].stats[split].score.mean-a[1].stats[split].score.mean)
  el('memTable').innerHTML=table(['Model','W–L–D','Score','Change','95% interval'],sorted.map(([id,s])=>{
-   const r=s.stats[split],ci=r[ref],baseline=id===({delta:'control',pilot:'pilot',mlp:'mlp'})[ref]
-   return ['<button type="button">'+armNames[id]+'</button>',wld(r),'<b>'+(100*r.score.mean).toFixed(2)+'%</b>',
+   const r=s.stats[split],ci=r[ref],baseline=id===({delta:'control',pilot:'pilot',mlp:'mlp'})[choice]
+   return ['<button type="button">'+labels[id]+'</button>',wld(r),'<b>'+(100*r.score.mean).toFixed(2)+'%</b>',
     baseline?'Base':pp(ci.mean),baseline?'—':pp(ci.lo)+' to '+pp(ci.hi)]
  }))
  const rows=el('memTable').querySelectorAll('tbody tr')
@@ -231,17 +249,19 @@ function architecture(){
      r.classList.toggle('active',i===j)
      r.querySelector('button').setAttribute('aria-pressed',i===j)
    })
-   const {latency:t,size,decisions,usage}=memory[memChoice]
-   el('memName').textContent=armNames[memChoice]
+   const {latency,time,size,decisions,usage}=memory[memChoice],t=latency??time
+   el('memName').textContent=labels[memChoice]
    el('memCost').innerHTML=[['Mean',t.mean],['Median',t.p50],['95th',t.p95],['99th',t.p99]].map(([label,v])=>
      '<span>'+label+'<b>'+v.toFixed(1)+' µs</b></span>').join('')
    el('memStats').textContent=fmt(t.calls)+' timed frames · '+fmt(size)+' parameters · '+pct(t.changed)+' of frames changed.'+
      (usage?' Training used '+fmt(usage.ticks)+' ticks and '+fmt(decisions)+' decisions.':'')
-   el('memHint').textContent=hints[memChoice]
+   el('memHint').textContent=memChoice==='pilot'?'The pilot also runs on every frame of each learned controller.':
+    isPulse&&memChoice==='both'?'Pulse selected its short lead on 44 of 384 decisions on these traces. The deployment variant with Kestrel uses a different pilot.':hints[memChoice]
  }
  rows.forEach((r,i)=>r.onclick=()=>select(i))
  select(sorted.findIndex(([id])=>id===memChoice))
 }
+el('memStudy').onchange=architecture
 el('memRef').onchange=architecture
 el('memSplit').onchange=architecture
 architecture()

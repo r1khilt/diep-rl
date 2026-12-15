@@ -79,17 +79,17 @@
 <details><summary>Earlier simulator transfer results</summary><p>Class means over 1,180 games plus 64 games against the latest Booster.</p><div class="wrap" id="away"></div></details></div></div>
 </section>
 <section id="memory" class="panel sub">
-<div class="row"><div><small>Architecture study &nbsp; / &nbsp; 22,400 test games</small><h2>Does memory help?</h2></div>
-<div class="links"><select id="memSplit" aria-label="Choose opponent group">
+<div class="row"><div><small id="memCount">Architecture study &nbsp; / &nbsp; 22,400 test games</small><h2>Does memory help?</h2></div>
+<div class="links"><select id="memStudy" aria-label="Choose architecture study"><option value="memory">Echo · general</option><option value="pulse">Pulse · mirror</option></select><select id="memSplit" aria-label="Choose opponent group">
 <option value="overall">All 16 opponents</option><option value="held">8 unseen opponents</option><option value="seen">8 training opponents</option></select>
 <select id="memRef" aria-label="Select baseline"><option value="delta">vs original PPO</option><option value="pilot">vs frozen pilot</option><option value="mlp">vs residual MLP</option></select></div></div>
-<p>Six models learned corrections to the same pilot over 8,192 games each. Each final checkpoint and the unchanged pilot played the same 100 fresh starts in both seats against each opponent. Select a model to inspect its timing and behavior.</p>
+<p id="memDesign">Six models learned corrections to the same pilot over 8,192 games each. Each final checkpoint and the unchanged pilot played the same 100 fresh starts in both seats against each opponent. Select a model to inspect its timing and behavior.</p>
 <div class="learn"><div><div class="wrap" id="memTable"></div>
 <p>Scores give draws half credit. Differences are in percentage points with 95% intervals from resampling starts. One training run per model leaves uncertainty about retraining.</p>
-<p><b>The result so far</b> · Echo beat the original PPO. Against the eight opponents excluded from training, Echo and the simpler MLP tied. Adding attention across layers did not improve the result.</p>
+<p id="memConclusion"><b>The result so far</b> · Echo beat the original PPO. Against the eight opponents excluded from training, Echo and the simpler MLP tied. Adding attention across layers did not improve the result.</p>
 </div>
 <div class="against" aria-live="polite"><small>Inference on the Mac &nbsp; / &nbsp; JavaScript</small>
-<h3 id="memName"></h3><div id="memCost"></div><p id="memStats"></p><p id="memHint"></p><a href="s7-memory.json" download>Download full comparison ↓</a></div></div>
+<h3 id="memName"></h3><div id="memCost"></div><p id="memStats"></p><p id="memHint"></p><a id="memDownload" href="s7-memory.json" download>Download full comparison ↓</a></div></div>
 </section>
 <section id="ppo" class="panel">
 <div class="row"><div><small>First PPO training runs</small><h2>What did the network add?</h2></div><select id="actor" aria-label="Select learned policy for breakdown"></select></div>

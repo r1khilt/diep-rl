@@ -1,3 +1,5 @@
+import { createParallax } from '../season7/parallax/index.js'
+import { createVeto } from '../season7/veto/index.js'
 import { createHarbor } from '../season7/harbor/index.js'
 import { createSwell } from '../season7/swell/index.js'
 import { createChorus } from '../season7/chorus/index.js'
@@ -40,6 +42,14 @@ export function createAgent(weights, side, random) {
   if (weights.memory) {
     const {memory,...base}=weights
     return createMemory(weights,side,createAgent(base,side))
+  }
+  if (weights.parallax) {
+    const {parallax,...base}=weights
+    return createParallax(weights,side,createAgent(base,side))
+  }
+  if (weights.veto) {
+    const {veto,...base}=weights
+    return createVeto(weights,side,createAgent(base,side))
   }
   if (weights.chorus) {
     const {chorus,...base}=weights

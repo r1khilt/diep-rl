@@ -73,3 +73,40 @@ S4_MAX_WORKERS=4 node season7/oracle/train.js oracle-local runs/s7/oracle-local-
 S4_MAX_WORKERS=4 node season7/oracle/evaluate.js oracle-local-test runs/s7/oracle-local.json runs/s7/oracle-local-in.json 490000000 1 1100
 S4_MAX_WORKERS=4 node season7/oracle/evaluate.js oracle-local-recheck runs/s7/oracle-local.json runs/s7/oracle-local-in.json 492000000 5 1100
 ```
+
+## Six larger league runs
+
+Each method played 2,080 games on 1,040 fresh paired starts across five
+conditions and 26 opponent slots. This development roster repeats Prism
+and Bow and is shared with training. The paired comparison within each
+run holds opponents and starts fixed. The first three runs use a
+different evaluation block from the last three.
+
+| Run | Pilot | Training simulations | Base | Last paired | Double Q | Imitation | Validation choice |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| a | S11 | 198,008 | 69.23% | 72.86% | — | — | 76.95% |
+| b, interrupted | Talon | 367,270 | 65.89% | 69.28% | — | — | 69.28% |
+| c | S00o | 200,608 | 68.97% | 70.50% | — | — | 75.24% |
+| q | S11 | 222,532 | 69.06% | 72.36% | 69.69% | 70.34% | 72.36% |
+| qt | Talon | 275,140 | 66.20% | 70.58% | 69.64% | 68.80% | 69.64% |
+| qc | S00o | 220,624 | 67.79% | 71.75% | 72.43% | 71.06% | 71.42% |
+
+The six runs count 1,484,182 simulated games including replay branches
+and internal validation. The [evaluation record](league.json) counts
+43,680 additional games. Run b reached its time limit after two complete
+rounds and 8,320 of the 9,000 samples scheduled for round three. Only
+the last complete model was evaluated. The simulation count includes
+the partial round. A full rerun can train a different model.
+
+The deployed [Maple](../../models/maple.json) is the validation selection
+from run a. Its advantage over its own pilot was 7.72 percentage points
+[5.75, 9.78]. In the three matched comparisons of Double Q with paired
+regression, the differences were −2.67 points [−4.66, −0.75], −0.94
+[−2.64, +0.77] and +0.67 [−1.11, +2.48]. Only the first interval
+excluded zero, favoring paired regression. These are 95% paired bootstrap
+intervals over starts. Each fit used a single training seed.
+
+Run `node season7/oracle/league.js prepare` from `rikhil/` to generate
+the six recipes and print the exact training and evaluation commands.
+Run `node season7/oracle/league.js report` after the evaluations. The
+report verifies the actual recipes, seed ranges, schedules and totals.
