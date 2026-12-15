@@ -25,7 +25,10 @@ export function auditManifest(stage,m,configure=config){
     assert.equal(v.jobs,v.records+(group-1)*v.active)
     assert.ok(v.ticks>=v.jobs&&v.ticks<=v.jobs*c.limit)
     assert.ok(v.informative<=v.active&&v.active<=v.records)
-    assert.ok(v.decisions>=v.active*group&&v.decisions<=v.active*group*Math.ceil(c.limit/stride))
+    // With a later intervention a singleton can record a partial prefix
+    // ending before the assigned decision, without any counterfactuals.
+    const partial=(v.records-v.active)*((c.fork??1)-1)
+    assert.ok(v.decisions>=v.active*group&&v.decisions<=v.active*group*Math.ceil(c.limit/stride)+partial)
     for(const key of Object.keys(sum)){
       assert.ok(Number.isSafeInteger(v[key])&&v[key]>=0)
       sum[key]+=v[key]

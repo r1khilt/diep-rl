@@ -7,7 +7,7 @@ import {file,read,save} from '../../season6/common.js'
 import {digest} from '../matched.js'
 import {build} from '../builds.js'
 import {FEATURES,WIDTH,DIM} from '../memory/observe.js'
-import {behavior,collect,variants} from './game.js'
+import {collect,variants,intervention,selector,prefix} from './game.js'
 
 export function schedule(c){
   const {seed,n,bench,conditions,limit,part,parts,group,stride}=c
@@ -18,11 +18,15 @@ export function schedule(c){
   assert.ok(ids.length&&conditions.length&&new Set(conditions).size===conditions.length)
   assert.equal(new Set(Object.values(bench).map(digest)).size,ids.length)
   const end=seed+n*ids.length*conditions.length
+  if(c.fork!==undefined){
+    assert.ok(c.adapter==='briar'&&Number.isSafeInteger(c.fork)&&c.fork>=1&&c.fork<=12)
+    assert.ok(seed>=2007740000&&end<=2007780000&&group===11&&c.exploreAnchor===false)
+  }
   if(c.adapter==='briar'){
     assert.ok(seed>=2007700000&&end<=2007800000)
     assert.equal(c.pilot.build.tank,42)
     assert.equal(c.pilot.build.stats.join(),'0,7,7,7,2,6,4,0')
-    assert.ok(!c.pilot.briar&&c.stride===96&&c.exploreAnchor)
+    assert.ok(!c.pilot.briar&&c.stride===96&&(c.fork!==undefined||c.exploreAnchor))
     for(const w of Object.values(bench))assert.ok([31,33,35,44].includes(w.build.tank))
   }else if(c.adapter==='quasar'){
     assert.ok(seed>=1792730000&&end<=1792770000)
@@ -80,7 +84,8 @@ export function verify(c,p,partial=false){
     const task=tasks[i]
     assert.deepEqual([seed,seat],[task.seed,task.seat])
     const main=group[0]
-    assert.equal(group.length,main.visits?c.group:1)
+    const at=intervention(c,task)
+    assert.equal(group.length,main.visits>at?c.group:1)
     assert.equal(main.changes,0)
     active+=+(group.length>1)
     informative+=+group.some(r=>r.result!==main.result)
@@ -93,8 +98,8 @@ export function verify(c,p,partial=false){
       assert.equal(rows.length,visits)
       assert.ok(Number.isInteger(changes)&&changes>=0&&changes<=t)
       if(changes===0)assert.deepEqual([r.ticks,hp],[main.ticks,main.hp])
-      if(main.visits)for(const col of [0,2,3])assert.equal(rows[0][col],main.rows[0][col])
-      const choose=behavior(task,k,c.exploreAnchor)
+      if(group.length>1)prefix(r,main,at)
+      const choose=selector(c,task,k)
       let earliest=28
       for(const [j,[at,action,phi,data]] of rows.entries()){
         assert.ok(Number.isInteger(at)&&at>=earliest&&at<t)

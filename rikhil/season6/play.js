@@ -6,6 +6,7 @@ import {playable as briar,names as briarIds} from '../season7/briar/playable.js'
 import {playable as zenith,names as zenithIds} from '../season7/zenith/playable.js'
 import {accelerate} from '../season7/zenith/quick.js'
 import {playable as cinder,names as cinderIds} from '../season7/cinder/playable.js'
+import {playable as rollout,names as rolloutIds} from '../season7/rollout/playable.js'
 import {soloFeeds} from '../season7/orion/feeds.js'
 import {playable as vega,names as vegaIds} from '../season7/vega/playable.js'
 import {playable as lyra,names as lyraIds} from '../season7/lyra/playable.js'
@@ -47,6 +48,7 @@ for(const id of new Set([player,opponent])){
   if(briarIds.includes(id)){weights[id]=briar(id,read);continue}
   if(zenithIds.includes(id)){weights[id]=accelerate(zenith(id,read));continue}
   if(cinderIds.includes(id)){weights[id]=cinder(id,read);continue}
+  if(rolloutIds.includes(id)){weights[id]=rollout(id,read);continue}
   if(['Bearing','TernionLearned'].includes(id)){weights[id]=ternion(id,read);continue}
   if(vegaIds.includes(id)){weights[id]=vega(id,read);continue}
   if(lyraIds.includes(id)){weights[id]=lyra(id,read);continue}

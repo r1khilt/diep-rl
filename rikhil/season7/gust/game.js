@@ -38,6 +38,24 @@ export function behavior({seed,seat},replica,exploreAnchor=false){
   return index=>replica===0?0:index===0?codes[replica-1]:
     draw()<.25?0:1+Math.floor(draw()*(actions.length-1))
 }
+// Precommit to one point on the unmodified trajectory. No access to its
+// return, number of decisions or health is needed to choose the index.
+export function intervention(spec,{seed,seat}){
+  if(spec.fork===undefined)return 0
+  return Math.floor(spec.fork*rng((seed*2+seat)^0x2ae31d44)())
+}
+export function selector(spec,task,replica){
+  if(spec.fork===undefined)return behavior(task,replica,spec.exploreAnchor)
+  const at=intervention(spec,task),code=behavior(task,replica,false)(0)
+  return index=>index===at?code:0
+}
+export function prefix(g,first,at){
+  assert.ok(g.visits>at&&first.visits>at)
+  for(let i=0;i<=at;i++){
+    for(const k of [0,2,3])assert.equal(g.rows[i][k],first.rows[i][k])
+    if(i<at)assert.equal(g.rows[i][1],first.rows[i][1])
+  }
+}
 let make
 export function play(spec,task,{replica=0,policy,view='stock',record=false}={}){
   const {pilot,bench,limit,stride}=spec
@@ -52,7 +70,7 @@ export function play(spec,task,{replica=0,policy,view='stock',record=false}={}){
   const sim=attach((make??=duelWorker())(p,layout,ordered([pilot.build,foe.build])),view)
   let state=sim.audit(),frames=sim.observe(),ticks=0
   const initial=ordered(state.map(s=>s.health))
-  const rows=[],sample=behavior(task,replica,spec.exploreAnchor)
+  const rows=[],sample=selector(spec,task,replica)
   const recorder=(packed,t,index)=>{
     assert.equal(rows.length,index)
     const code=sample(index)
@@ -91,10 +109,11 @@ export function collect(spec,q,view=spec.view){
   const run=replica=>play(spec,q,{replica,view,record:true})
   const first=run(0),group=[first]
   assert.equal(first.changes,0)
-  if(first.visits)for(let i=1;i<spec.group;i++){
+  const at=intervention(spec,q)
+  if(first.visits>at)for(let i=1;i<spec.group;i++){
     const g=run(i)
     // Every arm must have the same observation and potential before acting.
-    for(const k of [0,2,3])assert.equal(g.rows[0][k],first.rows[0][k])
+    prefix(g,first,at)
     if(!g.changes)assert.deepEqual([g.ticks,g.hp],[first.ticks,first.hp])
     group.push(g)
   }
