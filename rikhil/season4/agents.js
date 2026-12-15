@@ -3,6 +3,8 @@ import { createCinder } from '../season7/cinder/index.js'
 import { createQuick } from '../season7/zenith/quick.js'
 import { createRollout } from '../season7/rollout/index.js'
 import { createCassini } from '../season7/cassini/index.js'
+import { create as createEclipse } from '../season7/eclipse/index.js'
+import { createAzimuth } from '../season7/meridian/azimuth/playable.js'
 import { createAster } from '../season7/aster/index.js'
 import { createHelios } from '../season7/helios/index.js'
 import { create as createBriar } from '../season7/briar/index.js'
@@ -129,6 +131,8 @@ export function createAgent(weights, side, random) {
   if (weights.fastZenith) return createQuick(weights, side, createAgent)
   if (weights.rollout) return createRollout(weights, side, createAgent)
   if (weights.cassini) return createCassini(weights, side, createAgent)
+  if (weights.eclipse) return createEclipse(weights, side, createAgent)
+  if (weights.azimuth) return createAzimuth(weights, side, createAgent)
   if (weights.corona) return createCorona(weights, side)
   if (weights.briar) return createBriar(weights, side, createAgent)
   if (weights.helios) return createHelios(weights, side, createAgent)

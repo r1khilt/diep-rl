@@ -71,7 +71,7 @@ export function local(spec,dest,fraction=1){
 }
 if(import.meta.main){
   const [name,key,duty='1']=process.argv.slice(2)
-  assert.ok(['lyra','vega','pulsar','orion','quasar','aster','helios','briar','zenith','cinder','rollout','cassini','juno'].includes(name)&&/^[a-z]+$/.test(key))
+  assert.ok(['lyra','vega','pulsar','orion','quasar','aster','helios','briar','zenith','cinder','rollout','cassini','juno','eclipse','azimuth'].includes(name)&&/^[a-z]+$/.test(key))
   const {panels}=await import('../'+name+'/recipe.js')
   assert.ok(Object.hasOwn(panels,key))
   const out=local(panels[key],'runs/s7/'+name+'-'+key+'.json',Number(duty))

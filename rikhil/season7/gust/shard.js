@@ -19,10 +19,17 @@ export function schedule(c){
   assert.equal(new Set(Object.values(bench).map(digest)).size,ids.length)
   const end=seed+n*ids.length*conditions.length
   if(c.fork!==undefined){
-    assert.ok(c.adapter==='briar'&&Number.isSafeInteger(c.fork)&&c.fork>=1&&c.fork<=12)
-    assert.ok(seed>=2007740000&&end<=2007780000&&group===11&&c.exploreAnchor===false)
+    assert.ok(['briar','eclipse'].includes(c.adapter)&&Number.isSafeInteger(c.fork)&&c.fork>=1&&c.fork<=12)
+    assert.ok(group===11&&c.exploreAnchor===false)
+    if(c.adapter==='briar')assert.ok(seed>=2007740000&&end<=2007780000)
   }
-  if(c.adapter==='briar'){
+  if(c.adapter==='eclipse'){
+    assert.ok(seed>=2009800000&&end<=2009850000&&c.fork!==undefined)
+    assert.equal(c.pilot.build.tank,42)
+    assert.equal(c.pilot.build.stats.join(),'0,7,7,7,2,6,4,0')
+    assert.ok(!c.pilot.eclipse&&c.stride===92)
+    for(const w of Object.values(bench))assert.ok([25,49,54].includes(w.build.tank))
+  }else if(c.adapter==='briar'){
     assert.ok(seed>=2007700000&&end<=2007800000)
     assert.equal(c.pilot.build.tank,42)
     assert.equal(c.pilot.build.stats.join(),'0,7,7,7,2,6,4,0')
