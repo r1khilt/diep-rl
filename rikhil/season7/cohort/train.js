@@ -32,7 +32,7 @@ export function groups(bank){
   const rivals=Object.fromEntries(entries)
   assert.equal(Object.keys(rivals).length,entries.length)
   const field={},champions=['Tidal','Squall','Tempest','Flow','Helm',
-      ...['Beacon','Forecast','Safe','Still','Flip','Intercept','Current','Meridian','Windrose','Haven2','Plain0','Kitehawk'].filter(k=>Object.hasOwn(bank.anchors,k))],
+      ...['Beacon','Forecast','Safe','Still','Flip','Intercept','Current','Meridian','Windrose','Haven2','Plain0','Kitehawk','School'].filter(k=>Object.hasOwn(bank.anchors,k))],
     league=entries.filter(([k])=>k.startsWith('League-')||k.startsWith('threats')).map(([k])=>k)
   for(const [id,p] of entries)(field[p.build.tank]??=[]).push(id)
   return {rivals,classes:Object.values(field),field,champions,league,ids:Object.keys(rivals)}

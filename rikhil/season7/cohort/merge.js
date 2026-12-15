@@ -136,7 +136,8 @@ export const reinforcements=()=>({
   Flip:read('season7/adapt/flip.json'),Intercept:read('season7/intercept/local.json'),
   Current:read('season7/current/local.json'),
   Windrose:read('models/windrose.json'),Haven2:read('models/haven2.json'),
-  Plain0:player(allocation(0)),Kitehawk:read('season7/kitehawk/local.json')
+  Plain0:player(allocation(0)),Kitehawk:read('season7/kitehawk/local.json'),
+  School:read('season7/school/local.json')
 })
 if(import.meta.main){
   const [epoch='2',size='full']=process.argv.slice(2)

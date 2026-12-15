@@ -110,16 +110,18 @@ test('Only the next epoch draws from the new frozen controllers',()=>{
   const candidates=reinforcements()
   const next=migrate(smoke,merge(smoke,fixture()),candidates)
   const before=groups(bank),after=groups(next.bank)
-  for(const key of ['Windrose','Haven2','Plain0','Kitehawk']){
+  for(const key of ['Windrose','Haven2','Plain0','Kitehawk','School']){
     assert.ok(after.champions.includes(key)&&!before.champions.includes(key))
     assert.equal(digest(after.rivals[key]),digest(candidates[key]))
   }
   assert.equal(after.rivals.Plain0.build.stats[4],0)
   assert.equal(after.rivals.Kitehawk.build.tank,52)
+  assert.equal(after.rivals.School.build.tank,52)
+  assert.notEqual(digest(after.rivals.School),digest(after.rivals.Kitehawk))
   assert.equal(after.rivals.Haven2.build.tank,42)
   const row=next.bank.lines.find(q=>q.role==='Champion hunter')
   const trials=planCheck(row,after,next.seed+16000,1000)
-  for(const name of ['Windrose','Haven2','Plain0','Kitehawk'])
+  for(const name of ['Windrose','Haven2','Plain0','Kitehawk','School'])
     assert.ok(trials.some(t=>t.enemy===name))
 })
 
@@ -137,4 +139,44 @@ test('Partitioned cloud plan covers each island once without raising the default
   assert.equal(split(c,135,5000)[0].spec.project_max_usd,5000)
   for(const x of [Infinity,NaN,16,5000.01])assert.throws(()=>split(c,135,x))
   for(const id of [0,12.5,999])assert.throws(()=>split(c,id))
+})
+
+test('The published second epoch regenerates every migration and the next training bank',async()=>{
+  const {base,restore}=await import('../season7/cohort/archive.js')
+  const {read}=await import('../season6/common.js')
+  const c=base(),p=read('season7/cohort/epoch-2.json')
+  const {next,result}=restore(c,p)
+  assert.equal(digest(c),'a3ffa71e2e83b02f67285997aded70c884b65bdb4baf1d84ed6bd7d8100a4dfd')
+  assert.equal(digest(next),'505793dfed9482f5f6044062fd23e9007e7136829851f331d80a91c3d3c3f19d')
+  assert.deepEqual(result.use,{jobs:723456,ticks:375466938,maxGames:723456})
+  assert.equal(result.stats.overall.delta.starts,4608)
+  assert.equal(result.lines.filter(l=>l.advance).length,39)
+  assert.equal(result.lines.length,48)
+  assert.equal(next.bank.archive.length,35)
+  const available=new Set(Object.values(groups(next.bank).rivals).map(digest))
+  for(const [i,l] of result.lines.entries()){
+    assert.equal(digest(next.bank.lines[i].actor),l.advance?l.hash:digest(c.bank.lines[i].actor))
+    assert.ok(available.has(l.hash)&&available.has(digest(c.bank.lines[i].actor)))
+    assert.equal(l.rounds,34)
+  }
+  // Replay one start per role through the stock offline simulator. Include
+  // both seats for the two actors, using the prior epoch's frozen rivals.
+  const {duel}=await import('../season6/duel.js')
+  const group=groups(c.bank)
+  for(const i of [0,9,18,27]){
+    const row=c.bank.lines[i],line=result.lines[i]
+    const [first]=planCheck(row,group,c.seed+i*20000+16000,c.confirm)
+    for(const [slot,actor] of [row.actor,line.actor].entries())for(const seat of [0,1]){
+      const replay=duel({...first,seat,limit:c.cap,policies:[actor,group.rivals[first.enemy]]})
+      assert.equal(replay.result,line.check.records[slot][seat])
+    }
+  }
+  for(const corrupt of [q=>q.parts.pop(),q=>q.parts[0].items[0].steps[1][3][0]=-1,
+    q=>q.parts[0].items[1].check.records[0][0]=9,q=>q.parts[0].jobs--]){
+    const q=structuredClone(p)
+    corrupt(q)
+    q.checksum=digest(q.parts)
+    assert.throws(()=>restore(c,q))
+  }
+  assert.throws(()=>restore(c,{...p,checksum:'wrong'}))
 })

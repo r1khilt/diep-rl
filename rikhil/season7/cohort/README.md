@@ -99,7 +99,7 @@ The merger saves both the report and the next training input under
 
 ## New opponents for epoch 3
 
-The epoch 2 merger adds four frozen opponents to the earlier reinforcements. Windrose and Haven 2 play Spread Shot at speed 7. Plain0 moves the speed points into durability and retains the Windrose controller. Kitehawk plays Factory. These four join the champion pool only when present in the frozen input. They do not change the epoch 2 opponent sampling or confirmation schedules. The 48 training lineages and original training threats remain in the population.
+The epoch 2 merger adds five frozen opponents to the earlier reinforcements. Windrose and Haven 2 play Spread Shot at speed 7. Plain0 moves the speed points into durability and retains the Windrose controller. Kitehawk and School play Factory with different pursuit policies. These five join the champion pool only when present in the frozen input. They do not change the epoch 2 opponent sampling or confirmation schedules. The 48 training lineages and original training threats remain in the population.
 
 With the completed merge and its stored input, prepare two packages of eight islands each. Each island can simulate at most 45,216 games, and the entire epoch at most 723,456. The following commands are offline.
 
@@ -109,3 +109,27 @@ python3 -B season7/cloud/launch.py plan135.json plan136.json --check
 ```
 
 The optional final argument after the first plan number sets the cumulative project estimate limit in US dollars. It defaults to 100. The batch estimates each have an $8.50 limit. Use unused plan numbers and check past spending and other reservations before launching. The generator rejects existing packages, plans and outputs. Each package contains the training input and isolated simulator code.
+
+## Epoch 2 results
+
+All 16 islands finished all 34 rounds. The [portable archive](epoch-2.json) covers **723,456 games** and 375,466,938 simulator ticks. In the confirmation stage, challengers recorded 4,279 wins, 3,615 losses and 1,322 draws. Parents recorded 3,799 wins, 4,566 losses and 851 draws. There were 4,608 starting layouts with both seats per arm. The absolute score change uses half a point per draw.
+
+| Role | Parent score | Challenger score | Difference in percentage points with paired 95% interval |
+|---|---:|---:|---:|
+| Generalist | 55.79% | 61.05% | +5.25 [3.67, 6.90] |
+| Champion hunter | 33.53% | 37.57% | +4.04 [2.34, 5.69] |
+| League hunter | 49.28% | 57.23% | +7.94 [6.25, 9.59] |
+| Class specialist | 44.75% | 58.57% | +13.82 [11.85, 15.73] |
+| All 48 lines | 45.84% | 53.60% | +7.76 [6.87, 8.61] |
+
+The 39 positive comparisons advanced. Nine kept their parents. The next training pool has 48 active slots, ten retained threats, 27 fixed slots and 35 archived opponents. Multiple slots can point to the same controller. The same confirmation results determined migration and cannot validate the new league independently.
+
+The [archive reader](archive.js) uses only the original training checkpoint, frozen specialist weights and these 16 recorded histories. It checks the actor hashes, reconstructs the opponent order for both seats of each confirmation, verifies the results and regenerates the next input. The archive stores selected weights and per-round training summaries. It omits private deployment logs and unselected mutation candidates.
+
+```sh
+node season7/cohort/archive.js verify 2
+node season7/cohort/archive.js prepare 2
+node --test test/cohort.test.js
+```
+
+The second command reconstructs the next training recipe under `runs/s7/` with SHA-256 `505793dfed9482f5f6044062fd23e9007e7136829851f331d80a91c3d3c3f19d`. It checks any existing file before using it. To make a new archive from your own complete set of shards, run `node season7/cohort/merge.js 2 full` and `node season7/cohort/archive.js export 2` in a scratch checkout with a fresh output path.
