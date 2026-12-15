@@ -70,3 +70,19 @@ test('Sonar scale packet keeps all controls, disjoint seeds and validated joins'
  assert.equal(merge(shards).usage.jobs,24576)
  assert.throws(()=>merge(shards.reverse()))
 })
+
+test('All Sonar replication shards recover paired actor scores',async()=>{
+  const {interval}=await import('../season7/stats.js')
+  const shards=read('season7/sonar/replication.json')
+  const q=merge(shards)
+  assert.deepEqual(q.usage,{jobs:24576,ticks:9359352})
+  const rows=name=>expand(q,name).map(g=>({...g,condition:g.enemy+'/'+g.condition}))
+  const a=rows('Sonar')
+  assert.equal(a.filter(r=>r.result===1).length,3643)
+  assert.equal(rows('Frame').filter(r=>r.result===1).length,3665)
+  const delta=interval(a,rows('Frame'),4000,q.tasks[0].seed)
+  assert.ok(delta.hi<0&&delta.starts===2048)
+  assert.equal(delta.mean,-22/4096)
+  shards[2].sha256='x'
+  assert.throws(()=>merge(shards))
+})

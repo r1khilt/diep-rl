@@ -69,3 +69,15 @@ test('CompassAim standalone shard uses the exact precomputed opponent and tallie
  assert.equal(value.usage.jobs,games.length)
  assert.equal(value.usage.ticks,games.reduce((a,q)=>a+q[1],0))
 })
+
+test('CompassAim full replication reconstructs all paired choices from the archive',async()=>{
+ const {verify}=await import('../season7/compassaim/archive.js')
+ const {read}=await import('../season6/common.js')
+ const q=read('season7/compassaim/replication.json')
+ assert.deepEqual(verify(q),{games:110880,ticks:56065056})
+ assert.equal(q.all.games,7680)
+ assert.equal(q.scores[3].w,6918)
+ for(const d of q.all.deltas)assert.ok(d.lo>0)
+ q.matched[0][0]=99
+ assert.throws(()=>verify(q))
+})

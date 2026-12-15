@@ -47,3 +47,27 @@ The pilot completed 432 games and 300,635 ticks in 54.53 seconds. Results below 
 | Marginal | 65/19/12 | 77.60% | 135.6 |
 
 Lodestar gained 6.25 percentage points versus stock (paired 95% interval −0.52 to +13.02). Marginal lost 2.60 points (−8.85 to +3.65). Neither difference is conclusive. Across the 24 half-rate and 24 jitter games per actor, both alternatives matched every stock result and duration. These controls are excluded from the full-rate score.
+
+## Expanded comparison
+
+The [six verified shards](large.json) cover 41,472 games and 28,944,859
+ticks. The primary panel used 4,608 starts with both seats. Its four
+full-rate settings contributed 9,216 games per policy.
+
+| Policy | Wins | Losses | Draws | Score |
+| --- | ---: | ---: | ---: | ---: |
+| Facets | 6,159 | 1,126 | 1,931 | 77.31% |
+| Marginal | 6,344 | 1,216 | 1,656 | 77.82% |
+| Lodestar | 6,526 | 1,104 | 1,586 | 79.42% |
+
+Lodestar gained 2.11 percentage points over Facets [1.43, 2.84].
+Conditioning on the proposed action beat the same model with its action
+input held at zero by 1.60 points [0.86, 2.37]. This second comparison
+is exploratory. Both alternatives matched all Facets results and
+durations in the half-rate and jitter controls. Flank, Overlord and
+Factory had no net score changes on the primary panel. These gains
+apply to the tested Facets pilot.
+
+Run `node season7/lodestar/archive.js` to verify all six shards. Use
+`node season7/lodestar/archive.js export` after the large report to
+regenerate the archive from local results.

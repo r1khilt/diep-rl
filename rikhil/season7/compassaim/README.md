@@ -94,3 +94,35 @@ CompassAim selected learned aim 699 times, coast 466 and fallback seven. On 268 
 Training consumed 3,802 games and 1,718,832 ticks. Development consumed 1,886 games and 880,163 ticks. Test collection consumed 3,784 games and 1,837,659 ticks. That is 9,472 actual simulations and 4,436,654 ticks before 16 exact replay checks (7,678 ticks). Test comparisons reuse the recorded potential outcomes for 1,440 paired cases. There was no fourth full rollout for each case.
 
 The [timing run](cost.json) measured 4,027 delivered frames on 20 common streams. Median process CPU per frame was 74.95 microseconds for CompassAim, 77.70 for Solstice, 74.24 for coast and 69.09 for Polar. CompassAim wall time was 26.71 microseconds at the median and 258.29 at p95. Timings exclude construction. Differences of a few microseconds should be treated as noise on this shared machine.
+
+## Larger independent replicate
+
+The seven-shard recipe above completed all three phases. The [published
+model and matched outcomes](replication.json) include 80,496 training,
+10,188 development and 20,196 test simulations for **110,880 games and
+56,065,056 ticks**. The evaluator also replayed 16 cases covering all
+choices, including four inactive cases. These checks added 6,624 ticks
+and are excluded from the game count.
+
+The selector chose between the forecasts after their first disagreement.
+It used all 38 features with ridge penalty 0.05, a normalized health term
+weighted 0.14 during training, and a zero switch margin. Test starts,
+opponent variants and the three action choices were paired across all
+four comparisons. Each policy received 7,680 scores on 3,840 starts.
+
+| Policy | Wins | Losses | Draws | Score | CompassAim advantage, pp |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| CompassAim | 6,918 | 171 | 591 | 93.93% | — |
+| Coast | 6,763 | 171 | 746 | 92.92% | +1.01 [0.77, 1.26] |
+| Solstice | 6,817 | 306 | 557 | 92.39% | +1.54 [1.11, 1.96] |
+| Polar | 5,485 | 1,419 | 776 | 76.47% | +17.45 [16.76, 18.13] |
+
+CompassAim chose Coast in 4,179 games, Solstice in 2,044 and Polar in
+35. In 1,422 games the three experts made the same commands. The 95%
+intervals resample paired starts separately within opponent and condition.
+These results measure the Solstice pilot. They do not show whether the
+same forecast improves a newer controller with overlapping corrections.
+
+Run `node season7/compassaim/archive.js` to verify all published scores
+from the compact cases. Run it with `export` after reproducing the
+seven-shard evaluation to regenerate the archived report.

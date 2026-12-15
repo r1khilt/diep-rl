@@ -198,3 +198,17 @@ test('Pooling protects shared starts, fixed controls and training identity',asyn
   ;[r[0],r[j]]=[r[j],r[0]]
   assert.throws(()=>aggregate([a,b],100))
 })
+
+test('Three complete Cascade replications preserve every seat and model prediction',async()=>{
+  const {audit}=await import('../season7/cascade/archive.js')
+  const panel=read('season7/cascade/replicas.json')
+  assert.deepEqual(audit(panel),{jobs:92160,ticks:50341503})
+  assert.equal(panel.pooled.points.Orbitals,.55859375)
+  assert.ok(panel.pooled.contrasts.all.Orbitals.byRun.every(v=>v<0))
+  assert.ok(panel.pooled.contrasts.all.Orbitals.resampledRuns[1]<0)
+  const first=structuredClone(panel)
+  first.rows[0].summary.confirmation.returns.Cascade[128]=8
+  assert.throws(()=>audit(first))
+  panel.rows[1].weights.Cascade=panel.rows[2].weights.Cascade
+  assert.throws(()=>audit(panel))
+})

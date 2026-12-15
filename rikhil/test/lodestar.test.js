@@ -61,3 +61,17 @@ test('pilot archive reconciles and swaps preserve timing-control results and dur
     assert.ok(groups.full[id].changed>0)
   }
 })
+
+test('The six Lodestar shards reproduce the registered comparison and its timing controls',async()=>{
+  const {analyze}=await import('../season7/lodestar/archive.js')
+  const {shards,result}=read('season7/lodestar/large.json')
+  assert.deepEqual(JSON.parse(JSON.stringify(analyze(shards))),result)
+  assert.deepEqual([result.jobs,result.ticks],[41472,28944859])
+  assert.equal(result.groups.full.Lodestar.w,6526)
+  assert.equal(result.groups.full.Facets.w,6159)
+  for(const k of ['half','jitter'])for(const actor of ['Lodestar','Marginal'])
+    assert.equal(result.groups[k][actor].changed,0)
+  assert.ok(result.conditional.lo>0&&result.conditional.starts===4608)
+  assert.throws(()=>analyze(shards.slice(1)))
+  assert.throws(()=>analyze(shards.toReversed()))
+})

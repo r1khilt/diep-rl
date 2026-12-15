@@ -153,6 +153,8 @@ export function status(){
   for(const name of ['race','results'])archived('prismshift-'+name,read('season7/prismshift/'+name+'.json').usage)
   const compass=read('season7/compassaim/pilot.json')
   for(const stage of ['train','dev','test'])archived('compassaim-'+stage,compass[stage])
+  const replicated=read('season7/compassaim/replication.json')
+  for(const stage of ['train','dev','test'])archived('compassaim-large-'+stage,replicated[stage])
   archived('compassaim-sibling',read('season7/compassaim/sibling.json').usage)
   for(const name of ['cadence','confirm','fit','off','screen','selection','variation']){
     const r=read('season7/haloaim/'+name+'.json')

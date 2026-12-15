@@ -114,3 +114,36 @@ node season7/cascade/aggregate.js cascade-pooled runs/s7/cascade-r00-summary.jso
 ```
 
 The aggregator checks each training configuration against the frozen roster and rejects repeated run indices, incomplete training volumes, inconsistent hyperparameters or evaluation schedules and unequal fixed-control outcome vectors. It compares Cascade to the corresponding Reward fit and each fixed controller. Within each bootstrap draw it samples whole starts within mode and applies the same draw to all fits, preserving both seats. `fixedRuns` describes uncertainty across starting positions for those fits. `resampledRuns` also samples the fitted policies with replacement. The latter is exploratory with few runs. Inspect each individual run and the standard deviation across runs.
+
+## Three completed replications
+
+The [archive](replicas.json) contains runs 1, 2 and 3. Each fit used 4,096
+starts divided into two 2,048-start shards, for 24,576 training games and
+6,144 evaluation games. Together they consumed **92,160 games and
+50,341,503 ticks**. Run 0 had incomplete training and was excluded.
+All three runs used the same 512 evaluation starts and both seats.
+The four fixed controls therefore give a repeated check on reproducibility.
+The test contains 512 unique starts, even after pooling the three fits.
+
+| Controller | Average score | Cascade minus controller, pp | 95% interval |
+| --- | ---: | ---: | ---: |
+| Orbitals | 55.86% | −4.98 | [−7.63, −2.33] |
+| NoAction | 51.71% | −0.83 | [−3.40, +1.73] |
+| Cascade | 50.88% | — | — |
+| Reward | 50.86% | +0.02 | [−1.76, +1.95] |
+| Intercept | 49.85% | +1.03 | [−0.99, +3.22] |
+| Venture | 48.49% | +2.39 | [−0.08, +4.82] |
+
+Each fit lost to Orbitals on panel score. Against the four excluded
+opponents the difference was −4.39 points [−8.20, −0.65]. Retain Orbitals
+for the regular camera mirror. The extra prediction target supplied no
+clear gain over Reward alone. Intervals here resample starts and training
+replications. There are only three independent fits.
+
+To reproduce, use indices 1, 2 and 3 with 4,096 starts, a shard size of
+2,048 and 16 repeats in the commands above. Keep all three fitted
+checkpoints and evaluation files and run `node season7/cascade/archive.js export`.
+Use `node season7/cascade/archive.js` to audit the committed archive.
+Verification checks the original training and evaluation hashes, both
+learned outputs of each fit, the reference PyTorch predictions, the
+paired results and the bootstrap calculations.

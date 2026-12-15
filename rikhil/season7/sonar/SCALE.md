@@ -42,3 +42,18 @@ The merger also accepts four alternative output tags in shard order.
 It checks input hashes and dimensions and saves the complete paired
 panel under runs/s7/sonar-scale-panel.json. Run the merge against
 the exact model files used to prepare the inputs.
+
+## Result
+
+The [four archived shards](replication.json) cover 24,576 games,
+9,359,352 ticks and 2,048 starts in both seats. There were 4,096 games
+per actor. Sonar finished with 3,643 wins, 246 losses and 207 draws.
+Its score of 91.47% trailed the single-frame control's 92.00%. The
+difference was −0.54 percentage points [−0.85, −0.24]. Against mean
+pooling, the difference was +0.07 [−0.02, +0.20]. Against Facets it
+was +0.66 [+0.37, +0.96]. Resampling keeps seats together within
+each opponent and condition. These controls do not justify adding
+Sonar's temporal attention to the deployed bot.
+
+Run `node --test test/sonar.test.js` to verify the archived comparison
+without generating new games.
