@@ -163,3 +163,11 @@ After epoch 3 the merger adds six frozen policies to the opponent bank. Vortex, 
 The original six simulation settings remain available. Epoch 4 adds half, near, lag3, lag7, thin, burst, loss and uneven delivery. Workers receive immutable opponents once per island and use indices during ranking, avoiding a copy of each large model for each game. The paired confirmation schedule uses the same new settings as the ranking rounds. Earlier schedules remain reproducible.
 
 The two tests above check the archives, parity with the original simulator and both seats on all 14 feeds. To run locally after preparing the fourth input, substitute epoch number 4 for 2 in the full recipe above.
+
+## Epoch 5 training plan
+
+After epoch 4 the merger will freeze eight more opponents. Helios Press, Helios Monte, Helios Five, Zenith, Juno, Azimuth Linear and Azimuth cover three Spread Shot builds. Corona adds a Factory specialist. All eight enter the champion hunters' recent pool alongside the previous eleven. The original 48 lines and the archive migration rules stay in place.
+
+The next training schedule draws from 19 settings. On five of them only the candidate faces delayed commands, frame loss or jitter. The opponent retains normal timing in either seat. All ranking and confirmation games still swap seats. Because the training distribution changes, compare a challenger with its own parent on identical starts within the epoch. The confirmation scores select parents for subsequent training.
+
+Rebuild the training input with `node season7/cohort/merge.js 4 full` after completing all 16 islands. The two tests above verify the previous input hash and replay the 19 feeds against the ordinary duel and timing adapters.

@@ -2,7 +2,7 @@
 // live challengers. Only the training opponent pool can migrate between epochs.
 import assert from 'node:assert/strict'
 import {existsSync} from 'node:fs'
-import {withBank,trainingFeeds} from './transport.js'
+import {withBank,trainingFeeds,handicaps} from './transport.js'
 import {withPool} from '../../season4/pool.js'
 import {read,save} from '../../season6/common.js'
 import {rng} from '../../sim/engine.js'
@@ -34,8 +34,13 @@ export function groups(bank){
   assert.equal(Object.keys(rivals).length,entries.length)
   const expanded=Object.hasOwn(bank.anchors,'Lumen')
   const recent=expanded?['Vortex','Halo','Strand','Tortoise','Auriga','Lumen','Breakwater','Direct','Flank','School','Haven2']:[]
+  const modern=Object.hasOwn(bank.anchors,'HeliosPress')
+  if(modern){
+    assert.ok(expanded)
+    recent.unshift('HeliosPress','HeliosMonte','HeliosFive','Zenith','Juno','Corona','AzimuthLinear','Azimuth')
+  }
   for(const k of recent)assert.ok(Object.hasOwn(bank.anchors,k))
-  const feeds=expanded?[...conditions,...trainingFeeds]:conditions
+  const feeds=expanded?[...conditions,...trainingFeeds,...modern?handicaps:[]]:conditions
   const field={},champions=['Tidal','Squall','Tempest','Flow','Helm',
       ...['Beacon','Forecast','Safe','Still','Flip','Intercept','Current','Meridian','Windrose','Haven2','Plain0','Kitehawk','School'].filter(k=>Object.hasOwn(bank.anchors,k))],
     league=entries.filter(([k])=>k.startsWith('League-')||k.startsWith('threats')).map(([k])=>k)

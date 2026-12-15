@@ -11,6 +11,10 @@ import {deploy} from '../lumen/playable.js'
 import {lagoon,slower} from '../strand/playable.js'
 import {changeTracking} from '../plover/playable.js'
 import {player,allocation} from '../ballast/recipe.js'
+import {playable as helios} from '../helios/playable.js'
+import {playable as zenith} from '../zenith/playable.js'
+import {playable as juno} from '../juno/playable.js'
+import {playable as azimuth} from '../meridian/azimuth/playable.js'
 
 const unit=v=>Number.isFinite(v)&&v>=0&&v<=1
 const unique=actors=>[...new Map(actors.map(a=>[digest(a),a])).values()]
@@ -146,6 +150,11 @@ export const reinforcements=()=>({
 // are immutable opponents, separate from the 48 mutable lines of descent.
 export function additions(c){
   if(c.epoch===2)return reinforcements()
+  if(c.epoch===4)return {
+    HeliosPress:helios('HeliosPress',read),HeliosMonte:helios('HeliosMonte',read),HeliosFive:helios('HeliosFive',read),
+    Zenith:zenith('Zenith',read),Juno:juno('Juno',read),Corona:read('season7/corona/model.json'),
+    AzimuthLinear:azimuth('AzimuthLinear',read),Azimuth:azimuth('Azimuth',read)
+  }
   if(c.epoch!==3)return {}
   const Vortex=read('models/vortex.json')
   return {Vortex,Halo:changeTracking(Vortex,{cadence:false}),
