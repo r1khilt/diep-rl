@@ -13,6 +13,7 @@ export function createSextile(p,side,pilot){
    changed=false
    const seen=p.lock?lock(s):(s.counts.get(p.radius)||0)>=(p.threshold??1)
    if(!seen||!s.body||s.t-s.body.t>(p.stale??0)||!a.fire||p.disrupted&&!s.irregular)return out=a
+   if(p.variable&&(!s.irregular||s.regular))return out=a
    out=planner(s,a)
    changed=out.dx!==a.dx||out.dy!==a.dy||out.aimX!==a.aimX||out.aimY!==a.aimY
    return out

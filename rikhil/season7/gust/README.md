@@ -134,3 +134,7 @@ done
 node season7/gust/study.js run train dev
 node season7/gust/cost.js
 ```
+
+## Against other Spread Shot pilots
+
+On [nine opposing Spread Shot policies](http://127.0.0.1:8765/studies.html?study=alignmirrors) and five irregular settings, Align scored 54.35% against 64.35% for Windrose across 1,080 games each. The paired difference was −10.00 points [−13.10, −6.99]. Align had 104 fewer wins and 112 more losses. This independently reproduces the failure that led to [Haven's fan check](../sirocco/README.md). Reproduce with `S4_MAX_WORKERS=2 node season7/gust/field.js run mirrors`.

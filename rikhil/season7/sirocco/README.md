@@ -54,3 +54,21 @@ node season7/sirocco/release.js export
 ```
 
 The eight panels account for 26,496 simulator games. Timing passes and replay checks are excluded. These development measurements do not predict results against live players.
+
+## Independent component checks
+
+The first guarded controller, Haven, scored 94.48% on the [fixed roster](http://127.0.0.1:8765/studies.html?study=haven), compared with 93.99% for Navigation and 93.48% for Windrose. Each played 13,440 games. The paired gain over Windrose was +1.00 point [0.76, 1.25]. Haven and Haven 2 have different timing choices. Keep this comparison separate from the alternate roster above.
+
+In a follow-up against five pilots per class for Triplet, Penta Shot, Machine Gun and Twin, the unguarded two-tick behavior helped in the primary simulator. With 1,600 games each, Haven scored 96.34%, HavenTiming 95.63% and Haven 2 93.63%. Windrose and Haven 2 had identical records. The largest effect was against Triplet, where Haven won 395/400 and Windrose won 333/400. The same comparison cost Haven five percentage points against Penta Shot. Preserving Windrose's behavior on all regular two-tick histories involves a tradeoff.
+
+### Adding Sextile
+
+[Haven3](extension.js) is an experimental weight combination. It activates [Sextile](../sextile/README.md) after a Rocketeer detection. On the original Rocketeer and six mutations, it scored 94.52% versus 92.14% for Haven 2 in 1,960 games per player. The paired 95% interval on the +2.37 point difference was +1.17 to +3.62. In 940 games per arm against the other 47 classes, every recorded duration, health value and result matched. A few regular settings, including center and physics, had negative point estimates on Rocketeer.
+
+The [next experiment](http://127.0.0.1:8765/studies.html?study=selective) added Variable, which requires an interruption of the regular camera timing before it allows the response. Seven new mutations played all 14 settings, 1,764 games per arm. Haven 2 scored 94.78%, unrestricted Haven3 95.66% and Variable 95.58%. Variable improved the score by 0.79 points [0.11, 1.47] over Haven 2. Its score difference from unrestricted Haven3 was −0.09 points [−0.85, 0.71]. All records on the nine regular settings matched Haven 2. These checks support a narrow intervention on irregular frames. No superiority over the unrestricted controller was established.
+
+```sh
+S4_MAX_WORKERS=2 node season7/sirocco/recipe.js run breadth rhythm
+S4_MAX_WORKERS=2 node season7/sirocco/extension.js run exhaust offclass selective
+node --test --test-concurrency=1 test/sirocco-extension.test.js
+```

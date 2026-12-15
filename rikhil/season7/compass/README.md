@@ -26,3 +26,7 @@ node season7/studies.js
 ```
 
 To reproduce the entire simulation in a clean copy, run `S4_MAX_WORKERS=2 node season7/compassaim/bench.js run smoke preflight field transfer interaction`. Raw outputs are written to `runs/s7/` and verified before replacing the portable result files. The optional Guarded arm keeps Glint on continuous or regular two-tick feeds. It infers delivery pattern only from observed frame times.
+
+## Fourteen settings
+
+On a [new 48-class panel](http://127.0.0.1:8765/studies.html?study=compassbreadth) with 13,440 games each, Compass scored 93.59%, Earlier 93.44%, Guarded 93.47% and Windrose 93.19%. The gain for Compass was +0.41 percentage points [0.22, 0.60]. This four-arm test used 53,760 simulated games including both seats. Reproduce with `S4_MAX_WORKERS=2 node season7/compassaim/bench.js run breadth`.

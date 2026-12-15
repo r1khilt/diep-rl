@@ -6,6 +6,7 @@ import {digest} from './matched.js'
 import {check} from './polar/bench.js'
 import {combined as haven} from './sirocco/release.js'
 import {panels as sirocco} from './sirocco/recipe.js'
+import {panels as extension} from './sirocco/extension.js'
 import {panels as wind} from './windrose/recipe.js'
 import {panels as depth} from './halyard/recipe.js'
 import {panels as kite} from './kitehawk/transfer.js'
@@ -79,6 +80,16 @@ export function buildStudies(){
       'One alternate pilot per class across all 14 settings. Five starts per cell, both seats. The four settings with a regular two-tick camera are controls.',
       compact(spec,games))
   }
+  polar('selective','Haven 2 · selective response','sirocco','selective',extension,'Variable','Haven2',
+    'Seven new Rocketeer pilots. Variable requires a disrupted delivery history to intervene. Haven3 is the experimental version without this restriction.')
+  polar('exhaust','Haven 2 · Rocketeer','sirocco','exhaust',extension,'Haven3','Haven2',
+    'The first Sextile transfer uses a fixed Rocketeer and six mutations. Haven3 is the experimental controller with the correction available in all settings.')
+  polar('offclass','Haven 2 · 47 other classes','sirocco','offclass',extension,'Haven3','Haven2',
+    'Specificity check for the Rocketeer response. No difference in duration, health or outcome was recorded in any game.')
+  polar('haven','Haven · 48 classes','sirocco','breadth',sirocco,'Haven','Windrose',
+    'Haven keeps Align out of identified Spread Shot mirrors. Navigation omits Align entirely. Both still allow Compass and Rudder on regular two-tick histories.')
+  polar('rhythm','Haven · regular two-tick feeds','sirocco','rhythm',sirocco,'Haven','Haven2',
+    'HavenTiming keeps the earlier aim on a two-tick feed. Haven2 also keeps the earlier movement. Four classes have five pilots each, including the original opponent.')
   polar('siroccoquick','Sirocco · three components','sirocco','quick',sirocco,'Sirocco','Windrose',
     'Eight combinations of Compass, Align and Rudder. Forecast pairs the first two, Navigation pairs Compass and Rudder, and Tailwind pairs Align and Rudder.')
   polar('siroccohold','Haven · seven Spread Shot pilots','sirocco','hold',sirocco,'Haven','Sirocco',
@@ -130,6 +141,10 @@ export function buildStudies(){
     'Six rivals weighted equally. Plain0 moves all seven speed points into durability. Several alternatives were screened here.')
   polar('ballastscout','Ballast · 48 classes','ballast','scout',ballast,'Plain6','Windrose',
     'Each Plain arm changes the actual build and keeps the original pilot. The number is its projectile speed stat.')
+  polar('alignmirrors','Align · nine mirror pilots','gust','mirrors',fields,'Align','Windrose',
+    'Align on irregular feeds against nine Spread Shot pilots. The decay in this matchup motivated retaining the previous specialist after fan detection.')
+  polar('compassbreadth','Compass · fourteen settings','compass','breadth',compass,'Compass','Windrose',
+    'The fixed 48-class roster. Earlier uses the first forecast fit. Guarded retains the original aim on uninterrupted and regular two-tick feeds.')
   polar('gustcontrols','Align · alternative timing rules','gust','controls',fields,'Align','Windrose',
     'The rivals are two changed policies from each of 18 classes. Lead aims farther ahead and Cushion averages across possible delays.')
   polar('alignalternate','Align · alternate roster','gust','alt',fields,'Align','Windrose',
