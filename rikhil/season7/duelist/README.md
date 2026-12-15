@@ -103,3 +103,21 @@ node season7/duelist/diagnose.js runs/s7/duelist-main-eval.json duelist-main-ana
 ```
 
 Use the same held-out schedule across model variants for paired comparisons. Confirm any choice on another seed block, for example 879200000. In the diagnostic transition matrices, rows are baseline outcomes and columns are challenger outcomes, ordered win, draw, loss. Comparisons conditional on the option chosen are observational. Only the full paired comparisons measure the net effect of switching policies.
+
+## Continuing a partial collection
+
+A worker that reaches its time cap can leave an intact checkpoint after
+a whole batch. Preserve the input recipe and the partial file, then use
+a different output name. For example, the standard large run can resume with
+
+```sh
+S4_MAX_WORKERS=5 node season7/duelist/train.js duelist-large runs/s7/duelist-large-in.json runs/s7/duelist-large-partial.json
+```
+
+[The loader](resume.js) consumes the same random tactic draws from the
+beginning, checks the recorded enemy, mode, seat order, features and
+outcome keys, and resumes at the first missing start. It requires a
+matching recipe digest for new checkpoints. Older archives have no
+digest, so compare their input files separately. The final counters
+include the recovered prefix once. Uncollected games after the last
+checkpoint do not count even if they consumed compute.

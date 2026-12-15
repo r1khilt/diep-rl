@@ -1,3 +1,6 @@
+import { createSquint } from '../season7/squint/index.js'
+import { createOrbitals } from '../season7/orbitals/index.js'
+import { createCorral } from '../season7/corral/index.js'
 import { createPincer } from '../season7/pincer/index.js'
 import { createResponse } from '../season7/response/index.js'
 import { createDrift } from '../season7/drift/index.js'
@@ -57,6 +60,10 @@ import { createCaptain } from '../season5/captain.js'
 // `random` is only passed while training, to sample and record a Commander.
 export function createAgent(weights, side, random) {
   // Rollout workers pull options from the outermost policy.
+  if (weights.squint) {
+    const {squint,...base}=weights
+    return createSquint(weights,side,createAgent(base,side))
+  }
   if (weights.drift) {
     const {drift,...base}=weights
     return createDrift(weights,side,createAgent(base,side))
@@ -72,6 +79,10 @@ export function createAgent(weights, side, random) {
   if (weights.contact) {
     const {contact,...base}=weights
     return createContact(weights,side,createAgent(base,side))
+  }
+  if (weights.orbitals) {
+    const {orbitals,...base}=weights
+    return createOrbitals(weights,side,createAgent(base,side))
   }
   if (weights.intercept) {
     const {intercept,...base}=weights
@@ -187,6 +198,7 @@ export function createAgent(weights, side, random) {
   if (weights.citadel) return createCitadel(weights, side)
   if (weights.vtrace) return createVTrace(weights, side)
   if (weights.student) return createStudent(weights, side)
+  if (weights.corral) return createCorral(weights, side)
   if (weights.oracle) return createOracle(weights, side)
   if (weights.flock) return createFlock(weights, side)
   if (weights.striker) return createStriker(weights, side)

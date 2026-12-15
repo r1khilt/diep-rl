@@ -114,7 +114,8 @@
 </section>
 <section id="memory" class="panel sub">
 <div class="row"><div><small id="memCount">Architecture study &nbsp; / &nbsp; 22,400 test games</small><h2>Does memory help?</h2></div>
-<div class="links"><select id="memStudy" aria-label="Choose architecture study"><option value="memory">Echo · general</option><option value="pulse">Pulse · mirror</option></select><select id="memSplit" aria-label="Choose opponent group">
+<div class="links"><select id="memStudy" aria-label="Choose architecture study"><option value="memory">Echo · general</option><option value="pulse">Pulse · mirror</option><option value="flux" selected>Flux · PPO and Q</option></select><select id="memHarness" aria-label="Choose Flux simulator"><option value="home">Primary simulator</option><option value="native">Second simulator</option><option value="settled">Second · settled</option></select>
+<select id="memSplit" aria-label="Choose opponent group">
 <option value="overall">All 16 opponents</option><option value="held">8 unseen opponents</option><option value="seen">8 training opponents</option></select>
 <select id="memRef" aria-label="Select baseline"><option value="delta">vs original PPO</option><option value="pilot">vs frozen pilot</option><option value="mlp">vs residual MLP</option></select></div></div>
 <p id="memDesign">Six models learned corrections to the same pilot over 8,192 games each. Each final checkpoint and the unchanged pilot played the same 100 fresh starts in both seats against each opponent. Select a model to inspect its timing and behavior.</p>

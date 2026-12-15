@@ -232,7 +232,7 @@ el('compatCaption').textContent='Second simulator  /  '+fmt(compat.reduce((sum,[
 el('devAway').innerHTML=table(['Player','Class mean','Pooled W–L–D','vs Booster'],compat.map(([id,p])=>[
   id,pct(p.away.mean),rec(p.away.total),rec(p.away.head)]))
 
-const [{summary:echo},{results:roles},{summary:pulse}]=await Promise.all(['memory','roles','pulse'].map(id=>fetch('s7-'+id+'.json').then(r=>r.json())))
+const [{summary:echo},{results:roles},{summary:pulse},flux]=await Promise.all(['memory','roles','pulse','flux'].map(id=>fetch('s7-'+id+'.json').then(r=>r.json())))
 const wld=r=>[r.w,r.l,r.d].join('–')
 el('roleTable').innerHTML=table(['Player','First slot','Second slot','All games'],Object.entries(roles).map(([id,{first:f,second:s}])=>
  [id,wld(f),wld(s),wld({w:f.w+s.w,l:f.l+s.l,d:f.d+s.d})]))
@@ -247,28 +247,54 @@ const hints={pilot:'The same pilot runs every frame in all seven tests.',control
 const pp=n=>(n>0?'+':'')+(100*n).toFixed(2)
 let memChoice='both'
 const general={design:el('memDesign').textContent,conclusion:el('memConclusion').textContent}
+const fluxLabels={both:'Flux · recurrent PPO',double:'Recurrent Double Q',pulse:'Pulse',ported:'Pulse · retimed'}
+const fluxHints={
+  control:'The original feed-forward PPO selects the same 11 actions as the new policies.',
+  both:'Object attention and a GRU select a correction every 48 ticks. The frozen Summit pilot handles the intervening frames.',
+  double:'This network uses the same attention and memory as Flux. It learns action values from a replay buffer of complete games.',
+  pulse:'An earlier attention model was transferred to Summit without retraining. It disables aim corrections on sparse camera streams.',
+  ported:'The same Pulse weights can adjust aim after five consecutive two-tick frame gaps.'
+}
+function fluxView(){
+  const code=el('memHarness').value,second=code!=='home'
+  const key=k=>second?(k==='overall'?code:k+'-'+code):k==='overall'?'all':k
+  const data=Object.fromEntries(flux.arms.map(id=>{
+    const model=flux.models[id]
+    const stats=Object.fromEntries(['overall','seen','held'].map(k=>[k,flux.stats[key(k)][id]]))
+    return [id,{...model,stats,latency:second?model.sampled:model.full}]
+  }))
+  const question='The three new learners each trained for 20,480 games on the same starts. They chose tactics over Summit, a fixed pilot. The two Pulse variants reuse earlier training. '
+  return {data,num:6,count:second?3456:17280,
+    design:question+(second?'Each controller played 24 layouts in both seats against 12 rivals. Both camera settings use the same layouts and returned identical outcomes.':
+      'Each controller played both seats against 12 rivals on 120 new starts across six conditions.'),
+    conclusion:second?'Original PPO led with 70.23%. Flux reached 69.53%. This small sample leaves their difference unresolved.':
+      'The frozen pilot scored 61.96%. Flux reached 60.92% and beat Double Q by 2.17 points. Its 1.25-point lead over original PPO remains uncertain overall.'}
+}
 const formats={
  memory:{data:echo,num:8,count:22400,...general},
  pulse:{data:pulse,num:6,count:19200,design:'Four learners played the same 16,384 training games each. They chose among 11 tactics over a fixed pilot. The final policies faced 12 Spread Shot rivals on 160 fresh starts in both seats.',
    conclusion:'Original PPO scored 65.63%. Pulse scored 64.74%. The interval for their difference includes zero. The MLP and GRU matched every outcome of the frozen pilot.'}
 }
 function architecture(){
- const kind=el('memStudy').value,{data:memory,num,count,design,conclusion}=formats[kind]
- const isPulse=kind==='pulse',labels={...armNames,...(isPulse?{both:'Pulse · attention + GRU'}:{})}
+ const kind=el('memStudy').value,isFlux=kind==='flux',isPulse=kind==='pulse'
+ const {data:memory,num,count,design,conclusion}=isFlux?fluxView():formats[kind]
+ const labels={...armNames,...(isFlux?fluxLabels:isPulse?{both:'Pulse · attention + GRU'}:{})}
+ el('memHarness').hidden=!isFlux
+ el('memRef').options[2].textContent=isFlux?'vs recurrent PPO':'vs residual MLP'
+ const opts=el('memSplit').options
+ opts[0].textContent='All '+(2*num)+' opponents'
+ opts[1].textContent=num+(isFlux?' held out for Flux':' unseen opponents')
+ opts[2].textContent=num+' training opponents'
  el('memCount').textContent='Architecture study  /  '+fmt(count)+' test games'
  el('memDesign').textContent=design
  el('memConclusion').textContent=conclusion
  el('memDownload').href='s7-'+kind+'.json'
- const groups=el('memSplit').options
- groups[0].textContent='All '+(2*num)+' opponents'
- groups[1].textContent=num+' unseen opponents'
- groups[2].textContent=num+' training opponents'
- const choice=el('memRef').value,ref=isPulse?{delta:'vsControl',pilot:'vsPilot',mlp:'vsMLP'}[choice]:choice
+ const choice=el('memRef').value,ref=isPulse||isFlux?{delta:'vsControl',pilot:'vsPilot',mlp:isFlux?'vsBoth':'vsMLP'}[choice]:choice
  const split=el('memSplit').value
  if(!memory[memChoice])memChoice='both'
  const sorted=Object.entries(memory).sort((a,b)=>b[1].stats[split].score.mean-a[1].stats[split].score.mean)
  el('memTable').innerHTML=table(['Model','W–L–D','Score','Change','95% interval'],sorted.map(([id,s])=>{
-   const r=s.stats[split],ci=r[ref],baseline=id===({delta:'control',pilot:'pilot',mlp:'mlp'})[choice]
+   const r=s.stats[split],ci=r[ref],baseline=id===({delta:'control',pilot:'pilot',mlp:isFlux?'both':'mlp'})[choice]
    return ['<button type="button">'+labels[id]+'</button>',wld(r),'<b>'+(100*r.score.mean).toFixed(2)+'%</b>',
     baseline?'Base':pp(ci.mean),baseline?'—':pp(ci.lo)+' to '+pp(ci.hi)]
  }))
@@ -285,13 +311,15 @@ function architecture(){
      '<span>'+label+'<b>'+v.toFixed(1)+' µs</b></span>').join('')
    el('memStats').textContent=fmt(t.calls)+' timed frames · '+fmt(size)+' parameters · '+pct(t.changed)+' of frames changed.'+
      (usage?' Training used '+fmt(usage.ticks)+' ticks and '+fmt(decisions)+' decisions.':'')
+   if(isFlux)el('memStats').textContent+=' Times measure '+(el('memHarness').value==='home'?'full-rate':'every-other-tick')+' camera traces under concurrent load.'
    el('memHint').textContent=memChoice==='pilot'?'The pilot also runs on every frame of each learned controller.':
-    isPulse&&memChoice==='both'?'Pulse selected its short lead on 44 of 384 decisions on these traces. The deployment variant with Kestrel uses a different pilot.':hints[memChoice]
+    isFlux?fluxHints[memChoice]:isPulse&&memChoice==='both'?'Pulse selected its short lead on 44 of 384 decisions on these traces. The deployment variant with Kestrel uses a different pilot.':hints[memChoice]
  }
  rows.forEach((r,i)=>r.onclick=()=>select(i))
  select(sorted.findIndex(([id])=>id===memChoice))
 }
-el('memStudy').onchange=architecture
+el('memStudy').onchange=()=>{memChoice='both';architecture()}
+el('memHarness').onchange=architecture
 el('memRef').onchange=architecture
 el('memSplit').onchange=architecture
 architecture()

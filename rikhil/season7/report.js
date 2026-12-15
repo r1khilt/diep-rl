@@ -56,7 +56,9 @@ export function status(){
     ...['tidal','beacon','intercept','signal','northstar','aurora'].map(k=>'north-'+k),
     ...['baseline','classes','confirm','controls','lag','nav','paired','pilot','queue','repeat','screen','smoke',
       'fan','stream','mixed'].map(k=>'drift-'+k),
-    'response-check','intercept-full-check',
+    'response-check','intercept-full-check','wild7-summary','wild7-regression','squint-full-challenge','orbitals-check',
+    ...[1,2].flatMap(w=>Array.from({length:12},(_,i)=>'orbitals-s'+w+'-'+String(i).padStart(2,'0'))),
+    ...Array.from({length:8},(_,i)=>'squint-full-'+String(512*i)),'squint-full-confirm',
     'contact-pilot','contact-confirm','contact-replica','contact-full-check',
     ...Array.from({length:24},(_,i)=>'contact-s'+String(i).padStart(2,'0')),
     'lookout-pilot','lookout-native','lookout-control','transfer7-lookout','throughput-linux',
@@ -91,6 +93,8 @@ export function status(){
   for(const [folder,stages] of Object.entries({
     pincer:['survey','strip','choice','train','launch','aligned','arm','confirm'],
     fanselect:['start','fixed','train','paired','second','target','blend','confirm'],
+    squint:['screen','controls','confirmation','challenge'],
+    corral:['base','clock','confirm','contact','follow','late','maple','probe','search','wide'],
     response:['pilot']
   })){
     for(const name of stages){
@@ -100,6 +104,14 @@ export function status(){
       runs.push({id:folder+'-'+name,...usage})
     }
   }
+  const orbitals=read('season7/orbitals/pilot.json')
+  for(const wave of ['one','two']){
+    const {n,ticks}=orbitals[wave].usage
+    runs.push({id:'orbitals-'+wave,jobs:n*2,ticks})
+  }
+  for(const key of ['confirmation','audit'])runs.push({id:'orbitals-'+key,...orbitals[key].usage})
+  const {games:collected,ticks:recorded}=read('season7/squint/training.json').usage
+  runs.push({id:'squint-collected',jobs:collected,ticks:recorded})
   if(new Set(runs.map(r=>r.id)).size!==runs.length)throw Error('Duplicate archive')
   const games=runs.reduce((s,r)=>s+r.jobs,0),ticks=runs.reduce((s,r)=>s+r.ticks,0)
   save('dashboard/s7-progress.json',{runs,games,ticks})

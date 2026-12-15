@@ -1,0 +1,7 @@
+# Corral pilot confirmation plan
+
+The timing survey found a sharp change between an open arena with every second input sampled and two ticks of input delay, and that same arena with three ticks of input delay. The three-tick case produced timeouts against Maple and room for an improvement in wins. Use that case as the primary question for the new synchronized-contact controller against Northstar. The primary outcome is wins and the secondary outcome is score, with draws worth half. For both measures, report a difference against the matched Maple pilot on the same starts, with a 95% interval over complete starts. Also check losses, timeouts and the direct record before considering any recommendation.
+
+Use a cap of 1,500 ticks, both seats, and the open random placement rule with side 4,000 throughout. The two opposing pilots use the same transport as the Overlord. Use 16 fresh starts beginning at 1290200000 for the three-tick case and six starts each at the next three multiples of 100,000 for ordinary full rate, two ticks with stride two, and variable latency. Treat these three panels and all Intercept comparisons as exploratory. Keep repeated games from related opponents separate. The easier six-tick combined delay in the development survey is excluded. Never tune on the four test panels.
+
+The pilot search uses two rounds of ten variants and a shortlist of four, trained only on Northstar. All tests compare the highest ranked candidate on the shortlist to Maple even if Maple leads training.
