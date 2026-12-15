@@ -11,7 +11,16 @@ import {defaults} from './index.js'
 
 const [name='breakwater-pilot',path='runs/s7/'+name+'-in.json']=process.argv.slice(2)
 const c=read(path)
-if(c.family==='relay'){
+if(c.family==='veer'){
+  if(!/^breakwater-veer-(?:smoke|pilot|train|scale)-[0-9]+$/.test(name)||path!=='runs/s7/'+name+'-in.json')
+    throw Error('Invalid Veer search name')
+  const {search}=await import('../veer/search.js')
+  const {digest}=await import('../matched.js')
+  const roster=read('runs/s7/veer-league.json')
+  if(digest(roster)!==c.rosterHash)throw Error('Changed Veer roster')
+  delete c.rosterHash
+  await search({...c,...roster},'runs/s7/'+name+'.json')
+}else if(c.family==='relay'){
   if(!/^breakwater-relay-(?:smoke|pilot|dev|risk|train|fast|familiar|transfer|shift)-[0-9]+$/.test(name)||
     name!=='breakwater-relay-'+c.stage+'-'+c.part||path!=='runs/s7/'+name+'-in.json')
     throw Error('Invalid Relay collection')

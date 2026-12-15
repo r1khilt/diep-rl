@@ -45,11 +45,21 @@ The larger recipe uses three restarts of each variant, 30 generations, 22 propos
 
 ## Replaying the larger runs
 
+All 18 runs completed. Every generation's proposals and selected state are checked against stored digests. The 540 generations contain **319,680 training games** and 244,304,939 ticks. The counts below exclude the qualification panels.
+
+| Delivery | Independent runs | Games | Simulated ticks |
+| --- | ---: | ---: | ---: |
+| Regular | 6 | 106,560 | 101,297,937 |
+| Two-tick | 6 | 106,560 | 73,453,404 |
+| Irregular | 6 | 106,560 | 69,553,598 |
+
+Use `node season7/gyre/recipe.js show train 0 18` for the schedule. In a clean results directory, `S4_MAX_WORKERS=1 node season7/gyre/recipe.js run train 0 18` reproduces training. Follow with `node season7/gyre/recipe.js save train 0 18` to validate and archive all 18 histories.
+
 The first six full-rate runs include 106,560 training games over 180 generations. The candidates enter a separate 12,000-game qualification panel against the training roster. Their within-generation scores are selection statistics. They cannot establish an improvement against new opponents.
 
 The first audit failed because the same JavaScript random draws gave slightly different values for sine and logarithm intermediates on two builds of Node 26.5. [The sampler](gaussian.js) implements the parts of fdlibm used for the Box–Muller transform. The smoke and pilot recipes reproduce the original fused arithmetic. The larger jobs use separate multiplication and addition. Each generation still has to match both its proposal digest and its selected state digest exactly. Only the sampler uses this arithmetic. Physics and policy inference still use ordinary JavaScript math.
 
-Verify the six saved populations and inspect the panel without running duels.
+Verify the saved populations and inspect the qualification panel.
 
 ```sh
 node --test --test-concurrency=1 test/gyre.test.js
@@ -87,3 +97,7 @@ The strongest transfer gain was against the speed-six pilot. Gyre scored seven f
 ```sh
 S4_MAX_WORKERS=1 node season7/gyre/cross.js run regulargear
 ```
+
+## Does the specialist change other matchups?
+
+In the [48-class check](http://127.0.0.1:8765/studies.html?study=gyreoffclass) the two controllers produced identical outcomes, ticks and final health in all 5,264 games each outside the Spread Shot matchup. The test used the usual roster with School at Factory and Haven 2 at Spread Shot, 14 settings and both seats on four starts per cell. The two controllers differed in 40 terminal records against Haven 2, with 22 changes in outcome. Gyre gained 1.5 points over 5,376 games per bot, a change of +0.03 percentage points [−0.05, +0.10]. Reproduce with `S4_MAX_WORKERS=1 node season7/gyre/cross.js run offclass`.

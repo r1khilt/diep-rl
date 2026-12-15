@@ -210,9 +210,10 @@ export function status(){
   archived('tandem-pilot',read('season7/tandem/pilot-both.json').manifest.counts)
   archived('trim-collection',read('season7/trim/trim-both.json').manifest.counts)
   for(const stage of ['pilot','train'])archived('gust-collection-'+stage,read('season7/gust/'+stage+'-both.json').manifest.counts)
-  for(const stage of ['smoke','pilot'])for(let i=0;i<6;i++)
+  for(const stage of ['smoke','pilot','train'])for(let i=0;i<(stage==='train'?18:6);i++)
     archived('gyre-'+stage+'-'+i,read('season7/gyre/'+stage+'-'+i+'.json').usage)
-  for(const i of [0,1,6,7,12,13])archived('gyre-train-'+i,read('season7/gyre/train-'+i+'.json').usage)
+  for(const stage of ['smoke','pilot'])for(let i=0;i<4;i++)
+    archived('veer-'+stage+'-'+i,read('season7/veer/'+stage+'-'+i+'.json').usage)
   for(const [id,q] of Object.entries(read('season7/marlin/report.json')))
     if(id!=='windrose')archived('marlin-'+id,{jobs:q.trials,ticks:q.ticks})
   // Completed training epochs have a portable archive. Keep the original
@@ -262,7 +263,9 @@ export function status(){
     luff:['fixture','dev','transfer','shield'],
     trim:['trim-dev','trim-transfer'],
     ballast:['smoke','screen','scout','durable','overall','crossover','transfer','scoutelite','rematchelite','fender','fade','fendercheck'],
-    gyre:['pilot','gaptest','trainregular','regulargear'],
+    downbeat:['first'],
+    veer:['pilot'],
+    gyre:['pilot','gaptest','trainregular','regulargear','offclass'],
     halyard:['smoke','main','shift','repeat'],
     capstan:['isolate','timing','scale','stress','cross','field'],
     leeward:['screen','pilot'],

@@ -41,6 +41,8 @@ import {verify as checkGust} from './gust/evaluate.js'
 import {fields} from './gust/field.js'
 import {panels as gyreCross} from './gyre/cross.js'
 import {spec as gyre} from './gyre/selection.js'
+import {spec as veer} from './veer/panel.js'
+import {panels as downbeat} from './downbeat/recipe.js'
 import {panels as ballast} from './ballast/recipe.js'
 import {panels as crossover} from './ballast/cross.js'
 import {panels as gear} from './ballast/elite.js'
@@ -161,6 +163,12 @@ export function buildStudies(){
   }
   polar('sunisolation','Sundial · 44 other classes','sundial','isolation',sundial,'Sundial','Haven2',
     'All 3,696 outcomes per controller were unchanged. The duration changed in two wins against Triplet and Sprayer.')
+  polar('downbeatfirst','Downbeat · seven timing offsets','downbeat','first',downbeat,'Wait8','Rapid5',
+    'Four Spread Shot opponents, three settings and two starts in both seats. Each Wait arm pauses for that many ticks exactly once after observing the rival fan and our own repeating cycle. The displayed arm led among the seven changes.')
+  polar('veerpilot','Veer · four movement corrections','veer','pilot',{pilot:veer('pilot')},'Memory0','Gyre',
+    'Eight familiar pilots with five full-rate settings. Fixed learns offsets. Blind removes the rival speed estimate. Instant removes the recurrent state. Memory includes both. Each fit uses the same training schedule.')
+  polar('gyreoffclass','Gyre · 48-class isolation test','gyre','offclass',gyreCross,'Gyre','Variable',
+    'Four starts in both seats against each of 48 rivals in 14 settings. Gyre changes the response to an observed Spread Shot fan. The Spread Shot rival is Haven 2 and the Factory rival is School.')
   polar('gyregear','Gyre · six different mirror builds','gyre','regulargear',gyreCross,'Gyre','Variable',
     'Six unfamiliar Spread Shot opponents and five full-rate settings. Static was optimized independently. Stripped removes the learned correction from Gyre while retaining all its other parameters.')
   polar('sundialshort','Sundial · combining the specialists','sundial','short',sundial,'Sundial','Haven2',

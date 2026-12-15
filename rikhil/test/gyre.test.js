@@ -206,6 +206,36 @@ test('All six regular restarts regenerate the exact Linux proposals and selected
 })
 
 import {selected,panels as varied} from '../season7/gyre/cross.js'
+test('All 18 Gyre histories replay and account for each generation exactly once',()=>{
+  const ticks={regular:0,half:0,gaps:0},counts={regular:0,half:0,gaps:0}
+  const ledger=read('dashboard/s7-progress.json').runs.filter(r=>r.id.startsWith('gyre-train-'))
+  assert.equal(ledger.length,18)
+  for(let i=0;i<18;i++){
+    const c=config('train',i),q=archive('train',i)
+    assert.ok(valid(audit(c,q).elite[0]))
+    assert.equal(q.history.length,30)
+    const r=ledger.find(v=>v.id==='gyre-train-'+i)
+    assert.equal(r.ticks,q.usage.ticks)
+    assert.equal(r.jobs,q.usage.jobs)
+    counts[c.kind]+=r.jobs
+    ticks[c.kind]+=r.ticks
+  }
+  assert.deepEqual(ticks,{regular:101297937,half:73453404,gaps:69553598})
+  assert.deepEqual(counts,{regular:106560,half:106560,gaps:106560})
+})
+test('Changing the full-rate mirror specialist leaves all 47 other classes unchanged in this panel',()=>{
+  const c=varied.offclass,q=read('season7/gyre/offclass.json')
+  const {whole}=paired(c,q,'Gyre','Variable',false)
+  assert.equal(whole.changed,22)
+  assert.equal(whole.starts,2688)
+  let unaffected=0
+  for(const [i,g] of plan(c).entries()){
+    if(g.enemy==='SpreadShot'&&['center','open','arena','physics','clean'].includes(g.condition))continue
+    if(g.enemy!=='SpreadShot')unaffected++
+    assert.deepEqual(q.records.Gyre[i],q.records.Variable[i])
+  }
+  assert.equal(unaffected,5264)
+})
 test('Full-rate qualification promotes a learned correction and keeps new opponent schedules separate',()=>{
   const c=spec('trainregular'),q=read('season7/gyre/trainregular.json')
   assert.equal(q.usage.jobs,12000)

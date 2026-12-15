@@ -1,3 +1,4 @@
+import { createDownbeat } from '../season7/downbeat/index.js'
 import { createYawl } from '../season7/yawl/index.js'
 import { createSkiff } from '../season7/skiff/index.js'
 import { createKnot } from '../season7/knot/index.js'
@@ -100,6 +101,7 @@ import { createCaptain } from '../season5/captain.js'
 
 // `random` is only passed while training, to sample and record a Commander.
 export function createAgent(weights, side, random) {
+  if (weights.downbeat) return createDownbeat(weights, side, createAgent)
   if (weights.yawl) {
     const {yawl,...pilot}=weights
     const w=yawl.weights?.Auto5?.w
