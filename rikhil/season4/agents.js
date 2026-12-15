@@ -1,4 +1,6 @@
+import { createContrast } from '../season7/contrast/index.js'
 import { createParallax } from '../season7/parallax/index.js'
+import { createQuay } from '../season7/quay/index.js'
 import { createVeto } from '../season7/veto/index.js'
 import { createHarbor } from '../season7/harbor/index.js'
 import { createSwell } from '../season7/swell/index.js'
@@ -42,6 +44,10 @@ export function createAgent(weights, side, random) {
   if (weights.memory) {
     const {memory,...base}=weights
     return createMemory(weights,side,createAgent(base,side))
+  }
+  if (weights.contrast) {
+    const {contrast,...base}=weights
+    return createContrast(weights,side,createAgent(base,side))
   }
   if (weights.parallax) {
     const {parallax,...base}=weights
@@ -104,6 +110,7 @@ export function createAgent(weights, side, random) {
     return createCrush(weights,side,createAgent(base,side))
   }
   if (weights.sight) return createSight(weights,side)
+  if (weights.quay) return createQuay(weights,side)
   if (weights.formation) return createFormation(weights,side)
   if (weights.citadel) return createCitadel(weights, side)
   if (weights.vtrace) return createVTrace(weights, side)

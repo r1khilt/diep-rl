@@ -55,6 +55,12 @@ const e = upstream.exports
 
 const relay = load('dashboard/relay.json')
 const bots = [
+  ['tidal', 'Tidal', load('models/tidal.json'), 'Series 07 · Spread Shot with timed mirror and Factory responses'],
+  ['tempest', 'Tempest', load('models/tempest.json'), 'Series 07 · experimental delayed Skimmer response'],
+  ['ribbon', 'Ribbon', load('season7/swell/ribbon.json'), 'Series 07 · handles two-tick camera updates'],
+  ['helm', 'Helm', load('season7/ripple/helm.json'), 'Series 07 · projected projectile contacts'],
+  ['quay', 'Quay', load('season7/quay/balanced.json'), 'Series 07 · Factory formation and flanking'],
+  ['chorus', 'Chorus', load('season7/chorus/local.json'), 'Series 07 · recurrent opening strategy selector'],
   ['kestrel', 'Kestrel', load('models/kestrel.json'), 'Series 07 · Spread Shot with adaptive timing and anti-trap movement'],
   ['summit', 'Summit', load('models/summit.json'), 'Series 07 · delay correction and Skimmer defense'],
   ['duelist', 'Duelist', load('season7/duelist/local.json'), 'Series 07 · learned tactical plan'],

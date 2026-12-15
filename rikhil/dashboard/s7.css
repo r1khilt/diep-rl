@@ -80,3 +80,10 @@ tr.active td{background:#e2f8eb}td .bar{display:inline-block;min-width:58px}th{p
 #fairBars div:first-child b,#timingBars div:first-child b{background:#4476a1}
 #fairBars strong,#timingBars strong{font:600 13px ui-monospace,monospace;text-align:right}
 @media(max-width:650px){#fairTable button,#timingTable button{font-size:12px}#fairTable td,#timingTable td{padding:9px 4px}#delay .against,#validation .against{margin-top:4px}}
+
+#devRecords{max-height:308px;overflow:auto;scroll-padding-top:32px}
+#devRecords th{box-shadow:inset 0 -1px #dae6e4}
+#development .row select{font-size:13px}
+#devMethod{font-size:13px;line-height:1.5;min-height:39px}
+#devRecords td:first-child button{max-width:146px;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
+@media(max-width:470px){#development .row{gap:6px}#development .row select{font-size:12px;padding:7px}#devRecords td:first-child button{max-width:95px}}

@@ -68,11 +68,12 @@ function comparison(){
 }
 comparison();el('enemy').onchange=comparison
 el('away').innerHTML=table(['Player','Win','Loss','Draw','vs Booster'],Object.entries(away).map(([id,r])=>[id==='Reference'?'Booster':id,pct(r.w),pct(r.l),pct(r.d),r.head.games?[r.head.w,r.head.l,r.head.d].join('–'):'—']))
-const development=await fetch('s7-development.json').then(r=>r.json())
+const earlyLeague=await fetch('s7-development.json').then(r=>r.json())
 const earlier=await fetch('s7-clips.json').then(r=>r.json())
 const [crest,study]=await Promise.all(['crest','kestrel'].map(id=>fetch('s7-'+id+'.json').then(r=>r.json())))
-Object.assign(development.reports,crest.reports)
-const clips=[...crest.clips,...development.clips,...earlier.clips]
+Object.assign(earlyLeague.reports,crest.reports)
+const clash=await fetch('s7-clash.json').then(r=>r.json())
+const clips=[...clash.clips,...crest.clips,...earlyLeague.clips,...earlier.clips]
 const palette=['#87efbf','#ff986c'],plot=el('plot'),ctx=plot.getContext('2d')
 let clip,playing=false,clock=0,previous,raf,preview=true
 for(const [i,r] of clips.entries())el('clip').add(new Option(r.a+' vs '+r.b+' · '+r.condition,i))
@@ -156,10 +157,20 @@ el('actor').onchange=learned
 learned()
 
 
-const dev=Object.entries(development.reports).sort((a,b)=>b[1].score.mean-a[1].score.mean)
-el('devCaption').textContent='Development league  /  '+fmt(dev.reduce((sum,[,r])=>sum+r.w+r.l+r.d,0))+' games'
-let focused=dev[0][0]
-for(const enemy of development.enemies)el('devRival').add(new Option('vs '+enemy,enemy))
+let dev,development,focused
+function leagueChoice(){
+  const latest=el('devBoard').value==='clash'
+  development=latest?clash:earlyLeague
+  dev=Object.entries(development.reports).sort((a,b)=>b[1].score.mean-a[1].score.mean)
+  el('devCaption').textContent='Development league  /  '+fmt(dev.reduce((sum,[,r])=>sum+r.w+r.l+r.d,0))+' games'
+  focused=dev[0][0]
+  el('devWeight').value='players'
+  el('devWeight').hidden=!latest
+  el('devRival').replaceChildren(new Option('All opponents',''))
+  for(const enemy of development.enemies)el('devRival').add(new Option('vs '+enemy,enemy))
+  el('devRecords').scrollTop=0
+  contenders()
+}
 function devTally(player,enemy,mode){
   const result={w:0,l:0,d:0}
   for(const [them,m,w,l,d] of player.records){
@@ -167,10 +178,27 @@ function devTally(player,enemy,mode){
     result.w+=w;result.l+=l;result.d+=d
   }
   result.score=(result.w+result.d/2)/(result.w+result.l+result.d)
+  if(!enemy&&development===clash&&el('devWeight').value==='classes'){
+    const classes={}
+    for(const [them,m,w,l,d] of player.records){
+      if(mode&&mode!==m)continue
+      const v=classes[clash.classes[them]]??={points:0,n:0}
+      v.points+=w+d/2
+      v.n+=w+l+d
+    }
+    const items=Object.values(classes)
+    result.score=items.reduce((a,r)=>a+r.points/r.n,0)/items.length
+  }
   return result
 }
 function contenders(){
   const opponent=el('devRival').value
+  el('devWeight').disabled=!!opponent
+  const macro=!opponent&&development===clash&&el('devWeight').value==='classes'
+  el('devMethod').textContent=development===earlyLeague?'20 opponents, including 8 Overlords. Each played 16 starts per format in both seats.':
+    macro?'Eight classes contribute equally to the score. Win, loss and draw counts still show all games.':
+    opponent?'Each candidate played this opponent for 20 starts per format in both seats. Draws earn half a point.':
+    '20 opponents, including 8 Spread Shots. Each played 20 starts per format in both seats. Draws earn half a point.'
   const scores=dev.map(([name,r])=>({name,...devTally(r,opponent)})).sort((a,b)=>b.score-a.score)
   el('devRecords').innerHTML=table(['Player','Wins','Losses','Draws','Score'],scores.map(r=>[
     '<button type="button" aria-pressed="'+(r.name===focused)+'">'+r.name+'</button>',fmt(r.w),fmt(r.l),fmt(r.d),'<b>'+pct(r.score)+'</b>']))
@@ -196,8 +224,10 @@ function contenders(){
     'Hardest matchup was '+weak[0]+' at '+pct(weak[1].score)+' ('+rec(weak[1])+').'
 }
 el('devRival').onchange=contenders
-contenders()
-const compat=dev.filter(([,p])=>p.away)
+el('devWeight').onchange=contenders
+el('devBoard').onchange=leagueChoice
+leagueChoice()
+const compat=Object.entries(earlyLeague.reports).sort((a,b)=>b[1].score.mean-a[1].score.mean).filter(([,p])=>p.away)
 el('compatCaption').textContent='Second simulator  /  '+fmt(compat.reduce((sum,[,r])=>sum+r.away.head.games+r.away.total.games,0))+' games'
 el('devAway').innerHTML=table(['Player','Class mean','Pooled W–L–D','vs Booster'],compat.map(([id,p])=>[
   id,pct(p.away.mean),rec(p.away.total),rec(p.away.head)]))

@@ -85,6 +85,7 @@ export function createGuard({guard,build},side,pilot){
   if(build.tank!==42||build.stats[1]!==7)throw Error('Guard requires full reload Spread Shot')
   const p={...defaults,...guard},clock=calibrator(),edge=z*side/2
   const run=10*accel(build.stats[0]),speed=z*(20+build.stats[4]*3)
+  let opening,regular=true
   let prev,first,action,old=[],target,detected=-Infinity,hint,vx=0,vy=0
   return f=>{
     if(!f?.alive)return pilot(f)
@@ -108,7 +109,19 @@ export function createGuard({guard,build},side,pilot){
         else pellets.push(q)
       }
     }
-    const state=clock.observe(t,ours)
+    let state=clock.observe(t,ours),settings=p
+    // The old clock used two ticks on every regular stream. Estimate
+    // command-to-emission delay from the first visible central round.
+    if(p.resync){
+      if(dt!==1)regular=false
+      if(regular&&opening===undefined&&t>=2&&t<=10&&ours.some(o=>o.radius===14))opening=t
+      if(regular&&opening>2){
+        if(p.resync.disable)return action=clock.remember(t,base)
+        state={...state,delay:opening}
+        settings={...p,...p.resync}
+        if(p.resync.long&&opening>=5)Object.assign(settings,p.resync.long)
+      }
+    }
     if(body){
       const h=target?t-target.t:Infinity
       if(h<7){
@@ -134,29 +147,29 @@ export function createGuard({guard,build},side,pilot){
     if(!goal)return action=clock.remember(t,base)
     const age=t-goal.t
     const rx=goal.x-x,ry=goal.y-y,d=Math.max(1,Math.hypot(rx,ry)),nx=rx/d,ny=ry/d
-    const spin=Math.floor(t/p.turn)%2?1:-1
-    const radial=body?p.drive*clamp((d-p.gap)/120):p.drive
-    const border=v=>p.center*(v/edge)**3+p.wall*Math.sign(v)*Math.max(0,(Math.abs(v)+105-edge)/105)
-    const mx=radial*nx-p.orbit*ny*spin+(known?p.chase*vx/9:0)-border(x)
-    const my=radial*ny+p.orbit*nx*spin+(known?p.chase*vy/9:0)-border(y)
+    const spin=Math.floor(t/settings.turn)%2?1:-1
+    const radial=body?settings.drive*clamp((d-settings.gap)/120):settings.drive
+    const border=v=>settings.center*(v/edge)**3+settings.wall*Math.sign(v)*Math.max(0,(Math.abs(v)+105-edge)/105)
+    const mx=radial*nx-settings.orbit*ny*spin+(known?settings.chase*vx/9:0)-border(x)
+    const my=radial*ny+settings.orbit*nx*spin+(known?settings.chase*vy/9:0)-border(y)
     const delay=state.delay
-    const risk=cost(row,x,y,ux,uy,t,run,p,Math.round(delay))
+    const risk=cost(row,x,y,ux,uy,t,run,settings,Math.round(delay))
     let move,best=-Infinity
     for(let i=0;i<8;i++){
-      const u=dirs[i],score=mx*u.x+my*u.y-p.avoid*risk[i]
+      const u=dirs[i],score=mx*u.x+my*u.y-settings.avoid*risk[i]
       if(score>best){best=score;move=u}
     }
     const group=groupAt(state,t,{center:1})
-    const lead=known&&age<p.replace?Math.min(32,age+delay+p.lead*Math.max(0,(d-150)/speed)):0
-    let ax=clamp(goal.x+lead*vx,edge)-x-ux*(delay-1)
-    let ay=clamp(goal.y+lead*vy,edge)-y-uy*(delay-1)
-    if(nearest&&dist<p.guard&&(p.aim===2||p.aim===1&&group===0||p.aim===3&&!body)){
+    const lead=known&&age<settings.replace?Math.min(32,age+delay+(settings.extra??0)+settings.lead*Math.max(0,(d-150)/speed)):0
+    let ax=clamp(goal.x+lead*vx,edge)-x-ux*(delay-1)*(settings.self??1)
+    let ay=clamp(goal.y+lead*vy,edge)-y-uy*(delay-1)*(settings.self??1)
+    if(nearest&&dist<settings.guard&&(settings.aim===2||settings.aim===1&&group===0||settings.aim===3&&!body)){
       const h=delay+(dist-58)/32
-      ax=nearest.x+nearest.u*h-x-ux*(delay-1)
-      ay=nearest.y+nearest.v*h-y-uy*(delay-1)
+      ax=nearest.x+nearest.u*h-x-ux*(delay-1)*(settings.self??1)
+      ay=nearest.y+nearest.v*h-y-uy*(delay-1)*(settings.self??1)
     }
     const wing=Math.floor(t/8)%2?1:-1
-    const line=Math.atan2(ay,ax)+wing*group*Math.PI/12*p.stack
+    const line=Math.atan2(ay,ax)+wing*group*Math.PI/12*settings.stack
     return action=clock.remember(t,{dx:move.dx,dy:move.dy,aimX:.55*Math.cos(line),aimY:.55*960/540*Math.sin(line),fire:true})
   }
 }
