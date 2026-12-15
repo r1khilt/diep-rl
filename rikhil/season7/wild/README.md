@@ -256,3 +256,15 @@ S7_WILD_ROUNDS=2 node season7/wild/train.js wild7-demo-16 16 pilot
 cp runs/s7/wild7-demo-16.json runs/s7/wild7-demo-16-prefix.json
 node season7/wild/train.js wild7-demo-16 16 pilot runs/s7/wild7-demo-16-prefix.json
 ```
+
+To continue one or more large fleet checkpoints with the original
+job names, run `node season7/wild/resume-pack.js 121 12 13` and
+`python3 -B season7/cloud/launch.py plan121.json --check`. Choose a
+fresh numeric package ID and the actual shard numbers. These commands
+check the partial files and prepare a plan locally. The cloud launcher
+also requires release of the previous reservations.
+
+The [Sextile](../sextile/README.md) response search uses the same worker
+entry with a separate argument. Run `node season7/wild/response-pack.js 101`
+to prepare its fourteen independent searches. The returned packet is
+checked and split by `node season7/wild/responses.js unpack main`.

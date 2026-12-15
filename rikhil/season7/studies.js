@@ -19,6 +19,9 @@ import {verify as checkGust} from './gust/evaluate.js'
 import {fields} from './gust/field.js'
 import {spec as gyre} from './gyre/selection.js'
 import {panels as ballast} from './ballast/recipe.js'
+import {spec as rudder,verify as rudderRows} from './rudder/archive.js'
+import {schedule as sextileJobs,baseline,targets} from './sextile/games.js'
+import {held as sextileHeld} from './sextile/verify.js'
 
 const path=(family,k)=>'season7/'+family+'/'+k+'.json'
 export function compact(spec,games){
@@ -79,6 +82,20 @@ export function buildStudies(){
     add('tiller'+k,'Tiller · '+count+(k==='repeat'?' games, second fit':' training games'),'tiller',k,'Group','PPO',
       'Group uses a leave-one-out baseline. PPO learns a value function. Both trained for '+count+
       ' games against six Factory rivals. Pilot is frozen Sextant GRU.',compact(spec,games))
+  }
+  add('rudder','Rudder · twelve Triplet pilots','rudder','confirmation','Safe','Windrose',
+    'Safe keeps Windrose on consistent two-tick deliveries. Safe reuses the matching trajectory from Windrose or Rudder. A subset was also replayed directly.',
+    compact(rudder,rudderRows()))
+  for(const k of ['fixed','general']){
+    const p=read(path('sextile',k)),jobs=sextileJobs(p.config)
+    const players={Windrose:baseline,Sextile:{...baseline,sextile:p.players.Sextile}}
+    const bench=k==='fixed'?{Rocketeer:targets.Rocketeer}:sextileHeld
+    const rows=Object.fromEntries(Object.entries(p.rows).map(([key,list])=>
+      [key,list.map(([result],i)=>({...jobs[i],result}))]))
+    add('sextile'+k,'Sextile · '+(k==='fixed'?'Rocketeer':'six Rocketeer pilots'),'sextile',k,'Sextile','Windrose',
+      k==='fixed'?'One fixed opponent in all 14 settings. The controller changes movement when it recognizes the exhaust pattern.':
+      'One familiar opponent and five previously unseen Rocketeer pilots. All six have equal weight.',
+      compact({...p.config,bench,players},rows))
   }
   polar('tillertransfer','Tiller · Windrose transfer','tiller','transfer',tillerTransfer,'PPO','Windrose',
     'All four trained controllers were moved onto Windrose. PPO and Group are the second fits. The six opposing Factory pilots differ from the training and earlier test sets.')

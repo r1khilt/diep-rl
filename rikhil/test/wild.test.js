@@ -103,3 +103,14 @@ test('Wild restores the mutation stream at a complete generation boundary',async
     assert.throws(()=>verify(change))
   }
 })
+
+test('Wild continuation plans require a distinct audited prefix per unfinished shard',async()=>{
+  const {plan}=await import('../season7/wild/resume-pack.js')
+  const source=name=>({partial:true,data:{name,scale:'large',done:false}})
+  const p=plan(131,[12,13],source)
+  assert.equal(p.jobs.length,2)
+  assert.equal(p.jobs[0].args,'12 large runs/s7/wild7-fleet-12-partial.json')
+  for(const parts of [[12,12],[],[-1],[196]])assert.throws(()=>plan(131,parts,source))
+  assert.throws(()=>plan(131,[12],()=>source('mismatched')))
+  assert.throws(()=>plan(131,[12],name=>({...source(name),partial:false})))
+})

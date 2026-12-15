@@ -1,3 +1,5 @@
+import { createSextile } from '../season7/sextile/index.js'
+import { createRudder } from '../season7/rudder/index.js'
 import { makeTiller } from '../season7/tiller/index.js'
 import { createBallast } from '../season7/ballast/index.js'
 import { createKitehawk } from '../season7/kitehawk/index.js'
@@ -92,6 +94,14 @@ export function createAgent(weights, side, random) {
   if (weights.kitehawk) return createKitehawk(weights, side)
   if (weights.osprey) return createOsprey(weights, side)
   // Rollout workers pull options from the outermost policy.
+  if (weights.sextile) {
+    const {sextile,...base}=weights
+    return createSextile(sextile,side,createAgent(base,side))
+  }
+  if (weights.rudder) {
+    const {rudder,...base}=weights
+    return createRudder(rudder,side,createAgent(base,side))
+  }
   if (weights.tiller) {
     const {tiller,...base}=weights
     return makeTiller(tiller,side,createAgent(base,side))

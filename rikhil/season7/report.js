@@ -3,6 +3,7 @@ import {existsSync} from 'node:fs'
 import {read,save,file} from '../season6/common.js'
 import {types} from './builds.js'
 import {inspect as inspectWild} from './wild/checkpoint.js'
+import {ledger as rudderLedger} from './rudder/archive.js'
 export const get=name=>existsSync(file('runs/s7/'+name+'.json'))?read('runs/s7/'+name+'.json'):null
 export function report(){
   const screen=get('screen'),round=get('round')
@@ -193,6 +194,8 @@ export function status(){
   // Count both independent searches once, including component controls
   // only when they required another simulation.
   for(const [id,r] of Object.entries(read('season7/windrose/work.json')))archived(id,r)
+  archived('sextile',read('season7/sextile/audit.json').totals)
+  for(const [id,q] of Object.entries(rudderLedger().stages))archived('rudder-'+id,q)
   archived('tiller-screen',read('season7/tiller/screen.json').usage)
   for(const stage of ['pilot','scale','repeat'])archived('tiller-'+stage,read('season7/tiller/'+stage+'.json').total)
   // All Gust estimators and architecture controls reuse the same collection.

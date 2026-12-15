@@ -9,6 +9,13 @@ import {continuation,stream} from './checkpoint.js'
 
 const [name='wild7',id='0',scale='smoke',prefix]=process.argv.slice(2)
 if(!/^wild7[\w.-]*$/.test(name))throw Error('Invalid Wild run')
+if(scale==='sextile'){
+  if(prefix!==undefined)throw Error('Invalid response arguments')
+  const {train}=await import('./responses.js')
+  await train(name,id)
+}else await population()
+
+async function population(){
 const c=config(+id,scale),{prior,parent}=continuation(c,name,prefix)
 const {random,state,forkAt}=stream(c,prior)
 const {family,seed,population,keep,generations,starts,deep,limit,check}=c
@@ -60,3 +67,4 @@ await withPool(async(play,usage)=>{
     console.log(family,g+1,usage.jobs,usage.ticks,top.policy.build.tank,top.primary.w,top.primary.l,top.primary.d)
   }
 },Number(process.env.S4_MAX_WORKERS||2))
+}
