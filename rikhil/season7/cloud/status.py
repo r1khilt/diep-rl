@@ -26,7 +26,7 @@ def counters(output,tag):
         if tag.startswith('venture-') and len(cols)==9 and cols[0].isdigit():offset=6
         elif tag.startswith(('final-','venture-','cascade-')) and cols[0].isdigit():offset=0
         elif cols[0]==tag and tag.startswith(('intercept-','contact-','squint-','lens-','response-')):offset=1
-        elif cols[0].lower() in ('tandem','luff','relay','fjord') and tag.startswith('breakwater-'+cols[0].lower()+'-'):
+        elif cols[0].lower() in ('tandem','luff','relay','fjord','towline') and tag.startswith('breakwater-'+cols[0].lower()+'-'):
             # First two numbers count completed and scheduled openings.
             # A single opening can branch to many full simulations.
             if len(cols)!=6 or not all(q.isdigit() for q in cols[1:]):continue

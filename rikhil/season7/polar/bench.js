@@ -143,8 +143,19 @@ export async function run(spec,path){
   if(path)save(path,output)
   return output
 }
+// Both the offline packager and the standalone worker must accept each
+// new family. Older jobs have their own packaging scripts.
+export const panelFamilies=Object.freeze(['halyard','windrose','zephyr','gust','compass','gyre','ballast','tiller',
+  'sirocco','school','luff','skiff','yawl','sundial','veer','downbeat','refraction','overlook','gannet','foil',
+  'stride','tern','plover','kelp','shoal','monsoon','strand','towline','undertow2','swash'])
+const legacy=['polar','solstice','facets','lodestar','equinox','sextant','orrery','capstan','trellis']
+export function validateTag(tag){
+  assert.match(tag,/^[a-z][a-z0-9]*-[a-z0-9-]+$/)
+  const group=tag.split('-')[0]
+  assert.ok(panelFamilies.includes(group)||legacy.includes(group),'Unknown panel family')
+}
 if(isMainThread&&import.meta.main){
   const [tag,path]=process.argv.slice(2)
-  assert.match(tag,/^(?:polar|solstice|facets|lodestar|equinox|sextant|orrery|capstan|trellis|halyard|windrose|zephyr|gust|compass|gyre|ballast|tiller|sirocco|school|luff|skiff|yawl|sundial|veer|downbeat|refraction|overlook|gannet|foil|stride|tern|plover|kelp|shoal|monsoon|strand|towline)-[a-z0-9-]+$/)
+  validateTag(tag)
   await run(read(path),'runs/s7/'+tag+'.json')
 }

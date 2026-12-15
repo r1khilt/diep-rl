@@ -2,8 +2,15 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {read} from '../season6/common.js'
 import {main,parts,small,Polar,Aurora} from '../season7/polar/recipe.js'
-import {match,plan,check} from '../season7/polar/bench.js'
+import {match,plan,check,panelFamilies,validateTag} from '../season7/polar/bench.js'
 import {estimate} from '../season7/polar/score.js'
+
+test('Every packaged panel family has a standalone worker tag',()=>{
+  for(const k of panelFamilies)validateTag(k+'-sample')
+  for(const tag of ['polar-test','sextant-long-3','undertow2-pursuit'])validateTag(tag)
+  for(const tag of ['unknown-trial','polar','polar-','polar-../x','gannet-d.js','POLAR-main'])
+    assert.throws(()=>validateTag(tag))
+})
 import {compare} from '../season7/drift/report.js'
 import {players,roster} from '../season7/polar/gaps.js'
 import {recovery} from '../season7/squint/index.js'

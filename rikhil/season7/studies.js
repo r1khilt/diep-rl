@@ -1,3 +1,6 @@
+import {comparison as undertowStudy} from './undertow2/comparison.js'
+import {comparison as spindriftStudy} from './spindrift/comparison.js'
+import {combination as swashStudy} from './swash/study.js'
 // Public comparisons expose only paired outcomes and schedule metadata.
 // No server, optimizer checkpoints or raw training records are needed.
 import assert from 'node:assert/strict'
@@ -140,6 +143,28 @@ export function buildStudies(){
   function polar(id,title,family,k,panels,after,base,note){
     const spec=panels[k],games=check(spec,read(path(family,k)))
     add(id,title,family,k,after,base,note,compact(spec,games))
+  }
+  for(const [k,title] of [['unseen','two new feeds'],['confirm','nine held-out Gunner Trappers']]){
+    const {spec,games,step}=undertowStudy(k)
+    add('undertowtwo'+k,'Echo · '+title,'undertow2',k,'Echo','Vortex',
+      'Echo forecasts movement from visible history, including when the opponent slips off camera. Linear uses constant velocity. This page resamples starts within each opponent and feed.',
+      compact(spec,games,step))
+  }
+  for(const [k,title] of [['nexthalf','fresh starts'],['rivalhalf','twelve mirror builds'],['trainedhalf','evolving opponents']]){
+    const {spec,games}=swashStudy(k)
+    add('swash'+k,'Swash · '+title,'swash',k,k==='nexthalf'?'Swash':'FoldSwash','Dual5',
+      'A single decision selects an already simulated Rapid 5 or Dual 5 continuation from an identical prefix. Fold policies were fit without that opponent. Fresh starts reuse familiar opponents. Each row is a matched comparison, with no extra game charged for replaying a decision.',
+      compact(spec,games))
+  }
+  polar('gyrepairedcontrol','Dual 5 · timing controls','gyre','pairedcontrol',pairedGyre,'Dual5','Gyre5',
+    'Full-rate and irregular feeds check that the two-tick change stays inactive when it should.')
+  for(const [k,title,after,base] of [['fresh','six new slow builds'],['fixed','repeat starts'],['controls','other opponents'],
+    ['cadence','regular delivery'],['scout','opening screen','Crawler','Self'],['confirm','confirmed counters','Tortoise','Self'],
+    ['defense','response screen','Dodge'],['refine','response selection','Dodge']]){
+    const {spec,games}=spindriftStudy(k)
+    add('spindrift'+k,'Spindrift · '+title,'spindrift',k,after??'Spindrift',base??'Vortex',
+      'Self is Vortex. Slow Spread Shot mirrors exploit irregular delivery. Spindrift changes movement only after observing slow projectiles and inconsistent timing. AssumeFast ablates the speed estimate in the response.',
+      compact(spec,games))
   }
   for(const mode of ['native','settled']){
     const keys=['Vortex','Haven2','One','Two','Lagoon','Strand','Halo','Plover']

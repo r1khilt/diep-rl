@@ -1,4 +1,5 @@
 import {route as foil} from '../foil/index.js'
+import {route as swash} from '../swash/index.js'
 import {split} from '../stride/index.js'
 import {cross} from './cross.js'
 import {fan} from './fan.js'
@@ -20,7 +21,8 @@ export function createPrismArc(p,side,base,create){
    const t=last-(first??=last)
    if(stats.id===null&&watch(f)&&t>=24){
      const key=irregular?(half&&p.rules.half?'half':'gaps'):'regular'
-     const id=p.fixed??(p.foil&&key==='regular'?foil(p.foil,prefix,f,side):p.rules[key])
+     const id=p.fixed??(p.swash&&key==='half'?swash(p.swash,prefix,f,side):
+       p.foil&&key==='regular'?foil(p.foil,prefix,f,side):p.rules[key])
      stats.at=t;stats.id=id
      if(id!=='Keep'){
        const w=p.experts[id]

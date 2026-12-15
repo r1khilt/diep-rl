@@ -4,10 +4,10 @@ import assert from 'node:assert/strict'
 import {execFileSync} from 'node:child_process'
 import {existsSync} from 'node:fs'
 import {file,read,save} from '../../season6/common.js'
-import {plan,run,check} from './bench.js'
+import {plan,run,check,panelFamilies} from './bench.js'
 import {digest} from '../matched.js'
 export function recipe(group,panels,key,id){
-  assert.ok(['halyard','windrose','zephyr','gust','compass','gyre','ballast','tiller','sirocco','school','luff','skiff','yawl','sundial','veer','downbeat','refraction','overlook','gannet','foil','stride','tern','plover','kelp','shoal','monsoon','strand','towline'].includes(group))
+  assert.ok(panelFamilies.includes(group))
   assert.match(key,/^[a-z]+$/)
   assert.ok(Object.hasOwn(panels,key))
   assert.ok(Number.isSafeInteger(id)&&id>=10&&id<=999)

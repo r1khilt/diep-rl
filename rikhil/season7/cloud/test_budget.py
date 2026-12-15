@@ -193,7 +193,7 @@ class Limits(unittest.TestCase):
         self.assertEqual(counters('7 3 128 5000 1 10 1 0','wild7-fleet-7'),(128,5000))
 
     def test_branch_progress_counts_games_instead_of_openings(self):
-        for family in ['Tandem','luff','relay','fjord']:
+        for family in ['Tandem','luff','relay','fjord','Towline']:
             tag='breakwater-'+family.lower()+'-train-2'
             good=family+' 28 180 196 173220 5612'
             bad=family+' 29 180 10 196000 7460'

@@ -5,6 +5,7 @@ import {types} from './builds.js'
 import {loadShard as loadWild} from './wild/checkpoint.js'
 import {ledger as reefLedger} from './harbor/reef/ledger.js'
 import {ledger as rudderLedger} from './rudder/archive.js'
+import {ledger as undertowLedger} from './undertow2/comparison.js'
 export const get=name=>existsSync(file('runs/s7/'+name+'.json'))?read('runs/s7/'+name+'.json'):null
 export function report(){
   const screen=get('screen'),round=get('round')
@@ -227,6 +228,8 @@ export function status(){
   for(const [id,q] of Object.entries(read('season7/petrel/report.json').ledger))
     if(id!=='speed')archived('petrel-'+id,q)
   archived('keelson',read('season7/keelson/ledger.json'))
+  archived('spindrift',read('season7/spindrift/audit.json'))
+  for(const [k,q] of Object.entries(undertowLedger()))archived('undertow2-'+k,q)
   archived('lagoon',read('season7/lagoon/ledger.json'))
   for(const [id,q] of Object.entries(read('season7/monsoon/manifest.json')))archived('monsoon-camera-'+id,q)
   // Sounder recorded two single-arm collections and an additional centroid
@@ -325,7 +328,7 @@ export function status(){
     ballast:['smoke','screen','scout','durable','overall','crossover','transfer','scoutelite','rematchelite','crossoverelite','fender','fade','fendercheck','fenderfield'],
     downbeat:['first','second','control','late'],
     veer:['pilot','pilothold'],
-    gyre:['pilot','gaptest','trainregular','trainhalf','traingaps','trainconfirm','halves','regulargear','offclass','interval','gearpool'],
+    gyre:['rivalhalf','trainedhalf','nexthalf','pairedcontrol','pilot','gaptest','trainregular','trainhalf','traingaps','trainconfirm','halves','regulargear','offclass','interval','gearpool'],
     // Foil cross-validation selects already counted gearpool games.
     foil:['first'],
     gannet:['first','peer','combined','direct','regular','protected','larger','components','likelihood','quill','quill-vortex','quill-ratio','scout-rapid5','scout-dual5','scout-rapid7','scout-dual7','showdown','challenge',
