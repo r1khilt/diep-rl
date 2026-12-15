@@ -80,3 +80,14 @@ test('The wider Factory panel pairs all seven opponents and isolates the opening
   assert.deepEqual(summary(gate.Linear),[359,16,9])
   assert.deepEqual(summary(gate.CalderaRank),[359,15,10])
 })
+
+test('On the larger Auto Trapper rematch the two leading scores tie at different loss rates',()=>{
+  const q=read(path('confirm')),g=check(panels.confirm,q)
+  assert.deepEqual(summary(g.CalderaMemory),[514,32,14])
+  assert.deepEqual(summary(g.CalderaRank),[504,35,21])
+  assert.deepEqual(summary(g.Juno),[470,85,5])
+  assert.deepEqual(summary(g.Caldera),[507,46,7])
+  const i=g.CalderaMemory.findIndex((r,j)=>g.CalderaRank[j].result!==r.result)
+  assert.ok(i>=0)
+  for(const j of [i&~1,i|1])assert.deepEqual(match(panels.confirm,g.CalderaMemory[j],'CalderaMemory'),q.records.CalderaMemory[j])
+})

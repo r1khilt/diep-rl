@@ -31,6 +31,7 @@ import { playable as azimuth } from '../season7/meridian/azimuth/playable.js'
 import { playable as parhelion } from '../season7/parhelion/index.js'
 import { playable as vesper } from '../season7/vesper/playable.js'
 import { playable as caldera } from '../season7/caldera/playable.js'
+import { playable as overtime } from '../season7/overtime/playable.js'
 import { preset, types } from '../season7/builds.js'
 import { playable as lyra } from '../season7/lyra/playable.js'
 import { equip as pulsar, options as approaches } from '../season7/pulsar/index.js'
@@ -89,6 +90,9 @@ const bots = [
   ['caldera', 'Caldera', () => caldera('Caldera',readModel), 'Series 07 · play Factory against a speed-two pilot with multiple camera-based responses. The bot loses 20% of frames.', { player:{ name:types[52].name, build:preset(52) }, inputTicks:4, drop:.2 }],
   ['calderarank', 'Caldera Rank', () => caldera('CalderaRank',readModel), 'Series 07 · play Auto Trapper against a recurrent policy trained on 19,200 games. Both players receive every frame.', { player:{ name:types[44].name, build:preset(44) } }],
   ['calderamirror', 'Caldera Mirror', () => caldera('CalderaRank',readModel), 'Series 07 · play the same speed-two Spread Shot build as Caldera Rank with full-rate controls.', { mirror:true }],
+  ['overtimefour', 'Overtime Four', () => overtime('OvertimeFour',readModel), 'Series 07 · your speed-seven build faces Helios Press with four regeneration points. Both get full-rate controls.', { player:{ name:types[42].name, build:azimuth('AzimuthLinear',readModel).build } }],
+  ['overtimesix', 'Overtime Six', () => overtime('OvertimeSix',readModel), 'Series 07 · the same speed-seven matchup with six regeneration points on the bot.', { player:{ name:types[42].name, build:azimuth('AzimuthLinear',readModel).build } }],
+  ['calderamemory', 'Caldera Memory', () => caldera('CalderaMemory',readModel), 'Series 07 · play Auto Trapper against a three-model recurrent ensemble. Both players receive every frame.', { player:{ name:types[44].name, build:preset(44) } }],
   ['parhelion', 'Parhelion', () => parhelion('Parhelion',readModel), 'Series 07 · play the speed-two build against a speed-seven mirror pilot. The bot receives every other frame and two ticks of input delay.', { slow:true, stride:2, inputTicks:2 }],
   ['parhelionmirror', 'Parhelion Mirror', () => parhelion('Parhelion',readModel), 'Series 07 · identical speed-seven builds. Only the bot loses 20% of frames and has four ticks of input delay.', { mirror:true, inputTicks:4, drop:.2 }],
   ['vesper', 'Vesper', () => vesper('Vesper',readModel), 'Series 07 · play Auto Trapper against a learned late-game strategy. The bot receives alternate frames and two ticks of input delay.', { player:{ name:types[44].name, build:preset(44) }, stride:2, inputTicks:2 }],

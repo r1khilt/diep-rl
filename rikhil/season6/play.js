@@ -12,6 +12,7 @@ import {playable as eclipse,names as eclipseIds} from '../season7/eclipse/playab
 import {playable as azimuth} from '../season7/meridian/azimuth/playable.js'
 import {playable as parhelion,names as parhelionIds} from '../season7/parhelion/index.js'
 import {playable as vesper,names as vesperIds} from '../season7/vesper/playable.js'
+import {playable as overtime,names as overtimeIds} from '../season7/overtime/playable.js'
 import {playable as caldera,names as calderaIds} from '../season7/caldera/playable.js'
 import {soloFeeds} from '../season7/orion/feeds.js'
 import {playable as vega,names as vegaIds} from '../season7/vega/playable.js'
@@ -60,6 +61,7 @@ for(const id of new Set([player,opponent])){
   if(id.startsWith('Azimuth')){weights[id]=azimuth(id,read);continue}
   if(parhelionIds.includes(id)){weights[id]=parhelion(id,read);continue}
   if(vesperIds.includes(id)){weights[id]=vesper(id,read);continue}
+  if(overtimeIds.includes(id)){weights[id]=overtime(id,read);continue}
   if(calderaIds.includes(id)){weights[id]=caldera(id,read);continue}
   if(['Bearing','TernionLearned'].includes(id)){weights[id]=ternion(id,read);continue}
   if(vegaIds.includes(id)){weights[id]=vega(id,read);continue}

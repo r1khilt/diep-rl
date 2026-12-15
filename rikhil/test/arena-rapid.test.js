@@ -11,6 +11,8 @@ for(const [id,name,human='Penta Shot',opponent='Spread Shot'] of [['rapid5','Rap
   ['eddyline','Eddyline','Factory'],['eddylinejuno','Eddyline Juno','Factory'],
   ['caldera','Caldera','Factory'],['calderarank','Caldera Rank','Auto Trapper'],
   ['calderamirror','Caldera Mirror','Spread Shot'],
+  ['calderamemory','Caldera Memory','Auto Trapper'],
+  ['overtimefour','Overtime Four','Spread Shot'],['overtimesix','Overtime Six','Spread Shot'],
   ['parhelion','Parhelion','Spread Shot'],['parhelionmirror','Parhelion Mirror','Spread Shot'],
   ['vesper','Vesper','Auto Trapper'],['vespercamera','Vesper Camera','Auto Trapper'],
   ['vespercore','Vesper Core','Auto Trapper'],

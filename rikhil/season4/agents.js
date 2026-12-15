@@ -8,6 +8,7 @@ import { createAzimuth } from '../season7/meridian/azimuth/playable.js'
 import { create as createVesper } from '../season7/vesper/index.js'
 import { createEddylineAgent } from '../season7/eddyline/playable.js'
 import { create as createParhelion } from '../season7/parhelion/index.js'
+import { createVital } from '../season7/overtime/build.js'
 import { createAster } from '../season7/aster/index.js'
 import { createHelios } from '../season7/helios/index.js'
 import { create as createBriar } from '../season7/briar/index.js'
@@ -130,6 +131,7 @@ import { createCaptain } from '../season5/captain.js'
 
 // `random` is only passed while training, to sample and record a Commander.
 export function createAgent(weights, side, random) {
+  if (weights.vital) return createVital(weights, side, createAgent)
   if (weights.cinder) return createCinder(weights, side, createAgent)
   if (weights.fastZenith) return createQuick(weights, side, createAgent)
   if (weights.rollout) return createRollout(weights, side, createAgent)
