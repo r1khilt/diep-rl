@@ -36,12 +36,18 @@ The [sibling simulator](away.js) used eight new starts for each of 48 fixed oppo
 
 The [timing sample](cost.json) used 6,686 delivered frames. Median CPU time per frame across seven passes was 80.2 microseconds for Vortex, 92.0 for Simple and 104.9 for Auriga on this machine. The CPU comparison excludes initial model loading.
 
+## Larger checks
+
+The [Gunner Trapper study](http://127.0.0.1:8765/studies.html?study=aurigagunner) uses 12 additional pilot variants on 19 settings at 12 layouts each in both seats. Vortex scored 58.73%, Simple 81.28% and Auriga 84.21% over 5,472 games each. Vision and Forecast had the same score as Auriga. All of these pilots keep the speed-five build.
+
+On the [48 training lines](http://127.0.0.1:8765/studies.html?study=aurigaleague) with 14 settings, Auriga scored 88.59%, Vortex 88.48% and the speed-two Strand 89.24%. Each played 5,376 games. The specialist improvement against Gunner Trappers did not produce an equally large change across this roster.
+
 ## Reproduction
 
 From the project subdirectory, these commands validate records and measure local inference. The second simulator needs the setup described in [the sibling guide](../plover/CIRRUS.md#second-simulator) to play new games.
 
 ```sh
-node season7/auriga/recipe.js report Vortex start target counter
+node season7/auriga/recipe.js report Vortex start target counter gunner league
 node season7/auriga/away.js report field Vortex Auriga Simple Strand Haven2 Halo
 node season7/auriga/recipe.js cost
 ```

@@ -41,6 +41,20 @@ The [first replication](http://127.0.0.1:8765/studies.html?study=quasarrepeat) u
 
 The small Monte policy beat Strand by 3.47 points [0.69, 6.25] when resampling paired starts. The interval widened to [−1.04, 7.47] when resampling opponents. Press led this panel and the [separate test of fixed actions](http://127.0.0.1:8765/studies.html?study=quasarclose). Its lead is a reason to keep this simple control in future evaluations.
 
+## Stronger mirrors
+
+The [direct panel](http://127.0.0.1:8765/studies.html?study=quasardirect) pairs five starts per condition and rival in both seats. The opponents are Strand, Vortex, Haven 2, Guard and Nudge. Each policy plays 250 games. This is a development comparison against related policies.
+
+| Policy | W / D / L | Score |
+| --- | ---: | ---: |
+| Strand | 28 / 209 / 13 | 53.00% |
+| Guard | 39 / 200 / 11 | 55.60% |
+| Press | 61 / 168 / 21 | 58.00% |
+| Monte | 54 / 180 / 16 | 57.60% |
+| Advantage | 53 / 178 / 19 | 56.80% |
+
+Monte gained 4.60 points over Strand [2.00, 7.00] on paired starts. Press gained 5.00 [2.60, 7.40]. Press won seven more games than Monte and lost five more, a net difference of one match point across 250 games. The large draw count remains the main obstacle on this panel.
+
 ## Learning rules
 
 The [value trainer](../gust/fit.py) uses a dueling value head, an action penalty and a paired first-action contrast. The terminal result is −1, 0 or 1. The training harness uses a health difference potential with zero terminal potential. Both value targets share three Monte Carlo warmup epochs. For Retrace, the current network selects the next greedy action and the preceding epoch prices it. Trace carry is 0.7 for a matching continuation and zero after an off-policy choice. Monte keeps the sampled terminal return throughout.
@@ -55,7 +69,7 @@ From `rikhil/`, use Node 26.5.0. The exported networks and game reports require 
 
 ```sh
 node season7/quasar/archive.js verify quasarsmall
-node season7/quasar/recipe.js report tactics pilot close repeat
+node season7/quasar/recipe.js report tactics pilot close repeat direct
 node --test --test-concurrency=1 test/quasar.test.js
 npm run duel -- 1792770303 Haven2 arena 1 60 Quasar
 ```
@@ -67,7 +81,7 @@ export S4_MAX_WORKERS=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 node season7/quasar/data.js run quasarsmall
 python3 -B season7/quasar/learn.py quasarsmall
 node season7/quasar/archive.js export quasarsmall
-node season7/quasar/recipe.js run tactics pilot close repeat
+node season7/quasar/recipe.js run tactics pilot close repeat direct
 node season7/quasar/recipe.js cost
 ```
 

@@ -6,6 +6,9 @@ import {check,match,plan} from '../season7/polar/bench.js'
 import {streams} from '../season7/polar/cost.js'
 import {panels,lineup} from '../season7/helios/recipe.js'
 import {names,playable} from '../season7/helios/playable.js'
+import {caution} from '../season7/helios/caution.js'
+import {gate} from '../season7/selene/watch.js'
+import {combine} from '../season7/helios/away.js'
 
 test('Helios exposes legal fixed builds with isolated timing and tactics',()=>{
   assert.deepEqual(Object.keys(lineup),names)
@@ -80,4 +83,51 @@ test('Repeated cameras are idempotent and two-tick aim stays separate from irreg
     assert.equal(trace.pressure,0)
   }
   assert.ok(changed>0)
+})
+
+test('A partial fan can suspend aim without passing the stricter specialist gate',()=>{
+  const b={x:220,y:30,color:15,radius:34,sides:1}
+  const observation=(radius,angle=0)=>({x:b.x+64*Math.cos(angle),y:b.y+64*Math.sin(angle),radius,color:15,sides:1})
+  const center=observation(14),pair=[observation(10,-Math.PI/12),observation(10,Math.PI/12)]
+  const early=caution(),full=gate()
+  const one={tick:25,entities:[b,center,...pair]}
+  assert.equal(full(one,b),false)
+  assert.equal(early(one,b),true)
+  assert.equal(early({tick:140,entities:[]},null),true)
+  const late=caution()
+  assert.equal(late({tick:0,entities:[center]},b),false)
+  assert.equal(late({tick:60,entities:pair},b),false)
+  assert.equal(late({tick:61,entities:[{...center,color:2}]},b),false)
+  assert.equal(late({tick:62,entities:[{...center,self:true}]},b),false)
+  assert.equal(late({tick:63,entities:[center]},b),true)
+})
+
+test('The early warning preserves outcomes in the other-classes panel',()=>{
+  const spec=panels.other,q=read('season7/helios/other.json')
+  const g=check(spec,q)
+  for(const k of ['','Tree']){
+    const a=q.records['Helios'+k],b=q.records['HeliosWatch'+k]
+    assert.equal(a.length,216)
+    assert.deepEqual(a.map(r=>r[0]),b.map(r=>r[0]))
+    assert.equal(a.filter((v,i)=>v.some((x,j)=>x!==b[i][j])).length,k?2:0)
+  }
+  const key='HeliosWatchTree',i=q.records[key].findIndex((r,i)=>r.some((x,j)=>x!==q.records.HeliosTree[i][j]))
+  assert.deepEqual(match(spec,g[key][i],key),q.records[key][i])
+})
+
+test('Helios sibling trial checks starting hashes on both feeds and both seats',()=>{
+  const keys=['Strand','HeliosPress','HeliosMonte','Helios','HeliosFive']
+  for(const mode of ['native','settled']){
+    const {spec,games}=combine('trial',mode,keys)
+    assert.equal(Object.keys(spec.bench).length,8)
+    for(const id of keys){
+      assert.equal(games[id].length,32)
+      assert.ok(games[id].every((g,i)=>g.seat===i%2&&g.condition===mode))
+    }
+  }
+  assert.throws(()=>combine('trial','native',keys,k=>{
+    const raw=read('season7/helios/trial-'+k.toLowerCase()+'.json')
+    if(k==='Helios')for(const row of raw.records[k].slice(0,4))row[3]='0000000000000000'
+    return raw
+  }))
 })

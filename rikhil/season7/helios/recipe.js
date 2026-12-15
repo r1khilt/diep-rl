@@ -23,6 +23,8 @@ const {Haven2,Vortex}=actors
 const lead={Strand,Lumen,VegaWide,Helios,HeliosFive}
 const aim={Aster,HeliosSilent,HeliosFlat,Helios,HeliosTree,HeliosAlways}
 const energy={AsterFive,HeliosPassiveFive,HeliosSilentFive,HeliosFive}
+const {HeliosWatch,HeliosWatchFive,HeliosWatchTree}=lineup
+const safety={HeliosSilentFive,HeliosFive,HeliosWatchFive,HeliosSilent,Helios,HeliosWatch}
 const close={Aster,HeliosPassive,Helios,HeliosMonte,HeliosPress,HeliosFive}
 const wall={VegaWide,Helios,HeliosMap,Vega,HeliosFive,HeliosMapFive}
 const steady={Strand,Lumen,Helios,HeliosFive,HeliosAlways,HeliosAlwaysFive}
@@ -47,6 +49,10 @@ export const panels={
   five:panel(2007501500,2,mirrors,['lag3','lag7','jitter','burst'],energy),
   preview:panel(2007502000,2,{...few,...peers},sample,lead),
   sample:panel(2007503000,2,league,sample,lead),
+  watch:panel(2007505000,3,mirrors,['jitter','burst','arenaLoss'],safety),
+  other:panel(2007506000,3,few,['jitter','burst','arenaLoss'],{Helios,HeliosWatch,HeliosTree,HeliosWatchTree}),
+  falsealarm:panel(2007567000,6,rivals48,uneven,{Helios,HeliosWatch,HeliosTree,HeliosWatchTree}),
+  early:panel(2007570000,8,mirrors,[...uneven,...alone],safety),
   league:panel(2007510000,5,league,sample,lead),
   field:panel(2007513000,5,field,sample,lead),
   change:panel(2007516000,5,rivals48,sample,lead),

@@ -83,3 +83,9 @@ On 34 nonmirror training lines using lag7 and thin, plus seven held-out mirrors 
 A separate timing replay used 7,032 observations from 24 Vortex games. It rotated controller order, discarded one warm-up pass and measured seven passes without initialization. Median CPU time per delivered frame was 230.2 microseconds for Vortex, 238.2 for Selene, 248.2 for Press and 236.7 for Fixed. Their 95th percentile wall times were 463.4, 482.8, 497.3 and 480.2 microseconds respectively.
 
 The local study completed 1,612 games and 831,837 simulated ticks excluding timing. This includes the 70-game survey, 210 collection games, 252 development games, 700 held-out games, 160 direct games and 220 guard recordings. It excludes any separate scale runs.
+
+## Larger mirror and control panels
+
+In the [six-pilot comparison](http://127.0.0.1:8765/studies.html?study=selenelargeduel), each of seven candidates played 3,360 matches. The opponents include related versions of the same pilots. Lumen scored 65.28% and Layer 58.84%. Selene scored 56.95%, well ahead of Vortex at 12.34%. Placing Selene over the stronger Lumen base did not preserve that advantage. The pressure variants scored between 53.47% and 54.17%.
+
+The [14-setting control](http://127.0.0.1:8765/studies.html?study=seleneguard) played 2,688 games per candidate against 48 rivals. Selene reproduced every Vortex record. Layer and LayerPress reproduced every Lumen record, including final health and game length. To check both comparisons, run `node season7/selene/scale.js report duel guard`.

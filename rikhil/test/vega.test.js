@@ -71,3 +71,12 @@ test('The mirrored roster retains the right speed for every challenger',()=>{
   assert.equal(games.VegaStrand.filter(q=>q.result===1).length,183)
   assert.deepEqual(Object.values(c.players).map(q=>q.build.stats[4]),[5,0,1,2,2])
 })
+import {audit as platformAudit} from '../season7/vega/platform.js'
+test('The second Vega execution preserves paired layouts and exposes runtime variation',()=>{
+  const {methods,changed,contrasts}=platformAudit()
+  assert.equal(changed,21)
+  assert.equal(methods.Vega.outcomes,7)
+  assert.equal(methods.Shield.outcomes,4)
+  assert.ok(contrasts.Mac.mean>contrasts.Linux.mean)
+  for(const q of Object.values(contrasts))assert.ok(q.lo<=0&&q.hi>=0)
+})

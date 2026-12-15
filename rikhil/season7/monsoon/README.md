@@ -73,3 +73,9 @@ node season7/monsoon/experiment.js cost
 Against [16 further variants](http://127.0.0.1:8765/studies.html?study=monsoonrepeat), Monsoon won 756 and lost 44 in 800 games. Exact won 735, lost 58 and drew seven. Cirrus won 571, lost 217 and drew twelve. The scores were 94.50%, 92.31% and 72.13%. The 2.19-point gain over Exact [0.19, 4.19] includes both the motion model and the self-motion correction. Monsoon changed 45 losses into wins and 30 wins into losses. The factorial trial above shows why the improvement cannot be assigned to the network alone.
 
 Each new variant was played in both seats on five starts per input delay at one, three, five, seven and nine ticks. The 95% interval resamples paired starts within each variant and delay. Run `node season7/monsoon/experiment.js report repeat` for all seven arms.
+
+## Longer delays and mixed timing
+
+On [longer delays](http://127.0.0.1:8765/studies.html?study=monsoonlonglag) with 2,048 games per candidate, AdjustBrief scored 86.72% and Adjust scored 86.40%. Locked scored 85.79% and Exact 85.86%. The comparison includes lag7, lag9, displaced and longView.
+
+On [ten settings](http://127.0.0.1:8765/studies.html?study=monsooncompound) with 4,800 games each, Locked scored 90.61% and Adjust scored 90.29%. AdjustBrief scored 90.27%, Exact 89.51% and Cirrus 78.99%. The leading forecast depends on the mix of delays. Use `node season7/monsoon/factorial.js report longlag compound` to compare the records.

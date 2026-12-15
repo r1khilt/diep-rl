@@ -2,10 +2,15 @@ import {comparison as closingStudy} from './argos/closing/comparison.js'
 import {comparison as ternionStudy} from './ternion/comparison.js'
 import {panels as ternionRooms} from './ternion/repeat.js'
 import {panels as quasar} from './quasar/recipe.js'
+import {study as coronaStudy} from './corona/comparison.js'
+import {panels as briar} from './briar/recipe.js'
+import {panels as helios} from './helios/recipe.js'
+import {combine as heliosAway} from './helios/away.js'
 import {panels as aster} from './aster/recipe.js'
 import {expanded as seleneWide} from './selene/scale.js'
 import {panels as orion} from './orion/recipe.js'
 import {panels as vega} from './vega/recipe.js'
+import {replicas as vegaReplicas} from './vega/platform.js'
 import {panels as pulsar} from './pulsar/recipe.js'
 import {panels as lyra} from './lyra/recipe.js'
 import {comparison as lyraScreen} from './lyra/comparison.js'
@@ -158,7 +163,7 @@ export function compact(spec,games,step=1){
 export function buildStudies(){
   const studies={}
   function add(id,title,family,k,after,base,note,packet){
-    assert.ok(!(id in studies)&&after!==base)
+    assert.ok(!(id in studies)&&after!==base,'Duplicate study or identical players in '+id)
     assert.ok([after,base].every(p=>packet.players.includes(p)))
     studies[id]={title,family,k,after,base,note,...packet}
   }
@@ -166,6 +171,52 @@ export function buildStudies(){
     const spec=panels[k],games=check(spec,read(path(family,k)))
     add(id,title,family,k,after,base,note,compact(spec,games))
   }
+  polar('briarcompare','Briar · four responses against 20 Trapper pilots','briar','compare',briar,'Track','Rank',
+    'Track adjusts aim. Rank uses recurrent attention and paired opening preferences. Eight of these pilots appeared in an earlier development screen. Each policy plays both seats of 180 starts.')
+  for(const [key,title] of [['transfer','seven additional Spread Shot pilots'],['leaders','five familiar opponents'],['ablate','movement and selector controls']]){
+    const {spec,games}=coronaStudy(key)
+    add('corona'+key,'Corona · '+title,'corona',key,'Corona','School',
+      key==='ablate'?'Each policy uses the same Factory build. Compare Corona with noCover, noSpeed and constant to isolate escort tracking, speed information and the selector.':
+      'Same Factory build on 14 camera and arena settings. Fixed uses one learned movement rule. Estrel was replayed later on the same starts. Restored combines Estrel movement and School aim.',compact(spec,games))
+  }
+  polar('heliospair','Helios · six mirror opponents','helios','pair',helios,'HeliosPress','Aster',
+    'Aster uses the corrected aim boundary. Press adopts a fixed approach while Monte uses the learned ensemble. Compare within a setting to separate full-rate and delayed reactions.')
+  polar('heliosaim','Helios · irregular camera aim','helios','aim',helios,'HeliosTree','Aster',
+    'Twelve opponents play both seats. Only arenaLoss slows the candidate alone. Tree uses the learned timing distribution. Flat uses the original nominal wall.')
+  polar('helioscadence','Helios · full-rate control','helios','cadence',helios,'HeliosAlways','Strand',
+    'The gated candidates should match their respective base policies on this schedule. Always allows the irregular aim rule at full rate.')
+  polar('heliosfive','Helios · fourteen evolving mirrors','helios','five',helios,'HeliosFive','AsterFive',
+    'The build uses five projectile speed points. Silent disables irregular aim, while Passive disables the mirror responses.')
+  polar('heliosother','Helios · early warning on twelve other classes','helios','other',helios,'HeliosWatchTree','HeliosTree',
+    'The early warning suspends new aim corrections on partial evidence of a Spread Shot fan. Compare the same forecast with and without this warning.')
+  polar('helioswatch','Helios · early warning on fourteen mirrors','helios','watch',helios,'HeliosWatchFive','HeliosFive',
+    'Three starts in both seats per opponent for jitter, burst and arenaLoss. Five uses a faster build. Silent disables the irregular correction entirely.')
+  for(const mode of ['native','settled']){
+    const {spec,games}=heliosAway('trial',mode,['Strand','HeliosPress','HeliosMonte','Helios','HeliosFive'])
+    add('heliostrial'+mode,'Helios · sibling simulator trial · '+mode,'helios','trial','HeliosPress','Strand',
+      'This small check includes Corona and three strong mirrors. Native and settled share all starts. Both players receive alternate camera frames.',compact(spec,games))
+  }
+  for(const [k,title,after,base] of [
+    ['first','four familiar Trappers','Rank','Strand'],['varied','eight additional pilots','Rank','Strand'],
+    ['actions','ten fixed choices','Track','Strand'],['widecheck','eleven settings','Track','Rank'],
+    ['safety','44 other classes','Rank','Strand']])
+    polar('briar'+k,'Briar · '+title,'briar',k,briar,after,base,
+      'The same speed-two base pilot runs in every game. Fixed actions still require a qualifying visible trap and a visible rival. Learned choices use the 448-game pilot collection.')
+  polar('quasardirect','Quasar · five strong mirror opponents','quasar','direct',quasar,'Monte','Strand',
+    'Five starts per opponent and setting, in both seats. Press is a fixed alternative. Draws are common, especially on full-rate streams.')
+  polar('selenelargeduel','Selene · duel against six related pilots','selene','largeduel',seleneWide,'Layer','Lumen',
+    'All pilots use speed five. Each meets Vortex, Lumen, Selene, Layer, Press and LayerPress in ten settings with odd timing offsets.')
+  polar('seleneguard','Selene · regular and even-delay controls','selene','largeguard',seleneWide,'Layer','Lumen',
+    'An unchanged result is expected. The mirror response should not activate on any of these 14 settings.')
+  polar('aurigaleague','Auriga · 48 training lines across 14 settings','auriga','league',auriga,'Strand','Auriga',
+    'Strand uses speed two. The other four pilots use speed five. Four starts per setting and opponent, with seat reversals.')
+  polar('aurigagunner','Auriga · twelve Gunner Trapper variants','auriga','gunner',auriga,'Auriga','Simple',
+    'Twelve starts per setting and opponent with seat reversal. Compare the learned response to Simple and Vortex. Results apply only to these Gunner Trappers.')
+  polar('keplermatches','Kepler · 36 new pilots on odd delays','kepler','matches',kepler,'Kepler','Lumen',
+    'Three alternate pilots per class, three layouts in both seats per condition. Flat, Pool, Memory, Attention and Kepler use the same training distribution.')
+  for(const [k,title] of [['longlag','four long-delay settings'],['compound','ten timing settings']])
+    polar('monsoon'+k,'Monsoon · '+title,'monsoon',k,matchedAim,'Locked','Adjust',
+      'The comparison isolates the learned motion forecast from position correction. All policies meet the same rivals on both seats.')
   polar('asterwall','Aster · wall corrections across 48 classes','aster','wall',aster,'AsterMap','VegaWide',
     'Two starts per class and delay, both seats. The first two settings delay only the candidate. The last delays both players. Compare speed five with Vega and speed two with VegaWide.')
   polar('astermap','Aster · 48 evolving rivals','aster','map',aster,'AsterMap','VegaWide',
@@ -211,8 +262,19 @@ export function buildStudies(){
   }
   polar('ternionroom','Ternion · only the bot misses frames','ternion','room',ternionRooms,'Bearing','Lumen',
     'Eight new slow mirrors receive every frame. Only the candidate has the arenaLoss or soloBurst handicap. Each setting has three starts per rival, played in both seats.')
-  polar('vegajoint','Vega · both timing corrections','vega','joint',vega,'Vega','Shield',
-    'Four delay settings against 48 evolving rivals. Vega and Shield share a build. VegaStrand switches to speed two. Compare Kepler to see the effect of including both corrections.')
+  {
+    const {spec,games}=vegaReplicas()
+    // Preserve the original player IDs in the published study and its URLs.
+    const players={},rows={}
+    for(const id of Object.keys(games)){
+      const key=id.replace(/Mac$/,'')
+      players[key]=spec.players[id]
+      rows[key]=games[id]
+    }
+    add('vegajoint','Vega · timing corrections on Mac and Linux','vega','joint','Vega','Shield',
+      'Four settings against 48 evolving rivals. Unmarked arms ran on the Mac. Linux repeats use the identical policy and schedule on Dedalus. Compare each pair on the same platform. These repeats add no independent starts.',
+      compact({...spec,players},rows))
+  }
   polar('oriontest','Arena timing · short delays','orion','test',orion,'Strand','Vortex',
     'Only the candidate receives the two-tick camera and zero, one or two ticks of input delay. Eight opponents with two paired starts per cell.')
   for(const [k,title] of [['regular','full-rate camera'],['gaps','irregular camera'],['half','two-tick camera']])

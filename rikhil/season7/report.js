@@ -1,5 +1,6 @@
 import {ledger as closingLedger} from './argos/closing/comparison.js'
 import {ledger as ternionLedger} from './ternion/comparison.js'
+import {audit as coronaLedger} from './corona/public.js'
 import {comparison as lyraScreen} from './lyra/comparison.js'
 import {ledger as argosLedger} from './argos/comparison.js'
 import {ledger as seleneLedger} from './selene/comparison.js'
@@ -242,6 +243,9 @@ export function status(){
   for(const k of ['warm','wide'])archived('lyra-'+k,read('season7/lyra/'+k+'-rollouts.json').usage)
   // All six tactics fits share this collection. Exclude the smoke test.
   archived('quasar-collection-small',read('season7/quasar/quasarsmall-fit.json').manifest.counts)
+  archived('briar-collection-small',read('season7/briar/briarpilot-fit.json').manifest.counts)
+  // Corona's ledger includes the paired panels and the additional Estrel arm.
+  archived('corona',coronaLedger())
   for(const [k,q] of Object.entries(closingLedger()))archived('argos-closing-'+k,q)
   archived('ternion-local',ternionLedger())
   for(const [k,q] of Object.entries(argosLedger()))archived('argos-'+k,q)
@@ -317,20 +321,22 @@ export function status(){
     tandem:['dev','transfer'],
     refraction:['first','second','rapid','stout','gated'],
     tern:['guard','control','ordinary','field','lines','timing','opener','turning','transfer','wide','downlink'],
-    monsoon:['shifted','shortlag','first','transfer','outside','control','replay','matched','repeat'],
+    monsoon:['shifted','shortlag','longlag','compound','first','transfer','outside','control','replay','matched','repeat'],
     ternion:['room'],
     orion:['first','fixed','lead','dropped','test'],
     pulsar:['early','cover','other','harder','old','confirm'],
-    quasar:['tactics','pilot','close','repeat'],
+    quasar:['tactics','pilot','close','repeat','direct'],
+    briar:['actions','first','varied','compare','widecheck','safety'],
+    helios:['aim','cadence','five','pair','other','watch',...['strand','heliospress','heliosmonte','helios','heliosfive'].map(k=>'trial-'+k)],
     aster:['first','both','edge','pair','map','neutral','wall'],
-    selene:['largerivals','largefield','largewings'],
+    selene:['largerivals','largefield','largewings','largeduel','largeguard'],
     vega:['first','choice','speed','peers','joint'],
     lyra:['trial','matched','other'],
     undertow2:['pursuit','spacing','pressure'],
     strand:['factory','transfer','mirrors','other','first','standard','varied','half','general',...['vortex','strand','lagoon','halo','haven2'].map(k=>'challenge-'+k),...['vortex','haven2','one','two','lagoon','strand','halo','plover'].map(k=>'roster-'+k)],
-    kepler:['screen','blend','optical','routine','recheck','broader','unsampled','foreign'],
+    kepler:['screen','blend','optical','routine','recheck','broader','unsampled','foreign','matches'],
     lumen:['compare','field','first','adjust','peers','preview','broader','rivals','controls','transfer','mirrors'],
-    auriga:['start','target','counter','regular','gaps','half','offsets','changes',...['vortex','auriga','simple','strand','haven2','halo'].flatMap(k=>['field-'+k,'rivals-'+k])],
+    auriga:['start','target','counter','regular','gaps','half','offsets','changes','league','gunner',...['vortex','auriga','simple','strand','haven2','halo'].flatMap(k=>['field-'+k,'rivals-'+k])],
     swash:['initial','check','change','durable','mobile','deployed'],
     towline:['small-0','small-1','newstarts-0','newactors-0','trial','two','cross','smoke-0','pilot-0','one','half'],
     plover:['shiftjoin','scout','confirm','fixed','simple','guard','refine','safety','join','watch',

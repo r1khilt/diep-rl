@@ -39,14 +39,34 @@ On three full-rate conditions, Helios exactly matched Strand at 89.93% and Helio
 
 The timing test replayed 18,549 identical frames in five measured rounds. Median CPU times per delivered frame were 123 µs for Strand, 151 for Lumen, 170 for VegaWide, 213 for Helios, 233 for Helios Five and 219 for Helios Monte. See [the measurements](cost.json) for the per-pass values. It excludes simulator time.
 
+## Mirrors and partial observations
+
+On six Spread Shot rivals the Press variant went 61 / 29 / 6 across 96 matches. Monte scored 77.08% and Press 78.65%, compared with 67.71% for AsterAim. The breakdown explains where the improvement came from.
+
+| Setting | AsterAim W / D / L | Helios Press W / D / L | Helios Monte W / D / L |
+| --- | ---: | ---: | ---: |
+| Full-rate arena | 5 / 19 / 0 | 5 / 18 / 1 | 4 / 19 / 1 |
+| Alternate frames, two-tick delay | 8 / 11 / 5 | 17 / 3 / 4 | 18 / 3 / 3 |
+| Dropped frames | 5 / 16 / 3 | 15 / 8 / 1 | 14 / 6 / 4 |
+| Alternate frames, five-tick delay | 24 / 0 / 0 | 24 / 0 / 0 | 24 / 0 / 0 |
+
+The full-rate mirror remains a weakness. A second simulator supplied 32 games per arm on each of two camera implementations. Press and Monte scored 68.75% on both, compared with 59.38% for Strand. The two implementations share starting positions. This is a small compatibility check, and neither simulator establishes performance on the live game.
+
+Against 14 evolving mirrors at speed five, Helios Five scored 84.82% over 224 games compared with 81.70% for AsterAimFive. Disabling irregular aim improved that to 86.16%. The Watch variants therefore suspend irregular aim on the first credible pair of side projectiles and a center projectile. This warning alone cannot activate the mirror controller. In a separate 216-game check against 12 other classes the warning preserved every result. With the Tree forecast two games changed in timing or remaining health.
+
+Across 252 games per pilot on those 14 mirrors with jitter, bursts and one-sided drops, Watch raised the speed-five score from 64.68% to 65.87% and lowered the speed-two score from 70.83% to 69.64%. Disabling irregular aim entirely scored 66.27% and 70.04% respectively. These mixed results leave the default Helios gates unchanged.
+
 ## Reproduce
 
 Node 26.5 can load all models from this checkout. Run the last two commands in a clean checkout to repeat the games and timing.
 
 ```sh
-node season7/helios/recipe.js report aim cadence
+node season7/helios/recipe.js report aim cadence five pair other watch
+node season7/helios/away.js report trial Strand HeliosPress HeliosMonte Helios HeliosFive
 node --test --test-concurrency=1 test/helios.test.js
 export S4_WORKERS=1 S4_MAX_WORKERS=1
-node season7/helios/recipe.js run aim cadence
+node season7/helios/recipe.js run aim cadence five pair other watch
 node season7/helios/recipe.js cost
 ```
+
+With the [sibling simulator](../plover/CIRRUS.md#second-simulator) installed, replace `report` with `run` in the away command to replay the same seats with one worker.

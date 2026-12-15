@@ -12,6 +12,8 @@ The model predicts corrections to a drag-only trajectory at 13 horizons from 4 t
 
 ## Prediction and inference
 
+A [comparison on 36 additional pilots](http://127.0.0.1:8765/studies.html?study=keplermatches) used ten timing conditions and three layouts in both seats for every pilot. Over 2,160 games per candidate, the GRU alone scored 93.75%, Flat 93.66%, Attention 93.38%, Kepler 92.87%, uniform pooling 92.64%, Straight 92.34% and Lumen 92.27%. The best trajectory prediction had a lower duel score than several alternatives here. Use `node season7/kepler/recipe.js report matches` to see the paired intervals.
+
 Lumen generated 2,880 simulator games for the matched comparison, 1,760 additional games on ordinary and irregular feeds, and 480 diagnostic games with disjoint opponent checkpoints. Only the offline target builder sees future positions. Two replicas per variant used the same 425,592 usable training frames, ordering, reflection draws, optimizer and 12 epochs. Mixed added 411,339 usable frames. The diagnostic set had 63,999 usable frames.
 
 | Forecast | Mean absolute lateral error at 32 ticks in pixels | Median CPU µs per delivered frame |

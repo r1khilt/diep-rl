@@ -28,7 +28,7 @@ function distribution(s,fromTree){
   if(fromTree)return predict(tree.tree,s.context)
   return s.mass.slice(2)
 }
-export function createAim(base,side,p,model,selector,{level=5,pad=0,gaps=false}={}){
+export function createAim(base,side,p,model,selector,{level=5,pad=0,gaps=false,caution}={}){
   if(!p&&!selector)return base
   const edge=z*side/2+pad,timer=clock(),mirror=gate()
   const motion=p?.net||selector?service(model,side):null
@@ -44,7 +44,7 @@ export function createAim(base,side,p,model,selector,{level=5,pad=0,gaps=false}=
     if(s.dt>2)wide=true
     const finish=v=>out=timer.remember(s,v)
     const b=f.entities.find(q=>!q.self&&q.color===15&&q.radius===34&&q.sides===1)
-    if(mirror(f,b)||f.entities.some(q=>!q.self&&q.color===15&&q.radius===31&&q.sides===4)){
+    if(mirror(f,b)||caution?.(f,b)||f.entities.some(q=>!q.self&&q.color===15&&q.radius===31&&q.sides===4)){
       blocked=true
       return a
     }

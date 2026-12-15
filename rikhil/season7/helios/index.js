@@ -7,6 +7,7 @@ import {createTernion} from '../ternion/index.js'
 import {createSelene} from '../selene/index.js'
 import {createPressure,parse} from '../pulsar/index.js'
 import {createQuasar,interval} from '../quasar/index.js'
+import {caution} from './caution.js'
 
 export const equip=(pilot,{aim='Blend',mirror='guard',gaps=true,rim=true,net=null}={})=>
   ({build:pilot.build,pilot,helios:{aim,mirror,gaps,rim,net}})
@@ -16,7 +17,7 @@ export function createHelios({build,pilot,helios:h},side,create){
   if(!h||Object.keys(h).sort().join()!=='aim,gaps,mirror,net,rim'||
      build?.tank!==42||!pilot?.aster||pilot.helios||pilot.build?.tank!==42||
      build.stats?.join()!==pilot.build.stats?.join()||
-     !['Keep','Blend','Net','Tree'].includes(h.aim)||
+     !['Keep','Blend','Net','Tree','Watch','WatchTree'].includes(h.aim)||
      ![h.gaps,h.rim].every(k=>typeof k==='boolean')||
      ![2,5].includes(level)||!(level===5?['none','selene','bearing','both']:['none','guard','press','monte']).includes(h.mirror))
     throw Error('Invalid Helios configuration')
@@ -29,7 +30,11 @@ export function createHelios({build,pilot,helios:h},side,create){
   const forecast=pilot.pilot.vega.even
   // Blend is eligible only on streams with a gap unless the full-rate
   // ablation is selected. Its own detector rejects mirror and Factory cues.
-  const aim=createAim(prior,side,menu[h.aim],forecast,null,{level,pad:h.rim?padding:0,gaps:h.gaps})
+  const cautious=h.aim.startsWith('Watch')
+  const rule=h.aim==='Watch'?'Blend':h.aim==='WatchTree'?'Tree':h.aim
+  const aim=createAim(prior,side,menu[rule],forecast,null,{
+    level,pad:h.rim?padding:0,gaps:h.gaps,caution:cautious?caution():null
+  })
   let out=aim,odd,irregular,close
   if(level===5){
     if(['both','selene'].includes(h.mirror)){
