@@ -9,10 +9,11 @@ const methods=['paired','raw','centered']
 const epochs={smoke:2,pilot:18,train:10,scale:8}
 export const path=(stage,variant='both')=>'season7/tandem/'+stage+'-'+variant+'.json'
 export const unpack=rows=>rows.map(s=>new Int8Array(Buffer.from(s,'base64')))
-export function verify(stage,p,variant='both'){
+export function verify(stage,p,variant='both',source){
+  const count=source?.epochs??epochs
   const {manifest,fits}=p
-  assert.ok(epochs[stage]&&['both','mlp','gru','attention'].includes(variant))
-  const counts=audit(stage,manifest)
+  assert.ok(count[stage]&&['both','mlp','gru','attention'].includes(variant))
+  const counts=audit(stage,manifest,source)
   assert.deepEqual(Object.keys(fits),methods)
   const n=fits.paired.length,hash=digest(manifest)
   assert.ok(Number.isInteger(n)&&n>=1&&n<=8)
@@ -22,7 +23,7 @@ export function verify(stage,p,variant='both'){
     assert.equal(fits[method].length,n)
     nets[method]=fits[method].map((f,i)=>{
       assert.deepEqual([f.manifest,f.stage,f.method,f.variant,f.seed,f.history.length],
-        [hash,stage,method,variant,1929900000+i,epochs[stage]])
+        [hash,stage,method,variant,(source?.seed??1929900000)+i,count[stage]])
       assert.deepEqual(f.recipe,{width:32,rate:.002,batch:48,decay:.01,window})
       for(const r of f.history)assert.ok(Number.isFinite(r.mse)&&r.mse>=0&&Math.abs(r.training_gain)<=1)
       const net=f.net

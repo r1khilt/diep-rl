@@ -15,13 +15,13 @@ export function conversion(a,b){
   const unique=[...new Set(a.map(q=>q.seed))]
   return {grid,starts:unique.length,changed,tickChanges}
 }
-export function table(a,b,seed){
+export function table(a,b,seed,byClass=true){
   function tally(rows){
-    const {mean,w,l,d}=estimate(rows,null,true,seed,1)
+    const {mean,w,l,d}=estimate(rows,null,byClass,seed,1)
     return {mean,w,l,d}
   }
   const count=conversion(a,b)
-  return {base:tally(b),after:tally(a),delta:estimate(a,b,true,seed),...count}
+  return {base:tally(b),after:tally(a),delta:estimate(a,b,byClass,seed),...count}
 }
 export function paired(c,q,after,base,split=true){
   const rows=check(c,q)

@@ -7,7 +7,9 @@ import {verify,schedule} from './collect.js'
 import {names,window} from './index.js'
 import {digest} from '../matched.js'
 
-export function audit(stage,m){
+const tandem={config,tag,names}
+export function audit(stage,m,source=tandem){
+  const {config,tag,names}=source
   const c=config(stage)
   assert.deepEqual([m.stage,m.pilot,m.router,m.names,m.shards.length],
     [stage,digest(c.pilot),digest(c.router),names,c.parts])
@@ -42,7 +44,8 @@ export function audit(stage,m){
   return totals
 }
 
-export function inspect(stage){
+export function inspect(stage,source=tandem){
+  const {config,tag,names}=source
   const c=config(stage)
   const m={stage,names,pilot:digest(c.pilot),router:digest(c.router),shards:[],counts:{},
     scores:names.map(()=>0),upper:0}
@@ -57,7 +60,7 @@ export function inspect(stage){
       m.upper+=Math.max(...scores)
     }
   }
-  audit(stage,m)
+  audit(stage,m,source)
   return m
 }
 if(import.meta.main){

@@ -12,6 +12,7 @@ import {WIDTH,FEATURES,DIM} from '../memory/observe.js'
 import {digest} from '../matched.js'
 import {group} from './game.js'
 import {window,names} from './index.js'
+import {names as late} from '../luff/index.js'
 
 export function hydrate(q,{pilot,router,bench}){
   const {family,stage,part,seed,conditions,n,limit,parts,hash}=q
@@ -21,18 +22,27 @@ export function hydrate(q,{pilot,router,bench}){
 }
 export function schedule(c){
   const {family,pilot,router,part,parts,n,bench,seed,conditions,limit}=c
-  assert.equal(family,'tandem')
+  assert.ok(['tandem','luff'].includes(family))
   assert.ok([part,parts,n,seed,limit].every(Number.isSafeInteger))
   assert.ok(part>=0&&part<parts&&parts>0&&parts<=64&&n>0&&n<=256&&n%parts===0)
   assert.ok(limit>=200&&limit<=1500)
   const keys=Object.keys(bench)
   assert.ok(keys.length&&conditions.length&&new Set(conditions).size===conditions.length)
-  assert.ok(seed>=1920000000&&seed+keys.length*n*conditions.length<=1925000000)
-  assert.deepEqual(pilot.build,build(42,[0,7,7,7,7,3,2,0]))
+  const end=seed+keys.length*n*conditions.length
   assert.equal(new Set(Object.values(bench).map(digest)).size,keys.length)
-  assert.deepEqual(Object.keys(router.experts),names.slice(1,8))
-  for(const w of Object.values(router.experts))assert.deepEqual(w.build,pilot.build)
-  for(const w of Object.values(bench))assert.deepEqual(w.build,build(42,w.build.stats))
+  if(family==='luff'){
+    assert.ok(seed>=1950000000&&end<=1955000000)
+    assert.equal(names.length,late.length)
+    assert.deepEqual(pilot.build,build(42,pilot.build.stats))
+    assert.ok(!pilot.luff&&Number.isInteger(router.warm)&&router.warm>=128&&router.warm<limit)
+    for(const w of Object.values(bench))assert.deepEqual(w.build,build(w.build.tank,w.build.stats))
+  }else{
+    assert.ok(seed>=1920000000&&end<=1925000000)
+    assert.deepEqual(pilot.build,build(42,[0,7,7,7,7,3,2,0]))
+    assert.deepEqual(Object.keys(router.experts),names.slice(1,8))
+    for(const w of Object.values(router.experts))assert.deepEqual(w.build,pilot.build)
+    for(const w of Object.values(bench))assert.deepEqual(w.build,build(42,w.build.stats))
+  }
   const jobs=[]
   let next=seed
   for(let j=0;j<n;j++)for(const [k,condition] of conditions.entries()){
@@ -124,7 +134,7 @@ export async function run(c,path,until=Infinity){
       usage.ms=Math.round(before+performance.now()-start)
       packet={hash,records,usage,done:records.length===jobs.length}
       save(path,packet)
-      console.log('Tandem',records.length,jobs.length,usage.jobs,usage.ticks,usage.ms)
+      console.log(c.family,records.length,jobs.length,usage.jobs,usage.ticks,usage.ms)
     }
   }finally{await Promise.all(pool.map(w=>w.terminate()))}
   verify(c,packet,until<jobs.length)

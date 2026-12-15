@@ -17,6 +17,7 @@ ROOT = Path("runs/s7")
 SEED = 1929900000
 RECIPE = dict(width=32, rate=.002, batch=48, decay=.01, window=8)
 EPOCHS = dict(smoke=2, pilot=18, train=10, scale=8)
+LUFF = dict(smoke=2, pilot=18, train=10, scale=8, heavy=10, long=10)
 METHODS = ("paired", "raw", "centered")
 
 
@@ -125,20 +126,26 @@ def run(args):
     torch.set_num_threads(1)
     torch.set_num_interop_threads(1)
     torch.use_deterministic_algorithms(True)
-    raw = (ROOT / f"tandem-{args.stage}-manifest.json").read_bytes()
+    epochs = LUFF if args.family == "luff" else EPOCHS
+    seed = 1959000000 if args.family == "luff" else SEED
+    if args.stage not in epochs:
+        raise ValueError("Only training partitions can be fitted")
+    raw = (ROOT / f"{args.family}-{args.stage}-manifest.json").read_bytes()
     manifest = json.loads(raw)
-    if manifest["stage"] != args.stage or len(manifest["names"]) != ACTIONS:
+    if (manifest["stage"] != args.stage or len(manifest["names"]) != ACTIONS
+            or any(not r["name"].startswith(f"breakwater-{args.family}-{args.stage}-")
+                   for r in manifest["shards"])):
         raise ValueError("Wrong manifest")
     rows = examples(manifest)
     data = arrays(rows)
     for method in args.methods:
         for i in range(args.start, args.start+args.count):
-            dest = ROOT / f"tandem-{args.stage}-{args.variant}-{method}-{i}.json"
+            dest = ROOT / f"{args.family}-{args.stage}-{args.variant}-{method}-{i}.json"
             if dest.exists():
                 raise FileExistsError(dest)
             before = time.monotonic()
-            model, history = train(data, SEED+i, method, args.variant, EPOCHS[args.stage])
-            packet = dict(stage=args.stage, method=method, variant=args.variant, seed=SEED+i,
+            model, history = train(data, seed+i, method, args.variant, epochs[args.stage])
+            packet = dict(stage=args.stage, method=method, variant=args.variant, seed=seed+i,
                           manifest=sha256(raw).hexdigest(), recipe=RECIPE, version=str(torch.__version__),
                           history=history, net=model.export(8), probes=probes(model, rows, data))
             temp = dest.with_suffix(".part")
@@ -149,7 +156,8 @@ def run(args):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("stage", choices=EPOCHS)
+    p.add_argument("stage", choices=LUFF)
+    p.add_argument("--family", choices=["tandem", "luff"], default="tandem")
     p.add_argument("--variant", choices=["both", "gru", "attention", "mlp"], default="both")
     p.add_argument("--methods", choices=METHODS, nargs="+", default=METHODS)
     p.add_argument("--start", type=int, default=0, choices=range(32))

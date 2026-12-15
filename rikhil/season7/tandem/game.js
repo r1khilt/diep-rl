@@ -6,6 +6,7 @@ import {attach} from '../throughput/view.js'
 import {modes} from '../polar/bench.js'
 import {profile,receiver} from '../transfer/stress.js'
 import {createTandem,names} from './index.js'
+import {createLuff} from '../luff/index.js'
 
 let make
 export function play(c,task,code,view='silent'){
@@ -28,7 +29,9 @@ export function play(c,task,code,view='silent'){
     history=xs.map(x=>Buffer.from(x.buffer).toString('base64'))
     return code
   }
-  const main=createTandem(c.router,p.side,createAgent(pilot,p.side),createAgent,capture)
+  const base=createAgent(pilot,p.side)
+  const main=c.family==='luff'?createLuff(c.router,p.side,base,pilot.build.stats[4],capture):
+    createTandem(c.router,p.side,base,createAgent,capture)
   const actors=order([main,createAgent(rival,p.side)])
   const peers=mode.transport&&actors.map((a,i)=>receiver(a,seed,i,mode.transport))
   while(ticks<c.limit&&state.every(q=>q.health>0)){

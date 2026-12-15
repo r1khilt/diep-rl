@@ -6,6 +6,7 @@ import {config,tag,router} from './recipe.js'
 import {schedule,verify as check} from './collect.js'
 import {controllers,path,unpack} from './archive.js'
 import {names,choose,prediction} from './index.js'
+import {values as tree} from '../luff/tree.js'
 import {table} from '../polar/paired.js'
 import {digest} from '../matched.js'
 
@@ -36,17 +37,18 @@ export function score(spec,p){
     upper+=(1+Math.max(...games.map(r=>r[0])))/2
     base+=(1+games[0][0])/2
     for(const id of order){
-      const {constant,nets,margin,penalty}=players[id]
+      const {constant,nets,forest,margin,penalty}=players[id]
       let code=0
       if(at!==null){
         if(constant!==undefined)code=constant
         else{
-          if(!cache.has(nets))cache.set(nets,prediction(packed,nets))
-          code=choose(cache.get(nets),margin,penalty)
+          const key=forest??nets
+          if(!cache.has(key))cache.set(key,forest?tree(forest,packed):prediction(packed,nets))
+          code=choose(cache.get(key),margin,penalty)
         }
       }
       const [result,ticks]=games[code]
-      rows[id].push({...task,tank:42,at,code,ticks,result})
+      rows[id].push({...task,tank:c.bench[task.enemy].build.tank,at,code,ticks,result})
     }
   }
   // The collector interleaves opponents across repetitions. Restore
@@ -67,7 +69,7 @@ export function analyze(c,p){
   const {counts,rows,upper,base}=score(c,p)
   const pairs=Object.fromEntries(Object.entries(rows).map(([id,r])=>{
     const choices=names.map((_,k)=>r.filter(g=>g.code===k).length)
-    return [id,{...table(r,rows.Pilot,c.seed),choices}]
+    return [id,{...table(r,rows.Pilot,c.seed,false),choices}]
   }))
   return {counts,upper,base,pairs}
 }

@@ -11,7 +11,13 @@ import {defaults} from './index.js'
 
 const [name='breakwater-pilot',path='runs/s7/'+name+'-in.json']=process.argv.slice(2)
 const c=read(path)
-if(c.family==='tandem'){
+if(c.family==='luff'){
+  if(!/^breakwater-luff-(?:pilot|train|scale|heavy|long|dev|transfer)-[0-9]+$/.test(name)||
+    name!=='breakwater-luff-'+c.stage+'-'+c.part||path!=='runs/s7/'+name+'-in.json')
+    throw Error('Invalid Luff collection')
+  const {hydrate,run}=await import('../tandem/collect.js')
+  await run(hydrate(c,read('runs/s7/luff-'+c.stage+'-roster.json')),'runs/s7/'+name+'.json')
+}else if(c.family==='tandem'){
   if(!/^breakwater-tandem-(?:smoke|pilot|train|scale)-[0-9]+$/.test(name)||
     name!=='breakwater-tandem-'+c.stage+'-'+c.part||path!=='runs/s7/'+name+'-in.json')
     throw Error('Invalid Tandem collection')

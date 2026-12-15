@@ -1,0 +1,121 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {read} from '../season6/common.js'
+import {rng} from '../sim/engine.js'
+import {digest} from '../season7/matched.js'
+import {match} from '../season7/polar/bench.js'
+import {schedule,verify,hydrate} from '../season7/tandem/collect.js'
+import {play} from '../season7/tandem/game.js'
+import {unpack} from '../season7/tandem/archive.js'
+import {score,analyze} from '../season7/tandem/evaluate.js'
+import {config,stages} from '../season7/luff/recipe.js'
+import {createLuff,names} from '../season7/luff/index.js'
+import {divide,examples,forest} from '../season7/luff/fit.js'
+import {values,state} from '../season7/luff/tree.js'
+import {dataset,deployed} from '../season7/luff/evaluate.js'
+import {verify as verifyModel} from '../season7/luff/data.js'
+const get=k=>read('season7/luff/'+k+'.json')
+
+test('Luff collection uses unique layout and seat pairs and exact roster hashes',()=>{
+  const used=new Set()
+  for(const key of Object.keys(stages)){
+    const c=config(key),total=c.n*c.conditions.length*Object.keys(c.bench).length*2
+    for(let i=0;i<c.parts;i++){
+      const spec=config(key,i),jobs=schedule(spec)
+      assert.equal(jobs.length,total/c.parts)
+      const {pilot,bench,router,...rest}=spec
+      const wire={...rest,hash:digest(spec)}
+      assert.deepEqual(hydrate(wire,{pilot,router,bench}),spec)
+      if(!i)assert.throws(()=>hydrate(wire,{pilot,router:{...router,warm:0},bench}))
+      for(const q of jobs){
+        const k=2*q.seed+q.seat
+        assert.ok(!used.has(k))
+        used.add(k)
+      }
+    }
+  }
+  for(const seed of [102000000,1800000000,1905000000,1920000000])
+    assert.throws(()=>schedule({...config('smoke'),seed}))
+})
+
+test('All eleven continuations branch on the same delivered camera history',()=>{
+  const c=config('smoke'),p=get('fixture')
+  assert.equal(names.length,11)
+  assert.equal(verify(c,p).jobs,88)
+  const task=schedule(c)[0]
+  const {history,at,rows}=p.records[0]
+  for(const [code,row] of rows.entries()){
+    const game=play(c,task,code,'stock')
+    assert.deepEqual(game,{history,at,row})
+  }
+  p.records[1].rows.pop()
+  assert.throws(()=>verify(c,p))
+})
+
+test('Honest trees separate opening seeds at the root, including both seats',()=>{
+  const p=get('fixture'),data=examples(p.records)
+  const [a,b]=divide(data,rng(1959000032))
+  assert.equal(a.length,4)
+  for(const x of a)assert.ok(!b.some(y=>y.seed===x.seed))
+  assert.throws(()=>examples([...p.records,p.records[0]]))
+  const trees=forest(data,{trees:6})
+  assert.deepEqual(trees,forest(data,{trees:6}))
+  const seq=unpack(p.records[0].history)
+  assert.equal(state(seq).length,102)
+  for(const q of values(trees,seq)){
+    assert.equal(q.length,names.length)
+    assert.equal(q[0],0)
+    assert.ok(q.every(x=>Math.abs(x)<=2))
+  }
+  assert.throws(()=>state([]))
+  assert.throws(()=>createLuff({warm:0},4000,()=>({}),7))
+})
+
+test('Frozen tree and recurrent policies replay real decisions in both seats',()=>{
+  const p=get('dev'),spec=dataset('dev','pilot'),model=get('pilot')
+  const {counts,parity}=verifyModel('pilot',model)
+  assert.deepEqual([counts.records,counts.jobs,counts.informative],[256,2206,129])
+  assert.equal(parity.probes,90)
+  assert.ok(parity.worst<1e-6)
+  const {rows}=score(spec,p)
+  for(const name of ['Paired','Forest','Hook']){
+    const id=rows[name].findIndex(g=>g.code>0)
+    assert.ok(id>=0)
+    const c={...spec,players:{[name]:deployed(spec,name)}}
+    for(const j of [id,id^1]){
+      const g=rows[name][j],actual=match(c,g,name)
+      assert.deepEqual(actual.slice(0,2),[g.result,g.ticks])
+    }
+  }
+  for(const q of rows.Pilot)assert.equal(q.code,0)
+  for(const r of p.records.filter(x=>x.at===null))assert.equal(r.rows.length,1)
+  model.forest[0]=[1,1]
+  assert.throws(()=>verifyModel('pilot',model))
+})
+
+import {score as browser} from '../dashboard/study-score.js'
+test('The late decision includes unresolved games and the viewer preserves layout groups',()=>{
+  const spec=dataset('dev','pilot'),p=get('dev')
+  const {pairs,base,upper,counts}=analyze(spec,p)
+  assert.deepEqual([counts.jobs,counts.active,base,upper],[2136,188,191,233.5])
+  assert.deepEqual(pairs.Paired.grid,[[17,3,9],[7,35,30],[6,1,148]])
+  assert.ok(pairs.Paired.delta.lo>.029&&pairs.Forest.delta.lo>.03)
+  const study=read('dashboard/studies.json').luffdev
+  assert.deepEqual(study.players,Object.keys(spec.players))
+  const seeds=study.cells.flatMap(r=>Array.from({length:study.n},(_,i)=>r.seed+i*r.step))
+  assert.deepEqual(seeds.toSorted((a,b)=>a-b),p.records.filter(r=>!r.seat).map(r=>r.seed))
+  for(const id of ['Paired','Forest','Inside']){
+    const scored=browser(study,id,'Pilot')
+    assert.ok(Math.abs(scored.delta-pairs[id].delta.mean)<1e-10)
+    assert.equal(scored.starts,128)
+  }
+  const {main,choice}=get('pilot-cost')
+  assert.equal(main.frames,main.streams.reduce((s,q)=>s+q.n,0))
+  assert.equal(choice.n,counts.active)
+  for(const id of ['Paired','Forest']){
+    const r=choice.recorded[id]
+    assert.equal(r.changed,p.records.length-pairs[id].choices[0])
+    assert.equal(r.cpu.length,choice.rounds)
+    assert.ok(r.medianCPU>0&&r.p99>=r.p95)
+  }
+})

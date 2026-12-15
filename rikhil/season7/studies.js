@@ -8,6 +8,7 @@ import {combined as haven} from './sirocco/release.js'
 import {panels as sirocco} from './sirocco/recipe.js'
 import {panels as cadence} from './sirocco/cadence.js'
 import {panels as extension} from './sirocco/extension.js'
+import {dataset as luff} from './luff/evaluate.js'
 import {dataset as tandem,score as replayTandem} from './tandem/evaluate.js'
 import {panels as wind} from './windrose/recipe.js'
 import {panels as depth} from './halyard/recipe.js'
@@ -92,6 +93,14 @@ export function buildStudies(){
     const {spec,games,step}=school(stage)
     add('school'+stage,'School · '+label,'school',stage,'School',stage==='ablate'?'Coast':'Kitehawk',
       description,compact(spec,games,step))
+  }
+  {
+    const spec=luff('dev','pilot'),p=read(path('luff','dev'))
+    const {rows}=replayTandem(spec,p)
+    const step=Object.keys(spec.bench).length*spec.conditions.length
+    add('luffdev','Luff · breaking a stalemate','luff','dev','Paired','Pilot',
+      'The late-game policy can intervene once after 384 ticks. Every option was played to the end. Pilot uses the unchanged Variable controller. These starts use eight familiar rivals.',
+      compact(spec,rows,step))
   }
   for(const k of ['dev','transfer']){
     const spec=tandem(k),p=read(path('tandem',k))
