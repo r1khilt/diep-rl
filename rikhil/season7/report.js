@@ -143,6 +143,26 @@ export function status(){
     const path='season7/solstice/'+stage+'.json'
     if(existsSync(file(path)))runs.push({id:'solstice-'+stage,...read(path).usage})
   }
+  // Reuse of the Cascade training games by PrismShift and the CompassAim
+  // outcome tables by its selector costs no additional simulations.
+  const archived=(id,record)=>runs.push({id,jobs:record.jobs??record.games,ticks:record.ticks})
+  for(const name of ['race','results'])archived('prismshift-'+name,read('season7/prismshift/'+name+'.json').usage)
+  const compass=read('season7/compassaim/pilot.json')
+  for(const stage of ['train','dev','test'])archived('compassaim-'+stage,compass[stage])
+  archived('compassaim-sibling',read('season7/compassaim/sibling.json').usage)
+  for(const name of ['cadence','confirm','fit','off','screen','selection','variation']){
+    const r=read('season7/haloaim/'+name+'.json')
+    archived('haloaim-'+name,(r.data??r).usage)
+  }
+  for(const [i,r] of read('season7/haloaim/search.json').entries())archived('haloaim-search-'+i,r.data.usage)
+  for(const name of ['auto0','gunner0','gunner1','gunner2'])
+    archived('surge-'+name,read('season7/surge/'+name+'.json').total)
+  archived('surge-gate',read('season7/surge/gate.json'))
+  const surge=read('season7/surge/pilot.json')
+  archived('surge-fit',{jobs:256,ticks:surge.trainTicks})
+  for(const arm of ['control','candidate'])archived('surge-'+arm,surge[arm])
+  for(const [k,p] of Object.entries(read('season7/equinox/first.json')))archived('equinox-'+k,p.usage)
+  for(const tag of ['away','sidereal'])archived('equinox-'+tag,read('season7/equinox/'+tag+'.json').usage)
   const orbitals=read('season7/orbitals/pilot.json')
   const venture=read('season7/venture/pilot.json')
   const {games:lensGames,ticks:lensTicks}=read('season7/lens/training.json').usage

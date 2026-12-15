@@ -1,3 +1,6 @@
+import { createCompass } from '../season7/compassaim/index.js'
+import { createSurgeTrap } from '../season7/surge/breach.js'
+import { createHaloAim } from '../season7/haloaim/index.js'
 import { createLodestar } from '../season7/lodestar/index.js'
 import { createKeel } from '../season7/keel/index.js'
 import { createSonar } from '../season7/sonar/index.js'
@@ -72,6 +75,18 @@ import { createCaptain } from '../season5/captain.js'
 // `random` is only passed while training, to sample and record a Commander.
 export function createAgent(weights, side, random) {
   // Rollout workers pull options from the outermost policy.
+  if (weights.surgeTrap) {
+    const {surgeTrap,...base}=weights
+    return createSurgeTrap(surgeTrap,side,createAgent(base,side))
+  }
+  if (weights.haloaim) {
+    const {haloaim,...base}=weights
+    return createHaloAim(weights,side,createAgent(base,side))
+  }
+  if (weights.compassAim !== undefined) {
+    const {compassAim,glint,...base}=weights
+    return createCompass(weights,side,createAgent(base,side))
+  }
   if (weights.sonar) {
     const {sonar,glint,...base}=weights
     return createSonar(weights,side,createAgent(base,side))

@@ -31,6 +31,17 @@
 </div>
 </div>
 </section>
+<section class="panel sub" id="equinox">
+<div class="row"><div><small>Equinox vs Solstice &nbsp; / &nbsp; Four target classes</small><h2>Can the new tactics transfer?</h2></div>
+<select id="eqPanel" aria-label="Equinox evaluation"><option value="changes">12 modified rivals</option><option value="ablation">Original four rivals</option><option value="native">Second simulator · native</option><option value="settled">Second simulator · settled</option></select></div>
+<div class="eq-grid">
+<div aria-live="polite"><p id="eqDesign"></p><div class="eq-lead"><strong id="eqLead"></strong><span id="eqRange"></span></div>
+<div class="row eq-record"><div><small>Equinox</small><b id="eqScore"></b></div><div><small>Solstice</small><b id="eqBase"></b></div></div>
+<p id="eqMeta"></p></div>
+<div><div id="eqRivals"></div><p id="eqTake"></p></div>
+</div>
+<p id="eqCost"></p>
+</section>
 <section class="panel sub" id="classes">
 <div class="row"><div><small>Primary simulator &nbsp; / &nbsp; 35,712 games</small><h2>Which matchups changed?</h2></div>
 <div class="links"><select id="classMode" aria-label="Delivery and layout"></select>
@@ -177,4 +188,4 @@
 <p>Eight starts in both seats per build. These are early controller tests. Builds use the in-game display order, from regen to movement speed.</p><div id="trials" class="wrap"></div></section>
 <section class="panel sub"><small>Experiment log</small><h2>Simulation batches</h2><p>Counts include saved checkpoints only. The page refreshes the totals automatically.</p><div class="wrap" id="log"></div></section>
 <footer>25 ticks per second · 60-second opening tournament · Offline DiepCustom simulator · Live-game performance unverified</footer>
-</main><script type="module" src="s7.js"></script><script type="module" src="s7-cameras.js"></script><script type="module" src="s7-classes.js"></script></body></html>
+</main><script type="module" src="s7.js"></script><script type="module" src="s7-cameras.js"></script><script type="module" src="s7-classes.js"></script><script type="module" src="s7-equinox.js"></script></body></html>

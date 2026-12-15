@@ -11,6 +11,7 @@ from status import counters
 import uuid
 from recover import selected,trainer,persist,executions
 from launch import dispatch
+from pending import retry, inventory
 
 def spec(name,**kw):
     return dict(cpu=4,gib=4,timeout=300,max_usd=.1,project_max_usd=.1,jobs=[{'name':name}])|kw
@@ -58,6 +59,53 @@ class Limits(unittest.TestCase):
             with self.assertRaises(RuntimeError):launch.request_machine(*args)
             api.assert_called_once()
 
+    def test_pending_resume_checks_original_request_and_does_not_guess_ownership(self):
+        self.use_root()
+        trial=spec('trial',pack='cloud-test')
+        item,=trial['jobs']
+        class Failed(Exception):pass
+        with patch.object(launch,'ApiError',Failed,create=True),patch.object(
+            launch,'api',side_effect=Failed(503),create=True) as api:
+            with self.assertRaises(Failed):launch.request_machine(item,4,4,trial)
+        path=Path('pending-machine.json')
+        original=path.read_bytes()
+        p=json.loads(original)
+        mid=str(uuid.uuid4())
+        unrelated=str(uuid.uuid4())
+        def answer(route,*args,**kwargs):
+            if not args:
+                self.assertEqual(route,'')
+                return {'items':[dict(machine_id=unrelated)]}
+            self.assertEqual((route,*args),api.call_args.args)
+            self.assertEqual(kwargs,api.call_args.kwargs)
+            return dict(machine_id=mid,**p['payload'])
+        for edit in [dict(cpu=8),dict(gib=8),dict(pack='cloud-wrong'),dict(jobs=[item,item])]:
+            with self.assertRaises(ValueError):retry(answer,item,trial|edit)
+        with self.assertRaises(OSError):retry(lambda *a:(_ for _ in ()).throw(OSError()),item,trial)
+        self.assertEqual(path.read_bytes(),original)
+        self.assertEqual(history(self.root)[0],[])
+        ticket,age=retry(answer,item,trial)
+        self.assertGreaterEqual(age,0)
+        self.assertEqual(ticket[0]['machine_id'],mid)
+        self.assertEqual(ticket[1:],(4,4))
+        self.assertFalse(path.exists())
+        row,=history(self.root)[0]
+        self.assertEqual(row['created'],'/'+mid)
+        self.assertEqual(row['at'],p['at'])
+        with self.assertRaises(ValueError):retry(answer,item,trial)
+
+    def test_pending_listing_does_not_repeat_pages(self):
+        mid=str(uuid.uuid4())
+        def page(route):
+            if not route:return dict(items=[dict(machine_id=mid)],next_cursor='a+b/c=')
+            self.assertEqual(route,'?cursor=a%2Bb%2Fc%3D')
+            return dict(items=[])
+        self.assertEqual(list(inventory(page)),['/'+mid])
+        with self.assertRaises(ValueError):
+            inventory(lambda _:dict(items=[dict(machine_id=mid)],next_cursor='again'))
+        with self.assertRaises(ValueError):
+            inventory(lambda _:dict(items=[],next_cursor='again'))
+
     def test_failure_after_training_begins_does_not_delete_unsaved_output(self):
         mid=str(uuid.uuid4())
         item=dict(name='trial',args='1')
@@ -102,6 +150,20 @@ class Limits(unittest.TestCase):
         with reservation(self.root,spec('one',project_max_usd=2)):
             with self.assertRaises(ValueError):
                 with reservation(self.root,spec('one',project_max_usd=2)):self.fail()
+
+    def test_only_pending_replay_can_share_a_name_and_is_charged_again(self):
+        self.use_root()
+        job=spec('old',project_max_usd=2)
+        with reservation(self.root,job):
+            with self.assertRaises(ValueError):
+                with reservation(self.root,job,retry_pending=True):self.fail()
+            Path('pending-machine.json').write_text(json.dumps({'tag':'old'}))
+            with self.assertRaises(ValueError):
+                with reservation(self.root,spec('wrong',project_max_usd=2),retry_pending=True):self.fail()
+            with reservation(self.root,job,retry_pending=True):
+                self.assertEqual(len(list(Path('reservations').glob('*.json'))),2)
+            with self.assertRaises(ValueError):
+                with reservation(self.root,job):self.fail()
 
     def test_each_reservation_publishes_only_its_own_ceiling(self):
         with reservation(self.root,spec('small',project_max_usd=.13)):

@@ -2,7 +2,7 @@ import {duel} from './duel.js'
 import {fixed,read} from './common.js'
 const [seed='8300000',opponent='Vanguard',condition='standard',seat='0',seconds='60',player='Tempo']=process.argv.slice(2)
 const weights={...fixed,Tempo:read('models/tempo.json'),Base:read('models/tempo-base.json'),Danny:{booster:'models/danny-fix3-2650'}}
-for(const name of ['Solstice','Facets','Polar','Northstar','Aurora','Riptide','Jetty','Beacon','Forecast','Squall','Tempest','Tidal','Summit','Atlas','Maple','Pulse','Kestrel','Echo','Dance','Bolt','Breach','Oracle','Talon','Lake','Sieve','Snow','Pioneer','Orbit','Prism','Press','Trap','Rally','Commit','Hunt','Pivot','Inside','Corner','Fusion']){
+for(const name of ['Equinox','Solstice','Facets','Polar','Northstar','Aurora','Riptide','Jetty','Beacon','Forecast','Squall','Tempest','Tidal','Summit','Atlas','Maple','Pulse','Kestrel','Echo','Dance','Bolt','Breach','Oracle','Talon','Lake','Sieve','Snow','Pioneer','Orbit','Prism','Press','Trap','Rally','Commit','Hunt','Pivot','Inside','Corner','Fusion']){
   if(player===name||opponent===name)weights[name]=read('models/'+name.toLowerCase()+'.json')
 }
 for(const [name,model] of [['Bastion','bastion/local'],['Garrison','garrison/local'],['Pincer','pincer/early'],['Coastline','drift/coastline'],['Intercept','intercept/local'],['Flip','adapt/flip'],
@@ -11,7 +11,7 @@ for(const [name,model] of [['Bastion','bastion/local'],['Garrison','garrison/loc
   if(player===name||opponent===name)weights[name]=read('season7/'+model+'.json')
 }
 // Reproduce representative class trials with the frozen Wild roster.
-for(const [name,id] of Object.entries({Ranger:22,Assassin:15,Predator:28,Hunter:19,AutoTrapper:44,GunnerTrapper:32})){
+for(const [name,id] of Object.entries({Ranger:22,Assassin:15,Predator:28,Hunter:19,AutoTrapper:44,GunnerTrapper:32,AutoGunner:39,Sprayer:29})){
   if(player===name||opponent===name)weights[name]=read('season7/wild/first-wave.json').roster[id]
 }
 if(!Object.hasOwn(weights,opponent)||!Object.hasOwn(weights,player)) throw Error('Choose '+Object.keys(weights).join(', '))

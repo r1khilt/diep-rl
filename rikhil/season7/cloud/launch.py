@@ -30,7 +30,7 @@ def prepare(filename):
         'contrast/shard','quay/balanced','undertow/train','final/run','regret/evaluate','duelist/evaluate','parallax/evaluate','contrast/evaluate',
         'cohort/train','current/train','current/evaluate','breakwater/train','throughput/cloud','intercept/shard','intercept/evaluate',
         'contact/shard','contact/evaluate','drift/train','response/evaluate','orbitals/shard','orbitals/evaluate','squint/shard',
-        'venture/train','venture/evaluate','polar/bench','cascade/shard','cascade/evaluate','posterior/scale','sonar/shard'}
+        'venture/train','venture/evaluate','polar/bench','cascade/shard','cascade/evaluate','posterior/scale','sonar/shard','compassaim/shard','helixmove/shard'}
     for item in spec['jobs']:
         if set(item)-{'name','args','entry'}:raise ValueError('Unknown job key')
         name=item['name']
@@ -142,16 +142,20 @@ def allocate(item,vcpu,gib,spec):
                     return None
     return None
 
-def machine(item,spec,payload):
+def machine(item,spec,payload,*,retry_pending=False):
     name=item['name']
     args=item['args']
     entry=item.get('entry',spec.get('entry','search'))
     vcpu=int(spec.get('cpu',16))
     gib=int(spec.get('gib',6))
-    ticket=allocate(item,vcpu,gib,spec)
+    elapsed_before=0
+    if retry_pending:
+        from pending import retry
+        ticket,elapsed_before=retry(api,item,spec)
+    else:ticket=allocate(item,vcpu,gib,spec)
     if not ticket:return False
     r,vcpu,gib=ticket
-    began=time.monotonic()
+    began=time.monotonic()-elapsed_before
     path='/'+r['machine_id']
     success=False
     started=False
@@ -245,12 +249,15 @@ def main():
     global api,ApiError
     os.chdir(Path(__file__).resolve().parents[2]/'runs/s7')
     args=sys.argv[1:]
+    retry_pending=args[:1]==['--retry-pending']
+    if retry_pending:args=args[1:]
     check=args[-1:]==['--check']
     if check:args=args[:-1]
     if not 1<=len(args)<=20:raise ValueError('Expected 1 to 20 plans')
     plans=[prepare(name) for name in args]
     names=[j['name'] for spec,_ in plans for j in spec['jobs']]
     if len(set(names))!=len(names):raise ValueError('Duplicate output across plans')
+    if retry_pending and len(names)!=1:raise ValueError('Retry one pending request at a time')
     total=sum(check_limit(s)[0] for s,_ in plans)
     if total>min(250,*[check_limit(s)[1] for s,_ in plans]):
         raise ValueError('Combined estimate exceeds limit')
@@ -259,8 +266,11 @@ def main():
     if Path('STOP').exists():raise RuntimeError('Stopped locally')
     from api import api,ApiError
     with ExitStack() as stack:
-        for spec,_ in plans:stack.enter_context(reservation(Path.cwd(),spec))
-        ok=dispatch(plans)
+        for spec,_ in plans:stack.enter_context(reservation(Path.cwd(),spec,retry_pending=retry_pending))
+        if retry_pending:
+            spec,payload=plans[0]
+            ok=[machine(spec['jobs'][0],spec,payload,retry_pending=True)]
+        else:ok=dispatch(plans)
     print('completed',sum(ok),'of',len(names))
     sys.exit(int(not (all(ok) and len(ok)==len(names))))
 if __name__=='__main__':main()

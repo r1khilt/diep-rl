@@ -59,7 +59,7 @@ def check_limit(spec):
     return amount,limit
 
 @contextmanager
-def reservation(root,spec):
+def reservation(root,spec,*,retry_pending=False):
     """Hold the planned price and output names across parallel launches.
 
     Keep stale records after an abrupt exit, so a restart is conservative.
@@ -87,6 +87,15 @@ def reservation(root,spec):
                 price+=2*hourly(row['cpu'],row['gib'])
         if not math.isfinite(price) or price+amount>limit:
             raise ValueError('Combined project estimates exceed the limit')
+        # An abandoned create can share a reservation with other jobs that
+        # are still running. Allow only a second full-cost reservation for
+        # that one pending request. retry() consumes the original key while
+        # holding the fleet gate and never creates an unrelated request.
+        if retry_pending:
+            request=root/'pending-machine.json'
+            if request.is_symlink() or not request.is_file() or names!={json.loads(request.read_text())['tag']}:
+                raise ValueError('Reservation does not match the pending request')
+            pending-=names
         if names & (pending|set(older)) or any((root/(name+'.json')).exists() for name in names):
             raise ValueError('Output name already in use')
         # Respect all current limits while allocating. Only this plan's

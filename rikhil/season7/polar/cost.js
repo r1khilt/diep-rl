@@ -9,16 +9,16 @@ import {receiver} from '../transfer/stress.js'
 import {Aurora,Polar,Full} from './recipe.js'
 import {modes} from './bench.js'
 
-export function streams(enemies=['Intercept','Wide','Quay','AutoFive'],first=1340400000){
+export function streams(enemies=['Intercept','Wide','Quay','AutoFive'],first=1340400000,bench=Full,pilot=Aurora){
   const make=duelWorker(),out=[]
   for(const enemy of enemies)for(const mode of ['center','near','short','burst']){
-    const seed=first+out.length,foe=Full[enemy]
+    const seed=first+out.length,foe=bench[enemy]
     const {condition,transport={}}=modes[mode]
     const {inputTicks=0,viewTicks=0,jitterTicks=0}=transport
     const opts={...options(seed,condition),inputTicks,viewTicks,jitterTicks}
-    const sim=make(opts,condition==='danny'?'spread':'center',[Aurora.build,foe.build])
+    const sim=make(opts,condition==='danny'?'spread':'center',[pilot.build,foe.build])
     const frames=[]
-    const peers=[Aurora,foe].map((w,i)=>{
+    const peers=[pilot,foe].map((w,i)=>{
       const act=createAgent(w,opts.side)
       return receiver(f=>{if(i===0)frames.push(f);return act(f)},seed,i,transport)
     })

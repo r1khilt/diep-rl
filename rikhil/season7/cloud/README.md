@@ -138,6 +138,25 @@ reconciles that request against provider records. Never assume that a server
 error means no allocation occurred. Keep the ledger, pending request and
 transfer cache private.
 
+For a lost response, verify the original name, resources and package against the
+pending record. Keep the original package unchanged. Make a temporary copy of
+that plan in `runs/s7` with just the pending job in its `jobs` list. When the
+service is reachable and the original creator has exited, run from `rikhil/`.
+
+```sh
+python3 -B season7/cloud/launch.py --retry-pending retry-one.json --check
+python3 -B season7/cloud/launch.py --retry-pending retry-one.json
+```
+
+The first command checks the plan and package offline. The second reserves
+the cost again, checks the original size, tag and package name under the
+fleet lock, reads the machine inventory and resends the stored creation
+request with its original idempotency key. This can create a paid worker if
+the first request never arrived. A matching size alone cannot assign an
+instance to this project. Only the ID returned for that key can be used.
+Elapsed cost is estimated from the original attempt. Another failure leaves
+the pending record in place. Do not clear it to get around a provider outage.
+
 New trainers use `/var/tmp/work` to keep their checkpoints across automatic
 sleep. Recovery recognizes the original `/tmp/work` as well. After a poll
 or transfer failure, the launcher finds the matching training execution

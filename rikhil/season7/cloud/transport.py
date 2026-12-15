@@ -13,7 +13,7 @@ def log(tag,*args):
     with lock:print('%4.2f'%(time.monotonic()-start),tag,*args,flush=True)
 def ledger(tag,record):
     with lock,open('costs.jsonl','a') as f:
-        f.write(json.dumps(dict(tag=tag,at=time.time(),**record))+'\n')
+        f.write(json.dumps(dict(dict(tag=tag,at=time.time()),**record))+'\n')
 def wait_destroy(path,name):
     from api import api,ApiError
     for _ in range(4):
