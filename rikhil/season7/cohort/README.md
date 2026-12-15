@@ -96,3 +96,16 @@ The initial cloud batch mixed this recipe with other jobs. The standalone
 plan uses the same training inputs. Merge the collected outputs as above.
 The merger saves both the report and the next training input under
 `runs/s7/`. Run the next epoch with its new epoch number and input.
+
+## New opponents for epoch 3
+
+The epoch 2 merger adds four frozen opponents to the earlier reinforcements. Windrose and Haven 2 play Spread Shot at speed 7. Plain0 moves the speed points into durability and retains the Windrose controller. Kitehawk plays Factory. These four join the champion pool only when present in the frozen input. They do not change the epoch 2 opponent sampling or confirmation schedules. The 48 training lineages and original training threats remain in the population.
+
+With the completed merge and its stored input, prepare two packages of eight islands each. Each island can simulate at most 45,216 games, and the entire epoch at most 723,456. The following commands are offline.
+
+```sh
+node season7/cohort/pack.js split 3 135
+python3 -B season7/cloud/launch.py plan135.json plan136.json --check
+```
+
+The optional final argument after the first plan number sets the cumulative project estimate limit in US dollars. It defaults to 100. The batch estimates each have an $8.50 limit. Use unused plan numbers and check past spending and other reservations before launching. The generator rejects existing packages, plans and outputs. Each package contains the training input and isolated simulator code.

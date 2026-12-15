@@ -7,6 +7,7 @@ import {digest} from '../matched.js'
 import {interval} from '../stats.js'
 import {groups,planCheck,total,validate} from './train.js'
 import {config,roles,tag} from './config.js'
+import {player,allocation} from '../ballast/recipe.js'
 
 const unit=v=>Number.isFinite(v)&&v>=0&&v<=1
 const unique=actors=>[...new Map(actors.map(a=>[digest(a),a])).values()]
@@ -133,7 +134,9 @@ export const reinforcements=()=>({
   Breakwater:read('season7/breakwater/local.json'),Safe:read('season7/breakwater/safe.json'),
   Still:read('season7/breakwater/safe-still.json'),Direct:read('season7/flank/direct.json'),
   Flip:read('season7/adapt/flip.json'),Intercept:read('season7/intercept/local.json'),
-  Current:read('season7/current/local.json')
+  Current:read('season7/current/local.json'),
+  Windrose:read('models/windrose.json'),Haven2:read('models/haven2.json'),
+  Plain0:player(allocation(0)),Kitehawk:read('season7/kitehawk/local.json')
 })
 if(import.meta.main){
   const [epoch='2',size='full']=process.argv.slice(2)

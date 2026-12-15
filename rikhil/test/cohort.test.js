@@ -105,3 +105,36 @@ test('Bounded cloud preview requests one copy of every part with only the traini
   }
   assert.throws(()=>plan(full,'../xyz'))
 })
+
+test('Only the next epoch draws from the new frozen controllers',()=>{
+  const candidates=reinforcements()
+  const next=migrate(smoke,merge(smoke,fixture()),candidates)
+  const before=groups(bank),after=groups(next.bank)
+  for(const key of ['Windrose','Haven2','Plain0','Kitehawk']){
+    assert.ok(after.champions.includes(key)&&!before.champions.includes(key))
+    assert.equal(digest(after.rivals[key]),digest(candidates[key]))
+  }
+  assert.equal(after.rivals.Plain0.build.stats[4],0)
+  assert.equal(after.rivals.Kitehawk.build.tank,52)
+  assert.equal(after.rivals.Haven2.build.tank,42)
+  const row=next.bank.lines.find(q=>q.role==='Champion hunter')
+  const trials=planCheck(row,after,next.seed+16000,1000)
+  for(const name of ['Windrose','Haven2','Plain0','Kitehawk'])
+    assert.ok(trials.some(t=>t.enemy===name))
+})
+
+test('Partitioned cloud plan covers each island once without raising the default project estimate',async()=>{
+  const {split,plan}=await import('../season7/cohort/pack.js')
+  const c=config(bank,3),p=plan(c,'cloud-cohort-3')
+  const bundles=split(c,135)
+  assert.deepEqual(bundles.flatMap(q=>q.spec.jobs),p.jobs)
+  assert.deepEqual(bundles.map(q=>q.spec.pack),['cloud135','cloud136'])
+  for(const q of bundles){
+    assert.equal(q.spec.parallel,8)
+    assert.equal(q.spec.max_usd,8.5)
+    assert.equal(q.spec.project_max_usd,100)
+  }
+  assert.equal(split(c,135,5000)[0].spec.project_max_usd,5000)
+  for(const x of [Infinity,NaN,16,5000.01])assert.throws(()=>split(c,135,x))
+  for(const id of [0,12.5,999])assert.throws(()=>split(c,id))
+})
