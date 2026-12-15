@@ -71,10 +71,10 @@ export function buildStudies(){
     'Three altered rivals per targeted class. Each has the same weight in this comparison.')
   polar('selector','Windrose · tactical network','windrose','mixed',wind,'Renewal','Windrose',
     'Renewal changes the tactical selector while keeping the five Windrose responses.')
-  for(const k of ['scale','pilot']){
+  for(const k of ['repeat','scale','pilot']){
     const q=load(k),spec=design(k,competitors(q)),games=verify(spec,q.evaluation)
     const count=q.ppo.usage.jobs.toLocaleString('en-US')
-    add('tiller'+k,'Tiller · '+count+' training games','tiller',k,'Group','PPO',
+    add('tiller'+k,'Tiller · '+count+(k==='repeat'?' games, second fit':' training games'),'tiller',k,'Group','PPO',
       'Group uses a leave-one-out baseline. PPO learns a value function. Both trained for '+count+
       ' games against six Factory rivals. Pilot is frozen Sextant GRU.',compact(spec,games))
   }

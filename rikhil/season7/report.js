@@ -194,7 +194,7 @@ export function status(){
   // only when they required another simulation.
   for(const [id,r] of Object.entries(read('season7/windrose/work.json')))archived(id,r)
   archived('tiller-screen',read('season7/tiller/screen.json').usage)
-  for(const stage of ['pilot','scale'])archived('tiller-'+stage,read('season7/tiller/'+stage+'.json').total)
+  for(const stage of ['pilot','scale','repeat'])archived('tiller-'+stage,read('season7/tiller/'+stage+'.json').total)
   // All Gust estimators and architecture controls reuse the same collection.
   archived('gust-collection-pilot',read('season7/gust/pilot-both.json').manifest.counts)
   for(const stage of ['smoke','pilot'])for(let i=0;i<6;i++)

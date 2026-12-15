@@ -30,7 +30,7 @@ test('Browser scorer reproduces paired intervals across multiple protocols',()=>
   for(const [k,id] of Object.entries({windrose:'full',mirrors:'mirror',variants:'variants'}))
     checkDelta(studies[k],read('dashboard/s7-windrose.json')[id].whole.delta)
   checkDelta(studies.selector,read('dashboard/s7-windrose.json').mixed.renewal.whole.delta)
-  for(const id of ['pilot','scale'])
+  for(const id of ['pilot','scale','repeat'])
     checkDelta(studies['tiller'+id],read('season7/tiller/'+id+'.json').delta)
   const q=read('dashboard/s7-halyard.json')
   for(const key of ['main','shift','repeat'])

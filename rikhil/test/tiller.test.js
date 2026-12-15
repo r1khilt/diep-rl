@@ -67,20 +67,30 @@ test('Tiller archives match trained networks, group schedules and paired uncerta
   const s=summarize(screen,load('screen'))
   assert.equal(s.alternative,'Shield')
   assert.equal(s.all.Shield.delta.lo,undefined)
-  for(const stage of ['pilot','scale']){
+  for(const stage of ['pilot','scale','repeat']){
     const result=load(stage),actual=audit(stage,result)
     assert.deepEqual(actual,{total:result.total,delta:result.delta,out:result.out})
     assert.equal(result.ppo.usage.jobs,result.rloo.usage.jobs)
-    assert.equal(result.ppo.usage.jobs,stage==='scale'?52224:6144)
+    assert.equal(result.ppo.usage.jobs,stage==='pilot'?6144:52224)
     assert.equal(result.rloo.history[0].metrics.critic,0)
-    assert.equal(result.delta.starts,stage==='scale'?1728:576)
-    if(stage==='scale')assert.ok(result.delta.lo<0&&result.delta.hi>0)
+    assert.equal(result.delta.starts,stage==='pilot'?576:1728)
+    if(stage!=='pilot')assert.ok(result.delta.lo<0&&result.delta.hi>0)
     else assert.ok(result.delta.hi<0)
   }
 })
 
-test('Published Tiller networks replay an untouched panel with both seats',()=>{
-  const q=load('scale'),c=design('scale',competitors(q)),tasks=plan(c)
+test('Tiller repeats use different initializations and disjoint training and evaluation starts',()=>{
+  const a=config('scale'),b=config('repeat')
+  assert.notEqual(a.init,b.init)
+  assert.ok(a.seed+a.starts*a.updates<=b.seed)
+  const x=design('scale',{}),y=design('repeat',{})
+  assert.ok(b.seed+b.starts*b.updates<=x.seed)
+  assert.ok(x.seed+x.n*x.conditions.length*Object.keys(x.bench).length<=y.seed)
+  assert.notEqual(digest(load('scale').ppo.policy),digest(load('repeat').ppo.policy))
+})
+
+for(const stage of ['scale','repeat'])test('Published Tiller networks replay both seats for '+stage,()=>{
+  const q=load(stage),c=design(stage,competitors(q)),tasks=plan(c)
   for(const [id,w] of Object.entries(c.players))for(const i of [0,1,Math.floor(tasks.length/2),Math.floor(tasks.length/2)+1]){
     const g=game(c,tasks[i],w)
     assert.deepEqual([...encode(g),g.visits,g.changes],q.evaluation.records[id][i])
