@@ -99,3 +99,55 @@ footer a{display:inline-block;margin:16px 20px 0 0;font-weight:600;color:#0b6c58
   .status{font-size:10px}
   .panel{padding:15px}
 }
+
+.links{flex-wrap:wrap}
+#jetty-link{font-size:14px;color:#0b6c58;font-weight:600}
+#jetty-link:hover{text-decoration:underline}
+#jetty{margin-top:18px;scroll-margin-top:18px}
+#jetty p{font-size:13px}
+.jetty-grid{display:grid;grid-template-columns:1fr 1.18fr;gap:32px;margin-bottom:11px}
+.jetty-grid table{margin-top:10px}
+.jetty-grid th{letter-spacing:0;color:#4d6865}
+.jetty-grid th,.jetty-grid td{padding:10px 9px;white-space:nowrap}
+.jetty-grid tbody th{font:inherit;color:inherit}
+.jetty-grid tbody tr:first-child{background:#e1f6ec;color:#115344;font-weight:650}
+.jetty-grid tbody tr:last-child th{border:0}
+#jetty-gaps span{display:inline-block;min-width:7.2em;color:#526b69;font-size:13px;font-weight:450}
+.jetty-direct{display:flex;align-items:center;justify-content:space-between;gap:20px;background:#0c262c;color:white;border-radius:11px;padding:18px 20px;margin:17px 0 11px}
+.jetty-direct h3{font-size:17px;margin-bottom:4px;letter-spacing:-.4px}
+.jetty-direct span{color:#c0d6d3;font-size:13px}
+#jetty-direct{display:flex;gap:36px;font-size:14px}
+#jetty-direct>div{display:flex;gap:18px;align-items:baseline}
+#jetty-direct b{color:#8ff2bd;font-size:17px}
+#jetty-direct span{font-size:14px}
+@media(max-width:1010px){
+  .jetty-grid{gap:15px}
+  .jetty-grid th,.jetty-grid td{padding:9px 5px}
+  #jetty-gaps span{display:block;margin-top:2px}
+  #jetty-direct{display:grid;gap:7px}
+  #jetty-direct>div{display:grid;grid-template-columns:85px 88px 60px;gap:10px}
+  #jetty-direct span,#jetty-direct b{text-align:right}
+}
+@media(max-width:810px){
+  .jetty-grid{grid-template-columns:1fr;gap:0}
+  #jetty-gaps span{display:inline-block}
+}
+@media(max-width:710px){
+  .jetty-direct{align-items:stretch;flex-direction:column;padding:15px;gap:13px}
+  #jetty-direct>div{grid-template-columns:1fr auto auto}
+  #jetty-direct b{min-width:3.7em}
+  #jetty-link{order:1}
+}
+@media(max-width:460px){
+  #jetty-gaps span{display:block}
+  .jetty-grid th,.jetty-grid td{padding:9px 4px}
+}
+@media(max-width:370px){
+  .jetty-grid th,.jetty-grid td{padding-inline:2px}
+  .jetty-grid thead th{font-size:11px}
+  .jetty-grid table,#jetty-direct,#jetty-direct span{font-size:13px}
+  #jetty-gaps span{font-size:12px}
+  #jetty-direct b{font-size:15px}
+  #jetty-direct>div{gap:4px}
+  .jetty-direct{padding:12px}
+}

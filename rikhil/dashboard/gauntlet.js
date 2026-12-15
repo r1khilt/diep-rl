@@ -118,6 +118,34 @@ function changeLane(id){
   choose(player)
 }
 
+// This follow-up uses a different set of starts from the standings.
+async function showJetty(){
+  const response=await fetch('jetty.json')
+  if(!response.ok)return
+  const {boards,direct}=await response.json()
+  const fields=[['all','Gauntlet'],['normal','Clean'],['pressure','Delay'],['cross','Cross-check'],['extra','Outside six']]
+  const rivals=['Squall','Beacon']
+  const table=render=>fields.map(([key,label])=>
+    `<tr><th scope="row">${label}</th>${render(boards[key])}</tr>`
+  ).join('')
+  $('jetty-scores').innerHTML=table(({scores})=>['Jetty',...rivals].map(name=>
+    `<td title="${full(scores[name])}">${percent(scores[name].score)}</td>`
+  ).join(''))
+  $('jetty-gaps').innerHTML=table(({delta})=>rivals.map(name=>{
+    const {mean,lo,hi}=delta[name]
+    return `<td><strong>${signed(mean)}</strong> <span>[${signed(lo)}, ${signed(hi)}]</span></td>`
+  }).join(''))
+  $('jetty-direct').innerHTML=rivals.map(name=>{
+    const row=direct[name]
+    return `<div><strong>vs. ${name}</strong><span aria-label="${full(row)}">${record(row)}</span><b>${percent(row.score)}</b></div>`
+  }).join('')
+  const starts=boards.all.delta.Squall.starts
+  put('jetty-schedule',`Each bot faced the same eight specialists on ${fmt(starts)} fresh starts, playing both sides. The Gauntlet score combines the clean and delay rows.`)
+  $('jetty').hidden=false
+  $('jetty-link').hidden=false
+  if(location.hash==='#jetty')$('jetty').scrollIntoView()
+}
+
 async function init(){
   const response=await fetch('gauntlet.json')
   if(!response.ok)throw Error('No results available')
@@ -141,6 +169,7 @@ async function init(){
   put('lock','Schedule fingerprint · '+data.lock)
   $('message').hidden=true
   $('app').hidden=false
+  showJetty().catch(error=>console.warn('Jetty comparison unavailable',error))
 }
 init().catch(error=>{
   console.error(error)

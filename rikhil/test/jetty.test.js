@@ -5,7 +5,7 @@ import {hash} from '../season7/population/population.js'
 import {createAgent} from '../season4/agents.js'
 import {stress} from '../season7/transfer/stress.js'
 import {registration,plan} from '../season7/jetty/evaluate.js'
-import {path,verifySearch} from '../season7/jetty/report.js'
+import {path,verifySearch,report,unpack} from '../season7/jetty/report.js'
 import {candidate} from '../season7/jetty/freeze.js'
 import {Squall} from '../season7/jetty/search.js'
 import {mirror} from '../season7/jetty/mirror.js'
@@ -61,4 +61,34 @@ test('A non-mirror keeps the base behavior in a full simulation',()=>{
   const rival=read('season7/gauntlet/counters/veer.json')
   const run=p=>stress({seed:1902700001,policies:[p,rival],condition:'open',seat:0})
   assert.deepEqual(run(actor),run(Squall))
+})
+
+test('Each comparison rebuilds from the registered games and catches tampered results',()=>{
+  const results=read(path+'outcomes.json')
+  const output=report(results)
+  assert.deepEqual(output,read('dashboard/jetty.json'))
+  assert.equal(output.games,3264)
+  for(const key of ['Squall','Beacon']){
+    const d=output.direct[key]
+    assert.equal(d.w+d.l+d.d,192)
+    assert.equal(d.interval.starts,96)
+    assert.equal(d.interval.mean,d.score)
+    for(const [field,{scores,delta}] of Object.entries(output.boards)){
+      assert.equal(delta[key].starts,['normal','pressure','extra'].includes(field)?96:192)
+      assert.ok(Math.abs(scores.Jetty.score-scores[key].score-delta[key].mean)<1e-12)
+    }
+  }
+  const rows=unpack('Jetty',actor,results.Jetty)
+  assert.equal(rows.direct.length,384)
+  results.Jetty.results.gauntlet[0][1]++
+  assert.throws(()=>report(results),/Changed Jetty outcomes/)
+})
+test('Direct matchup results reproduce from both physical seats and both reference policies',()=>{
+  const {direct}=plan('Jetty')
+  const recorded=read(path+'outcomes.json').Jetty.results.direct
+  for(const i of [0,1,382,383]){
+    const {seed,seat,rival,map,limit}=direct[i]
+    const {result,ticks}=stress({seed,seat,policies:[actor,rival],condition:map,limit})
+    assert.deepEqual([result,ticks],recorded[i])
+  }
 })

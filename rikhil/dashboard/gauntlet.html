@@ -19,6 +19,7 @@
   <div class="heading row">
     <div><small>Series 07 &nbsp; / &nbsp; Level 45 &nbsp; / &nbsp; 1v1</small><h1>The Gauntlet</h1></div>
     <div class="links">
+      <a id="jetty-link" href="#jetty" hidden>Jetty comparison ↓</a>
       <a href="population.html" class="btn">Adversarial league</a>
       <a href="gauntlet.json" class="btn dark" download>↓ Results</a>
     </div>
@@ -59,6 +60,29 @@
       <p id="subtitle"></p>
       <div id="table"></div>
       <p id="footnote">Differences are in percentage points. Expand a matchup to inspect the conditions and both bots’ records.</p>
+    </section>
+    <section id="jetty" class="panel" aria-labelledby="jetty-title" hidden>
+      <div class="row">
+        <div><small>Panel 1 &nbsp; / &nbsp; Fresh starts</small><h2 id="jetty-title">Jetty vs. Squall and Beacon</h2></div>
+        <a href="jetty.json" class="btn" download>↓ Panel results</a>
+      </div>
+      <p id="jetty-schedule"></p>
+      <div class="jetty-grid">
+        <table aria-label="Scores on fresh starts">
+          <thead><tr><th scope="col">Field</th><th scope="col">Jetty</th><th scope="col">Squall</th><th scope="col">Beacon</th></tr></thead>
+          <tbody id="jetty-scores"></tbody>
+        </table>
+        <table aria-label="Jetty’s paired score differences in percentage points with 95% intervals">
+          <thead><tr><th scope="col">Paired gap</th><th scope="col">vs. Squall</th><th scope="col">vs. Beacon</th></tr></thead>
+          <tbody id="jetty-gaps"></tbody>
+        </table>
+      </div>
+      <p>Each gap is Jetty’s score minus the other bot’s, in percentage points. A 95% interval that includes zero leaves the difference uncertain.</p>
+      <div class="jetty-direct">
+        <div><h3>Head to head</h3><span>Jetty’s wins, losses and draws · Clean controls</span></div>
+        <div id="jetty-direct"></div>
+      </div>
+      <p>The cross-check swaps the specialists’ conditions. The outside six are Cover, Duelist, Formation, Snare, Maple and Breach.</p>
     </section>
     <footer>
       <p id="method"></p>
