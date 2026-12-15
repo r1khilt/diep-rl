@@ -17,8 +17,13 @@ import { delayedPilot } from '../season7/tern/index.js'
 import { cirrus } from '../season7/plover/playable.js'
 import { exact, monsoon } from '../season7/monsoon/playable.js'
 import { lagoon, slower } from '../season7/strand/playable.js'
+import { playable as vega } from '../season7/vega/playable.js'
+import { playable as lyra } from '../season7/lyra/playable.js'
+import { equip as pulsar, options as approaches } from '../season7/pulsar/index.js'
+import { lossMask } from '../season7/transfer/stress.js'
 import { playable } from '../season7/kepler/playable.js'
 import { deploy } from '../season7/lumen/playable.js'
+import { directory, gameRoute, withMenu } from './menu.js'
 import { cameraLink } from './link.js'
 import { dannyExports, dannyPlugin } from '../versus/headless.js'
 import { loadNet, createBooster, boosterBuild } from '../versus/booster.js'
@@ -65,6 +70,12 @@ const e = upstream.exports
 const relay = readModel('dashboard/relay.json')
 const bots = [
   ['haven2', 'Haven 2', load('models/haven2.json'), 'Series 07 · Spread Shot with adaptive aim and movement from camera history'],
+  ['pulsarguard', 'Pulsar Guard', () => pulsar(lagoon(readModel('models/vortex.json'), readModel('season7/lagoon/local.json'), true), approaches.Guard), 'Series 07 · closes the distance when its own fan provides cover', { mirror: true }],
+  ['pulsar', 'Pulsar', () => pulsar(lagoon(readModel('models/vortex.json'), readModel('season7/lagoon/local.json'), true), approaches.Nudge), 'Series 07 · durable Spread Shot with cover-aware movement in mirror matches', { mirror: true }],
+  ['vega5', 'Vega 5', () => vega('Vega',readModel), 'Series 07 · two-tick camera and five ticks of delay on the bot', { stride: 2, inputTicks: 5 }],
+  ['vegawide8', 'Vega Wide 8', () => vega('VegaWide',readModel), 'Series 07 · durable build with a two-tick camera and eight ticks of bot input delay', { stride: 2, inputTicks: 8 }],
+  ['lyra', 'Lyra', () => lyra('Lyra',readModel), 'Series 07 · learned aim decisions, 20% dropped bot frames and four ticks of bot input delay', { inputTicks: 4, drop: .2 }],
+  ['lyrablend', 'Lyra Blend', () => lyra('LyraBlend',readModel), 'Series 07 · fixed aim blend, 20% dropped bot frames and four ticks of bot input delay', { inputTicks: 4, drop: .2 }],
   ['shield8', 'Shield 8', () => playable('Shield',readModel), 'Series 07 · uncertainty-weighted tracking, two-tick camera and eight ticks of bot input delay', { stride: 2, inputTicks: 8 }],
   ['solis8', 'Solis 8', () => playable('Solis',readModel), 'Series 07 · direct forecast on a two-tick camera with eight ticks of bot input delay', { stride: 2, inputTicks: 8 }],
   ['lumen', 'Lumen', () => deploy('Lumen',readModel), 'Series 07 · combined Spread Shot controller on the normal camera'],
@@ -172,7 +183,7 @@ const alive = c => { const p = c?.camera?.cameraData.values.player; return p?.ha
 
 // Danny's room uses the middle of his duel training format: a 6,500 arena with
 // 90 shapes. His Booster keeps his build and never trained in a 3,000 arena.
-function arena(key, label, weights, { mirror = false, stride = 1, inputTicks = 0 } = {}) {
+function arena(key, label, weights, { mirror = false, stride = 1, inputTicks = 0, drop = 0 } = {}) {
   const net = weights.booster ? loadNet(weights.booster) : null
   const side = net ? 6500 : SIDE, inside = v => Math.abs(v) < side / 2 - 250
   const humanBuild = mirror ? weights.build : { tank: PENTA, stats: duelStats }
@@ -243,7 +254,9 @@ function arena(key, label, weights, { mirror = false, stride = 1, inputTicks = 0
     }
     // A fresh controller every life
     agent = net ? createBooster(net, { e, game, client: bot }) : createAgent(weights, SIDE)
-    round = { start: game.tick, number: ++count, input: cameraLink(stride, inputTicks) }
+    count++
+    const missing = drop ? lossMask(count, 1, { drop, burst: 1 }) : undefined
+    round = { start: game.tick, number: count, input: cameraLink(stride, inputTicks, missing) }
     // Danny's Booster sees scores, so his room keeps the real ones and the tally stays in the notices.
     if (!net) me.scoreData.score = record.win
     if (!net) it.scoreData.score = record.loss
@@ -326,14 +339,31 @@ const arenas = new Map(bots.map(([key, label, source, , options]) => {
 
 const files = { '/': ['index.html', 'text/html'], '/loader.js': ['loader.js', 'application/javascript'], '/input.js': ['input.js', 'application/javascript'],
   '/dma.js': ['dma.js', 'application/javascript'], '/config.js': ['config.js', 'application/javascript'] }
+const opponents = directory(bots)
+const clientPage = withMenu(readFileSync(client+'index.html','utf8'), opponents.length)
+const catalog = new Map([['/bots/', ['index.html','text/html']], ['/bots/menu.css',['menu.css','text/css']], ['/bots/choose.js',['choose.js','application/javascript']]])
 const api = {
+  '/api/opponents': JSON.stringify(opponents),
   '/api/': '', '/api/servers': JSON.stringify(bots.map(([gamemode, name]) => ({ gamemode, name }))), '/api/tanks': JSON.stringify(e.tanks),
   '/api/commands': JSON.stringify(Object.values(e.commandDefinitions)), '/api/colors': JSON.stringify(e.ColorsHexCode), '/api/achievements': JSON.stringify(e.Achievements)
 }
 const server = createServer((req, res) => {
-  const path = req.url.split('?')[0]
-  if (path in api) return res.writeHead(200, { 'Content-Type': 'application/json' }).end(api[path])
-  const file = files[path]
+  const base = req.url.split('?')[0]
+  if (base === '/' || base === '/bots' || base === '/play')
+    return res.writeHead(302, { Location: base === '/bots' ? '/bots/' : '/play/' }).end()
+  if (catalog.has(base)) {
+    const [name,type] = catalog.get(base)
+    return res.writeHead(200, { 'Content-Type': type+'; charset=utf-8' }).end(readFileSync(here('arena/'+name)))
+  }
+  const route = gameRoute(base, opponents)
+  if (route?.list) return res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(route.list))
+  if (route?.path === '/') {
+    if (req.url !== base) return res.writeHead(302, { Location: base }).end()
+    return res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(clientPage)
+  }
+  const path = route?.path ?? base
+  if (Object.hasOwn(api,path)) return res.writeHead(200, { 'Content-Type': 'application/json' }).end(api[path])
+  const file = Object.hasOwn(files,path) && files[path]
   if (file && existsSync(client + file[0])) return res.writeHead(200, { 'Content-Type': file[1] + '; charset=utf-8' }).end(readFileSync(client + file[0]))
   res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' }).end(readFileSync(client + '404.html'))
 })
@@ -355,7 +385,7 @@ server.on('upgrade', (req, socket, head) => {
 server.on('error', error => { console.error('Arena listener error:', error); process.exit(1) })
 server.listen(PORT, '127.0.0.1', () => {
   console.log('Penta Lab arena · http://127.0.0.1:' + server.address().port)
-  console.log('You spawn at level 45 as Penta Shot. Pick Dual 5 for a Spread Shot mirror.')
+  console.log('Level 45. Pick Pulsar Guard, Pulsar or Dual 5 to try a Spread Shot mirror.')
   for (const [key, label, , about] of bots) console.log('  ' + label.padEnd(10), about)
   console.log('Results are appended to runs/arena/results.jsonl. Ctrl+C to stop.')
 })

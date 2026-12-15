@@ -29,10 +29,11 @@ export function service({mode,models,blend=1,risk=0},side){
         for(let i=0;i<out.length;i++)values[i]+=out[i]/net.length
       }
     },
-    proposal(){
+    proposal(_offset,options){
       if(!current)return {shift:true}
+      const trust=options?.blend??blend,penalty=options?.risk??risk
       const project=(h,base)=>{
-        const g=predict(current,values,h),mix=blend/(1+risk*(g.uncertainty/55)**2)
+        const g=predict(current,values,h),mix=trust/(1+penalty*(g.uncertainty/55)**2)
         return {x:base.x+mix*(g.x-base.x),y:base.y+mix*(g.y-base.y)}
       }
       return {shift:true,project}

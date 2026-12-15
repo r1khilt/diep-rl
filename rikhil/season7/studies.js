@@ -1,3 +1,10 @@
+import {comparison as closingStudy} from './argos/closing/comparison.js'
+import {panels as orion} from './orion/recipe.js'
+import {panels as vega} from './vega/recipe.js'
+import {panels as pulsar} from './pulsar/recipe.js'
+import {panels as lyra} from './lyra/recipe.js'
+import {comparison as lyraScreen} from './lyra/comparison.js'
+import {panels as echoLarge} from './undertow2/scale.js'
 import {comparison as argosStudy} from './argos/comparison.js'
 import {comparison as estrelStudy} from './estrel/comparison.js'
 import {panels as kepler} from './kepler/recipe.js'
@@ -154,6 +161,54 @@ export function buildStudies(){
     const spec=panels[k],games=check(spec,read(path(family,k)))
     add(id,title,family,k,after,base,note,compact(spec,games))
   }
+  for(const [k,what] of [['lead','48 evolving rivals'],['fixed','48 fixed classes']])
+    polar('orion'+k,'Bot-only delay · '+what,'orion',k,orion,'VegaWide','Shield',
+      'The rival always gets full-rate play. The candidate sees every frame without delay or every other frame with five or eight ticks of extra input delay. Two paired starts per cell. VegaWide changes the build and the aim logic. Compare Vega with Shield for the speed-five build.')
+  polar('oriondropped','Dropped bot frames · eight opponents','orion','dropped',orion,'Lyra','Lumen',
+    'Only the candidate experiences missing frames. Each arm plays both sides of six starts in each of three conditions. The arenaLoss setting matches the added delay and loss in the Lyra rooms.')
+  {
+    const {spec,games,step}=closingStudy()
+    add('argosclosing','Argos · late pressure','argos','closing','Closing','Lumen',
+      'The rule can first change movement at tick 1,320. Slow, Heavy and Auriga were absent from this fit. A and B are two separate standard starts in each cycle.',compact(spec,games,step))
+  }
+  polar('lumencompare','Lumen · 33 new variants','lumen','compare',lumen,'Motion','Wide',
+    'Ten delayed feeds. Wide uses the expanded timing rule. Motion adds the learned forecast. Fast lengthens the lead.')
+  for(const [k,title] of [['shifted','four classes outside the fit'],['shortlag','three short delays']])
+    polar('monsoon'+k,'Monsoon · '+title,'monsoon',k,matchedAim,'Locked','Adjust',
+      'Compare Locked and Adjust to measure the forecast with position correction held fixed. Compare Learned and Exact for the same test without correction.')
+  for(const [k,title] of [['spacing','four two-tick feeds'],['pressure','nine uneven and two-tick feeds']])
+    polar('undertowtwo'+k,'Echo · '+title,'undertow2',k,echoLarge,'Echo','Linear',
+      'Twelve new Gunner Trapper variants. Echo and Linear use the same movement. Joint changes movement too.')
+  polar('orionfirst','Arena timing · only the bot is delayed','orion','first',orion,'VegaWide','Lumen',
+    'Eight rivals act every tick with no extra delay. The candidate gets full-rate frames or every second frame with five or eight ticks of input delay. Filter by condition to see the effect of the handicap. All opponents are simulated.')
+  for(const [k,title] of [['matched','larger fit on eight familiar classes'],['other','eight other classes'],['trial','smaller fit on eight familiar classes']])
+    polar('lyra'+k,'Lyra · '+title,'lyra',k,lyra,'Lyra','Lumen',
+      'All six objectives and architectures use a common set of simulated decisions at each data scale. Net, Blend and Tree use a fixed response. The opponents are new variants. Trial and matched have separate starts, so compare the architectures within each panel.')
+  for(const k of ['gaps','full']){
+    const {spec,games}=lyraScreen(k)
+    add('lyra'+k,'Lyra · '+(k==='gaps'?'uneven':'full-rate')+' aim screen','lyra',k,'Blend','Keep',
+      'Development screen against twelve fixed classes. Keep preserves the pilot. The alternatives use fixed corrections, including on full-rate feeds. The later decision policies require gaps before changing a command.',compact(spec,games))
+  }
+  for(const [k,title,a,b] of [['first','combining two forecasts','Vega','Shield'],['choice','correction range','VegaWide','VegaStrand'],
+    ['speed','twelve fixed classes','VegaStrand','Vega'],['peers','fourteen evolving mirrors','VegaStrand','Vega']])
+    polar('vega'+k,'Vega · '+title,'vega',k,vega,a,b,
+      'Vega uses speed five. VegaStrand, VegaWide and VegaFull use speed two and different timing gates. Comparing across builds also changes the underlying controller. Check individual settings before pooling.')
+  for(const [k,title,a] of [['early','approach screen','Nudge'],['cover','projected cover','Uncovered'],
+    ['other','ten additional mirrors','Nudge'],['harder','three leading rivals','Guard']])
+    polar('pulsar'+k,'Pulsar · '+title,'pulsar',k,pulsar,a,'Strand',
+      'The pilot changes movement only with a visible, sufficiently fast Spread Shot signature. Guard and Nudge account for cover. Uncovered and Bare remove that part of Guard and Nudge respectively. These are small development comparisons.')
+  polar('lumenfield','Lumen · ten delays on 48 classes','lumen','field',lumen,'Lumen','Auriga',
+    'Five paired starts per cell. Straight removes the learned forecast and retains the timing rule. Both players get the same delay.')
+  polar('strandfactory','Strand · evolved Factory pilots','strand','factory',strand,'Strand','Vortex',
+    'All fourteen historical settings against the Factory specialists in the training roster. One and Two have different speed and durability.')
+  polar('strandtransfer','Strand · 30 more two-tick opponents','strand','transfer',strand,'Strand','Lagoon',
+    'Five variants of each of six classes on four regular two-tick settings. The comparison with Lagoon isolates the tracking change.')
+  polar('kelpcompare','Kelp · ten learning rules','kelp','compare',kelp,'MeanSafe','Vortex',
+    'Eight classes with three fresh variants each on six settings. The reference is Vortex. Compare the mean and sum variants or select Large to inspect the alternative training rule.')
+  polar('cirrusshiftjoin','Cirrus · 24 more opponents','plover','shiftjoin',cirrus,'Cirrus','Vortex',
+    'Four variants of each of six classes, ten odd delays and five paired starts per cell. High enables a later movement correction.')
+  polar('undertowtwopursuit','Echo · pursuing Gunner Trappers','undertow2','pursuit',echoLarge,'Echo','Linear',
+    'Five irregular settings against a reference and nine mutations with forty paired starts per cell. Compare Echo and Linear to isolate the learned displacement model. Joint and Weave change movement as well.')
   polar('strandmirrors','Strand · five Spread Shot rivals','strand','mirrors',strand,'Strand','Vortex',
     'Twelve paired starts on each of fourteen settings. Two has the same stats as Strand without the movement and tracking changes. Compare them to separate build and control effects.')
   polar('strandother','Strand · 48 evolving opponents','strand','other',strand,'Strand','Vortex',

@@ -35,3 +35,8 @@ export const panels={
   pressure:trial(1795720000,28,variants(1795983000,12),
     ['burst','uneven','jitter','loss','short','sampled','far','half','near'])
 }
+
+if(import.meta.main){
+  const {experiment}=await import('../polar/experiment.js')
+  await experiment('undertow2',panels)
+}

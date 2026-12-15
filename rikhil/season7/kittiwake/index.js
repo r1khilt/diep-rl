@@ -10,14 +10,14 @@ const dist=(x,y)=>Math.abs(Math.atan2(Math.sin(x-y),Math.cos(x-y)))
 // Each candidate bearing aims a single barrel at the predicted intercept
 // or lies between two such bearings. Score every plausible release under
 // that same bearing, including the other wing when the target is close.
-export function optimize(p,s,b,a,edge,weights,forecast){
+export function optimize(p,s,b,a,edge,weights,forecast,level=5){
  const slotsNow=slots(s,{center:1,sharp:1})
  const d=Math.hypot(b.x-s.x,b.y-s.y),base=Math.atan2(a.aimY*540,a.aimX*960)
  const mx=Math.max(...slotsNow.map(q=>weights[q.h-2]))
  if(mx<p.min)return a
  const candidates=[base],directions=[]
  const spin=p.spin===0?0:Math.floor(s.t/p.spin)%2?1:-1
- const total=flight(d,5)
+ const total=flight(d,level)
  for(const {g,h} of slotsNow){
    let mass=weights[h-2]
    if(mass<mx*.06)continue

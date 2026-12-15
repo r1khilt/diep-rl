@@ -28,7 +28,7 @@ const defaults = {
 
 function settings(options) {
   for (const key of Object.keys(options)) {
-    if (!Object.hasOwn(defaults, key) && key !== 'startLevels') throw Error('Unknown option: ' + key)
+    if (!Object.hasOwn(defaults, key) && key !== 'startLevels' && key !== 'seatTiming') throw Error('Unknown option: ' + key)
   }
   const p = { ...defaults, ...options }
   // Optional per-seat start levels for controlled duels. Absent by default so
@@ -44,6 +44,18 @@ function settings(options) {
   integer(p.side, 2500, 30000, 'side')
   integer(p.shapes, 0, 2000, 'shapes')
   for (const key of ['inputTicks', 'viewTicks', 'jitterTicks']) integer(p[key], 0, 50, key)
+  // Optional per-seat queues. Copy and freeze overrides so a caller cannot
+  // change a running game's link. Legacy profiles retain their exact keys.
+  if (p.seatTiming !== undefined) {
+    const keys = ['inputTicks', 'viewTicks', 'jitterTicks']
+    if (!Array.isArray(p.seatTiming) || p.seatTiming.length !== p.players) throw RangeError('seatTiming')
+    p.seatTiming = Object.freeze(Array.from(p.seatTiming, row => {
+      if (!row || typeof row !== 'object' || Array.isArray(row) ||
+          Object.keys(row).some(key => !keys.includes(key))) throw TypeError('seatTiming')
+      return Object.freeze(Object.fromEntries(keys.map(key =>
+        [key, integer(Object.hasOwn(row, key) ? row[key] : p[key], 0, 50, key)])))
+    }))
+  }
   for (const key of Object.keys(p).filter(k => k.endsWith('Scale'))) {
     if (!Number.isFinite(p[key]) || p[key] < 0.5 || p[key] > 2) throw RangeError(key)
   }
@@ -72,10 +84,11 @@ function connect(e, p, id) {
   client.acceptClient()
   e.game.clientsAwaitingSpawn.set(client, 'player' + id)
   const seed = p.seed ^ Math.imul(id + 1, 0x9e3779b9)
+  const link = p.seatTiming?.[id] ?? p
   return {
     client, frame: null,
-    up: channel(p.inputTicks, p.jitterTicks, rng(seed)),
-    down: channel(p.viewTicks, p.jitterTicks, rng(~seed))
+    up: channel(link.inputTicks, link.jitterTicks, rng(seed)),
+    down: channel(link.viewTicks, link.jitterTicks, rng(~seed))
   }
 }
 

@@ -24,7 +24,7 @@ export function profile(config={}){
 // Independent stream for each physical seat, advancing once per *source*
 // frame even when the downlink coalesces a run. With burst length L, choose
 // the conditional start probability to target the requested long-run loss.
-function lossMask(seed,seat,{burst,drop}){
+export function lossMask(seed,seat,{burst,drop}){
   const draw=rng(seed ^ [0x83ba1421,0x59d74c63][seat])
   const start=drop/(burst-(burst-1)*drop)
   let next=0,remaining=0
@@ -73,18 +73,21 @@ export function receiver(bot,seed,seat,settings){
 }
 
 let make
-export function stress({seed,policies,seat=0,condition='standard',limit=1500,transport={}}){
+export function stress({seed,policies,seat=0,condition='standard',limit=1500,transport={},rivalTransport}){
   if(!Object.hasOwn(layouts,condition))throw Error('Choose a fixed layout without built-in timing')
   if((seat!==0&&seat!==1)||policies.length!==2||!Number.isInteger(limit)||limit<1)throw RangeError('Invalid match')
-  const {inputTicks,viewTicks,jitterTicks}=profile(transport)
+  const timing=({inputTicks,viewTicks,jitterTicks})=>({inputTicks,viewTicks,jitterTicks})
+  const primary=profile(transport)
   const order=a=>seat?[a[1],a[0]]:a
   const players=order(policies)
+  const links=order([primary,rivalTransport===undefined?primary:profile(rivalTransport)])
+  const channels=rivalTransport===undefined?timing(primary):{seatTiming:links.map(timing)}
   const builds=players.map(w=>{
     if(w.booster)throw Error('Direct input bypasses the camera channel')
     return w.build?build(w.build.tank,w.build.stats):undefined
   })
-  const sim=(make??=duelWorker())({...options(seed,condition),inputTicks,viewTicks,jitterTicks},layouts[condition],builds)
-  const peers=players.map((w,i)=>receiver(createAgent(w,sim.profile.side),seed,i,transport))
+  const sim=(make??=duelWorker())({...options(seed,condition),...channels},layouts[condition],builds)
+  const peers=players.map((w,i)=>receiver(createAgent(w,sim.profile.side),seed,i,links[i]))
   let frames=sim.observe(),state=sim.audit(),ticks=0
   while(ticks<limit&&state.every(a=>a.health>0)){
     // A missed sample must not rebase an old mouse offset to a newer camera.

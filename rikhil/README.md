@@ -17,6 +17,11 @@ For training, use Node 26.5.0 for the Series 07 experiments and run `./setup.sh`
 
 ## Series 07 · Open-class 1v1
 
+**[Choose a local opponent](http://127.0.0.1:8090/bots/)** after starting `npm run arena`. Search by name or tactic, press the arrow keys to switch opponents and press Enter to open a room. Quick play keeps Haven 2 as the default.
+
+- [Pulsar Guard](http://127.0.0.1:8090/play/pulsarguard/) gives you the same Spread Shot build as the bot. In the [first difficult mirror test](season7/pulsar/README.md), it won 15 of 96 games versus Strand's seven with one loss each. Most games still ended in a draw.
+- [Vega Wide 8](http://127.0.0.1:8090/play/vegawide8/) plays with 320 ms of added input delay and half-rate camera delivery. On that setting against 48 evolving opponents, Vega Wide scored 52.34%, Shield 42.71% and Lumen 10.94%. At full speed Shield led Vega Wide. [Compare all three settings](season7/orion/README.md).
+- [Lyra](season7/lyra/README.md) trained six decision models on the same 22,752 simulated games at the larger scale. Attention and a GRU raised the score over Lumen from 87.24% to 91.93% on familiar classes. A fixed blend reached 92.97% and held up better on unfamiliar classes. Try [Lyra](http://127.0.0.1:8090/play/lyra/) and [Lyra Blend](http://127.0.0.1:8090/play/lyrablend/) with identical bot handicaps.
 - [Strand against five Spread Shot rivals](http://127.0.0.1:8765/studies.html?study=strandmirrors) lost 191 of 1,680 games, compared with 369 for Vortex. It won just one more game. Over [48 evolving opponents](http://127.0.0.1:8765/studies.html?study=strandother) the scores were 89.55% and 89.41%.
 - [Argos](season7/argos/README.md) tried to turn draws into wins. Its 125 wins and 13 losses versus Lumen's 115 and 11 came from a large improvement against one opponent. The overall advantage remains uncertain. [Inspect the six matchups](http://127.0.0.1:8765/studies.html?study=argos).
 - [Shield 8 and Solis 8](http://127.0.0.1:8090/) use the same two-tick camera and eight-tick input delay as Lumen 8. Across [three other delayed feeds](http://127.0.0.1:8765/studies.html?study=keplerunsampled) against 48 evolving opponents, Shield scored 83.59% and Lumen scored 36.72%. Both players get the same feed in the simulator comparisons. Only the bot has extra delay in the arena.

@@ -16,16 +16,21 @@ export function createLumen({build,pilot,lumen:p},side,create,external){
   // odd-only deployment. A repeated or overlapping Lumen stage is invalid.
   const separate=external&&p?.parity==='even'&&(pilot?.lumen?.parity??'odd')==='odd'
   if(!valid(build)||!valid(pilot?.build)||pilot.lumen&&!separate||!Number.isFinite(side)||side<=0||
-    !p||typeof p!=='object'||Array.isArray(p)||Object.keys(p).some(k=>!fields.includes(k))||
+    !p||typeof p!=='object'||Array.isArray(p)||p.from<3||Object.keys(p).some(k=>!fields.includes(k))||
     ('motion' in p&&(!p.motion||typeof p.motion!=='object'||Array.isArray(p.motion))))throw Error('Invalid Lumen configuration')
+  return retime(create(pilot,side),side,p,external,5)
+}
+// The shared tracker also serves slower legal Spread Shot builds. A Vega
+// stage can cover offset two, which the original Lumen configuration forbids.
+export function retime(base,side,p,external,level){
   const {stable=6,lead=.4,shift=true,hidden=18,from=3,until=11,warm=36,
     mirror=true,narrow=false,kind='all',stay=.13,decay=.68,parity='odd'}=p
   if(![stable,hidden,from,until,warm].every(Number.isSafeInteger)||stable<1||hidden<0||warm<0||
-    from<3||until>15||until<from||![lead,stay,decay].every(v=>Number.isFinite(v)&&v>=0&&v<=2)||
+    from<2||until>15||until<from||![lead,stay,decay].every(v=>Number.isFinite(v)&&v>=0&&v<=2)||
     !['odd','even','all'].includes(parity)||decay>1||![mirror,narrow,shift].every(v=>typeof v==='boolean')||
     !['all','mirror','other','simple'].includes(kind))throw Error('Invalid Lumen rule')
   const motion=external??(p.motion&&forecast({...p.motion,choice:'exact',from,shift},side))
-  const base=create(pilot,side),timer=clock(),edge=side*z/2,peer=fan(),small=detectNarrow()
+  const timer=clock(),edge=side*z/2,peer=fan(),small=detectNarrow()
   const rule={...strict.routes.sampled,lead,stay}
   const weights=new Float64Array(15)
   const stats={at:-1,changes:0,eligible:0,offset:-1,irregular:false}
@@ -57,7 +62,7 @@ export function createLumen({build,pilot,lumen:p},side,create,external){
     stats.offset=offset
     weights.fill(0)
     weights[offset-2]=weights[offset-1]=1
-    const bAim=optimize(rule,s,target,a,edge,weights,motion?.proposal(offset)??{shift})
+    const bAim=optimize(rule,s,target,a,edge,weights,motion?.proposal(offset)??{shift},level)
     if(bAim!==a){
       stats.changes++
       if(stats.at<0)stats.at=s.t

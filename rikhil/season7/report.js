@@ -1,3 +1,5 @@
+import {ledger as closingLedger} from './argos/closing/comparison.js'
+import {comparison as lyraScreen} from './lyra/comparison.js'
 import {ledger as argosLedger} from './argos/comparison.js'
 import {ledger as seleneLedger} from './selene/comparison.js'
 // Compact public summaries. Raw evaluations and provisional weights stay under runs.
@@ -235,6 +237,9 @@ export function status(){
   for(const [k,q] of Object.entries(seleneLedger()))archived('selene-'+k,q)
   for(const k of ['learn','regular','tune'])
     archived('kepler-traces-'+k,read('season7/kepler/'+k+'-traces.json'))
+  for(const k of ['gaps','full'])archived('lyra-'+k,lyraScreen(k).usage)
+  for(const k of ['warm','wide'])archived('lyra-'+k,read('season7/lyra/'+k+'-rollouts.json').usage)
+  for(const [k,q] of Object.entries(closingLedger()))archived('argos-closing-'+k,q)
   for(const [k,q] of Object.entries(argosLedger()))archived('argos-'+k,q)
   archived('cove',read('season7/cove/ledger.json'))
   for(const k of ['train','screen','routes',...Array.from({length:14},(_,i)=>'round'+i),'qualify','leaders','transfer','ablate'])
@@ -308,14 +313,19 @@ export function status(){
     tandem:['dev','transfer'],
     refraction:['first','second','rapid','stout','gated'],
     tern:['guard','control','ordinary','field','lines','timing','opener','turning','transfer','wide','downlink'],
-    monsoon:['first','transfer','outside','control','replay','matched','repeat'],
-    strand:['mirrors','other','first','standard','varied','half','general',...['vortex','strand','lagoon','halo','haven2'].map(k=>'challenge-'+k),...['vortex','haven2','one','two','lagoon','strand','halo','plover'].map(k=>'roster-'+k)],
+    monsoon:['shifted','shortlag','first','transfer','outside','control','replay','matched','repeat'],
+    orion:['first','fixed','lead','dropped'],
+    pulsar:['early','cover','other','harder'],
+    vega:['first','choice','speed','peers'],
+    lyra:['trial','matched','other'],
+    undertow2:['pursuit','spacing','pressure'],
+    strand:['factory','transfer','mirrors','other','first','standard','varied','half','general',...['vortex','strand','lagoon','halo','haven2'].map(k=>'challenge-'+k),...['vortex','haven2','one','two','lagoon','strand','halo','plover'].map(k=>'roster-'+k)],
     kepler:['screen','blend','optical','routine','recheck','broader','unsampled','foreign'],
-    lumen:['first','adjust','peers','preview','broader','rivals'],
+    lumen:['compare','field','first','adjust','peers','preview','broader','rivals'],
     auriga:['start','target','counter',...['vortex','auriga','simple','strand','haven2','halo'].flatMap(k=>['field-'+k,'rivals-'+k])],
     swash:['initial','check'],
     towline:['small-0','small-1','newstarts-0','newactors-0','trial','two','cross','smoke-0','pilot-0','one','half'],
-    plover:['scout','confirm','fixed','simple','guard','refine','safety','join',
+    plover:['shiftjoin','scout','confirm','fixed','simple','guard','refine','safety','join',
       ...['vortex','halo','cirrus','narrow'].map(k=>'course-'+k),
       ...['vortex','halo','momentum','route','aim','step'].map(k=>'nativeprobe-'+k),
       'repeat-vortex','repeat-halo','refine-vortex','refine-halo','refine-plover'],
@@ -330,7 +340,7 @@ export function status(){
     yawl:['repeat','field'],
     // Expectile fits reuse Gust, Knot and Trim collection games.
     expectile:['trim-first','train-first','knot-first','trim-repeat','train-repeat','knot-repeat'],
-    kelp:['first'],
+    kelp:['first','compare'],
     shoal:['alone','compare','second','half'],
     skiff:['smoke','first','second','fixture','skiff-dev','skiff-transfer'],
     knot:['fixture','knot-dev','knot-transfer'],

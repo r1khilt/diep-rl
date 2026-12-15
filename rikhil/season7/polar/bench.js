@@ -10,6 +10,7 @@ import {duel} from '../../season6/duel.js'
 import {stress,profile} from '../transfer/stress.js'
 import {digest} from '../matched.js'
 import {build} from '../builds.js'
+import {soloFeeds} from '../orion/feeds.js'
 import {delayed} from '../tern/feeds.js'
 
 export const modes={
@@ -63,8 +64,10 @@ export function plan(spec){
   let next=seed
   const rows=[]
   for(const condition of conditions){
-    assert.ok(Object.hasOwn(modes,condition)||Object.hasOwn(delayed,condition))
-    profile((modes[condition]??delayed[condition]).transport)
+    assert.ok(Object.hasOwn(modes,condition)||Object.hasOwn(delayed,condition)||Object.hasOwn(soloFeeds,condition))
+    const transport=modes[condition]??delayed[condition]??soloFeeds[condition]
+    profile(transport.transport)
+    if(transport.rivalTransport!==undefined)profile(transport.rivalTransport)
     for(const enemy of enemies)for(let j=0;j<n;j++,next++){
       for(const seat of [0,1])rows.push({seed:next,seat,enemy,condition,tank:bench[enemy].build.tank})
     }
@@ -78,7 +81,7 @@ export function encode(g){
   return [result,ticks,+timeout,...hp]
 }
 export function match({players,bench,limit},{seed,seat,condition,enemy},id){
-  const options=modes[condition]??delayed[condition],policies=[players[id],bench[enemy]]
+  const options=modes[condition]??delayed[condition]??soloFeeds[condition],policies=[players[id],bench[enemy]]
   const play=options.transport?stress:duel
   return encode(play({seed,seat,limit,policies,...options}))
 }
@@ -147,7 +150,7 @@ export async function run(spec,path){
 // new family. Older jobs have their own packaging scripts.
 export const panelFamilies=Object.freeze(['halyard','windrose','zephyr','gust','compass','gyre','ballast','tiller',
   'sirocco','school','luff','skiff','yawl','sundial','veer','downbeat','refraction','overlook','gannet','foil',
-  'stride','tern','plover','kelp','shoal','monsoon','strand','towline','undertow2','swash','auriga','lumen','selene','kepler','ternion'])
+  'stride','tern','plover','kelp','shoal','monsoon','strand','towline','undertow2','swash','auriga','lumen','selene','kepler','ternion','vega','lyra','pulsar','orion'])
 const legacy=['polar','solstice','facets','lodestar','equinox','sextant','orrery','capstan','trellis']
 export function validateTag(tag){
   assert.match(tag,/^[a-z][a-z0-9]*-[a-z0-9-]+$/)

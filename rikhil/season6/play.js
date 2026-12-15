@@ -1,3 +1,7 @@
+import {soloFeeds} from '../season7/orion/feeds.js'
+import {playable as vega,names as vegaIds} from '../season7/vega/playable.js'
+import {playable as lyra,names as lyraIds} from '../season7/lyra/playable.js'
+import {options as approaches,equip as equipPulsar} from '../season7/pulsar/index.js'
 import {playable,names as newPilots} from '../season7/kepler/playable.js'
 import {deploy,names} from '../season7/lumen/playable.js'
 import {duel} from './duel.js'
@@ -29,6 +33,13 @@ for(const id of ['Halo','Plover','Cirrus']){
   }
 }
 for(const id of new Set([player,opponent])){
+  if(vegaIds.includes(id)){weights[id]=vega(id,read);continue}
+  if(lyraIds.includes(id)){weights[id]=lyra(id,read);continue}
+  if(id.startsWith('Pulsar')&&Object.hasOwn(approaches,id.slice(6))){
+    const strand=lagoon(read('models/vortex.json'),read('season7/lagoon/local.json'),true)
+    weights[id]=equipPulsar(strand,approaches[id.slice(6)])
+    continue
+  }
   if(newPilots.includes(id)){weights[id]=playable(id,read);continue}
   if(names.includes(id)){weights[id]=deploy(id,read);continue}
   if(!['Exact','Monsoon','Lagoon','Strand','One','Two'].includes(id))continue
@@ -44,7 +55,8 @@ for(const [name,id] of Object.entries({Twin:1,Triplet:2,PentaShot:14,Ranger:22,A
 }
 if(!Object.hasOwn(weights,opponent)||!Object.hasOwn(weights,player)) throw Error('Choose '+Object.keys(weights).join(', '))
 if(!['0','1'].includes(seat)||!Number.isInteger(+seconds)||+seconds<1||+seconds>600)throw Error('Expected seat 0 or 1 and duration 1–600 s')
-const mode=Object.hasOwn(modes,condition)?modes[condition]:Object.hasOwn(delayed,condition)?delayed[condition]:{condition}
+const mode=Object.hasOwn(modes,condition)?modes[condition]:Object.hasOwn(delayed,condition)?delayed[condition]:
+  Object.hasOwn(soloFeeds,condition)?soloFeeds[condition]:{condition}
 const play=mode.transport?stress:duel
 const g=play({seed:+seed,...mode,seat:+seat,policies:[weights[player],weights[opponent]],limit:+seconds*25})
 console.log('Level 45 · seed',seed,condition,'·',player,'in seat',+seat+1,'·',g.ticks/25,'s')

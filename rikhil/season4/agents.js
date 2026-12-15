@@ -1,3 +1,6 @@
+import { createPulsar } from '../season7/pulsar/index.js'
+import { createLyra } from '../season7/lyra/index.js'
+import { createVega } from '../season7/vega/index.js'
 import { createTernionAgent } from '../season7/ternion/playable.js'
 import { createKepler } from '../season7/kepler/index.js'
 import { createSeleneAgent } from '../season7/selene/index.js'
@@ -113,6 +116,9 @@ import { createCaptain } from '../season5/captain.js'
 
 // `random` is only passed while training, to sample and record a Commander.
 export function createAgent(weights, side, random) {
+  if (weights.pulsar) return createPulsar(weights, side, createAgent)
+  if (weights.lyra) return createLyra(weights, side, createAgent)
+  if (weights.vega) return createVega(weights, side, createAgent)
   if (weights.ternion) return createTernionAgent(weights, side, createAgent)
   if (weights.kepler) return createKepler(weights, side, createAgent)
   if (weights.selene) return createSeleneAgent(weights, side, createAgent)

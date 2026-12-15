@@ -7,10 +7,10 @@ const dirs=Array.from({length:9},(_,i)=>{
 })
 // Associate incoming circles using the estimated enemy cruise speed.
 // Slow circles can move less than ten pixels per tick.
-export function link(f,old,dt,v){
+export function link(f,old,dt,v,color=15){
  const now=[],pairs=[]
  for(const q of f.entities){
-  if(q.self||q.sides!==1||q.color!==15||q.radius!==10&&q.radius!==14)continue
+  if(q.self||q.sides!==1||q.color!==color||q.radius!==10&&q.radius!==14)continue
   const b={x:q.x+f.gridX,y:q.y+f.gridY,r:q.radius}
   now.push(b)
   if(dt>7)continue
