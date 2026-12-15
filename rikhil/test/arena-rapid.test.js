@@ -6,7 +6,7 @@ import {once} from 'node:events'
 import {readFileSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 
-for(const [id,name,human='Penta Shot'] of [['rapid5','Rapid 5'],['arc','Arc'],['dual5','Dual 5','Spread Shot']])
+for(const [id,name,human='Penta Shot'] of [['rapid5','Rapid 5'],['arc','Arc'],['dual5','Dual 5','Spread Shot'],['vortex','Vortex']])
 test(name+' boots a level-45 round and sends camera updates in its own lobby',{timeout:45000},async()=>{
   const cwd=fileURLToPath(new URL('../',import.meta.url))
   const src=readFileSync(new URL('../diepcustom/src/config.ts',import.meta.url),'utf8')

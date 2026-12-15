@@ -58,6 +58,7 @@ import {panels as gyreCross} from './gyre/cross.js'
 import {panels as pairedGyre} from './gyre/paired.js'
 import {panels as foil,compare as crossfit} from './foil/recipe.js'
 import {panels as gannet} from './gannet/recipe.js'
+import {panels as vortex} from './gannet/fusion.js'
 import {combine as gannetAway} from './gannet/away.js'
 import {spec as gyre} from './gyre/selection.js'
 import {spec as veer} from './veer/panel.js'
@@ -124,18 +125,21 @@ export function buildStudies(){
       'Each of 48 classes has one fixed opponent. All three players face both seats of eight starts per setting. Rapid 5 trades two speed points for durability. Rapid 7 keeps the original speed. The interval resamples starts, keeping the roster fixed.',
       compact(spec,games))
   }
+  polar('vortex','Vortex · combining the specialists','gannet','combined',vortex,'Vortex','Rapid5',
+    'Ten opponents, four conditions, two starts and both seats. Pair uses Arc and full-rate Gyre. Neural adds Luff. Core adds the two-tick response to Pair. Vortex adds both. These are initial development results.')
   polar('gyrehalves','Dual 5 · five Spread Shot opponents','gyre','halves',pairedGyre,'Dual5','Rapid5',
     'Both pilots spend five points on projectile speed. The camera delivers one frame every two ticks. Dual5 uses the winning fixed two-tick response after detecting a mirror. Dual7 and Rapid7 repeat the comparison with the faster build.')
   polar('gyrehalf','Gyre · two-tick qualification','gyre','trainhalf',{trainhalf:gyre('trainhalf')},'Fixed0','Windrose',
     'Selection on five training pilots. Each of the ten contenders faces 24 starts per opponent and setting in both seats. Fixed0 won this round. Use the separate Dual 5 panels for transfer.')
   for(const [key,title,ids,after] of [
-    ['scout','Dual 5 · eight mirrors',['Rapid5','Dual5'],'Dual5'],
-    ['sibling','Gannet · 26 opponents',['Rapid5','Pair','Gannet','Neural'],'Neural'],
+    ['scout','Dual 5 · eight mirrors',['Rapid5','Dual5','Rapid7','Dual7'],'Dual5'],
+    ['evolved','Dual 5 · fourteen evolved mirrors',['Rapid5','Dual5'],'Dual5'],
+    ['sibling','Vortex · 26 opponents',['Rapid5','Pair','Gannet','Neural','Vortex'],'Vortex'],
     ['flight','Gannet · 14 opponents',['Rapid5','Pair','Gannet','Neural','Wait','Haven2'],'Neural']
   ])for(const mode of ['native','settled']){
     const {spec,games}=gannetAway(key,mode,ids)
     add('gannet'+key+mode,title+' · '+mode,'gannet',key,after,'Rapid5',
-      (key==='scout'?'Three fresh layouts per Spread Shot opponent. ':'Pair adds Arc and full-rate Gyre. Gannet and Neural add two versions of Luff. Compare Neural with Pair to isolate the late decision. ')+
+      (key==='scout'?'Three fresh layouts per Spread Shot opponent. ':key==='evolved'?'Fourteen Spread Shots from league training each play sixteen layouts. ':'Pair adds Arc and full-rate Gyre. Gannet and Neural add two versions of Luff. Vortex adds Dual’s two-tick response to Neural. ')+
       'The second simulator delivers one frame every two ticks. Each opponent gets the same weight. Settled is a diagnostic on the native layouts.',
       compact(spec,games))
   }
@@ -149,6 +153,12 @@ export function buildStudies(){
     'A second 48-class roster uses opening 1 in 46 classes, Haven 2 as Spread Shot and School as Factory. Each player sees both seats of seven starts per rival and setting. These are development opponents.')
   polar('rapidintense','Rapid 5 · 48 changed opponents','sundial','intense',rapid,'Rapid5','Five',
     'Three mutations per class across 16 selected classes. Compare Rapid5 to Five and Rapid7 to Variable to isolate steering at each speed. Both seats of five new starts in every setting.')
+  polar('rapidhead','Rapid · six familiar opponents','sundial','head',rapid,'Rapid5','Haven2',
+    'Eighteen starts per setting against five Spread Shot pilots and School. This includes self-play. All three players face the same layouts and the same six opponents.')
+  polar('rapidfans','Rapid · twelve Penta Shot variants','sundial','fans',fanTrial,'Rapid5','Five',
+    'Eight new layouts per opponent and setting. Compare Rapid5 to Five and Rapid7 to Variable to see how often the steering change converts draws into wins or losses.')
+  polar('sixbuilds','Sundial · six combinations across 48 classes','sundial','sixbuilds',sunBuild,'Stout','Haven2',
+    'Four layouts per class and setting. Swift, Six and Stout use the same steering correction with seven, six and five speed points. Inspect Sundial and Swift to isolate the effect of the correction at speed seven.')
   for(const [k,title,note] of [
     ['peers','four references','The same four reference opponents seen during league fitting, now on fresh starts and eight different settings. This includes self-play for the references.'],
     ['variants','thirteen new opponents','Twelve other cohort pilots and Osprey. The two Estuary evaluation panels are reported individually here. The separate combined estimate weights each panel equally.'],

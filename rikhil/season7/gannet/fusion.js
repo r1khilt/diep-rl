@@ -9,6 +9,9 @@ import {Rapid5} from '../sundial/speed.js'
 import {trainingLines} from '../sundial/pressure.js'
 import {Haven2} from '../sirocco/recipe.js'
 import {Arc} from '../arc/release.js'
+import {School} from '../school/independent.js'
+import {prototypes} from '../estuary/field.js'
+import {Dual5,Dual7} from '../gyre/paired.js'
 import {Pair,Neural,Core,Vortex,panels as previous} from './recipe.js'
 
 const all=Object.keys(modes),half=['half','sampled','near','far']
@@ -31,7 +34,9 @@ export const panels={
   halffive:trial(2140560000,5,fixed,direct,half),
   generalize:trial(2140570000,4,novel,factorial),
   outsiders:trial(2140580000,5,subset(false),direct),
-  insiders:trial(2140590000,8,subset(true),direct)
+  insiders:trial(2140590000,8,subset(true),direct),
+  direct:trial(2140600000,6,{Haven2,Rapid5,Armor:prototypes.Armor,School},{Rapid5,Vortex}),
+  long:trial(2140610000,10,{Haven2,Rapid5,Dual7,Armor:prototypes.Armor,School},{Rapid5,Dual5,Vortex},all,3000)
 }
 if(import.meta.main){
   if(process.argv[2]==='report')for(const k of process.argv.slice(3)){

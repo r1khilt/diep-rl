@@ -56,6 +56,7 @@ const e = upstream.exports
 const relay = load('dashboard/relay.json')
 const bots = [
   ['haven2', 'Haven 2', load('models/haven2.json'), 'Series 07 · Spread Shot with adaptive aim and movement from camera history'],
+  ['vortex', 'Vortex', load('models/vortex.json'), 'Series 07 · Dual 5 with Rocketeer tracking and a neural late-game policy'],
   ['dual5', 'Dual 5', load('models/dual5.json'), 'Series 07 · You both play Spread Shot. Dual 5 reads its camera every other tick.', { mirror: true, stride: 2 }],
   ['arc', 'Arc', load('models/arc.json'), 'Series 07 · Rapid 5 with offscreen tracking against Rocketeer'],
   ['rapid5', 'Rapid 5', load('models/rapid5.json'), 'Series 07 · Experimental Spread Shot with extra durability and recurrent movement'],

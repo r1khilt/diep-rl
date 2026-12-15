@@ -272,7 +272,7 @@ export function status(){
     estuary:['first','screen','league','peers','variants','factory'],
     sundial:['regular','uneven','two','changed','intense','short','speed','isolation','demo-haven2','demo-rapid5','demo-rapid7',
       'sibling-haven2','sibling-rapid5','sibling-rapid7','rematch',
-      'crossed-haven2','crossed-rapid5','crossed-rapid7','exchange','factories'],
+      'crossed-haven2','crossed-rapid5','crossed-rapid7','exchange','factories','fans','sixbuilds','head'],
     yawl:['repeat','field'],
     // Expectile fits reuse Gust, Knot and Trim collection games.
     expectile:['trim-first','train-first','knot-first'],
@@ -288,8 +288,9 @@ export function status(){
     gyre:['pilot','gaptest','trainregular','trainhalf','halves','regulargear','offclass','interval','gearpool'],
     // Foil cross-validation selects already counted gearpool games.
     foil:['first'],
-    gannet:['first','peer','scout-rapid5','scout-dual5',
-      ...['rapid5','pair','gannet','neural'].map(k=>'sibling-'+k),
+    gannet:['first','peer','combined','scout-rapid5','scout-dual5','scout-rapid7','scout-dual7',
+      'evolved-rapid5','evolved-dual5',
+      ...['rapid5','pair','gannet','neural','vortex'].map(k=>'sibling-'+k),
       ...['rapid5','pair','gannet','neural','wait','haven2'].map(k=>'flight-'+k)],
     halyard:['smoke','main','shift','repeat'],
     capstan:['isolate','timing','scale','stress','cross','field'],

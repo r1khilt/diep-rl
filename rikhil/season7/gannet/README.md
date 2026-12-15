@@ -2,6 +2,14 @@
 
 Every arm keeps Rapid 5's build. Pair combines [Arc's Rocketeer response](../spindle/rock/README.md) with the full-rate [Gyre](../gyre/README.md) specialist. Gannet adds the conservative forest from [Luff](../luff/README.md). Neural adds the raw neural model trained on Luff's 93,588 simulated games. Its late movement decision comes from visible camera history. A detector watches from the beginning of each duel and permanently suppresses this correction after recognizing a Spread Shot fan. Free tests the forest without that protection.
 
+## Play Vortex
+
+Choose Vortex in the [arena](http://127.0.0.1:8090/) or run `npm run duel -- 2140500036 Haven2 sampled 0 60 Vortex`. The [exported player](../../models/vortex.json) adds [Dual 5's two-tick mirror response](../gyre/README.md) to Neural. All choices depend on the observed camera stream. Core disables the learned late decision while keeping both mirror responses.
+
+In the [combined trial](http://127.0.0.1:8765/studies.html?study=vortex), Vortex won 136 games, lost 11 and drew 13. Rapid 5 went 123 / 18 / 19 on the same starts. The scores were **89.06% and 82.81%**, a difference of 6.25 percentage points [3.44, 9.06]. The 160 games per player cover ten opponents and four settings, with just two layouts in each cell. This small panel gives two of the four settings to two-tick vision.
+
+The [second simulator](http://127.0.0.1:8765/studies.html?study=gannetsiblingnative) used the same development layouts as the earlier Gannet comparison. Vortex gained **3.17 points [1.88, 4.45]** against Rapid 5 by opponent. Results vary with the opponent pool. In a [separate test of the two-tick component](http://127.0.0.1:8765/studies.html?study=gannetevolvednative) against fourteen evolved Spread Shots, Dual 5 and Rapid 5 tied at 88.06% over 448 games each. Dual 5 had six more wins and six more losses. The faster build also failed to improve in the small [eight-opponent pilot](http://127.0.0.1:8765/studies.html?study=gannetscoutnative).
+
 ## Results
 
 The [initial primary trial](http://127.0.0.1:8765/studies.html?study=gannetfirst) used twelve altered rivals in four settings, 192 games per policy. Rapid 5 scored 85.42%, Pair 86.46%, Gannet 85.16% and Neural 86.98%. Neural's gain over Rapid 5 was +1.56 percentage points with an interval of [−1.04, 4.17]. A [separate mirror check](http://127.0.0.1:8765/studies.html?study=gannetpeer) gave every arm six wins, six losses and 60 draws. Pair and Gannet matched in all terminal values.
@@ -14,6 +22,7 @@ In the second simulator, an [initial check](http://127.0.0.1:8765/studies.html?s
 | Pair | 1,103 / 131 / 14 | 88.94% | 86.38% | +0.93 [0.45, 1.45] |
 | Gannet | 1,109 / 125 / 14 | 89.42% | 86.83% | +1.38 [0.71, 2.08] |
 | Neural | 1,123 / 112 / 13 | 90.50% | 87.83% | +2.38 [1.41, 3.39] |
+| Vortex | 1,136 / 110 / 2 | 91.11% | 88.95% | +3.50 [1.86, 5.17] |
 
 The dashboard weights all opponents equally. Class weighting instead gives each of 14 tank classes equal mass, so School and Haven 2 each get twice the weight of a variant. Neural gained **1.45 points by class [0.67, 2.27] over Pair**. That comparison isolates Luff, as both arms have the same Arc and Gyre. The main and settled cameras reuse the same layouts. They are separate diagnostics. Bootstrap intervals resample layouts within each opponent with both seats together.
 
@@ -30,10 +39,14 @@ export S4_MAX_WORKERS=1 S4_WORKERS=1
 node season7/gannet/recipe.js run first peer
 node season7/gannet/recipe.js report first peer
 node season7/gannet/away.js run flight Rapid5 Pair Gannet Neural Wait Haven2
-node season7/gannet/away.js run sibling Rapid5 Pair Gannet Neural
-node season7/gannet/away.js report sibling Rapid5 Pair Gannet Neural
+node season7/gannet/fusion.js run combined
+node season7/gannet/fusion.js report combined
+node season7/gannet/away.js run sibling Rapid5 Pair Gannet Neural Vortex
+node season7/gannet/away.js report sibling Rapid5 Pair Gannet Neural Vortex
 node season7/gannet/away.js report sibling Pair Neural
-node season7/gannet/away.js run scout Rapid5 Dual5
+node season7/gannet/away.js run scout Rapid5 Dual5 Rapid7 Dual7
+node season7/gannet/away.js run evolved Rapid5 Dual5
+node season7/gannet/release.js verify
 node season7/gannet/cost.js
-node --test --test-concurrency=1 test/gannet.test.js test/dual.test.js
+node --test --test-concurrency=1 test/gannet.test.js test/dual.test.js test/vortex.test.js
 ```

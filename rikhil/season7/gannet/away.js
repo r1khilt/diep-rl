@@ -22,7 +22,10 @@ export const cases={
   sibling:{seed:2140100000,n:24,limit:2250,bench:{...rivals(classes,2141110000,2),School,Haven2}},
   mirrors:{seed:2140200000,n:20,limit:2250,bench:panels.mirrors.bench},
   evolved:{seed:2140300000,n:16,limit:2250,bench:panels.leaguepeers.bench},
-  scout:{seed:2140400000,n:3,limit:2250,bench:panels.mirrors.bench}
+  scout:{seed:2140400000,n:3,limit:2250,bench:panels.mirrors.bench},
+  expanded:{seed:2140700000,n:12,limit:2250,bench:{
+    ...rivals([...classes,'Overlord','AutoGunner','Annihilator','Hybrid'],2141540000,3),School,Haven2
+  }}
 }
 export function arm(id,k){
   assert.ok(Object.hasOwn(cases,id)&&Object.hasOwn(pilots,k))
