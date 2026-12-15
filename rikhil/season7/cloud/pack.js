@@ -4,6 +4,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import {build} from '../../diepcustom/node_modules/esbuild/lib/main.js'
 import {offlineSource} from '../../sim/engine.js'
+import {separate} from './isolated.js'
 
 const [folder='cloud-demo',entries='search',...inputs]=process.argv.slice(2)
 const entry=entries.split(',')
@@ -24,8 +25,11 @@ for(const input of inputs){
   JSON.parse(fs.readFileSync(input))
 }
 const python=entry.includes('memory/train')
+const isolated=process.env.S7_STANDALONE==='1'?separate(
+  (process.env.S7_SKIP||'').split(',').filter(Boolean)):null
 const {metafile}=await build({
   entryPoints:['season4/pool.js',...entry.map(e=>'season7/'+(e==='memory/train'?'memory/rollout':e)+'.js')],
+  plugins:isolated?[isolated.plugin]:[],
   outdir:dest,platform:'node',bundle:true,format:'esm',write:false,metafile:true
 })
 const policies=['tempo','fusion','pivot','vanguard','sentry','captain2','commander','prism','pioneer',
@@ -34,10 +38,15 @@ const files=new Set([...Object.keys(metafile.inputs),'diepcustom/src/Const/TankD
   ...policies.map(x=>'models/'+x+'.json'),...inputs])
 if(python)for(const id of ['train','model'])files.add('season7/memory/'+id+'.py')
 files.delete('sim/engine.js')
-for(const file of files)check(file)
+for(const file of files){
+  if(isolated&&/(^|\/)(danny|population|gauntlet|riptide|jetty|blind)(\/|$)/i.test(file))
+    throw Error('Separate study dependency')
+  check(file)
+}
 for(const file of files){
   fs.mkdirSync(path.dirname(dest+file),{recursive:true})
-  fs.copyFileSync(file,dest+file)
+  if(file===isolated?.registry)fs.writeFileSync(dest+file,isolated.contents)
+  else fs.copyFileSync(file,dest+file)
 }
 fs.mkdirSync(dest+'runs/s7',{recursive:true})
 fs.writeFileSync(dest+'package.json','{"type":"module"}')

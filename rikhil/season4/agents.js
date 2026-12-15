@@ -1,4 +1,5 @@
 import { createBastion } from '../season7/bastion/index.js'
+import { createGuardedLens } from '../season7/lens/guard.js'
 import { createVenture } from '../season7/venture/index.js'
 import { createSquint } from '../season7/squint/index.js'
 import { createOrbitals } from '../season7/orbitals/index.js'
@@ -65,6 +66,10 @@ export function createAgent(weights, side, random) {
   if (weights.bastion) {
     const {bastion,...base}=weights
     return createBastion(weights,side,createAgent(base,side))
+  }
+  if (weights.lens) {
+    const {lens,...base}=weights
+    return createGuardedLens(weights,side,createAgent(base,side))
   }
   if (weights.squint) {
     const {squint,...base}=weights

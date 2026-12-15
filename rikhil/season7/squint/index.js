@@ -9,12 +9,25 @@ import {release,geometry,pressure,encode,recorder} from './vision.js'
 import {compile} from '../intercept/network.js'
 import {select,defaults} from './aim.js'
 
+// Use only differences between delivered frame timestamps. A single lost
+// packet and the regular half-rate camera both produce two-tick gaps.
+export function recovery({gap,wait,repeat=1}){
+ if(!Number.isInteger(gap)||gap<3||!Number.isInteger(wait)||wait<1||
+    !Number.isInteger(repeat)||repeat<1)throw Error('Invalid recovery window')
+ let until=0,strikes=0
+ return ({t,dt})=>{
+   if(dt>=gap&&++strikes>=repeat)until=t+wait
+   return t<until
+ }
+}
+
 export function createSquint({build,squint:p},side,base){
  if(build.tank!==42||build.stats.join()!=='0,7,7,7,7,3,2,0')throw Error('Expected Northstar build')
  if(!['record','learned','coast'].includes(p.mode))throw Error('Invalid Squint mode')
  p={...defaults,...p}
  const edge=side*z/2,watch=observe(edge),seen=recognize(),lag=lagFilter(),clock=timing()
  const net=p.mode==='learned'?compile(p.net):null,log=p.mode==='record'?recorder():null
+ const pause=p.recovery?recovery(p.recovery):null
  const previous=[],past=[]
  let last,command,old=[],tick,active=0,changed=0
  const act=f=>{
@@ -22,6 +35,7 @@ export function createSquint({build,squint:p},side,base){
    if(last===f.tick)return command
    last=f.tick
    const a=base(f),l=lag.observe(f),{t}=l,c=clock.observe(f,t),s=watch(f,t,a)
+   const skipped=pause?.(l)
    function finish(out){
      const m=Math.hypot(out.dx,out.dy)||1
      previous.unshift({t,dx:out.dx/m,dy:out.dy/m})
@@ -37,7 +51,7 @@ export function createSquint({build,squint:p},side,base){
    s.out=pressure(s,rows.allies,true);s.incoming=pressure(s,rows.foes,false)
    const when=release(l,c)
    let out=a
-   if(when&&t>=56&&a.fire&&s.d>120&&s.d<865&&(!p.only||p.only===when.kind)){
+   if(!skipped&&when&&t>=56&&a.fire&&s.d>120&&s.d<865&&(!p.only||p.only===when.kind)){
      const geo=geometry(s,when,a,edge,previous),input=encode(s,geo,past,edge)
      active++
      if(log)log.add(s,geo,input)

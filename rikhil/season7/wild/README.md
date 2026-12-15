@@ -87,7 +87,7 @@ node season7/wild/ablate.js
 - Merge run `j` reserves 10,000 selection starts from
   `831000000 + 10000*j` and 10,000 holdout starts from
   `836000000 + 10000*j`. Valid run IDs are 0–99. Local pilot and smoke
-  use 1 and 2. Run 0 and IDs above 2 are available for independent merges.
+  use 1 and 2. The first full wave uses 0. IDs above 2 are available for independent merges.
 - Gale's five-condition ablation uses 835000000–835000029.
   The separate jitter confirmation uses 835100000–835100023 against
   Kestrel, 835100100–835100107 against Cross and 835100200–835100207
@@ -210,3 +210,21 @@ The outcome arrays use two consecutive values per start, seat zero
 first. Values are 1 for a win, 0 for a draw and −1 for a loss.
 After the pilot and Guard tests, run `node season7/wild/report.js` to
 check the schedules and rebuild these records.
+
+## First full wave
+
+All seven families reached 45 generations on their first shards. The
+292,320 training games produced 43 distinct class leaders. The
+[reusable archive](first-wave.json) retains each one, along with the
+two-seat results from the 6,484-game selection and testing run. Skimmer
+won 169, lost 22 and drew 1 against Kestrel on 96 fresh starts, an
+88.28% score. On the equal-opponent ten-rival comparison Skimmer scored
+58.83% versus Kestrel's 73.59%, a paired difference of −14.77 points
+[−20.94, −8.44]. Skimmer is useful as a counter. It did not earn the
+generalist role.
+
+Generate the seven full shards and run the full merge at index 0 as
+above. Then run `node season7/wild/wave.js` to export the first wave
+from the recorded run. The checker pins the weights and verifies every
+test schedule, class build, score and paired difference. A rerun on
+different hardware may find different weights. Index 0 is now used.

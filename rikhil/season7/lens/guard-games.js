@@ -1,0 +1,62 @@
+import {isMainThread,parentPort,Worker,workerData} from 'node:worker_threads'
+import {availableParallelism} from 'node:os'
+import {once} from 'node:events'
+import {existsSync} from 'node:fs'
+import {file} from '../../season6/common.js'
+import {createAgent} from '../../season4/agents.js'
+import {duelWorker} from '../../sim/episode.js'
+import {options} from '../../season6/duel.js'
+import {build} from '../builds.js'
+import {createGuardedLens} from './guard.js'
+
+import {layouts,run as original} from './games.js'
+export function adapter(weights,side){
+ const {lens,...rest}=weights
+ const base=createAgent(rest,side)
+ return lens?createGuardedLens(weights,side,base):base
+}
+
+let make
+export function run({seed,seat,condition,enemy,actor},players,roster,limit){
+ if(!Object.hasOwn(layouts,condition)||![0,1].includes(seat)||seed<1310000000||seed>=1320000000||
+   !Number.isSafeInteger(seed)||!Number.isSafeInteger(limit)||limit<1||limit>1500)throw Error('Invalid Lens match')
+ const order=a=>seat?[a[1],a[0]]:a
+ const policies=order([players[actor],roster[enemy]])
+ const builds=policies.map(w=>build(w.build.tank,w.build.stats))
+ const sim=(make??=duelWorker())(options(seed,condition),layouts[condition],builds)
+ const bots=policies.map(w=>adapter(w,sim.profile.side))
+ const held=[null,null]
+ let frames=sim.observe(),state=sim.audit(),ticks=0
+ while(ticks<limit&&state.every(a=>a.health>0)){
+   for(let i=0;i<2;i++)if(condition!=='arrival'||ticks%2===0||!held[i])held[i]=bots[i](frames[i])
+   frames=sim.step(held)
+   state=sim.audit()
+   ticks++
+ }
+ const hp=order(state.map(s=>s.health))
+ const result=Number(hp[0]>0)-Number(hp[1]>0)
+ return {seed,seat,condition,enemy,result,ticks,hp,timeout:hp[0]>0&&hp[1]>0,sample:bots[seat].sample?.()}
+}
+if(!isMainThread&&workerData?.guarded)
+ parentPort.on('message',q=>parentPort.postMessage((q.actor==='Lens'?original:run)(q,workerData.players,workerData.roster,workerData.limit)))
+
+export async function play(players,roster,limit,jobs,callback){
+ const count=Math.min(Number(process.env.S4_MAX_WORKERS||2),availableParallelism(),jobs.length)
+ if(!Number.isInteger(count)||count<1)throw Error('Worker count')
+ const workers=Array.from({length:count},()=>new Worker(new URL(import.meta.url),{workerData:{guarded:true,players,roster,limit}}))
+ const start=performance.now(),usage={workers:count,jobs:0,ticks:0,ms:0}
+ let index=0
+ try{
+   await Promise.all(workers.map(async w=>{
+     while(index<jobs.length){
+       if(existsSync(file('runs/s7/STOP')))throw Error('Stopped')
+       const i=index++,q=jobs[i]
+       w.postMessage(q)
+       const [g]=await once(w,'message')
+       usage.ticks+=g.ticks;usage.jobs++;usage.ms=Math.round(performance.now()-start)
+       callback(g,i,usage)
+     }
+   }))
+   return usage
+ }finally{await Promise.all(workers.map(w=>w.terminate()))}
+}

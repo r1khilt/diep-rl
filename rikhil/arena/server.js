@@ -55,7 +55,10 @@ const e = upstream.exports
 
 const relay = load('dashboard/relay.json')
 const bots = [
+  ['polar', 'Polar', load('models/polar.json'), 'Series 07 · experimental forecasts against Spread Shot, Factory and Streamliner'],
   ['aurora', 'Aurora', load('models/aurora.json'), 'Series 07 · experimental adaptive timing and learned movement forecasts'],
+  ['bastion', 'Bastion', load('season7/bastion/local.json'), 'Series 07 · Aurora with a response to Factory minions at half rate'],
+  ['garrison', 'Garrison', load('season7/garrison/local.json'), 'Series 07 · Factory specialist for other Factory opponents'],
   ['intercept', 'Intercept', load('season7/intercept/local.json'), 'Series 07 · learned movement forecasts in Spread Shot duels'],
   ['northstar', 'Northstar', load('models/northstar.json'), 'Series 07 · learned movement forecasts and variable-delay tracking'],
   ['pincer', 'Pincer', load('season7/pincer/early.json'), 'Series 07 · Factory with early escape movement'],

@@ -59,6 +59,8 @@ export function status(){
     'response-check','intercept-full-check','wild7-summary','wild7-regression','squint-full-challenge','orbitals-check',
     ...[1,2].flatMap(w=>Array.from({length:12},(_,i)=>'orbitals-s'+w+'-'+String(i).padStart(2,'0'))),
     ...Array.from({length:8},(_,i)=>'squint-full-'+String(512*i)),'squint-full-confirm',
+    ...Array.from({length:8},(_,i)=>'lens-full-'+String(512*i)),'lens-full-confirm','lens-full-known',
+    'polar-gap','polar-smoke','clash-polar',...Array.from({length:4},(_,i)=>'polar-wave-'+i),
     'contact-pilot','contact-confirm','contact-replica','contact-full-check',
     ...Array.from({length:24},(_,i)=>'contact-s'+String(i).padStart(2,'0')),
     'lookout-pilot','lookout-native','lookout-control','transfer7-lookout','throughput-linux',
@@ -95,6 +97,7 @@ export function status(){
     fanselect:['start','fixed','train','paired','second','target','blend','confirm'],
     squint:['screen','controls','confirmation','challenge'],
     bastion:['base','probe','check','range','select','confirm','ablate'],
+    lens:['screen','controls','confirmation','known','fallback','guarded','turrets','replay','verify','tight'],
     corral:['base','clock','confirm','contact','follow','late','maple','probe','search','wide'],
     response:['pilot']
   })){
@@ -107,6 +110,15 @@ export function status(){
   }
   const orbitals=read('season7/orbitals/pilot.json')
   const venture=read('season7/venture/pilot.json')
+  const {games:lensGames,ticks:lensTicks}=read('season7/lens/training.json').usage
+  runs.push({id:'lens-training',jobs:lensGames,ticks:lensTicks})
+  for(const name of ['fresh','confirm']){
+    const records=read('season7/garrison/'+name+'.json')
+    runs.push({id:'garrison-'+name,jobs:records.length,ticks:records.reduce((s,q)=>s+q[1],0)})
+  }
+  const away=get('polar-away')
+  if(away&&away.records.Aurora.length===1536&&away.records.Polar.length===1536)
+    runs.push({id:'polar-away',...away.usage})
   for(const phase of ['training','confirmation'])runs.push({id:'venture-'+phase,...venture[phase].usage})
   const negative=Object.values(read('season7/bastion/negative.json').summary)
   runs.push({id:'bastion-negative',jobs:negative.reduce((s,q)=>s+q.games,0),ticks:negative.reduce((s,q)=>s+q.ticks,0)})

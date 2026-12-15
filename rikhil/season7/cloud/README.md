@@ -67,3 +67,17 @@ A recurrent job uses entry `memory/train` with arguments such as `both --config 
 - After an interruption, inspect the ignored `costs.jsonl` and `reservations/` in `runs/s7/`. Confirm the recorded machines have been removed before clearing any stale reservation. A zero open count covers only recorded allocations. A lost network response can require checking the provider's console. Never delete unrelated machines.
 
 Machine identifiers, raw job logs, disposable packages, reservations and unselected model files stay under the ignored `runs/` directory.
+
+## Separate training packages
+
+Use `S7_STANDALONE=1` with the packager to omit the unrelated local
+arena controllers Jetty and Riptide. This applies the same isolated
+dispatcher to dependency discovery and to the packaged code. It retains
+the order of the original wrappers. The packager rejects separate study
+directories in the resulting dependency list. Use only explicit training
+inputs. Inspect the resulting package before uploading it.
+
+A Venture training job gets an early stop budget 280 seconds below the
+execution timeout, with a minimum of ten seconds. Use the [checkpoint
+instructions](../venture/README.md) to resume an unfinished run and count
+the recovered prefix only once.

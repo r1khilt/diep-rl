@@ -154,3 +154,4 @@ Its training data stays separate from the verification study.
 - [Pincer](pincer/README.md), [FanSelect](fanselect/README.md) and [Corral](corral/README.md) test Factory, Penta Shot and Overlord alternatives.
 - [Breadth](breadth/README.md) audits 36,480 paired games per controller across 48 classes. Six targeted classes accounted for nearly all the improvement from Rook to Kestrel.
 - [Bastion](bastion/README.md) handles Factory opponents with a delayed camera. [Venture](venture/README.md) trains movement corrections on terminal duel outcomes. [Paired follow-ups](focus/README.md) cover the larger Squint network, Contact and robust Intercept.
+- [Polar](polar/README.md) combines delayed Spread Shot, Factory and Streamliner responses. [Garrison](garrison/README.md) compares trained Factory pilots against one another and the broader field.
