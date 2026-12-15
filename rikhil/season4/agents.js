@@ -1,3 +1,4 @@
+import { createRipple } from '../season7/ripple/index.js'
 import { createDuelist } from '../season7/duelist/index.js'
 import { createFormation } from '../season7/formation/index.js'
 import { createTyphoon } from '../season7/typhoon/index.js'
@@ -32,6 +33,15 @@ import { createCaptain } from '../season5/captain.js'
 
 // `random` is only passed while training, to sample and record a Commander.
 export function createAgent(weights, side, random) {
+  // Rollout workers pull options from the outermost policy.
+  if (weights.memory) {
+    const {memory,...base}=weights
+    return createMemory(weights,side,createAgent(base,side))
+  }
+  if (weights.ripple) {
+    const {ripple,...base}=weights
+    return createRipple(weights,side,createAgent(base,side))
+  }
   if (weights.duelist) {
     const {duelist,...base}=weights
     return createDuelist(weights,side,createAgent(base,side))
@@ -47,10 +57,6 @@ export function createAgent(weights, side, random) {
   if (weights.regret) {
     const {regret,...base}=weights
     return createRegret(weights,side,createAgent(base,side))
-  }
-  if (weights.memory) {
-    const {memory,...base}=weights
-    return createMemory(weights,side,createAgent(base,side))
   }
   if (weights.snare) {
     const {snare,...base}=weights

@@ -36,6 +36,7 @@ export function paired(seed,weights,limit=150){
       const log=a.logs[0]
       const hp=clients.map(c=>snapshot(c)).map(q=>q&&q.hp>0?q.hp/q.max:0)
       check('finalHP',log.health,hp,t)
+      check('outcome',log.result,hp[0]>0?'win':hp[1]>0?'loss':'draw',t)
       check('roundSeconds',log.seconds,(t+1)*a.ms/1000,t)
       break
     }

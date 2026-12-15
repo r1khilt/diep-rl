@@ -27,16 +27,16 @@ export function recognize(){
     return !!body&&t-fan<60
   }
 }
-export function pulse(build,side){
+export function pulse(build,side,cadence=null){
   if(build.tank!==42||build.stats[1]!==7)throw RangeError('Pulse expects Spread Shot with full reload')
   const edge=side*z/2,velocity=z*(20+3*build.stats[4]),track=observe(edge),eligible=recognize()
   let first
   return (f,base,code)=>{
     const t=f.tick-(first??=f.tick),s=track(f,t,base)
-    const enabled=eligible(f,t)
+    const enabled=eligible(f,t),fixed=cadence?.(f.tick)
     if(!enabled||!s||!code)return base
     if(code<=6)return steer(s,code,0,base,edge,velocity,false)
-    if(s.lag)return base
+    if(s.lag&&!fixed)return base
     const [stack,lead]=settings[code-7]
     return steer(s,stack,lead,base,edge,velocity,true)
   }
