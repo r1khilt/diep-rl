@@ -74,6 +74,7 @@ const e = upstream.exports
 const relay = readModel('dashboard/relay.json')
 const bots = [
   ['haven2', 'Haven 2', load('models/haven2.json'), 'Series 07 · Spread Shot with adaptive aim and movement from camera history'],
+  ['corona', 'Corona', load('season7/corona/model.json'), 'Series 07 · play a speed-five Spread Shot against a Factory that learns how to move with its escorts.', { fast: true }],
   ['helios', 'Helios', () => helios('Helios',readModel), 'Series 07 · you play speed five against a speed-two bot. Both sides receive every frame.', { mirror: true, fast: true }],
   ['heliospress', 'Helios Press', () => helios('HeliosPress',readModel), 'Series 07 · both sides use speed two. The bot presses forward on a recognized mirror.', { mirror: true }],
   ['heliostree', 'Helios Tree', () => helios('HeliosTree',readModel), 'Series 07 · learns where you are heading. The bot loses 20% of frames and has four ticks of input delay.', { inputTicks: 4, drop: .2 }],

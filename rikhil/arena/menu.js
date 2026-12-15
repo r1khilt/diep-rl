@@ -4,10 +4,11 @@
 export const quick=['haven2','guardfast','quasar','strand','vega5','vegawide8','lyra','lyrablend']
 export function directory(bots){
   const seen=new Set()
-  const index=bots.map(([id,name,,description,{stride=1,inputTicks=0,mirror=false,drop=0}={ }])=>{
+  const index=bots.map(([id,name,,description,{stride=1,inputTicks=0,mirror=false,drop=0,fast=false,slow=false,player}={ }])=>{
     if(!/^[a-z][a-z0-9_-]*$/.test(id)||seen.has(id))throw Error('Invalid or duplicate room id '+id)
     seen.add(id)
-    return {id,name,description,mirror,stride,inputTicks,drop,featured:quick.includes(id)}
+    const human=player?.name??(fast||slow||mirror?'Spread Shot':'Penta Shot')
+    return {id,name,description,mirror,human,stride,inputTicks,drop,featured:quick.includes(id)}
   })
   if(quick.some(name=>!seen.has(name)))throw Error('Quick play includes an unknown bot')
   return index

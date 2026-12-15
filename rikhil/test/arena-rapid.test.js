@@ -6,7 +6,8 @@ import {once} from 'node:events'
 import {readFileSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 
-for(const [id,name,human='Penta Shot'] of [['rapid5','Rapid 5'],['arc','Arc'],['dual5','Dual 5','Spread Shot'],
+for(const [id,name,human='Penta Shot',opponent='Spread Shot'] of [['rapid5','Rapid 5'],['arc','Arc'],['dual5','Dual 5','Spread Shot'],
+  ['corona','Corona','Spread Shot','Factory'],
   ['vortex','Vortex'],['petrel','Petrel'],['cirrus','Cirrus'],['monsoon','Monsoon'],['exact','Exact'],
   ['lagoon','Lagoon'],['one','One'],['auriga','Auriga'],['auriga5','Auriga 5'],
   ['simple','Simple'],['lumen','Lumen'],['lumen5','Lumen 5'],['strand','Strand'],
@@ -51,7 +52,7 @@ test(name+' boots a level-45 round and sends camera updates in its own lobby',{t
       ws.addEventListener('message',e=>{
         const b=Buffer.from(e.data)
         if(b[0]===7)ws.send(Buffer.from('\x02Test\x00'))
-        if(b[0]===3&&b.includes('Round 1 · '+name+' · '+human+' vs Spread Shot'))started=true
+        if(b[0]===3&&b.includes('Round 1 · '+name+' · '+human+' vs '+opponent))started=true
         if(started&&[0,2].includes(b[0])&&++frames===(['dual5','petrel','cirrus','exact','monsoon','lagoon','lumen5','auriga5','shield8','solis8','kepler5'].includes(id)?64:8))resolve()
       })
       ws.addEventListener('close',()=>reject(Error('Arena closed early. '+errors())))
