@@ -222,3 +222,13 @@ tr.active td{background:#e2f8eb}td .bar{display:inline-block;min-width:58px}th{p
 @media(max-width:920px){.or-sides{grid-template-columns:minmax(0,1fr);gap:14px}}
 @media(max-width:540px){#orrery select{max-width:100%;padding:8px;font-size:11px}#orrery .links{gap:6px}#orScores>div{grid-template-columns:90px 1fr 54px;font-size:12px}#orGrid button{padding:6px;font-size:15px;height:38px}#orTable th{font-size:11px}}
 @media(max-width:360px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stats b{font-size:20px;letter-spacing:-.9px}.stats div{padding:0 8px}.stats small{font-size:10px;letter-spacing:.02em}}
+
+#scale table{margin:0}#scale th,#scale td{font-size:13px;text-align:right}
+#scale th:first-child,#scale td:first-child{text-align:left}
+#scale .sx-up{color:#087957}#scale .sx-down{color:#b63d22}#scale .sx-even{color:#425f5e}
+#scale .sx-active td{font-weight:650;background:#dcf7e8}
+#scale .selected-control td{font-weight:650;background:#edf3f4}
+#scaleCost{font-size:13px;margin-top:12px}
+#scaleMatch{padding:12px 0;border-top:1px solid #dce6e1;border-bottom:1px solid #dce6e1;margin:14px 0;color:#213e3d}
+@media(max-width:680px){#scale>.row{gap:10px;flex-wrap:wrap}#scale td,#scale th{font-size:11px;padding:8px 3px}#scale td:first-child{white-space:normal}#scale .mono{font-size:11px}#scale select{font-size:12px}}
+@media(max-width:360px){#scale th{font-size:10px}}

@@ -12,7 +12,7 @@ const node=(tag,value)=>{
 }
 const label={Reference:'Sextant GRU',Equinox:'Equinox'}
 const titles={field:'48 classes · fresh',alternate:'48 alternate pilots',changed:'20 variants',mirror:'Spread Shot mirrors',
-  stress:'Six extra conditions',transfer:'Streams and traps',regression:'48 classes · repeat',leeward:'Rocketeer and Hybrid'}
+  native:'Second simulator · native',settled:'Second simulator · settled',stress:'Six extra conditions',transfer:'Streams and traps',regression:'48 classes · repeat',leeward:'Rocketeer and Hybrid'}
 const outcomes=['lost','drew','won']
 const study=()=>studies[el('Study').value]
 function render(){

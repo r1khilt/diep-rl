@@ -34,6 +34,9 @@ const {metafile}=await build({
 })
 const policies=['tempo','fusion','pivot','vanguard','sentry','captain2','commander','prism','pioneer',
   'orbit','snow','talon','sieve','lake','bolt','dance']
+// The CompassAim entry loads both pilots by path, outside the static
+// import graph. Include them even for a single held-out shard.
+if(entry.includes('compassaim/shard'))policies.push('polar','solstice')
 const files=new Set([...Object.keys(metafile.inputs),'diepcustom/src/Const/TankDefinitions.json',
   ...policies.map(x=>'models/'+x+'.json'),...inputs])
 if(python)for(const id of ['train','model'])files.add('season7/memory/'+id+'.py')

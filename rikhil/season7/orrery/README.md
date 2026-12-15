@@ -86,6 +86,34 @@ for these opponents and do not adjust for exploring many subsets.
 The experiments are offline. Human and public-game results remain unknown.
 The sealed evaluation remains unused.
 
+## Larger checks
+
+The [new 48-class test](field.json) uses 43 evolved Wild controllers,
+four fixed openings and Equinox in the Spread Shot mirror. All three
+players saw the same 3,072 starts in both seats. Together they played
+18,432 games. Orrery scored **90.09%** (5,420–494–230), ahead of
+Sextant GRU at 88.07% by 2.02 points [1.77, 2.26] and Equinox at
+86.96% by 3.13 points [2.73, 3.52]. Of the prior GRU's losses,
+124 became wins and 21 became draws. Eleven wins became losses.
+Against Equinox directly in this panel, Orrery tied at 54–54–20.
+The earlier GRU went 7–121–0. Delivery with bursts of dropped frames
+accounted for 186 of Orrery's 494 losses.
+
+A [further 20 variants](changed.json) of the same five target classes
+played eight conditions. Orrery scored 94.38% (2,411–139–10) against
+88.32% for the GRU, gaining 6.05 points [5.10, 7.01]. This test used
+1,280 new starts, three players and both seats for 7,680 games.
+
+In the [second simulator](away.json), the same 18 opponents and 720
+layouts were used with each of two camera settings, 5,760 games in all.
+Orrery scored 89.10% against 79.06% for the GRU with the native camera
+and 88.99% against 78.96% with the settled camera. The difference in
+each case was 10.03 points [8.96, 11.11]. The Spread Shot mirror
+accounted for 56.04 points of gain within its class and Rocketeer
+for 4.17. The other four classes had zero net change. Most of this
+gain therefore comes from fixing a specific mistake. The two camera
+results share the same layouts.
+
 ## Inference time
 
 On [9,348 common frames](cost.json) from 48 Equinox streams, median
@@ -113,7 +141,10 @@ node season7/orrery/repair.js transfer run
 node season7/orrery/repair.js stress run
 node season7/orrery/cost.js
 node season7/orrery/repair.js alternate run
-node season7/orrery/evidence.js transfer stress alternate
+node season7/orrery/repair.js field run
+node season7/orrery/repair.js changed run
+node season7/orrery/away.js run
+node season7/orrery/evidence.js
 ```
 
 The two observation commands save the initial and fresh checks under

@@ -60,6 +60,19 @@
 <p>Each cell counts games. Each rival class has equal weight in the score, and a draw earns half a point. The 95% interval resamples starts within each rival and condition, keeping the two seats together. These intervals describe the tested opponents. Scanning individual slices can turn up chance differences.</p>
 </details>
 </section>
+<section class="panel sub" id="scale">
+<div class="row"><div><small>Seven selectors &nbsp; / &nbsp; <span id="scaleCount"></span></small><h2 id="scaleName">Expanded Sextant training</h2></div>
+<select id="scaleCompare" aria-label="Compare the selected network with a control"></select></div>
+<div class="sx-grid"><div aria-live="polite"><p id="scaleNote"></p>
+<div class="eq-lead"><strong id="scaleLead"></strong><span id="scaleInterval"></span></div>
+<p id="scaleDifference"></p>
+<p id="scaleMatch" class="mono"></p>
+<p>The choice used these results. A fresh test is needed to measure the advantage on different starts. A draw earns half a point.</p>
+</div><div>
+<table><thead><tr><th>Selector</th><th>Score</th><th>CPU, µs</th><th>p95, µs</th></tr></thead><tbody id="scaleRows"></tbody></table>
+<p id="scaleCost"></p>
+</div></div>
+</section>
 <section class="panel sub" id="sextant">
 <div class="row sx-heading"><div><small>Policy comparison &nbsp; / &nbsp; Seven tactics</small><h2 id="sxHeader">Sextant against Equinox</h2></div>
 <div class="links"><select id="sxStudy" aria-label="Sextant evaluation"></select>
@@ -236,4 +249,4 @@
 <p>Eight starts in both seats per build. These are early controller tests. Builds use the in-game display order, from regen to movement speed.</p><div id="trials" class="wrap"></div></section>
 <section class="panel sub"><small>Experiment log</small><h2>Simulation batches</h2><p>Counts include saved checkpoints only. The page refreshes the totals automatically.</p><div class="wrap" id="log"></div></section>
 <footer>25 ticks per second · 60-second opening tournament · Offline DiepCustom simulator · Live-game performance unverified</footer>
-</main><script type="module" src="s7.js"></script><script type="module" src="s7-cameras.js"></script><script type="module" src="s7-classes.js"></script><script type="module" src="s7-equinox.js"></script><script type="module" src="s7-sextant.js"></script><script type="module" src="s7-orrery.js"></script></body></html>
+</main><script type="module" src="s7.js"></script><script type="module" src="s7-cameras.js"></script><script type="module" src="s7-classes.js"></script><script type="module" src="s7-equinox.js"></script><script type="module" src="s7-sextant.js"></script><script type="module" src="s7-orrery.js"></script><script type="module" src="s7-scale.js"></script></body></html>

@@ -173,9 +173,18 @@ export function status(){
     archived('sextant-'+tag,read('season7/sextant/'+tag+'.json').usage)
   // The earlier baseline rows in the regression and the old screen used
   // to design Switchback are already counted in their original archives.
+  for(const phase of ['train','dev'])archived('sextant-scale-'+phase,read('season7/sextant/scale-'+phase+'.json').usage)
+  for(const key of ['first','survey','warm','select','escort','report','gated']){
+    const q=read('season7/osprey/'+key+'.json')
+    archived('osprey-'+key,(q.data??q).usage)
+  }
+  for(const [i,q] of read('season7/osprey/evolve.json').rounds.entries())
+    archived('osprey-round-'+i,q.data.usage)
+  archived('updraft-pilot',read('season7/updraft/pilot.json').usage)
+  archived('updraft-audit',read('season7/updraft/audit.json'))
   archived('leeward-audit',read('season7/leeward/audit.json'))
   for(const [name,stages] of Object.entries({
-    orrery:['ablation','observe','offset','regression','stress','transfer','alternate'],
+    orrery:['ablation','observe','offset','regression','stress','transfer','alternate','field','changed','away'],
     leeward:['screen','pilot'],
     switchback:['training','verification'],
     mainsail:['screen','stats','online','confirm','retest']

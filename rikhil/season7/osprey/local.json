@@ -1,0 +1,1 @@
+{"build":{"tank":52,"stats":[5,7,7,7,7,0,0,0]},"osprey":{"wind":{"start":32,"shield":0.676,"hold":0.841,"screen":2.118,"trail":16,"range":673.357,"vertical":601.58,"turn":19,"cross":-0.516,"margin":11.416,"avoid":10.638,"wall":2.396,"stick":0.294},"quay":{"split":36.545,"pressure":1.401,"depth":241.832,"pulse":153.888,"lead":0.872},"launch":{"arc":-0.86,"span":1},"volley":3}}

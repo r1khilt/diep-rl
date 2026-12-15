@@ -4,6 +4,8 @@ import assert from 'node:assert/strict'
 import {read,save} from '../../season6/common.js'
 import {types} from '../builds.js'
 import {estimate} from '../polar/score.js'
+import {tasks,analyze as checkAway} from '../polar/away.js'
+import {away} from './away.js'
 import {analyze as fieldReport} from '../equinox/report.js'
 import {schedule} from '../leeward/evaluate.js'
 import {enemies} from '../leeward/games.js'
@@ -75,7 +77,26 @@ function compact(data,label,source){
   const rows=q=>Object.fromEntries(Object.entries(q).map(([k,v])=>[k,pair(v)]))
   return {label,source,whole:pair(data.whole),classes:rows(data.classes),conditions:rows(data.modes??{})}
 }
-export function reconstruct(panels=[]){
+export function cameras(packet){
+  const reports=checkAway(packet,away),jobs=tasks(away)
+  const observations=Object.fromEntries(Object.entries(packet.records).map(([k,rows])=>[k,
+    rows.map(([result,ticks],i)=>({...jobs[i],result,ticks,tank:away.bench[jobs[i].enemy].build.tank}))]))
+  const result={}
+  for(const key of ['native','settled']){
+    const r=reports[key],take=g=>g.condition===key
+    const groups=(v,test)=>{
+      const choose=series=>series.filter(g=>take(g)&&test(g))
+      const a=choose(observations.Orrery),b=choose(observations.Reference)
+      return {Reference:{base:v.reference,new:v.candidate,delta:v.delta,...conversion(a,b)}}
+    }
+    const classes=Object.fromEntries(Object.entries(r.byClass).map(([k,v])=>[k,groups(v,g=>g.tank===Number(k))]))
+    const whole=groups(r.classes,()=>true)
+    result[key]=compact({whole,classes},'Orrery','Second simulator · '+key+' camera · same 720 layouts')
+  }
+  return result
+}
+export const published=['transfer','stress','alternate','field','changed']
+export function reconstruct(panels=published){
   const initial=ablate('ablation',get('ablation'))
   assert.equal(initial.mismatches.length,0)
   const detector=[checkDetector(get('observe'),audit),checkDetector(get('offset'),fresh)]
@@ -93,13 +114,14 @@ export function reconstruct(panels=[]){
     assert.ok(Object.hasOwn(titles,k))
     studies[k]=compact(analyze(k,get(k)),k==='transfer'?'Filtered':'Orrery',titles[k])
   }
+  Object.assign(studies,cameras(get('away')))
   const names=Object.fromEntries(Object.values(studies).flatMap(s=>
     Object.keys(s.classes).map(k=>[k,types[k].name])))
   return {studies,names,detector,followup}
 }
 if(import.meta.main){
   const keys=process.argv.slice(2)
-  const q=reconstruct(keys.length?keys:['transfer','stress','alternate'])
+  const q=reconstruct(keys.length?keys:published)
   for(const [k,r] of Object.entries(q.studies)){
     const {after,delta}=r.whole.Reference
     console.log(k,after,delta)

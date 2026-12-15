@@ -9,7 +9,7 @@ import {audit,fresh,report as auditResult} from '../season7/orrery/observe.js'
 import {Reference,panels} from '../season7/orrery/recipe.js'
 import {report} from '../season7/orrery/report.js'
 import {analyze,baseline,studies,Orrery,Filtered,Narrow} from '../season7/orrery/repair.js'
-import {reconstruct,pairedLeeward} from '../season7/orrery/evidence.js'
+import {reconstruct,pairedLeeward,cameras} from '../season7/orrery/evidence.js'
 import {prepare} from '../season7/orrery/cloud.js'
 const data=name=>read('season7/orrery/'+name+'.json')
 const publicData=read('dashboard/s7-orrery.json')
@@ -82,8 +82,7 @@ test('Every new layout is independent of the repeated regression and the other p
   assert.throws(()=>prepare('../xx',70))
 })
 test('Archived observations and score conversions rebuild the public study',()=>{
-  const ids=Object.keys(publicData.studies).filter(k=>!['leeward','regression'].includes(k))
-  const result=reconstruct(ids)
+  const result=reconstruct()
   assert.deepEqual(result,publicData)
   const [old,offset]=result.detector
   assert.equal(old.SpreadShot.strict,12)
@@ -93,6 +92,14 @@ test('Archived observations and score conversions rebuild the public study',()=>
   assert.equal(result.followup.repeat.delta.starts,2304)
   assert.equal(result.followup.harder.delta.starts,384)
   assert.equal(result.followup.field.delta.starts,2752)
+  assert.equal(result.studies.field.whole.Reference.after.w,5420)
+  assert.equal(result.studies.changed.whole.Reference.after.w,2411)
+  assert.equal(result.studies.native.whole.Reference.after.w,1279)
+  assert.equal(result.studies.settled.whole.Reference.after.w,1277)
+  assert.equal(result.studies.native.whole.Reference.delta.starts,720)
+  const broken=data('away')
+  broken.records.Reference[1][3]='0123456789abcdef'
+  assert.throws(()=>cameras(broken))
   assert.equal(result.studies.alternate.whole.Reference.after.w,4324)
   const cost=data('cost')
   assert.equal(cost.frames,cost.streams.reduce((n,r)=>n+r.n,0))

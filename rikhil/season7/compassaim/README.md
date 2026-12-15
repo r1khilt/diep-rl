@@ -54,7 +54,7 @@ const actor = createCompass({...solstice, compassAim}, side, createAgent(polar, 
 
 ### Multi-host worker entry
 
-For seven hosts the local recipe generator materializes one role input per phase and shard. The cloud entry imports engine.js without loading Wild's auxiliary archives. Bundle compassaim/shard with the standard standalone simulator pack, models/polar.json, models/solstice.json and each host's generated runs/s7/compassaim-cloud-…-in.json file. On each host run one shard at a time. The worker pool caps at 14 and defaults to two. It writes partial snapshots with done=false and a final done=true, usage.jobs and usage.ticks. The local unpacker verifies the config digest and completion. The fitter verifies the schedules, outcomes and accounting.
+For seven hosts the local recipe generator materializes one role input per phase and shard. The cloud entry imports engine.js without loading Wild's auxiliary archives. Bundle compassaim/shard with the standard standalone simulator pack and each host's generated runs/s7/compassaim-cloud-…-in.json file. The packager includes models/polar.json and models/solstice.json explicitly. Loading these pilots by path puts them outside the static import graph. On each host run one shard at a time. The worker pool caps at 14 and defaults to two. It writes partial snapshots with done=false and a final done=true, usage.jobs and usage.ticks. The local unpacker verifies the config digest and completion. The fitter verifies the schedules, outcomes and accounting.
 
 ```sh
 node season7/compassaim/cloud.js prepare train 1 128 7

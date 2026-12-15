@@ -192,8 +192,50 @@ both earlier players. The camera variants share starts.
 The independent scaled recipe uses 63 training policies, 28 disjoint
 development policies and eight conditions. It schedules 24,192 training
 and 3,584 development prefixes across 12 and two shards. Each shard sees
-every condition and every opponent. Seven games per prefix is the upper
-bound. Check the actual usage counters after collection.
+every condition and every opponent. The [training archive](scale-train.json)
+has 160,932 games. The [development archive](scale-dev.json) has 24,752.
+The 1,458 cases with no opportunity to switch consumed one simulation
+each. The 26,318 other cases each used seven. Total cost was 185,684
+games and 68,288,870 ticks.
+
+### What did additional data buy?
+
+The [large fit](scale.json) used 18 passes, minibatches of 256 and three
+independent initializations per neural architecture. All models used
+the same simulated outcomes. The small table selected the same actions
+as before. The recurrent models integrate up to eight frames. The rest
+use the last frame only. The frozen controls below used the same
+recorded histories. These histories precede Orrery's new mirror filter.
+
+| Selector | Development score | Median CPU, µs | p95 elapsed, µs |
+| --- | ---: | ---: | ---: |
+| Earlier attention GRU | 90.83% | 191.93 | 283.25 |
+| Pattern table | 89.36% | 0.41 | 0.58 |
+| Motion only | 90.71% | 4.61 | 5.38 |
+| Mean of visible objects | 91.04% | 18.11 | 32.92 |
+| Attention over objects | 90.65% | 21.58 | 38.17 |
+| Motion plus GRU | 90.63% | 193.67 | 255.75 |
+| Mean of objects plus GRU | 91.63% | 276.36 | 394.62 |
+| Attention plus GRU | 91.69% | 291.84 | 424.79 |
+
+The highest score was 3,267 wins, 279 losses and 38 draws against the
+same 28 development policies in both seats. Attention with memory
+beat the earlier GRU by 0.85 points [0.11, 1.60] and the table by
+2.33 points [1.53, 3.10]. Compared with mean pooling plus memory,
+it changed 515 decisions and gained just two net points across
+3,584 games, or 0.06 percentage points [−0.24, 0.36]. These intervals
+resample the 1,792 start pairs within rival and condition. Selection
+used this panel, so gains here may be optimistic. The 97.80% attainable
+by picking the best recorded continuation after the fact is an upper
+bound that uses future information.
+
+[Selector timing](latency.json) uses the same 3,528 actionable histories
+for all eight policies with a warmup and seven rotations. The CPU column
+is the median of whole-pass averages. The p95 column measures individual
+elapsed times. These are once-per-duel decisions. The wall-clock figure
+does not include the simulator, sensor or ongoing pilot.
+
+### Reproduce the larger run
 
 ```sh
 node season7/sextant/recipe.js train dev
@@ -208,6 +250,10 @@ done
 node season7/sextant/data.js train dev
 python3 -B season7/sextant/fit.py scale
 node season7/sextant/freeze.js scale
+node season7/sextant/scaled.js archive
+node season7/sextant/latency.js
+node season7/sextant/scaled.js publish
+node --test test/sextant-scale.test.js
 ```
 
 For distributed collection use [cloud.js](cloud.js) instead of the local
