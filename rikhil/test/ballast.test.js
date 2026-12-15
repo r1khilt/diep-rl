@@ -82,3 +82,25 @@ test('The heavy build gains on the six-opponent screen but gives up wins against
     assert.ok(v.base.l>v.after.l)
   }
 })
+
+test('Eight speed levels retain the same pilot across the concentrated and general panels',()=>{
+  const seen=new Set()
+  for(const id of ['overall','durable']){
+    const c=panels[id],p=read('season7/ballast/'+id+'.json')
+    const jobs=plan(c),rank=scores(c,p)
+    assert.equal(p.usage.jobs,id==='overall'?53760:21504)
+    assert.equal(p.usage.ticks,id==='overall'?27410395:18723712)
+    assert.equal(rank[0].name,id==='overall'?'Windrose':'Plain0')
+    assert.equal(rank.length,8)
+    assert.equal(rank.find(r=>r.name==='Plain0').d,id==='overall'?1276:1115)
+    for(const q of jobs)if(q.seat===0){
+      assert.ok(!seen.has(q.seed))
+      seen.add(q.seed)
+    }
+    for(const [k,w] of Object.entries(c.players))if(k!=='Windrose'){
+      assert.deepEqual(w.ballast.pilot,c.players.Windrose)
+      assert.equal(w.build.stats[4],Number(k.slice(-1)))
+    }
+    for(const seat of [0,1])assert.deepEqual(match(c,jobs[seat],'Plain5'),p.records.Plain5[seat])
+  }
+})

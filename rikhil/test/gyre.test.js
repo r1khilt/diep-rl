@@ -204,3 +204,26 @@ test('All six regular restarts regenerate the exact Linux proposals and selected
   assert.equal(plan(c).length,1200)
   assert.equal(digest(c),'dc26fb73e5288193bb6dade3c876d48cc36d9d0b910b32f5dce86185d610c9f8')
 })
+
+import {selected,panels as varied} from '../season7/gyre/cross.js'
+test('Full-rate qualification promotes a learned correction and keeps new opponent schedules separate',()=>{
+  const c=spec('trainregular'),q=read('season7/gyre/trainregular.json')
+  assert.equal(q.usage.jobs,12000)
+  assert.equal(q.usage.ticks,13122621)
+  assert.equal(selected.id,'Dynamic2')
+  const r=paired(c,q,selected.id,'Windrose',false)
+  assert.deepEqual(r.whole.grid,[[112,104,140],[74,235,170],[76,130,159]])
+  const original=new Set([...Object.values(bench),...Object.values(hold)].map(digest))
+  const starts=new Set(plan(c).map(q=>q.seed))
+  for(const [key,s] of Object.entries(varied)){
+    if(key==='regulargear')for(const a of Object.values(s.bench))assert.ok(!original.has(digest(a)))
+    for(const job of plan(s))if(!job.seat){
+      assert.ok(!starts.has(job.seed))
+      starts.add(job.seed)
+    }
+  }
+  const {Gyre,Variable}=varied.regulargear.players
+  assert.deepEqual(Gyre.build,Variable.build)
+  for(const k of ['half','gaps'])assert.equal(Gyre.prismarc.rules[k],Variable.prismarc.rules[k])
+  assert.deepEqual(Gyre.prismarc.experts.Gyreregular.breakwater.gyre,selected.gene.net)
+})

@@ -1,0 +1,1 @@
+{"evade":true,"regular":{"keep":true},"sampled":{"keep":true},"irregular":{"evade":true,"margin":2,"trap":5,"delay":5,"gap":540,"approach":0.1,"avoid":0.7,"hold":1,"slide":0.35,"turn":80,"horizon":32,"blind":70,"threshold":0.7}}

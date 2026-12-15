@@ -55,3 +55,18 @@ Verify the six saved populations and inspect the panel without running duels.
 node --test --test-concurrency=1 test/gyre.test.js
 node season7/gyre/selection.js show trainregular
 ```
+
+## Full-rate qualification
+
+After 106,560 games of training, the six leading policies and the three controls with learned corrections removed joined Windrose on [12,000 new games](http://127.0.0.1:8765/studies.html?study=gyreregular). All ten policies played the same 600 new starts in both seats across five settings and five training opponents. The horizon was 1,500 ticks and draws counted for half. The six-unit network can adjust the desired distance, lateral pressure, avoidance and trust in the pilot from 12 visual inputs.
+
+| Policy | Wins / losses / draws | Score | Difference from Windrose in points with 95% interval |
+|---|---:|---:|---:|
+| Windrose | 365 / 356 / 479 | 50.38% | Reference |
+| Fixed2 | 392 / 229 / 579 | 56.79% | +6.42 [4.00, 8.88] |
+| Dynamic2 | 469 / 262 / 469 | 58.63% | +8.25 [5.50, 10.88] |
+| Stripped2 | 477 / 713 / 10 | 40.17% | −10.21 [−13.25, −7.21] |
+
+Dynamic2 had the highest score and the best score against its weakest opponent, 53.33%. Its gain over Stripped2 was 18.46 points [15.42, 21.67]. Removing the jointly tuned correction made this setting much riskier. Against Fixed2, which was tuned independently, the gain was only 1.83 points [−0.92, 4.46]. This panel selected the winner. The intervals are unadjusted for selection and use the paired bootstrap within opponent and setting.
+
+Run `node season7/gyre/selection.js report trainregular` to reconstruct all ten standings. In a clean results directory, `node season7/gyre/selection.js run trainregular` replays every game. [The build transfer recipe](cross.js) moves the winning settings onto Variable and keeps the five opponents reserved for the combined qualification separate.

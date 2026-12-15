@@ -94,6 +94,12 @@ export function buildStudies(){
       'Two copies of the same model at speed 5. DoubleQ estimates the opposing speed from visible motion. Blind assumes level 5 for both the network and the movement forecast. Pilot keeps the original commands.',
       compact(spec,rows))
   }
+  {
+    const spec=knot('knot','transfer'),rows=checkGust(spec,read(knotPath('knot','transfer')))
+    add('knottransfer','Knot · six unfamiliar pilots','knot','transfer','DoubleQ','Pilot',
+      'The frozen speed estimate and learned movement face six different Spread Shot pilots, six new settings and a longer game. Blind fixes the incoming level to 5. Greedy removes the fallback margin.',
+      compact(spec,rows))
+  }
   for(const [stage,label,description] of [
     ['fresh','fresh starts','Four familiar Spread Shot pilots and three Factory controllers across twelve settings.'],
     ['altered','six new builds','Six different Spread Shot builds and controllers, all absent from the fit.'],
@@ -205,6 +211,10 @@ export function buildStudies(){
     'The original size rule prevented intervention. Stream and Light repeat Haven5 on the entire panel. Hybrid5 shows the effect of unrestricted control.')
   polar('crossover','Trim · original builds','ballast','crossover',crossover,'Hybrid5','Haven2',
     'A separate comparison with the original speed-seven bots. Hybrid5 adds the learned movement to a speed-five Haven 2 pilot. The number in each experimental label is its speed stat.')
+  polar('ballastdurable','Ballast · eight demanding opponents','ballast','durable',ballast,'Plain0','Windrose',
+    'Four Spread Shot pilots and four other rivals, with twelve starts per setting in both seats. Opponents have equal weight. All builds keep the same Windrose controls.')
+  polar('ballastoverall','Ballast · all eight speeds','ballast','overall',ballast,'Plain5','Windrose',
+    'The same eight allocations against the full roster of 48 classes. Every class faced five starts per setting in both seats. Windrose is the speed-7 reference.')
   polar('ballastscreen','Ballast · build screen','ballast','screen',ballast,'Plain0','Windrose',
     'Six rivals weighted equally. Plain0 moves all seven speed points into durability. Several alternatives were screened here.')
   polar('ballastscout','Ballast · 48 classes','ballast','scout',ballast,'Plain6','Windrose',
@@ -219,6 +229,8 @@ export function buildStudies(){
     'The rivals are two changed policies from each of 18 classes. Lead aims farther ahead and Cushion averages across possible delays.')
   polar('alignalternate','Align · alternate roster','gust','alt',fields,'Align','Windrose',
     'One different rival from each of 48 classes and five irregular delivery patterns.')
+  polar('gyreregular','Gyre · full-rate qualification','gyre','trainregular',{trainregular:gyre('trainregular')},'Dynamic2','Windrose',
+    'Three independent restarts each for fixed parameters and learned corrections. Stripped removes the corresponding correction. These fresh starts use the five training opponents for selection.')
   for(const k of ['pilot','gaptest']){
     const first=k==='pilot'
     polar('gyre'+k,'Gyre · '+(first?'Spread Shot self-play':'irregular frames'),'gyre',k,{[k]:gyre(k)},

@@ -118,3 +118,15 @@ test('Timing uses identical delivered frames with complete, rotated runs',()=>{
     assert.ok(r.medianWall>0&&r.medianWall<=r.p95&&r.p95<=r.p99)
   }
 })
+
+test('Knot transfer uses a disjoint roster and settings and reports all active arms',()=>{
+  const c=setup('knot','transfer'),p=read(path('knot','transfer'))
+  const rows=examine(c,p)
+  assert.ok(c.conditions.every(k=>!config('knot').conditions.includes(k)))
+  assert.deepEqual([p.usage.jobs,p.usage.ticks],[2016,2097159])
+  assert.equal(rows.Pilot.length,288)
+  for(const [id,w,l] of [['DoubleQ',99,56],['Pilot',109,59],['Greedy',92,60],['MC',108,52]]){
+    assert.equal(rows[id].filter(q=>q.result===1).length,w)
+    assert.equal(rows[id].filter(q=>q.result===-1).length,l)
+  }
+})

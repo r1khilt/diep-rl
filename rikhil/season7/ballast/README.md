@@ -84,3 +84,26 @@ node season7/ballast/fender.js run fender fade
 node season7/ballast/elite.js run scoutelite rematchelite
 node --test --test-concurrency=1 test/ballast.test.js test/fender.test.js
 ```
+
+## Larger eight-speed comparison
+
+The same frozen Windrose controls ran 75,264 more games, with 46,134,107 ticks in total. Both panels use all 14 settings and a 1,500-tick horizon. A draw counts for half. The [eight-opponent panel](http://127.0.0.1:8765/studies.html?study=ballastdurable) puts half its weight on Spread Shot and a quarter on Factory. Each arm played 2,688 games. On the [48-class panel](http://127.0.0.1:8765/studies.html?study=ballastoverall) each opponent had equal weight in 6,720 games per arm.
+
+| Speed | Eight opponents | Change in points, 95% interval | 48 classes | Change in points, 95% interval |
+|---:|---:|---:|---:|---:|
+| 7 | 65.22% | Reference | 93.15% | Reference |
+| 6 | 65.87% | [−1.00, +2.23] | 92.71% | [−0.97, +0.10] |
+| 5 | 65.89% | [−0.87, +2.14] | 92.65% | [−1.05, +0.04] |
+| 4 | 65.66% | [−1.02, +1.95] | 92.28% | [−1.43, −0.31] |
+| 3 | 67.58% | [+0.87, +3.89] | 91.80% | [−1.89, −0.83] |
+| 2 | 67.80% | [+1.06, +4.15] | 90.79% | [−2.89, −1.85] |
+| 1 | 68.92% | [+2.18, +5.23] | 89.86% | [−3.84, −2.75] |
+| 0 | 69.70% | [+2.94, +6.05] | 88.24% | [−5.46, −4.34] |
+
+Against eight opponents, the slowest build lost 257 games versus Windrose’s 776. It gained 4.48 points despite winning 278 fewer games. Across 48 classes the slowest build drew 1,276 times and Windrose drew 147 times. The overall score fell by 4.90 points. These estimates use different opponent distributions. A speed choice must happen before the duel. Neither controller receives a rival name.
+
+```sh
+node season7/ballast/recipe.js report durable overall
+# In a clean results directory
+S4_MAX_WORKERS=2 node season7/ballast/recipe.js run durable overall
+```

@@ -218,6 +218,9 @@ export function status(){
     for(const [i,{jobs,ticks,workers,ms}] of p.parts.entries())
       archived('cohort-'+epoch+'-'+String(i).padStart(2,'0'),{jobs,ticks,workers,ms})
   }
+  // Weir includes timing traces in its separate research ledger.
+  for(const [key,usage] of Object.entries(read('season7/weir/ledger.json').ledger))
+    if(!/streams$/i.test(key))archived('weir-'+key,usage)
   archived('auk-local',read('season7/auk/audit.json').total)
   archived('auk-island-smoke',read('season7/auk/island.json').usage)
   const school=read('season7/school/report.json').total
@@ -237,11 +240,11 @@ export function status(){
     tiller:['transfer'],
     tandem:['dev','transfer'],
     auk:['volley-screen','volley-hard','volley-fixed','volley-other'],
-    knot:['fixture','knot-dev'],
+    knot:['fixture','knot-dev','knot-transfer'],
     luff:['fixture','dev','transfer'],
     trim:['trim-dev','trim-transfer'],
-    ballast:['smoke','screen','scout','crossover','transfer','scoutelite','rematchelite','fender','fade'],
-    gyre:['pilot','gaptest'],
+    ballast:['smoke','screen','scout','durable','overall','crossover','transfer','scoutelite','rematchelite','fender','fade'],
+    gyre:['pilot','gaptest','trainregular'],
     halyard:['smoke','main','shift','repeat'],
     capstan:['isolate','timing','scale','stress','cross','field'],
     leeward:['screen','pilot'],

@@ -41,6 +41,12 @@ The direct gain from using the measured speed was +1.30 points [−0.52, +3.13].
 
 In the [timing check](cost.json), a frozen pilot generated 5,873 delivered frames from 16 streams. With one warmup and five rotated runs on Apple silicon, the median CPU cost per frame was 234 µs for Pilot and 252 µs for Double Q. Their wall-time 95th percentiles were 482 and 524 µs. Other jobs were running during measurement. These numbers exclude simulator time and controller construction.
 
+## Transfer to six unfamiliar pilots
+
+On [288 new games per policy](http://127.0.0.1:8765/studies.html?study=knottransfer) across six unfamiliar opponents and six settings absent from the pilot fit, the representative gain reversed. The time limit increased to 1,500 ticks. Double Q scored 57.47% (99 wins, 56 losses, 133 draws) versus 58.68% for the unmodified pilot (109 / 59 / 120). The difference was −1.22 points [−2.60, +0.17]. Replacing the opponent speed with 5 scored 57.81%. Using the measurement changed the score by −0.35 points [−1.74, +1.04] relative to that control.
+
+Greedy, the best development arm, scored 55.56%, down 3.13 points [−6.08, −0.17] from the pilot. Monte Carlo scored 59.72%, a change of +1.04 points [0.00, +2.26]. None of these estimates warrants a change to the default policy.
+
 ## Reproduction
 
 From `rikhil/`, inspect the archived probes, two fits per estimator, and per-game outcomes.
@@ -48,7 +54,7 @@ From `rikhil/`, inspect the archived probes, two fits per estimator, and per-gam
 ```sh
 node season7/knot/probe.js report changed
 node season7/knot/data.js audit knot
-node season7/knot/study.js report knot dev
+node season7/knot/study.js report knot dev transfer
 node --test --test-concurrency=1 test/knot.test.js
 ```
 
