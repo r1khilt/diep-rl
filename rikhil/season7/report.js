@@ -227,6 +227,11 @@ export function status(){
   for(const [id,q] of Object.entries(read('season7/petrel/report.json').ledger))
     if(id!=='speed')archived('petrel-'+id,q)
   archived('keelson',read('season7/keelson/ledger.json'))
+  for(const name of ['regular','timing','transfer']){
+    const {rows}=read('season7/outrigger/'+name+'.json')
+    const matches=rows.flatMap(row=>Object.values(row.games))
+    archived('outrigger-'+name,{jobs:matches.length,ticks:matches.reduce((sum,r)=>sum+r[1],0)})
+  }
   archived('estuary-low',read('season7/estuary/low/audit.json'))
   for(const stage of ['pilot','train'])archived('gust-collection-'+stage,read('season7/gust/'+stage+'-both.json').manifest.counts)
   for(const stage of ['smoke','pilot','train'])for(let i=0;i<(stage==='train'?18:6);i++)
@@ -279,7 +284,10 @@ export function status(){
     relay:['smoke','dev-0','risk-0'],
     tandem:['dev','transfer'],
     refraction:['first','second','rapid','stout','gated'],
-    tern:['timing','opener'],
+    tern:['timing','opener','turning'],
+    plover:['scout','confirm','fixed','simple','guard','refine','safety',
+      ...['vortex','halo','momentum','route','aim','step'].map(k=>'nativeprobe-'+k),
+      'repeat-vortex','repeat-halo','refine-vortex','refine-halo','refine-plover'],
     stride:['first','control'],
     fjord:['smoke','pilot','dev'],
     auk:['volley-screen','volley-hard','volley-fixed','volley-other',
@@ -303,7 +311,7 @@ export function status(){
     gyre:['pilot','gaptest','trainregular','trainhalf','traingaps','halves','regulargear','offclass','interval','gearpool'],
     // Foil cross-validation selects already counted gearpool games.
     foil:['first'],
-    gannet:['first','peer','combined','direct','regular','protected','larger','components','likelihood','quill','quill-vortex','quill-ratio','scout-rapid5','scout-dual5','scout-rapid7','scout-dual7',
+    gannet:['first','peer','combined','direct','regular','protected','larger','components','likelihood','quill','quill-vortex','quill-ratio','scout-rapid5','scout-dual5','scout-rapid7','scout-dual7','showdown','challenge',
       'evolved-rapid5','evolved-dual5',
       ...['rapid5','dual5','rapid7','dual7'].map(k=>'mirrors-'+k),
       ...['rapid5','haven2','vortex'].map(k=>'expanded-'+k),

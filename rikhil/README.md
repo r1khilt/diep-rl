@@ -23,6 +23,10 @@ The [policy comparison tool](http://127.0.0.1:8765/studies.html) pairs both seat
 
 The league uses legal level-45 builds in the pinned simulator. Players observe their own rounded camera frames and the public map size. All claims here concern offline games. The public game and human win rates have not been measured.
 
+- [Halo and Plover](season7/plover/README.md) restored a learned response against Hunter and Predator. On new two-tick opponents Halo gained 2.27 points over Vortex in the first simulator and 7.23 in the second. An extra visual check helped in the first simulator and hurt in the second.
+- [Early](season7/tern/README.md#three-short-delays) won 792 of 864 games against twelve variants of four classes on three delayed feeds. Vortex won 406. The size of that gap is specific to this timing challenge.
+- [Vortex](season7/gannet/README.md#two-tick-mirrors-in-the-first-simulator) beat Rapid 5 by 25.29 points against eight related mirror pilots. Its gain fell to 1.96 points against fourteen evolved pilots, with an interval spanning zero.
+
 **[Petrel](season7/petrel/README.md)** is available in the [local arena](http://127.0.0.1:8090/). Its room gives the bot every other frame and delays its input by one tick. Petrel gained 21.53 percentage points over Vortex on [odd offsets](http://127.0.0.1:8765/studies.html?study=petrelodd) and 29.17 on [unfamiliar feeds](http://127.0.0.1:8765/studies.html?study=petrelunfamiliar). The tests covered four opponent classes. In 448 games on three other panels it made no changes. [Tern](season7/tern/README.md) tests whether to keep correcting aim during late movement.
 
 Run `npm run duel -- 1769735001 Twin lag1 0 60 Petrel` for a win in 32.84 seconds. Substitute `Vortex` to see a loss in 32 seconds. In this offline replay both sides have the same delayed feed.

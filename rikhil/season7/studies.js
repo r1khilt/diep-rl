@@ -3,6 +3,8 @@
 import assert from 'node:assert/strict'
 import {read,save} from '../season6/common.js'
 import {digest} from './matched.js'
+import {panels as plover} from './plover/recipe.js'
+import {combine as ploverAway} from './plover/away.js'
 import {check} from './polar/bench.js'
 import {combined as haven} from './sirocco/release.js'
 import {panels as sirocco} from './sirocco/recipe.js'
@@ -138,6 +140,27 @@ export function buildStudies(){
     'Ten opponents, four conditions, two starts and both seats. Pair uses Arc and full-rate Gyre. Neural adds Luff. Core adds the two-tick response to Pair. Vortex adds both. These are initial development results.')
   polar('vortexdirect','Vortex · four strong pilots','gannet','direct',vortex,'Vortex','Rapid5',
     'Haven 2, Rapid 5, Armor and School face each policy on six starts per setting in both seats. Rapid 5 also plays itself. The score gain is concentrated on the four two-tick settings.')
+  for(const [k,title] of [['showdown','eight related pilots'],['challenge','fourteen evolved pilots']])
+    polar('vortex'+k,'Vortex · '+title,'gannet',k,vortex,'Vortex','Rapid5',
+      'All opponents play Spread Shot with a two-tick camera. Core and Vortex use the same two-tick specialist. Compare Neural and Core to see whether the late movement rule explains the gain.')
+  for(const [k,title] of [['scout','six alternatives'],['confirm','16 new variants'],['fixed','two fixed opponents'],
+    ['simple','other camera feeds'],['guard','46 other classes'],['refine','three observed sizes'],['safety','46 other classes with the third-size rule']]){
+    const actor=['refine','safety'].includes(k)?'Plover':'Halo'
+    polar('plover'+k,actor+' · '+title,'plover',k,plover,actor,'Vortex',
+      'Halo reopens a previously trained correction on a regular two-tick feed. Plover also requires a third size in the camera. No class or timing label is supplied. Both seats of each layout stay together.')
+  }
+  for(const [key,title,ids] of [
+    ['nativeprobe','six alternatives',['Vortex','Halo','Momentum','Route','Aim','Step']],
+    ['repeat','16 new variants',['Vortex','Halo']],
+    ['refine','24 more variants',['Vortex','Halo','Plover']]
+  ])for(const mode of ['native','settled']){
+    const {spec,games}=ploverAway(key,mode,ids)
+    add('plover'+key+mode,'Halo · '+title+' · '+mode,'plover',key,'Halo','Vortex',
+      'Hunter and Predator in the second simulator. The native and settled cameras replay the same starts. Each arm has matching public starting coordinates.',
+      compact(spec,games))
+  }
+  polar('ternturning','Early · three short delays','tern','turning',tern,'Early','Vortex',
+    'Twelve opponents from four classes, two seats, twelve layouts per setting. Early permits a correction during late movement at an inferred offset of three or more.')
   for(const [k,title] of [['odd','odd offsets'],['unfamiliar','other delayed cameras'],['even','even offsets'],
     ['burst','bursts'],['irregular','irregular delivery'],['outside','other opponents']]){
     const {spec,games}=petrel(k)

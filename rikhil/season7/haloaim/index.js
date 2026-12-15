@@ -45,7 +45,11 @@ export function normalize(f){
 export function createHaloAim(weights,side,base){
  const detect=detector(),track=weights.haloaim.track&&watch(side*z/2)
  const hold=weights.haloaim.cadence&&everyOther()
- let raw,last,command,trigger,changes=0
+ // On a two-tick feed the optional Plover rule requires the third size
+ // of the sequence as well as the existing paired-track detector.
+ const third=weights.haloaim.third
+ if(third!==undefined&&(typeof third!=='boolean'||!hold))throw Error('Third-size filter requires the cadence guard')
+ let raw,last,command,trigger,changes=0,observed=false
  const alt=createGlint({...weights,glint:{...weights.glint,...weights.haloaim}},side,()=>raw)
  const act=f=>{
    if(!f?.alive)return base(f)
@@ -54,7 +58,8 @@ export function createHaloAim(weights,side,base){
    raw=base(f)
    const state=track&&track(f)
    const defer=hold&&hold(f.tick)
-   if(!detect(f)||defer)return command=raw
+   if(third&&defer&&!observed)observed=f.entities.some(q=>q.color===15&&!q.self&&q.sides===1&&q.radius===17)
+   if(!detect(f)||(defer&&!observed))return command=raw
    trigger??=last
    command=alt(normalize(f))
    if(state)command=steer(state,command,weights.haloaim)

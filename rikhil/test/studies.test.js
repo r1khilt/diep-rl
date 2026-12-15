@@ -23,6 +23,8 @@ test('Comparison page reconstructs exactly from the committed game records',()=>
   const replays={arcrepeatsettled:'arcrepeatnative',arcsiblingsettled:'arcsiblingnative',arcothersettled:'arcothernative',rapidsettled:'rapidnative',crossedsettled:'crossednative'}
   for(const k of ['scout','flight','sibling','evolved','mirrors','expanded','quill'])
     replays['gannet'+k+'settled']='gannet'+k+'native'
+  for(const k of ['nativeprobe','repeat','refine'])
+    replays['plover'+k+'settled']='plover'+k+'native'
   for(const [id,s] of Object.entries(studies)){
     assert.ok(s.n>=2)
     if(Object.hasOwn(replays,id)){

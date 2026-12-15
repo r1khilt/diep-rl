@@ -28,3 +28,22 @@ node season7/tern/panel.js report Vortex timing opener
 ```
 
 The example is a Vortex loss after 32 seconds and a Petrel win after 32.84 seconds. The arena re-encodes commands at the time of observation and clears the delivery queue at each respawn. Neither controller receives a delay label.
+
+## Three short delays
+
+The [short-delay test](http://127.0.0.1:8765/studies.html?study=ternturning) used twelve new variants across Twin, Triplet, Machine Gun and Penta Shot. Each faced twelve layouts per setting in both seats. The camera updated every other tick. We delayed the input by one or three ticks, or delayed the view by one tick in an open arena.
+
+| Pilot | Wins / losses / draws | Score | Change from Vortex in points [95% interval] |
+| --- | ---: | ---: | ---: |
+| Vortex | 406 / 445 / 13 | 47.74% | Reference |
+| Frozen | 472 / 383 / 9 | 55.15% | +7.41 [4.46, 10.24] |
+| Petrel | 617 / 240 / 7 | 71.82% | +24.07 [20.72, 27.37] |
+| Tern | 617 / 240 / 7 | 71.82% | +24.07 [20.72, 27.37] |
+| Early | 792 / 67 / 5 | 91.96% | +44.21 [41.44, 46.82] |
+
+Early recovered 412 Vortex losses as wins but also changed 36 wins into losses. Tern matched Petrel on every final record. The offset is an estimate from visible events, so the threshold does not directly specify the delivery delay. These results select Early for wider tests.
+
+```sh
+S4_MAX_WORKERS=1 node season7/tern/panel.js run turning
+node season7/tern/panel.js report Petrel turning
+```

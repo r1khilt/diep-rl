@@ -86,3 +86,14 @@ node season7/gannet/release.js verify
 node season7/gannet/cost.js
 node --test --test-concurrency=1 test/gannet.test.js test/dual.test.js test/vortex.test.js
 ```
+
+## Two-tick mirrors in the first simulator
+
+On [eight related Spread Shot pilots](http://127.0.0.1:8765/studies.html?study=vortexshowdown), Vortex went 287 / 38 / 187 (wins / losses / draws), up from 98 / 108 / 306 for Rapid 5. The gain was 25.29 percentage points [22.17, 28.22]. The same comparison on [fourteen evolved Spread Shot pilots](http://127.0.0.1:8765/studies.html?study=vortexchallenge) gave 494 / 31 / 35 versus 479 / 38 / 43, a much smaller +1.96 points [−0.45, 4.38]. These are different development opponents. The paired 95% intervals resample starts within each opponent and setting, keeping both seats together.
+
+Across the two trials, Rapid 5, Pair and Neural produced identical terminal records. Core and Vortex also agreed exactly. The two-tick specialist explains the gain in these trials. [Outrigger](../outrigger/README.md) instead changed how the full-rate specialist values projected interceptions. Its gain of 0.83 points was uncertain [−3.33, 5.00].
+
+```sh
+S4_MAX_WORKERS=1 node season7/gannet/fusion.js run showdown challenge
+node season7/gannet/fusion.js report showdown challenge
+```
