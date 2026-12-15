@@ -1,3 +1,4 @@
+import { makeTiller } from '../season7/tiller/index.js'
 import { createBallast } from '../season7/ballast/index.js'
 import { createKitehawk } from '../season7/kitehawk/index.js'
 import { createOsprey } from '../season7/osprey/index.js'
@@ -91,6 +92,10 @@ export function createAgent(weights, side, random) {
   if (weights.kitehawk) return createKitehawk(weights, side)
   if (weights.osprey) return createOsprey(weights, side)
   // Rollout workers pull options from the outermost policy.
+  if (weights.tiller) {
+    const {tiller,...base}=weights
+    return makeTiller(tiller,side,createAgent(base,side))
+  }
   if (weights.gust) {
     const {gust,...base}=weights
     return createGust(gust,side,createAgent(base,side))

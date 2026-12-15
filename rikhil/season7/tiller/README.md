@@ -71,3 +71,25 @@ done
 ```
 
 The export command replaces that stage's local archive after verification. The trainer saves optimizer and RNG state separately under `runs/s7/`. Supply `--resume` on a matching incomplete run. Numeric differences across platforms or PyTorch versions can change sampled trajectories.
+
+## Does the gain carry over to Windrose?
+
+We kept each trained network frozen and changed its pilot to [Windrose](../windrose/README.md). All five arms faced six different Factory controllers on 1,512 new starts across 14 settings. These include the later Pincer checkpoint, Osprey, Kitehawk and three mutated Wild pilots. Some share ancestors with training opponents.
+
+| Controller | Wins | Losses | Draws | Score | Change from Windrose in points |
+|---|---:|---:|---:|---:|---:|
+| Windrose | 2,393 | 621 | 10 | 79.30% | Reference |
+| PPO, second fit | 2,406 | 615 | 3 | 79.61% | +0.31 [−0.55, +1.17] |
+| Group, second fit | 2,387 | 633 | 4 | 79.00% | −0.30 [−1.36, +0.74] |
+| PPO, first fit | 2,397 | 625 | 2 | 79.30% | 0.00 [−1.11, +1.11] |
+| Group, first fit | 2,378 | 641 | 5 | 78.72% | −0.58 [−1.37, +0.20] |
+
+No gain was established for Windrose on this [transfer set](transfer.json). Both the pilot and opposition changed, so the result cannot isolate the reason. We kept the learned responses separate. The tests replay both seats in the original rollout host and in the normal agent registry.
+
+```sh
+node --test test/tiller-transfer.test.js
+node season7/tiller/transfer.js show
+S4_MAX_WORKERS=2 node season7/tiller/transfer.js run transfer
+```
+
+The last command regenerates all 15,120 matches and replaces the local comparison file. Run it in a disposable checkout.

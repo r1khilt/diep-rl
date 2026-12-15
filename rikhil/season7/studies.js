@@ -10,6 +10,7 @@ import {panels as kite} from './kitehawk/transfer.js'
 import {panels as forecast} from './zephyr/recipe.js'
 import {load,competitors} from './tiller/archive.js'
 import {design,verify} from './tiller/panel.js'
+import {panels as tillerTransfer} from './tiller/transfer.js'
 import {panels as compass} from './compassaim/bench.js'
 import {archive,audit,path as gustPath} from './gust/archive.js'
 import {panel as gustPanel} from './gust/panel.js'
@@ -79,6 +80,8 @@ export function buildStudies(){
       'Group uses a leave-one-out baseline. PPO learns a value function. Both trained for '+count+
       ' games against six Factory rivals. Pilot is frozen Sextant GRU.',compact(spec,games))
   }
+  polar('tillertransfer','Tiller · Windrose transfer','tiller','transfer',tillerTransfer,'PPO','Windrose',
+    'All four trained controllers were moved onto Windrose. PPO and Group are the second fits. The six opposing Factory pilots differ from the training and earlier test sets.')
   polar('ballastscreen','Ballast · build screen','ballast','screen',ballast,'Plain0','Windrose',
     'Six rivals weighted equally. Plain0 moves all seven speed points into durability. Several alternatives were screened here.')
   polar('ballastscout','Ballast · 48 classes','ballast','scout',ballast,'Plain6','Windrose',

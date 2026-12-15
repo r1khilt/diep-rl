@@ -212,6 +212,7 @@ export function status(){
     zephyr:['smoke','field','variants','mirror','timing'],
     compass:['smoke','preflight','transfer','field','interaction'],
     gust:['eval-pilot-pilot','eval-train-dev','probe','fresh','alt','controls'],
+    tiller:['transfer'],
     ballast:['smoke','screen','scout'],
     gyre:['pilot','gaptest'],
     halyard:['smoke','main','shift','repeat'],
