@@ -5,6 +5,7 @@ import {read,save} from '../season6/common.js'
 import {digest} from './matched.js'
 import {panels as plover} from './plover/recipe.js'
 import {combine as ploverAway} from './plover/away.js'
+import {panels as cirrus} from './plover/combined.js'
 import {check} from './polar/bench.js'
 import {combined as haven} from './sirocco/release.js'
 import {panels as sirocco} from './sirocco/recipe.js'
@@ -136,6 +137,11 @@ export function buildStudies(){
       'Each of 48 classes has one fixed opponent. All three players face both seats of eight starts per setting. Rapid 5 trades two speed points for durability. Rapid 7 keeps the original speed. The interval resamples starts, keeping the roster fixed.',
       compact(spec,games))
   }
+  polar('cirrusjoin','Cirrus · two independent corrections','plover','join',cirrus,'Cirrus','Vortex',
+    'Compare the two changes separately with Early and Halo, then together with Cirrus. Narrow uses the extra size check. Twelve opponents across six classes, three starts per condition, both seats. This is a development screen.')
+  for(const [k,title] of [['fixedfive','full-rate delivery'],['latefive','irregular delivery']])
+    polar('vortex'+k,'Vortex · 48 classes, '+title,'gannet',k,vortex,'Vortex','Haven2',
+      'Five starts in both seats against one opponent in each class at five settings. School represents Factory and Haven 2 represents Spread Shot. Draws count for half a point.')
   polar('vortex','Vortex · combining the specialists','gannet','combined',vortex,'Vortex','Rapid5',
     'Ten opponents, four conditions, two starts and both seats. Pair uses Arc and full-rate Gyre. Neural adds Luff. Core adds the two-tick response to Pair. Vortex adds both. These are initial development results.')
   polar('vortexdirect','Vortex · four strong pilots','gannet','direct',vortex,'Vortex','Rapid5',

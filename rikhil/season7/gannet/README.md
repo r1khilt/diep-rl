@@ -97,3 +97,19 @@ Across the two trials, Rapid 5, Pair and Neural produced identical terminal reco
 S4_MAX_WORKERS=1 node season7/gannet/fusion.js run showdown challenge
 node season7/gannet/fusion.js report showdown challenge
 ```
+
+## Full-rate and irregular delivery
+
+These panels use the same roster of 48 classes, with School as Factory and Haven 2 as Spread Shot. Every cell has five new layouts played in both seats. There are 2,400 games per pilot in each panel. The interval estimates hold opponents fixed and resample paired starts within setting and opponent.
+
+| Delivery | Haven 2 | Rapid 5 | Arc | Vortex | Vortex against Haven 2 in points [95% interval] |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Full-rate](http://127.0.0.1:8765/studies.html?study=vortexfixedfive) | 93.48% | 93.17% | 93.50% | 94.25% | +0.77 [0.00, 1.56] |
+| [Irregular](http://127.0.0.1:8765/studies.html?study=vortexlatefive) | 92.83% | 94.19% | 94.27% | 94.13% | +1.29 [0.31, 2.27] |
+
+Vortex recorded 2,226 wins, 102 losses and 72 draws on full-rate feeds. Against School, Vortex earned just 22 points in 50 games. The margin against Haven 2 over the whole panel reaches zero at the lower bound. Irregular delivery produced 2,249 wins, 131 losses and 20 draws. Arc scored slightly higher there. These comparisons do not establish superiority over every pilot or every setting.
+
+```sh
+S4_MAX_WORKERS=1 node season7/gannet/fusion.js run fixedfive latefive
+node season7/gannet/fusion.js report fixedfive latefive
+```

@@ -23,6 +23,11 @@ The [policy comparison tool](http://127.0.0.1:8765/studies.html) pairs both seat
 
 The league uses legal level-45 builds in the pinned simulator. Players observe their own rounded camera frames and the public map size. All claims here concern offline games. The public game and human win rates have not been measured.
 
+**[Cirrus](season7/plover/CIRRUS.md)** is playable in the [local arena](http://127.0.0.1:8090/). It combines Early and Halo. In a [six-class timing challenge](http://127.0.0.1:8765/studies.html?study=cirrusjoin), Cirrus scored 67.62% compared with 41.93% for Vortex and 64.50% for Early. The arena gives only the bot a two-tick camera and one tick of input delay.
+
+Run `npm run duel -- 1789060036 Predator half 1 60 Cirrus` for a win after 8.72 seconds. Substitute `Vortex` for a loss after 7.84 seconds. In this example both players have a two-tick camera without extra delay.
+
+- [Vortex against 48 classes](season7/gannet/README.md#full-rate-and-irregular-delivery) scored 94.25% at full rate and 94.13% with irregular delivery. The fixed roster includes School and Haven 2. [Solent](season7/solent/README.md) tried to improve the Factory matchup and left the score unchanged.
 - [Halo and Plover](season7/plover/README.md) restored a learned response against Hunter and Predator. On new two-tick opponents Halo gained 2.27 points over Vortex in the first simulator and 7.23 in the second. An extra visual check helped in the first simulator and hurt in the second.
 - [Early](season7/tern/README.md#three-short-delays) won 792 of 864 games against twelve variants of four classes on three delayed feeds. Vortex won 406. The size of that gap is specific to this timing challenge.
 - [Vortex](season7/gannet/README.md#two-tick-mirrors-in-the-first-simulator) beat Rapid 5 by 25.29 points against eight related mirror pilots. Its gain fell to 1.96 points against fourteen evolved pilots, with an interval spanning zero.

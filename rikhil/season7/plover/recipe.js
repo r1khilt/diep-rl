@@ -9,14 +9,12 @@ import {entireField} from '../sextant/panel.js'
 import {check,modes} from '../polar/bench.js'
 import {table} from '../polar/paired.js'
 import {experiment} from '../polar/experiment.js'
+import {changeTracking} from './playable.js'
 
 export const Vortex=read('models/vortex.json')
 assert.equal(digest(Vortex),'0d8e4f28ba2a0f1d6b60f63cf6f8880158d47956d53c3c5ed9cca721268839f2')
 export function halo(override,root=Vortex){
-  const {pilot}=root,{ballast}=pilot,old=ballast.pilot
-  assert.ok(old.haloaim.cadence)
-  const inner={...old,haloaim:{...old.haloaim,...override}}
-  return {...root,pilot:{...pilot,ballast:{...ballast,pilot:inner}}}
+  return changeTracking(root,override)
 }
 export function auk(options,root=Vortex){
   return {...root,pilot:{...root.pilot,auk:{...options,volley:true}}}

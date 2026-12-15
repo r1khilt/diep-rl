@@ -8,12 +8,13 @@ import {save} from '../../season6/common.js'
 import {receiver} from '../transfer/stress.js'
 import {Aurora,Polar,Full} from './recipe.js'
 import {modes} from './bench.js'
+import {delayed} from '../tern/feeds.js'
 
 export function streams(enemies=['Intercept','Wide','Quay','AutoFive'],first=1340400000,bench=Full,pilot=Aurora,feeds=['center','near','short','burst']){
   const make=duelWorker(),out=[]
   for(const enemy of enemies)for(const mode of feeds){
     const seed=first+out.length,foe=bench[enemy]
-    const {condition,transport={}}=modes[mode]
+    const {condition,transport={}}=modes[mode]??delayed[mode]
     const {inputTicks=0,viewTicks=0,jitterTicks=0}=transport
     const opts={...options(seed,condition),inputTicks,viewTicks,jitterTicks}
     const layout={danny:'spread',open:'spread',arena:'arena'}[condition]??'center'

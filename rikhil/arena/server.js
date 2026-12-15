@@ -14,13 +14,16 @@ import { accept } from './socket.js'
 import { capture, packets, duelStats } from '../sim/episode.js'
 import { createAgent } from '../season4/agents.js'
 import { delayedPilot } from '../season7/tern/index.js'
+import { cirrus } from '../season7/plover/playable.js'
 import { cameraLink } from './link.js'
 import { dannyExports, dannyPlugin } from '../versus/headless.js'
 import { loadNet, createBooster, boosterBuild } from '../versus/booster.js'
 
 const PORT = Number(process.env.PORT || 8090), SIDE = 3000, PENTA = 14
 const here = name => fileURLToPath(new URL('../' + name, import.meta.url))
-const load = name => JSON.parse(readFileSync(here(name)))
+// Resolve a checkpoint only when the first player opens its room.
+const readModel = name => JSON.parse(readFileSync(here(name)))
+const load = name => () => readModel(name)
 
 // Compile the upstream server without its HTTP entry point, with real timers.
 const src = here('diepcustom/src/'), client = here('diepcustom/client/')
@@ -55,11 +58,12 @@ const upstream = { exports: {} }
 new Function('module', 'exports', 'require', output.outputFiles[0].text)(upstream, upstream.exports, localRequire)
 const e = upstream.exports
 
-const relay = load('dashboard/relay.json')
+const relay = readModel('dashboard/relay.json')
 const bots = [
   ['haven2', 'Haven 2', load('models/haven2.json'), 'Series 07 · Spread Shot with adaptive aim and movement from camera history'],
   ['vortex', 'Vortex', load('models/vortex.json'), 'Series 07 · Dual 5 with Rocketeer tracking and a neural late-game policy'],
-  ['petrel', 'Petrel', delayedPilot(load('models/vortex.json'), 'Petrel'), 'Series 07 · Vortex with two-tick camera sampling and a one-tick input delay on the bot', { stride: 2, inputTicks: 1 }],
+  ['cirrus', 'Cirrus', () => cirrus(readModel('models/vortex.json')), 'Series 07 · Early timing and Halo tracking with a two-tick camera and one tick of input delay on the bot', { stride: 2, inputTicks: 1 }],
+  ['petrel', 'Petrel', () => delayedPilot(readModel('models/vortex.json'), 'Petrel'), 'Series 07 · Vortex with two-tick camera sampling and a one-tick input delay on the bot', { stride: 2, inputTicks: 1 }],
   ['dual5', 'Dual 5', load('models/dual5.json'), 'Series 07 · You both play Spread Shot. Dual 5 reads its camera every other tick.', { mirror: true, stride: 2 }],
   ['arc', 'Arc', load('models/arc.json'), 'Series 07 · Rapid 5 with offscreen tracking against Rocketeer'],
   ['rapid5', 'Rapid 5', load('models/rapid5.json'), 'Series 07 · Experimental Spread Shot with extra durability and recurrent movement'],
@@ -133,7 +137,7 @@ const bots = [
   ['pivot', 'Pivot', load('models/pivot.json'), 'Series 06 · learned attacks'],
   ['vanguard', 'Vanguard', load('models/vanguard.json'), 'Series 05 pick · evolved rules'],
   ['captain2', 'Captain2', load('models/captain2.json'), 'Series 05 · learned gate on Vanguard'],
-  ['captain', 'Captain', load('models/challenger5.json').roster.Learned, 'Series 05 · first learned gate'],
+  ['captain', 'Captain', () => readModel('models/challenger5.json').roster.Learned, 'Series 05 · first learned gate'],
   ['commander', 'Commander', load('dashboard/commander-model.json'), 'Series 04 pick'],
   ['sentry', 'Sentry', load('models/sentry.json'), 'Series 04 · hand rules'],
   ['relay', 'Relay', relay, 'Series 02 default'],
@@ -295,7 +299,10 @@ function arena(key, label, weights, { mirror = false, stride = 1, inputTicks = 0
     }
   }
 }
-const arenas = new Map(bots.map(([key, label, weights, , options]) => [key, arena(key, label, weights, options)]))
+const arenas = new Map(bots.map(([key, label, source, , options]) => {
+  let room
+  return [key, () => room ??= arena(key, label, typeof source === 'function' ? source() : source, options)]
+}))
 
 const files = { '/': ['index.html', 'text/html'], '/loader.js': ['loader.js', 'application/javascript'], '/input.js': ['input.js', 'application/javascript'],
   '/dma.js': ['dma.js', 'application/javascript'], '/config.js': ['config.js', 'application/javascript'] }
@@ -311,8 +318,13 @@ const server = createServer((req, res) => {
   res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' }).end(readFileSync(client + '404.html'))
 })
 server.on('upgrade', (req, socket, head) => {
-  const room = arenas.get(req.url.split('?')[0].slice(1))
-  if (!room) return socket.destroy()
+  const openRoom = arenas.get(req.url.split('?')[0].slice(1))
+  if (!openRoom) return socket.destroy()
+  let room
+  try { room = openRoom() } catch (error) {
+    console.error('Could not open arena room', error.message)
+    return socket.destroy()
+  }
   let player = null
   const ws = accept(req, socket, head, {
     message: (buffer, binary) => player?.onMessage(buffer, binary),

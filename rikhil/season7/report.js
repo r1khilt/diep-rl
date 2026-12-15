@@ -227,10 +227,12 @@ export function status(){
   for(const [id,q] of Object.entries(read('season7/petrel/report.json').ledger))
     if(id!=='speed')archived('petrel-'+id,q)
   archived('keelson',read('season7/keelson/ledger.json'))
-  for(const name of ['regular','timing','transfer']){
-    const {rows}=read('season7/outrigger/'+name+'.json')
+  for(const [experiment,panels] of Object.entries({outrigger:['regular','timing','transfer'],
+    solent:['train','main','guard','negative','diagnostic']}))for(const name of panels){
+    const q=read('season7/'+experiment+'/'+name+'.json')
+    const rows=q.rows??q
     const matches=rows.flatMap(row=>Object.values(row.games))
-    archived('outrigger-'+name,{jobs:matches.length,ticks:matches.reduce((sum,r)=>sum+r[1],0)})
+    archived(experiment+'-'+name,{jobs:matches.length,ticks:matches.reduce((sum,r)=>sum+r[1],0)})
   }
   archived('estuary-low',read('season7/estuary/low/audit.json'))
   for(const stage of ['pilot','train'])archived('gust-collection-'+stage,read('season7/gust/'+stage+'-both.json').manifest.counts)
@@ -285,7 +287,7 @@ export function status(){
     tandem:['dev','transfer'],
     refraction:['first','second','rapid','stout','gated'],
     tern:['timing','opener','turning'],
-    plover:['scout','confirm','fixed','simple','guard','refine','safety',
+    plover:['scout','confirm','fixed','simple','guard','refine','safety','join',
       ...['vortex','halo','momentum','route','aim','step'].map(k=>'nativeprobe-'+k),
       'repeat-vortex','repeat-halo','refine-vortex','refine-halo','refine-plover'],
     stride:['first','control'],
@@ -315,6 +317,7 @@ export function status(){
       'evolved-rapid5','evolved-dual5',
       ...['rapid5','dual5','rapid7','dual7'].map(k=>'mirrors-'+k),
       ...['rapid5','haven2','vortex'].map(k=>'expanded-'+k),
+      'fixedfive','latefive',
       ...['rapid5','pair','gannet','neural','vortex'].map(k=>'sibling-'+k),
       ...['rapid5','pair','gannet','neural','wait','haven2'].map(k=>'flight-'+k)],
     halyard:['smoke','main','shift','repeat'],
