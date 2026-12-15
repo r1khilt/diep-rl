@@ -1,3 +1,5 @@
+import { createLee } from '../season7/lee/index.js'
+import { createUndertow } from '../season7/undertow/index.js'
 import { createContrast } from '../season7/contrast/index.js'
 import { createParallax } from '../season7/parallax/index.js'
 import { createQuay } from '../season7/quay/index.js'
@@ -45,6 +47,10 @@ export function createAgent(weights, side, random) {
     const {memory,...base}=weights
     return createMemory(weights,side,createAgent(base,side))
   }
+  if (weights.undertow) {
+    const {undertow,...base}=weights
+    return createUndertow(weights,side,createAgent(base,side))
+  }
   if (weights.contrast) {
     const {contrast,...base}=weights
     return createContrast(weights,side,createAgent(base,side))
@@ -76,6 +82,10 @@ export function createAgent(weights, side, random) {
   if (weights.harbor) {
     const {harbor,...base}=weights
     return createHarbor(weights,side,createAgent(base,side))
+  }
+  if (weights.lee) {
+    const {lee,...base}=weights
+    return createLee(weights,side,createAgent(base,side))
   }
   if (weights.guard) {
     const {guard,...base}=weights
