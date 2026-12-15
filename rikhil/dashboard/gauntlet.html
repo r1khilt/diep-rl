@@ -19,7 +19,8 @@
   <div class="heading row">
     <div><small>Series 07 &nbsp; / &nbsp; Level 45 &nbsp; / &nbsp; 1v1</small><h1>The Gauntlet</h1></div>
     <div class="links">
-      <a id="jetty-link" href="#jetty" hidden>Jetty comparison ↓</a>
+      <a id="riptide-link" href="#riptide" hidden>Riptide ↓</a>
+      <a id="jetty-link" href="#jetty" hidden>Jetty ↓</a>
       <a href="population.html" class="btn">Adversarial league</a>
       <a href="gauntlet.json" class="btn dark" download>↓ Results</a>
     </div>
@@ -83,6 +84,34 @@
         <div id="jetty-direct"></div>
       </div>
       <p>The cross-check swaps the specialists’ conditions. The outside six are Cover, Duelist, Formation, Snare, Maple and Breach.</p>
+    </section>
+    <section id="riptide" class="panel" aria-labelledby="riptide-title" hidden>
+      <div class="row">
+        <div><small>Panel 2 &nbsp; / &nbsp; Fresh starts</small><h2 id="riptide-title">Riptide vs. Jetty and Beacon</h2></div>
+        <a href="riptide.json" class="btn" download>↓ Panel results</a>
+      </div>
+      <p id="riptide-schedule"></p>
+      <div id="riptide-target"></div>
+      <div class="jetty-grid">
+        <table aria-label="Panel 2 scores">
+          <thead><tr><th scope="col">Field</th><th scope="col">Riptide</th><th scope="col">Jetty</th><th scope="col">Beacon</th></tr></thead>
+          <tbody id="riptide-scores"></tbody>
+        </table>
+        <table aria-label="Riptide’s paired score differences in percentage points with 95% intervals">
+          <thead><tr><th scope="col">Paired gap</th><th scope="col">vs. Jetty</th><th scope="col">vs. Beacon</th></tr></thead>
+          <tbody id="riptide-gaps"></tbody>
+        </table>
+      </div>
+      <p>Each gap is Riptide’s score minus the other bot’s, in percentage points. A 95% interval that includes zero leaves the difference uncertain.</p>
+      <div class="jetty-direct">
+        <div><h3>Head to head</h3><span>Riptide’s wins, losses and draws · Clean controls</span></div>
+        <div id="riptide-direct"></div>
+      </div>
+      <details id="riptide-details">
+        <summary>Scores by opponent</summary>
+        <p>Each cell shows the bot’s score, then wins, losses and draws. The outside group includes both clean and delayed controls.</p>
+        <div id="riptide-opponents"></div>
+      </details>
     </section>
     <footer>
       <p id="method"></p>

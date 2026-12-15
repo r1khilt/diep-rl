@@ -10,6 +10,11 @@ import {createAim} from '../season7/riptide/aim.js'
 import {options,Squall} from '../season7/riptide/screen.js'
 import '../season7/riptide/move/move.test.js'
 import '../season7/riptide/stream/stream.test.js'
+import '../season7/riptide/factory/gate.test.js'
+import {candidate,review} from '../season7/riptide/freeze.js'
+import {choices} from '../season7/riptide/pair.js'
+import {hash} from '../season7/population/population.js'
+import {jobs as followUp,summarize} from '../season7/riptide/transfer.js'
 
 test('Riptide aims at likely bearings and defers when a release is not confirmed',()=>{
   const aim=createAim(options.Guard)
@@ -74,10 +79,6 @@ test('Panel 2 pairs each seat, map and timing profile across entrants on separat
   assert.equal(seeds.size,192+128+256)
 })
 
-import '../season7/riptide/factory/gate.test.js'
-import {candidate,review} from '../season7/riptide/freeze.js'
-import {choices} from '../season7/riptide/pair.js'
-
 const actor=read('models/riptide.json')
 test('The frozen player reconstructs from the development games with no inference weights',()=>{
   const log=read(path+'selection.json')
@@ -96,4 +97,59 @@ test('The integrated bot preserves the unmodified response on fixed-delay Gale g
   const rival=read('season7/wild/gale.json')
   const run=p=>stress({seed:1902999000,seat:1,condition:'danny',transport:profiles.fixed,policies:[p,rival]})
   assert.deepEqual(run(actor),run(Squall))
+})
+
+test('Every score and loss threshold reconstructs from the registered records',()=>{
+  const records=read(path+'outcomes.json')
+  const output=report(records)
+  assert.deepEqual(output,read('dashboard/riptide.json'))
+  assert.equal(output.games,3584)
+  const {Riptide,Jetty}=output.boards.all.scores
+  assert.equal(output.target.lossReduction,1-Riptide.l/Jetty.l)
+  assert.equal(output.target.rateDifference.mean,(Riptide.l-Jetty.l)/384)
+  assert.equal(output.target.passed,Riptide.l*10<=Jetty.l&&Riptide.score>Jetty.score)
+  for(const rival of ['Jetty','Beacon']){
+    const d=output.direct[rival]
+    assert.equal(d.w+d.l+d.d,256)
+    assert.equal(d.interval.starts,128)
+    assert.equal(d.interval.mean,d.score)
+    for(const [key,{scores,delta}] of Object.entries(output.boards)){
+      assert.equal(delta[rival].starts,key==='outside'?128:['normal','pressure'].includes(key)?96:192)
+      assert.ok(Math.abs(scores.Riptide.score-scores[rival].score-delta[rival].mean)<1e-12)
+    }
+  }
+  const {digest,...body}=records.Riptide
+  body.results.direct[0][0]=2
+  assert.throws(()=>report(records),/Changed Riptide outcomes/)
+  records.Riptide.digest=hash(body)
+  assert.throws(()=>report(records))
+})
+
+test('The independent follow-up uses new opponents, starts and seats',()=>{
+  const archive=read(path+'transfer.json')
+  const result=summarize(archive)
+  const old=new Set(Object.values(plan('Riptide')).flat().map(r=>hash(r.rival)))
+  assert.equal(result.all.delta.starts,128)
+  for(let i=0;i<followUp.length;i+=2){
+    assert.ok(!old.has(hash(followUp[i].rival)))
+    assert.deepEqual({...followUp[i],seat:1},followUp[i+1])
+    assert.ok(followUp[i].seed>=1902970000&&followUp[i].seed<1902980000)
+  }
+  archive.results.Jetty.pop()
+  assert.throws(()=>summarize(archive))
+})
+
+test('The released code replays both seats for every specialist and direct rival',()=>{
+  const recorded=read(path+'outcomes.json').Riptide.results
+  for(const [key,jobs] of Object.entries(plan('Riptide'))){
+    const seen=new Set()
+    for(const [i,r] of jobs.entries()){
+      const tag=[r.enemy,r.mode,r.seat].join('/')
+      if(seen.has(tag)||key==='outside')continue
+      seen.add(tag)
+      const {seed,seat,rival,map,mode,limit}=r
+      const {result,ticks}=stress({seed,seat,policies:[actor,rival],condition:map,transport:profiles[mode],limit})
+      assert.deepEqual([result,ticks],recorded[key][i])
+    }
+  }
 })

@@ -118,32 +118,59 @@ function changeLane(id){
   choose(player)
 }
 
-// This follow-up uses a different set of starts from the standings.
-async function showJetty(){
-  const response=await fetch('jetty.json')
+function targetCard(t){
+  const reduction=t.lossReduction===null?'No baseline losses':
+    percent(Math.abs(t.lossReduction))+(t.lossReduction<0?' more losses':t.lossReduction>0?' fewer losses':' change in losses')
+  $('riptide-target').innerHTML=`
+    <div><small>Gauntlet · ${t.passed?'Target met':'Target missed'}</small>
+      <strong>${reduction}</strong></div>
+    <div><b>Riptide lost ${fmt(t.riptideLosses)} of ${fmt(t.games)} games. Jetty lost ${fmt(t.jettyLosses)}.</b>
+      <p>The target was at least 90% fewer losses, or ${fmt(t.maxLosses)} at most, plus a higher score than Jetty.</p></div>`
+}
+
+function opponentTable(title,rows,players){
+  const head=players.map(name=>`<th scope="col">${escape(name)}</th>`).join('')
+  const body=Object.entries(rows).map(([enemy,scores])=>{
+    const cells=players.map(name=>{
+      const a=scores[name]
+      return `<td><b>${percent(a.score)}</b><span aria-label="${full(a)}">${record(a)}</span></td>`
+    }).join('')
+    return `<tr><th scope="row">${escape(enemy)}</th>${cells}</tr>`
+  }).join('')
+  return `<table><caption>${title}</caption><thead><tr><th scope="col">Opponent</th>${head}</tr></thead><tbody>${body}</tbody></table>`
+}
+
+// Both follow-ups use their own starts, separate from the standings above.
+async function showPanel(primary,rivals){
+  const id=primary.toLowerCase(),players=[primary,...rivals]
+  const response=await fetch(id+'.json')
   if(!response.ok)return
-  const {boards,direct}=await response.json()
-  const fields=[['all','Gauntlet'],['normal','Clean'],['pressure','Delay'],['cross','Cross-check'],['extra','Outside six']]
-  const rivals=['Squall','Beacon']
+  const {boards,direct,matchups,outsiders,target}=await response.json()
+  const outside=boards.outside?['outside','Outside eight']:['extra','Outside six']
+  const fields=[['all','Gauntlet'],['normal','Clean'],['pressure','Delay'],['cross','Cross-check'],outside]
   const table=render=>fields.map(([key,label])=>
     `<tr><th scope="row">${label}</th>${render(boards[key])}</tr>`
   ).join('')
-  $('jetty-scores').innerHTML=table(({scores})=>['Jetty',...rivals].map(name=>
+  $(id+'-scores').innerHTML=table(({scores})=>players.map(name=>
     `<td title="${full(scores[name])}">${percent(scores[name].score)}</td>`
   ).join(''))
-  $('jetty-gaps').innerHTML=table(({delta})=>rivals.map(name=>{
+  $(id+'-gaps').innerHTML=table(({delta})=>rivals.map(name=>{
     const {mean,lo,hi}=delta[name]
     return `<td><strong>${signed(mean)}</strong> <span>[${signed(lo)}, ${signed(hi)}]</span></td>`
   }).join(''))
-  $('jetty-direct').innerHTML=rivals.map(name=>{
+  $(id+'-direct').innerHTML=rivals.map(name=>{
     const row=direct[name]
     return `<div><strong>vs. ${name}</strong><span aria-label="${full(row)}">${record(row)}</span><b>${percent(row.score)}</b></div>`
   }).join('')
-  const starts=boards.all.delta.Squall.starts
-  put('jetty-schedule',`Each bot faced the same eight specialists on ${fmt(starts)} fresh starts, playing both sides. The Gauntlet score combines the clean and delay rows.`)
-  $('jetty').hidden=false
-  $('jetty-link').hidden=false
-  if(location.hash==='#jetty')$('jetty').scrollIntoView()
+  const starts=boards.all.delta[rivals[0]].starts
+  put(id+'-schedule',`Each bot faced the same eight specialists on ${fmt(starts)} fresh starts, playing both sides. The Gauntlet score combines the clean and delay rows.`)
+  if(id==='riptide'){
+    targetCard(target)
+    $('riptide-opponents').innerHTML=opponentTable('Gauntlet specialists',matchups,players)+
+      (outsiders?opponentTable('Outside opponents',outsiders,players):'')
+  }
+  $(id).hidden=false
+  $(id+'-link').hidden=false
 }
 
 async function init(){
@@ -169,7 +196,8 @@ async function init(){
   put('lock','Schedule fingerprint · '+data.lock)
   $('message').hidden=true
   $('app').hidden=false
-  showJetty().catch(error=>console.warn('Jetty comparison unavailable',error))
+  await Promise.allSettled([showPanel('Jetty',['Squall','Beacon']),showPanel('Riptide',['Jetty','Beacon'])])
+  if(['#jetty','#riptide'].includes(location.hash))$(location.hash.slice(1)).scrollIntoView()
 }
 init().catch(error=>{
   console.error(error)
