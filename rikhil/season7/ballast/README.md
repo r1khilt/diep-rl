@@ -43,3 +43,44 @@ node season7/ballast/recipe.js show
 In a clean copy, `S4_MAX_WORKERS=2 node season7/ballast/recipe.js run smoke screen scout` regenerates the three panels. The optional [viewer](http://127.0.0.1:8765/studies.html) lets you inspect individual cells.
 
 At each speed we initialize the remaining durability allocation by maximizing (5 + body damage level) × (138 + 20 × health level) subject to legal stat limits. This approximates a stationary trade. The simulation still determines all damage and results. The travel-time correction inverts an approximate drag curve over four Newton updates and caps the adjustment at 0.36 radians. It uses delivered camera positions only.
+
+## Combining a slower build with trained movement
+
+In [11,520 games against a 48-class roster](http://127.0.0.1:8765/studies.html?study=trimfield), the speed-5 Haven 2 build traded two speed points for one health and one body damage point. The 3,840 games per player used five fresh starts in each of eight settings with both seats. We give each opponent and setting equal weight and a draw earns half credit.
+
+| Controller | W / L / D | Score | Difference from Haven5 in points with paired 95% interval |
+|---|---:|---:|---:|
+| Haven 2 at speed 7 | 3,557 / 227 / 56 | 93.36% | −0.56 [−1.35, +0.21] |
+| Haven5 | 3,539 / 166 / 135 | 93.92% | Reference |
+| Hybrid5 with [Trim](../trim/README.md) | 3,547 / 243 / 50 | 93.02% | −0.90 [−1.41, −0.40] |
+
+Trim cut draws by 85 but added 77 losses. The most severe change was against Annihilator. Haven5 took 75 of 80 available points, and Hybrid5 took 38.5.
+
+### A camera filter
+
+The [first gate](fender.json) stopped intervening when it saw a large incoming circle. A disappearing 14-pixel circle passes through radii 16, 17, 19, 21 and 23 while it fades. These sizes incorrectly shut off the new controller. Neither filter changed any result or game duration in 240 games each. Unguarded Trim scored 87.50%, compared with 91.88% for Haven5.
+
+On [new starts](fade.json), the corrected filters treat radii 18, 24 and 33 and noncircular objects as reasons to retire. Rapid also requires four views with at least two 14-pixel circles, spaced at least five ticks apart. The same frozen network runs whenever the gate allows an intervention. Both new variants scored 95.28% (341 / 15 / 4) against 92.22% (317 / 13 / 30) for Haven5. The paired gain over 360 games per arm was +3.06 points [1.11, 5.14]. Rapid turned 24 draws into wins and three into losses. It also lost three games that Haven5 won. These 12 opposing pilots test a specific failure mode and this is an exploratory comparison.
+
+## Ten builds with a stronger controller
+
+[Variable](../sirocco/extension.js) applies an additional correction when facing Rocketeer on irregular frames. We held this pilot fixed and screened ten legal builds on 12 opponents, then repeated four of them against 16 different opponents. The second panel includes School, Haven 2 and three other Spread Shot builds. Scores weight the opponents equally even when several use the same class.
+
+| Build in server order | First 360 games each | Next 768 games each | Change from Variable in the second panel |
+|---|---:|---:|---:|
+| Variable 0/7/7/7/7/3/2/0 | 70.00% | 78.97% | Reference |
+| Speed5 0/7/7/7/5/4/3/0 | 73.47% | 80.14% | +1.17 [−0.72, +3.06] |
+| Move1 1/7/7/7/5/4/2/0 | 74.17% | 79.43% | +0.46 [−1.30, +2.21] |
+| Heal 0/7/7/7/5/4/2/1 | 73.06% | 79.88% | +0.91 [−0.98, +2.80] |
+
+Move1 led [the first screen](scoutelite.json), but the improvement shrank in the [rematch](rematchelite.json). Speed5 lost 41 fewer games than Variable in the rematch and won 23 fewer. None of these paired intervals excluded a tie. Selection and roster changes limit comparisons between columns.
+
+Reproduce from a clean results directory in a disposable checkout.
+
+```sh
+export S4_MAX_WORKERS=2
+node season7/ballast/cross.js run transfer
+node season7/ballast/fender.js run fender fade
+node season7/ballast/elite.js run scoutelite rematchelite
+node --test --test-concurrency=1 test/ballast.test.js test/fender.test.js
+```

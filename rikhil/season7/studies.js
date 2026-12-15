@@ -27,6 +27,8 @@ import {fields} from './gust/field.js'
 import {spec as gyre} from './gyre/selection.js'
 import {panels as ballast} from './ballast/recipe.js'
 import {panels as crossover} from './ballast/cross.js'
+import {panels as gear} from './ballast/elite.js'
+import {panels as fender} from './ballast/fender.js'
 import {config as trimConfig} from './trim/data.js'
 import {trained as trimFit,spec as trimPanel} from './trim/study.js'
 import {spec as rudder,verify as rudderRows} from './rudder/archive.js'
@@ -176,6 +178,16 @@ export function buildStudies(){
         (k==='transfer'?' Speed 5 was absent from training.':' This is the development setting.'),compact(spec,rows))
     }
   }
+  polar('gearrematch','Ballast · sixteen rival pilots','ballast','rematchelite',gear,'Speed5','Variable',
+    'A second test of three stat allocations. The 16 opponents include School and four Spread Shot policies. All four players use Variable. Each opponent has equal weight.')
+  polar('gearscout','Ballast · ten builds','ballast','scoutelite',gear,'Move1','Variable',
+    'Screening ten builds on twelve opponents at five settings. The controller is fixed. Each opponent gets equal weight. Move1 was selected on these starts.')
+  polar('trimfield','Trim · broader transfer','ballast','transfer',crossover,'Hybrid5','Haven5',
+    'On a 48-class roster, unrestricted Trim at speed 5 gives up points to the same build without intervention. Haven2 uses its original speed 7.')
+  polar('fade','Trim · fading circles','ballast','fade',fender,'Rapid','Haven5',
+    'When circles disappear they can briefly grow. Rapid ignores those transitional sizes and requires sustained evidence of a stream. All players use speed 5.')
+  polar('fender','Trim · inactive filter','ballast','fender',fender,'Stream','Haven5',
+    'The original size rule prevented intervention. Stream and Light repeat Haven5 on the entire panel. Hybrid5 shows the effect of unrestricted control.')
   polar('crossover','Trim · original builds','ballast','crossover',crossover,'Hybrid5','Haven2',
     'A separate comparison with the original speed-seven bots. Hybrid5 adds the learned movement to a speed-five Haven 2 pilot. The number in each experimental label is its speed stat.')
   polar('ballastscreen','Ballast · build screen','ballast','screen',ballast,'Plain0','Windrose',

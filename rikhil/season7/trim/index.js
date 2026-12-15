@@ -79,11 +79,34 @@ export function apply(code,s,l,a,level,heat){
   return dx===aim.dx&&dy===aim.dy?aim:{...aim,dx,dy}
 }
 
+// A heavy circle rules out the narrow-stream strategy for the rest of
+// the game. In strict mode also require repeated evidence of a stream.
+export function streamGate(mode){
+  if(!['light','stream','large','rapid'].includes(mode))throw Error('Unknown Trim gate')
+  const old=mode==='light'||mode==='stream'
+  let denied=false,seen=0,last=-Infinity
+  return f=>{
+    if(denied)return -1
+    let count=0
+    for(const o of f.entities){
+      if(o.self||o.color!==15||o.radius===34)continue
+      // A fading 14-pixel disk expands through 16, 17, 19, 21 and 23.
+      // Preserve the failed size threshold for exact pilot replication.
+      const large=old?o.radius>=17:o.radius===18||o.radius===24||o.radius===33
+      if(o.sides!==1||large){denied=true;return -1}
+      if(o.radius===14)count++
+    }
+    if(count>=2&&f.tick>=last+5){last=f.tick;seen++}
+    return +(mode==='light'||mode==='large'||seen>=4)
+  }
+}
+
 export function createTrim(cfg,side,base,level,policy){
   const {stride=96,warm=72}=cfg
   if(!Number.isInteger(level)||level<0||level>7||!Number.isInteger(warm)||warm<28||
      !Number.isInteger(stride)||stride<32||stride>240)throw Error('Invalid Trim controller')
   const choose=policy??(cfg.constant===undefined?predictor(cfg):()=>cfg.constant)
+  const gate=cfg.gate?streamGate(cfg.gate):null
   const lag=lagFilter(),watch=sensor(side*z/2),mirror=fan()
   let last,result,choice=0,visits=0,changes=0,next=warm,health=1,heat=0
   let retired=false,large=0,clean=0,active=0
@@ -92,7 +115,8 @@ export function createTrim(cfg,side,base,level,policy){
     if(f.tick===last)return result
     last=f.tick
     const a=base(f)
-    if(retired||mirror(f)){
+    const permit=gate&&!retired?gate(f):1
+    if(retired||permit<0||mirror(f)){
       retired=true
       return result=a
     }
@@ -102,7 +126,7 @@ export function createTrim(cfg,side,base,level,policy){
     health=f.healthFraction
     large=Math.max(large,l.dt)
     if(s&&s.age===0)active++
-    if(s&&s.t>=next&&s.age<=2&&s.d>=165&&health>.32&&heat<.13&&clean>=12&&active>4&&a.fire){
+    if(permit&&s&&s.t>=next&&s.age<=2&&s.d>=165&&health>.32&&heat<.13&&clean>=12&&active>4&&a.fire){
       const x=scene(s,l,a,health,heat,visits?choice:-1,large)
       // Four camera family indicators are replaced by the equipped speed,
       // extra flight time, clean streak and fraction of visible frames.

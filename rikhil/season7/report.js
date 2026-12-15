@@ -233,7 +233,7 @@ export function status(){
     tandem:['dev','transfer'],
     luff:['fixture','dev'],
     trim:['trim-dev','trim-transfer'],
-    ballast:['smoke','screen','scout','crossover'],
+    ballast:['smoke','screen','scout','crossover','transfer','scoutelite','rematchelite','fender','fade'],
     gyre:['pilot','gaptest'],
     halyard:['smoke','main','shift','repeat'],
     capstan:['isolate','timing','scale','stress','cross','field'],
