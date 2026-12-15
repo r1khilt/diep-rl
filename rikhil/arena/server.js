@@ -1,6 +1,6 @@
 // Play the bots yourself. Runs the pinned DiepCustom server in real time on
 // this machine, with one 1v1 arena per bot. The default human build is
-// level-45 Penta Shot. The mirror room uses its opponent's exact build.
+// level-45 Penta Shot. Mirror rooms use Spread Shot at the specified speed.
 // Pick the opponent from the gamemode
 // buttons in the game menu. A round ends at the first knockout; the
 // leaderboard shows rounds won. Bots act only on their own camera frames,
@@ -18,6 +18,7 @@ import { cirrus } from '../season7/plover/playable.js'
 import { exact, monsoon } from '../season7/monsoon/playable.js'
 import { lagoon, slower } from '../season7/strand/playable.js'
 import { playable as ternion } from '../season7/ternion/playable.js'
+import { playable as quasar } from '../season7/quasar/playable.js'
 import { playable as vega } from '../season7/vega/playable.js'
 import { playable as lyra } from '../season7/lyra/playable.js'
 import { equip as pulsar, options as approaches } from '../season7/pulsar/index.js'
@@ -71,8 +72,12 @@ const e = upstream.exports
 const relay = readModel('dashboard/relay.json')
 const bots = [
   ['haven2', 'Haven 2', load('models/haven2.json'), 'Series 07 · Spread Shot with adaptive aim and movement from camera history'],
-  ['pulsarguard', 'Pulsar Guard', () => pulsar(lagoon(readModel('models/vortex.json'), readModel('season7/lagoon/local.json'), true), approaches.Guard), 'Series 07 · closes the distance when its own fan provides cover', { mirror: true }],
-  ['pulsar', 'Pulsar', () => pulsar(lagoon(readModel('models/vortex.json'), readModel('season7/lagoon/local.json'), true), approaches.Nudge), 'Series 07 · durable Spread Shot with cover-aware movement in mirror matches', { mirror: true }],
+  ['guardfast', 'Guard vs Five', () => pulsar(lagoon(readModel('models/vortex.json'), readModel('season7/lagoon/local.json'), true), approaches.Guard), 'Series 07 · you use speed five. Guard approaches under cover after recognizing a fast fan.', { mirror: true, fast: true }],
+  ['quasar', 'Quasar', () => quasar('Quasar',readModel), 'Series 07 · both use speed two. A recurrent network chooses among eleven tactics.', { mirror: true }],
+  ['quasarfast', 'Quasar vs Five', () => quasar('Quasar',readModel), 'Series 07 · you use speed five against Quasar’s learned decisions. Both get every frame.', { mirror: true, fast: true }],
+  ['quasarpress', 'Quasar Press', () => quasar('QuasarPress',readModel), 'Series 07 · you use speed five. The bot always chooses the same approach when eligible.', { mirror: true, fast: true }],
+  ['pulsarguard', 'Pulsar Guard', () => pulsar(lagoon(readModel('models/vortex.json'), readModel('season7/lagoon/local.json'), true), approaches.Guard), 'Series 07 · both use speed two. A slow fan normally keeps the bot on Strand.', { mirror: true }],
+  ['pulsar', 'Pulsar', () => pulsar(lagoon(readModel('models/vortex.json'), readModel('season7/lagoon/local.json'), true), approaches.Nudge), 'Series 07 · both use speed two. The pressure rule requires a fast fan.', { mirror: true }],
   ['vega5', 'Vega 5', () => vega('Vega',readModel), 'Series 07 · two-tick camera and five ticks of delay on the bot', { stride: 2, inputTicks: 5 }],
   ['vegawide8', 'Vega Wide 8', () => vega('VegaWide',readModel), 'Series 07 · durable build with a two-tick camera and eight ticks of bot input delay', { stride: 2, inputTicks: 8 }],
   ['lyra', 'Lyra', () => lyra('Lyra',readModel), 'Series 07 · learned aim decisions, 20% dropped bot frames and four ticks of bot input delay', { inputTicks: 4, drop: .2 }],
@@ -186,10 +191,11 @@ const alive = c => { const p = c?.camera?.cameraData.values.player; return p?.ha
 
 // Danny's room uses the middle of his duel training format: a 6,500 arena with
 // 90 shapes. His Booster keeps his build and never trained in a 3,000 arena.
-function arena(key, label, weights, { mirror = false, slow = false, stride = 1, inputTicks = 0, drop = 0 } = {}) {
+function arena(key, label, weights, { mirror = false, slow = false, fast = false, stride = 1, inputTicks = 0, drop = 0 } = {}) {
   const net = weights.booster ? loadNet(weights.booster) : null
   const side = net ? 6500 : SIDE, inside = v => Math.abs(v) < side / 2 - 250
-  const humanBuild = slow ? { tank: 42, stats: [0,7,7,7,2,6,4,0] } : mirror ? weights.build : { tank: PENTA, stats: duelStats }
+  const humanBuild = fast ? { tank: 42, stats: [0,7,7,7,5,4,3,0] }
+    : slow ? { tank: 42, stats: [0,7,7,7,2,6,4,0] } : mirror ? weights.build : { tank: PENTA, stats: duelStats }
   const botBuild = net ? boosterBuild(net) : weights.build ?? humanBuild
   const game = new e.Game('ffa', label)
   game.gamemode = key

@@ -1,6 +1,7 @@
 import {comparison as closingStudy} from './argos/closing/comparison.js'
 import {comparison as ternionStudy} from './ternion/comparison.js'
 import {panels as ternionRooms} from './ternion/repeat.js'
+import {panels as quasar} from './quasar/recipe.js'
 import {panels as orion} from './orion/recipe.js'
 import {panels as vega} from './vega/recipe.js'
 import {panels as pulsar} from './pulsar/recipe.js'
@@ -163,6 +164,16 @@ export function buildStudies(){
     const spec=panels[k],games=check(spec,read(path(family,k)))
     add(id,title,family,k,after,base,note,compact(spec,games))
   }
+  polar('pulsarconfirm','Guard · four fast opponents','pulsar','confirm',pulsar,'Guard','Strand',
+    'Fourteen fresh paired starts for each rival and camera setting. In the first three settings both players get every frame. The largest gains come from sampled and half.')
+  polar('quasarpilot','Quasar · six learned policies','quasar','pilot',quasar,'Monte','Guard',
+    'Small development screen. All learned policies used the same 240 training games. Monte and Double use a recurrent model with object attention. Guard uses the earlier fixed movement rule.')
+  polar('quasartactics','Quasar · ten fixed actions','quasar','tactics',quasar,'Press','Strand',
+    'Each policy always chooses the indicated action when eligible. Guard and Nudge use Quasar timing here. Compare with the original Guard on the separate follow-up.')
+  polar('lumenmirrors','Lumen · 14 evolving mirrors','lumen','mirrors',lumen,'Lumen','Straight',
+    'Both players get the same delayed camera. Straight removes the learned forecast. Pinned leaves the original response in place on recognized mirrors.')
+  polar('swashdeployed','Swash · twelve new mirrors','swash','deployed',swash,'Swash','Vortex',
+    'All selectors run on Vortex with the same build. Each rival faces both seats of sixteen starts in each of four two-tick settings.')
   for(const [k,title] of [['transfer','eight new slow mirrors'],['counter','eight familiar slow mirrors'],['timing','two other camera settings']]){
     const {spec,games,step}=ternionStudy(k)
     add('ternion'+k,'Ternion · '+title,'ternion',k,'Bearing','Lumen',
@@ -174,9 +185,9 @@ export function buildStudies(){
     'Four delay settings against 48 evolving rivals. Vega and Shield share a build. VegaStrand switches to speed two. Compare Kepler to see the effect of including both corrections.')
   polar('oriontest','Arena timing · short delays','orion','test',orion,'Strand','Vortex',
     'Only the candidate receives the two-tick camera and zero, one or two ticks of input delay. Eight opponents with two paired starts per cell.')
-  for(const [k,title] of [['regular','full-rate camera'],['gaps','irregular camera']])
+  for(const [k,title] of [['regular','full-rate camera'],['gaps','irregular camera'],['half','two-tick camera']])
     polar('auriga'+k,'Auriga · '+title,'auriga',k,auriga,'Strand','Auriga',
-      'Six candidates face 48 fixed opponents on five settings. Strand changes the build. Simple and Auriga keep the speed-five pilot and differ in their forecasts.')
+      'Six candidates face 48 fixed opponents. Strand changes the build. Simple and Auriga keep the speed-five pilot and differ in their forecasts.')
   polar('lumentransfer','Lumen · 48 new opponents','lumen','transfer',lumen,'Lumen','Straight',
     'Five paired starts for each rival and delay. Straight shares the timing rule with Lumen and removes the learned forecast. Both players have the same delay.')
   polar('lumencontrols','Lumen · control settings','lumen','controls',lumen,'Lumen','Auriga',

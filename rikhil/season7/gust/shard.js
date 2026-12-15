@@ -18,7 +18,13 @@ export function schedule(c){
   assert.ok(ids.length&&conditions.length&&new Set(conditions).size===conditions.length)
   assert.equal(new Set(Object.values(bench).map(digest)).size,ids.length)
   const end=seed+n*ids.length*conditions.length
-  if(c.adapter==='skiff'){
+  if(c.adapter==='quasar'){
+    assert.ok(seed>=1792730000&&end<=1792770000)
+    assert.equal(c.pilot.build.tank,42)
+    assert.equal(c.pilot.build.stats.join(),'0,7,7,7,2,6,4,0')
+    assert.ok(!c.pilot.quasar&&c.stride===148&&c.exploreAnchor)
+    for(const w of Object.values(bench))assert.equal(w.build.tank,42)
+  }else if(c.adapter==='skiff'){
     assert.ok(seed>=1981000000&&end<=1985000000)
     assert.equal(c.pilot.build.tank,42)
     assert.ok(!c.pilot.skiff&&c.stride===32&&c.exploreAnchor)

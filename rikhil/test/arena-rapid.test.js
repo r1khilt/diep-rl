@@ -13,6 +13,8 @@ for(const [id,name,human='Penta Shot'] of [['rapid5','Rapid 5'],['arc','Arc'],['
   ['kepler5','Kepler 5'],['layer5','Layer 5'],['lunar8','Lunar 8'],['lumen8','Lumen 8'],
   ['pulsarguard','Pulsar Guard','Spread Shot'],['pulsar','Pulsar','Spread Shot'],['vega5','Vega 5'],['vegawide8','Vega Wide 8'],
   ['bearing','Bearing','Spread Shot'],['ternion','Ternion Learned','Spread Shot'],
+  ['guardfast','Guard vs Five','Spread Shot'],['quasar','Quasar','Spread Shot'],
+  ['quasarfast','Quasar vs Five','Spread Shot'],['quasarpress','Quasar Press','Spread Shot'],
   ['lyra','Lyra'],['lyrablend','Lyra Blend'],['shield8','Shield 8'],['solis8','Solis 8']])
 test(name+' boots a level-45 round and sends camera updates in its own lobby',{timeout:45000},async()=>{
   const cwd=fileURLToPath(new URL('../',import.meta.url))

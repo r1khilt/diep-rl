@@ -1,3 +1,4 @@
+import { create as createQuasar } from '../season7/quasar/index.js'
 import { createPulsar } from '../season7/pulsar/index.js'
 import { createLyra } from '../season7/lyra/index.js'
 import { createVega } from '../season7/vega/index.js'
@@ -116,6 +117,7 @@ import { createCaptain } from '../season5/captain.js'
 
 // `random` is only passed while training, to sample and record a Commander.
 export function createAgent(weights, side, random) {
+  if (weights.quasar) return createQuasar(weights, side, createAgent)
   if (weights.pulsar) return createPulsar(weights, side, createAgent)
   if (weights.lyra) return createLyra(weights, side, createAgent)
   if (weights.vega) return createVega(weights, side, createAgent)

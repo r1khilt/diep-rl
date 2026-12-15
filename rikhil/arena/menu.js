@@ -1,7 +1,7 @@
 // Keep the legacy API intact. The pinned game client asks for "api/" under
 // its own page URL. A short list fits above the name field, or the room
 // can be pinned to one opponent by using /play/<id>/.
-export const quick=['haven2','pulsarguard','pulsar','strand','vega5','vegawide8','lyra','lyrablend']
+export const quick=['haven2','guardfast','quasar','strand','vega5','vegawide8','lyra','lyrablend']
 export function directory(bots){
   const seen=new Set()
   const index=bots.map(([id,name,,description,{stride=1,inputTicks=0,mirror=false,drop=0}={ }])=>{

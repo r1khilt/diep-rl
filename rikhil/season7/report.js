@@ -240,6 +240,8 @@ export function status(){
     archived('kepler-traces-'+k,read('season7/kepler/'+k+'-traces.json'))
   for(const k of ['gaps','full'])archived('lyra-'+k,lyraScreen(k).usage)
   for(const k of ['warm','wide'])archived('lyra-'+k,read('season7/lyra/'+k+'-rollouts.json').usage)
+  // All six tactics fits share this collection. Exclude the smoke test.
+  archived('quasar-collection-small',read('season7/quasar/quasarsmall-fit.json').manifest.counts)
   for(const [k,q] of Object.entries(closingLedger()))archived('argos-closing-'+k,q)
   archived('ternion-local',ternionLedger())
   for(const [k,q] of Object.entries(argosLedger()))archived('argos-'+k,q)
@@ -318,15 +320,16 @@ export function status(){
     monsoon:['shifted','shortlag','first','transfer','outside','control','replay','matched','repeat'],
     ternion:['room'],
     orion:['first','fixed','lead','dropped','test'],
-    pulsar:['early','cover','other','harder','old'],
+    pulsar:['early','cover','other','harder','old','confirm'],
+    quasar:['tactics','pilot'],
     vega:['first','choice','speed','peers','joint'],
     lyra:['trial','matched','other'],
     undertow2:['pursuit','spacing','pressure'],
     strand:['factory','transfer','mirrors','other','first','standard','varied','half','general',...['vortex','strand','lagoon','halo','haven2'].map(k=>'challenge-'+k),...['vortex','haven2','one','two','lagoon','strand','halo','plover'].map(k=>'roster-'+k)],
     kepler:['screen','blend','optical','routine','recheck','broader','unsampled','foreign'],
-    lumen:['compare','field','first','adjust','peers','preview','broader','rivals','controls','transfer'],
-    auriga:['start','target','counter','regular','gaps',...['vortex','auriga','simple','strand','haven2','halo'].flatMap(k=>['field-'+k,'rivals-'+k])],
-    swash:['initial','check','change','durable','mobile'],
+    lumen:['compare','field','first','adjust','peers','preview','broader','rivals','controls','transfer','mirrors'],
+    auriga:['start','target','counter','regular','gaps','half',...['vortex','auriga','simple','strand','haven2','halo'].flatMap(k=>['field-'+k,'rivals-'+k])],
+    swash:['initial','check','change','durable','mobile','deployed'],
     towline:['small-0','small-1','newstarts-0','newactors-0','trial','two','cross','smoke-0','pilot-0','one','half'],
     plover:['shiftjoin','scout','confirm','fixed','simple','guard','refine','safety','join','watch',
       ...['vortex','halo','cirrus','narrow'].map(k=>'course-'+k),
