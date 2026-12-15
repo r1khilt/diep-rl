@@ -17,6 +17,7 @@ import { delayedPilot } from '../season7/tern/index.js'
 import { cirrus } from '../season7/plover/playable.js'
 import { exact, monsoon } from '../season7/monsoon/playable.js'
 import { lagoon, slower } from '../season7/strand/playable.js'
+import { playable as ternion } from '../season7/ternion/playable.js'
 import { playable as vega } from '../season7/vega/playable.js'
 import { playable as lyra } from '../season7/lyra/playable.js'
 import { equip as pulsar, options as approaches } from '../season7/pulsar/index.js'
@@ -76,6 +77,8 @@ const bots = [
   ['vegawide8', 'Vega Wide 8', () => vega('VegaWide',readModel), 'Series 07 · durable build with a two-tick camera and eight ticks of bot input delay', { stride: 2, inputTicks: 8 }],
   ['lyra', 'Lyra', () => lyra('Lyra',readModel), 'Series 07 · learned aim decisions, 20% dropped bot frames and four ticks of bot input delay', { inputTicks: 4, drop: .2 }],
   ['lyrablend', 'Lyra Blend', () => lyra('LyraBlend',readModel), 'Series 07 · fixed aim blend, 20% dropped bot frames and four ticks of bot input delay', { inputTicks: 4, drop: .2 }],
+  ['bearing', 'Bearing', () => ternion('Bearing',readModel), 'Series 07 · fixed timing correction against your speed-two Spread Shot. The bot loses 20% of frames.', { mirror: true, slow: true, inputTicks: 4, drop: .2 }],
+  ['ternion', 'Ternion Learned', () => ternion('TernionLearned',readModel), 'Series 07 · learned choice against your speed-two Spread Shot. The bot loses 20% of frames.', { mirror: true, slow: true, inputTicks: 4, drop: .2 }],
   ['shield8', 'Shield 8', () => playable('Shield',readModel), 'Series 07 · uncertainty-weighted tracking, two-tick camera and eight ticks of bot input delay', { stride: 2, inputTicks: 8 }],
   ['solis8', 'Solis 8', () => playable('Solis',readModel), 'Series 07 · direct forecast on a two-tick camera with eight ticks of bot input delay', { stride: 2, inputTicks: 8 }],
   ['lumen', 'Lumen', () => deploy('Lumen',readModel), 'Series 07 · combined Spread Shot controller on the normal camera'],
@@ -183,10 +186,10 @@ const alive = c => { const p = c?.camera?.cameraData.values.player; return p?.ha
 
 // Danny's room uses the middle of his duel training format: a 6,500 arena with
 // 90 shapes. His Booster keeps his build and never trained in a 3,000 arena.
-function arena(key, label, weights, { mirror = false, stride = 1, inputTicks = 0, drop = 0 } = {}) {
+function arena(key, label, weights, { mirror = false, slow = false, stride = 1, inputTicks = 0, drop = 0 } = {}) {
   const net = weights.booster ? loadNet(weights.booster) : null
   const side = net ? 6500 : SIDE, inside = v => Math.abs(v) < side / 2 - 250
-  const humanBuild = mirror ? weights.build : { tank: PENTA, stats: duelStats }
+  const humanBuild = slow ? { tank: 42, stats: [0,7,7,7,2,6,4,0] } : mirror ? weights.build : { tank: PENTA, stats: duelStats }
   const botBuild = net ? boosterBuild(net) : weights.build ?? humanBuild
   const game = new e.Game('ffa', label)
   game.gamemode = key

@@ -1,4 +1,6 @@
 import {comparison as closingStudy} from './argos/closing/comparison.js'
+import {comparison as ternionStudy} from './ternion/comparison.js'
+import {panels as ternionRooms} from './ternion/repeat.js'
 import {panels as orion} from './orion/recipe.js'
 import {panels as vega} from './vega/recipe.js'
 import {panels as pulsar} from './pulsar/recipe.js'
@@ -161,6 +163,33 @@ export function buildStudies(){
     const spec=panels[k],games=check(spec,read(path(family,k)))
     add(id,title,family,k,after,base,note,compact(spec,games))
   }
+  for(const [k,title] of [['transfer','eight new slow mirrors'],['counter','eight familiar slow mirrors'],['timing','two other camera settings']]){
+    const {spec,games,step}=ternionStudy(k)
+    add('ternion'+k,'Ternion · '+title,'ternion',k,'Bearing','Lumen',
+      'Both pilots experience irregular camera timing. Bearing uses a fixed correction. Learned chooses from four actions using a fitted value model. All three candidates use speed five.',compact(spec,games,step))
+  }
+  polar('ternionroom','Ternion · only the bot misses frames','ternion','room',ternionRooms,'Bearing','Lumen',
+    'Eight new slow mirrors receive every frame. Only the candidate has the arenaLoss or soloBurst handicap. Each setting has three starts per rival, played in both seats.')
+  polar('vegajoint','Vega · both timing corrections','vega','joint',vega,'Vega','Shield',
+    'Four delay settings against 48 evolving rivals. Vega and Shield share a build. VegaStrand switches to speed two. Compare Kepler to see the effect of including both corrections.')
+  polar('oriontest','Arena timing · short delays','orion','test',orion,'Strand','Vortex',
+    'Only the candidate receives the two-tick camera and zero, one or two ticks of input delay. Eight opponents with two paired starts per cell.')
+  for(const [k,title] of [['regular','full-rate camera'],['gaps','irregular camera']])
+    polar('auriga'+k,'Auriga · '+title,'auriga',k,auriga,'Strand','Auriga',
+      'Six candidates face 48 fixed opponents on five settings. Strand changes the build. Simple and Auriga keep the speed-five pilot and differ in their forecasts.')
+  polar('lumentransfer','Lumen · 48 new opponents','lumen','transfer',lumen,'Lumen','Straight',
+    'Five paired starts for each rival and delay. Straight shares the timing rule with Lumen and removes the learned forecast. Both players have the same delay.')
+  polar('lumencontrols','Lumen · control settings','lumen','controls',lumen,'Lumen','Auriga',
+    'Twelve rivals and fifteen camera settings. These settings test whether the timing correction changes behavior outside its intended range.')
+  polar('ploverwatch','Cirrus · 48 fixed opponents','plover','watch',cirrus,'Cirrus','Early',
+    'Ten camera settings. Compare Cirrus and Early for the tracking change with the same timing rule or Early and Vortex for the timing change alone.')
+  for(const [k,title] of [['durable','slower mirrors'],['mobile','faster mirrors']])
+    polar('swash'+k,'Swash · '+title,'swash',k,swash,'Swash','Dual5',
+      'Six new opponents and four two-tick feeds. Each cell has 22 paired starts. The four learned selectors share the same frozen Dual5 pilot.')
+  polar('swashchange','Swash · evolving mirrors','swash','change',swash,'Swash','Vortex',
+    'The learned selector now operates over Vortex. Sixteen paired starts per cell on mirror opponents used in development.')
+  polar('pulsarold','Pulsar · two familiar mirrors','pulsar','old',pulsar,'Guard','Strand',
+    'Movement screen with three starts per rival and setting. Both sides get the same camera timing. The options share a durable build.')
   for(const [k,what] of [['lead','48 evolving rivals'],['fixed','48 fixed classes']])
     polar('orion'+k,'Bot-only delay · '+what,'orion',k,orion,'VegaWide','Shield',
       'The rival always gets full-rate play. The candidate sees every frame without delay or every other frame with five or eight ticks of extra input delay. Two paired starts per cell. VegaWide changes the build and the aim logic. Compare Vega with Shield for the speed-five build.')

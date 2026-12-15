@@ -1,3 +1,4 @@
+import {playable as ternion} from '../season7/ternion/playable.js'
 import {soloFeeds} from '../season7/orion/feeds.js'
 import {playable as vega,names as vegaIds} from '../season7/vega/playable.js'
 import {playable as lyra,names as lyraIds} from '../season7/lyra/playable.js'
@@ -33,6 +34,7 @@ for(const id of ['Halo','Plover','Cirrus']){
   }
 }
 for(const id of new Set([player,opponent])){
+  if(['Bearing','TernionLearned'].includes(id)){weights[id]=ternion(id,read);continue}
   if(vegaIds.includes(id)){weights[id]=vega(id,read);continue}
   if(lyraIds.includes(id)){weights[id]=lyra(id,read);continue}
   if(id.startsWith('Pulsar')&&Object.hasOwn(approaches,id.slice(6))){
