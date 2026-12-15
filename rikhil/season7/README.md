@@ -2,6 +2,12 @@
 
 Run these commands from `rikhil/` after [setup](../README.md#setup). The recorded experiments used Node 26.5.0. Inference and the original PPO trainer require no cloud account or Python package. The simulator runs in memory. Each game resets policy memory and the random stream. Saved stat arrays use server order, the reverse of the in-game display.
 
+## Play the latest candidates
+
+Run `npm run arena` and open [the local bot list](http://127.0.0.1:8090/bots/). For a full-rate mirror with identical Spread Shot builds, try [Helios Press](http://127.0.0.1:8090/play/heliospress/) or [Juno](http://127.0.0.1:8090/play/juno/). For a different matchup, play Auto Trapper against [Juno Late](http://127.0.0.1:8090/play/junolate/) or Gunner Trapper against [Juno Linear](http://127.0.0.1:8090/play/junolinear/) and [Juno Hidden](http://127.0.0.1:8090/play/junohidden/). The Gunner Trapper rooms delay only the bot.
+
+The [Juno ablations](juno/README.md) separate its trap response and movement forecast. [Rollout](rollout/README.md) includes a runnable policy improvement experiment. The [second simulator](helios/README.md) checks whether changes survive a different game implementation. These are development tests in private simulators. Strength against human players in the public game is unmeasured.
+
 ## Reproduce Pioneer
 
 ```sh

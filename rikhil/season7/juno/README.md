@@ -28,12 +28,28 @@ The two-by-two comparison suggests that most of the change on this panel comes f
 
 Juno Late converted 15 of Press's 24 draws to wins and one to a loss. Two Press losses became wins. Two wins became losses and two became draws. Its gain of four percentage points has a 95% bootstrap interval from 1.00 to 7.00 over paired starts and from −0.33 to 9.00 over opponents. Five evolving pilots are too few to establish a general advantage. Juno kept all 123 Press wins as wins or draws.
 
+## Gunner Trapper and local play
+
+Against 16 generated Gunner Trapper pilots on four settings, Press won 230, drew nine and lost 17 for 91.60%. Juno won 240, drew 15 and lost one for 96.68%. A linear forecast won 248, drew seven and lost one for 98.24%. The hidden-target correction won 245, drew 11 and lost none for 97.85%. The latter two differ by a single point across 256 games each. [Inspect the results](sight.json).
+
+The [timing replay](cost.json) covered 13,033 common camera frames and five passes. Median CPU times were 233 µs per frame for the reference Press, 212 for Juno, 218 for Juno Late and 210 for Juno Linear. Juno uses the shared encoder. Timing depends on the host and the replay mix.
+
+Run `npm run arena` from `rikhil/` and choose a matchup.
+
+| Room | Your class | Bot feedback |
+| --- | --- | --- |
+| [Juno](http://127.0.0.1:8090/play/juno/) | Same Spread Shot build | Full rate |
+| [Juno Late](http://127.0.0.1:8090/play/junolate/) | Auto Trapper | Full rate |
+| [Juno Linear](http://127.0.0.1:8090/play/junolinear/) | Gunner Trapper | Alternate frames, two ticks of input delay |
+| [Juno Hidden](http://127.0.0.1:8090/play/junohidden/) | Gunner Trapper | Alternate frames, two ticks of input delay |
+
 ## Reproduction
 
-From `rikhil/`, use Node 26.5 and the checked-in models. Run these commands to verify the two panels.
+From `rikhil/`, use Node 26.5 and the checked-in models. Run these commands to verify the three panels and play a short simulated mirror.
 
 ```sh
-node season7/juno/recipe.js report components heavy
+node season7/juno/recipe.js report components heavy sight
+node season6/play.js 2009602300 HeliosPress arena 0 15 Juno
 node --test --test-concurrency=1 test/juno.test.js
 ```
 

@@ -54,3 +54,17 @@ test('Both seats of changed Juno games reproduce and draw conversions balance ex
     else assert.equal(rows.Juno.filter(q=>q.result>0).length,114)
   }
 })
+test('Juno Linear and Hidden replay the changed sight games and share the timing workload',()=>{
+  const spec=panels.sight,packet=read('season7/juno/sight.json'),rows=check(spec,packet)
+  for(const name of ['JunoLinear','JunoHidden']){
+    const i=rows[name].findIndex((g,j)=>g.result!==rows.HeliosPress[j].result)
+    assert.ok(i>=0)
+    const wins=rows[name].filter(q=>q.result>0).length
+    assert.equal(wins,name==='JunoLinear'?248:245)
+    for(const j of [i&~1,i|1])assert.deepEqual(match(spec,rows[name][j],name),packet.records[name][j])
+  }
+  const q=read('season7/juno/cost.json')
+  assert.equal(q.frames,13033)
+  assert.equal(q.streams.reduce((a,s)=>a+s.n,0),q.frames)
+  for(const r of Object.values(q.results))assert.ok(r.cpu.length===5&&r.cpu.every(x=>x>0)&&r.p99>=r.p95)
+})
