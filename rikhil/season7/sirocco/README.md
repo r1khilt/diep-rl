@@ -72,3 +72,40 @@ S4_MAX_WORKERS=2 node season7/sirocco/recipe.js run breadth rhythm
 S4_MAX_WORKERS=2 node season7/sirocco/extension.js run exhaust offclass selective
 node --test --test-concurrency=1 test/sirocco-extension.test.js
 ```
+
+## Larger confirmation
+
+The playable [Haven 2 on the fixed roster](http://127.0.0.1:8765/studies.html?study=havengeneral) won 15,072, lost 790 and drew 266 games. Windrose won 14,843, lost 954 and drew 331. **The score improved by 1.22 percentage points [0.99, 1.44].** There were 294 conversions from loss to win and 128 from win to loss. The opponents were familiar. The 8,064 layout seeds were new and each was played in both seats.
+
+| Settings | Games each | Haven 2 | Windrose |
+|---|---:|---:|---:|
+| Five irregular feeds | 5,760 | 93.38% | 90.23% |
+| Five full-rate settings | 5,760 | 94.16% | 93.90% |
+| Four steady two-tick feeds | 4,608 | 95.55% | 95.55% |
+| Combined | 16,128 | 94.28% | 93.06% |
+
+The gain was concentrated against Triplet, Tank and Spike. The point estimates were negative for Streamliner, Predator and Spread Shot. These per-class differences are exploratory.
+
+On [32 changed pilots](http://127.0.0.1:8765/studies.html?study=havenshift), four variants of each of eight classes, Haven 2 scored 93.91% compared with 90.00% for Windrose. Across 8,064 games per controller the paired improvement was +3.91 points [3.44, 4.38]. The eight classes are Triplet, Twin, Penta Shot, Auto 5, Tank, Machine Gun, Rocketeer and Gunner. These are narrower conditions than the 48-class comparison.
+
+On [twelve Twin and Triplet pilots](http://127.0.0.1:8765/studies.html?study=havenfactorial), Sirocco scored 95.05% versus Windrose’s 87.19% in 4,032 games per arm. The Compass × Align interaction was again negative at −3.26 points [−3.94, −2.57]. On the separate [five-arm field test](http://127.0.0.1:8765/studies.html?study=havenfield), Tailwind scored 94.16%, Sirocco 94.08%, Navigation 93.45%, Rudder 93.06% and Windrose 92.93%. Small differences between leading combinations are inconclusive.
+
+The [two-tick replication](http://127.0.0.1:8765/studies.html?study=cadence) compared HavenTiming with Haven 2 against eighteen pilots. Enabling Rudder changed the result of 229 of 4,032 games for a net +0.12 points [−0.60, 0.86]. On a separate set of eighteen pilots in the sibling engine it changed the mean by −1.60 points [−3.68, 0.35] under each protocol. The two protocols share starting positions. This leaves the two-tick guard in place.
+
+```sh
+node season7/sirocco/analyze.js general
+node season7/sirocco/analyze.js shift
+node season7/sirocco/analyze.js factorial
+node season7/sirocco/analyze.js field
+node season7/sirocco/cadence.js report sibling
+node --test --test-concurrency=1 test/sirocco-confirm.test.js
+```
+
+To regenerate the new comparisons from fresh output paths run
+
+```sh
+export S4_MAX_WORKERS=2 S4_WORKERS=2
+node season7/sirocco/recipe.js run general shift factorial field
+node season7/sirocco/cadence.js run cadence
+node season7/sirocco/cadence.js run sibling
+```

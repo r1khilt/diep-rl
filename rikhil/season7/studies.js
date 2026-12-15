@@ -6,6 +6,7 @@ import {digest} from './matched.js'
 import {check} from './polar/bench.js'
 import {combined as haven} from './sirocco/release.js'
 import {panels as sirocco} from './sirocco/recipe.js'
+import {panels as cadence} from './sirocco/cadence.js'
 import {panels as extension} from './sirocco/extension.js'
 import {dataset as tandem,score as replayTandem} from './tandem/evaluate.js'
 import {panels as wind} from './windrose/recipe.js'
@@ -101,6 +102,16 @@ export function buildStudies(){
       'The pilot network chooses one of eleven tactics against five unfamiliar Spread Shot policies. It sees only the history delivered before its choice.',
       compact(spec,rows,step))
   }
+  polar('havengeneral','Haven 2 · 48 classes','sirocco','general',sirocco,'Haven2','Windrose',
+    'The playable model on all fourteen settings. Twelve new starts in every cell, with both seats. The roster is fixed and includes Equinox in the Spread Shot mirror.')
+  polar('havenshift','Haven 2 · 32 changed pilots','sirocco','shift',sirocco,'Haven2','Windrose',
+    'Four new variants from each of eight classes across all fourteen settings. Nine layouts in both seats for each pilot and setting.')
+  polar('havenfactorial','Sirocco · twelve Twin and Triplet pilots','sirocco','factorial',sirocco,'Sirocco','Windrose',
+    'A larger comparison of all eight combinations of Compass, Align and Rudder. Each class has its original opponent and five mutations.')
+  polar('havenfield','Sirocco · fixed roster','sirocco','field',sirocco,'Sirocco','Windrose',
+    'Compare five combinations before the final camera timing and mirror safeguards. All 48 classes and all fourteen settings.')
+  polar('cadence','Haven 2 · steady camera','sirocco','cadence',cadence,'HavenTiming','Haven2',
+    'A second look at Rudder on even two-tick feeds. Both policies retain the previous aim forecast. Each of the three classes has six pilots.')
   polar('selective','Haven 2 · selective response','sirocco','selective',extension,'Variable','Haven2',
     'Seven new Rocketeer pilots. Variable requires a disrupted delivery history to intervene. Haven3 is the experimental version without this restriction.')
   polar('exhaust','Haven 2 · Rocketeer','sirocco','exhaust',extension,'Haven3','Haven2',
