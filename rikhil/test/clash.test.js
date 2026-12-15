@@ -35,7 +35,7 @@ test('Every published entrant retains all 4,000 outcomes and its original model'
   assert.deepEqual(data.changes['Tidal-Ribbon'].rivals,['Citadel','Formation','Forge'])
 })
 
-test('Six league clips include a loss, a draw and a win and agree with the results',()=>{
+test('League clips include a loss, a draw and a win and agree with the results',()=>{
   assert.deepEqual(new Set(data.clips.map(g=>g.result)),new Set([-1,0,1]))
   for(const c of data.clips){
     assert.equal(c.trace[0][0],0)
@@ -60,4 +60,15 @@ test('Local replays of full-cadence platform discrepancies shared complete trace
     assert.equal(q.original.result,q.replay.result)
     assert.equal(q.original.ticks,1500)
   }
+})
+
+test('Beacon gains are paired by whole layout and recover the original score changes',()=>{
+  const a=data.reports.Beacon,b=data.reports.Tidal
+  const check=data.changes['Beacon-Tidal']
+  assert.deepEqual([a.w,a.l,a.d],[3440,301,259])
+  assert.deepEqual(check.points,interval(replay(schema,a.outcomes),replay(schema,b.outcomes),4000,schema.seed))
+  assert.equal(check.points.starts,100)
+  assert.deepEqual(check.table,[[3118,56,89],[195,172,61],[127,31,151]])
+  assert.equal(check.table.flat().reduce((s,g)=>s+g),4000)
+  assert.ok(check.points.lo>0&&check.losses.lo<0&&check.losses.hi>0)
 })

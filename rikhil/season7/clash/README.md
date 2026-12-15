@@ -1,6 +1,15 @@
 # Challengers league
 
-[Tidal](../../models/tidal.json) led this 13-player development panel. Its
+[Beacon](../../models/beacon.json) scored **89.24%** on the 4,000-game
+challenger schedule. It won 3,440 games outright (86.00%), lost 301
+and drew 259. Eight Spread Shot opponents accounted for all 559 changes
+in outcomes relative to Tidal. Among the 428 games that Tidal drew,
+Beacon won 195, drew 172 and lost 61. The score gain was 2.31 percentage
+points with a paired 95% interval of +1.44 to +3.23. The loss rate fell
+0.20 points, with an interval of −1.13 to +0.75, so the evidence for fewer
+losses is weaker. See the [experimental controls](../beacon/README.md).
+
+[Tidal](../../models/tidal.json) led the first 13-player development panel. Its
 4,000 games included 3,263 wins, 309 losses and 428 draws, for **86.93%**
 with half credit for draws. It won 81.58% outright. [See the dashboard](../../dashboard/series7.html)
 for the full ranking, filters and replays.
@@ -13,9 +22,12 @@ Paired intervals condition on the frozen controllers and this roster.
 
 | Player | Wins | Losses | Draws | Score | Equal classes | Spread Shot W–L–D |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Beacon | 3,440 | 301 | 259 | 89.24% | 94.95% | 1,170–238–192 |
 | Tidal | 3,263 | 309 | 428 | 86.93% | 94.23% | 993–246–361 |
 | Ribbon | 3,227 | 345 | 428 | 86.03% | 93.48% | 993–246–361 |
+| Apex | 3,176 | 325 | 499 | 85.64% | 93.83% | 905–262–433 |
 | Helm | 3,139 | 361 | 500 | 84.73% | 93.07% | 905–262–433 |
+| Harbor | 2,800 | 278 | 922 | 81.53% | 92.55% | 529–215–856 |
 | Summit | 2,763 | 314 | 923 | 80.61% | 91.79% | 529–215–856 |
 | Duelist | 2,874 | 623 | 503 | 78.14% | 86.23% | 849–317–434 |
 | Shadow | 2,776 | 569 | 655 | 77.59% | 86.06% | 751–263–586 |
@@ -24,7 +36,7 @@ Paired intervals condition on the frozen controllers and this roster.
 The [record](../../dashboard/s7-clash.json) also includes six opponents
 trained in other searches. These are the last three Flock checkpoints,
 two Striker selections and a learned Auto Trapper response, retained as
-[standalone weights](selected.json). All 52,000 outcomes are preserved.
+[standalone weights](selected.json). The original 52,000 outcomes stay in the extended record.
 The main score gives every rival equal weight. Eight use Spread Shot,
 and several behave alike against some rivals. In particular, Gale and
 Sail can use the same Skimmer behavior against these shooters. The second
@@ -42,7 +54,7 @@ The raw W–L–D counts stay the same.
 
 Adding Harbor to Ribbon changed outcomes only against Factory in this
 league. Tidal scored 55.25% against Helm, its hardest matchup.
-Cover came next at 59.00%. Six clips include a loss to
+Cover came next at 59.00%. The original six clips include a loss to
 Cover and a draw with Maple. For each clip the capture script reruns the
 median-length match with the requested outcome and verifies the ticks,
 result and final health against the stored match.
@@ -52,6 +64,12 @@ tracking, motion and recognition. The surviving V-trace choice is a
 constant tactic. Tidal does not run a neural network to choose its
 actions every frame. Generalization to new opponents, arbitrary network
 delay and the public game remains an open question.
+
+Apex combines the original Harbor and Helm. Its gain over Harbor comes
+from the Spread Shot matchups. Beacon combines Squall, Snap and SafeStill.
+Neither combination fits a new neural model. The development leaderboard
+shares both opponents and starts across releases, so it guides selection.
+The reserved verification is a different experiment.
 
 ## Platform check
 
@@ -69,7 +87,8 @@ paired by schedule and allow for environment differences.
 ```sh
 node season7/clash/recipe.js
 node season7/clash/tidal.js
-for id in kestrel summit duelist shadow helm ribbon tidal candidates
+node season7/clash/follow.js
+for id in kestrel summit duelist shadow helm ribbon tidal candidates apex beacon
 do
   S4_MAX_WORKERS=5 node season7/cross.js clash-$id runs/s7/clash-$id-in.json 632000000 20 1500
 done

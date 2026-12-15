@@ -6,13 +6,14 @@ import {types} from '../builds.js'
 import {summarize} from '../league.js'
 import {seed,n,limit,rivals,core,bank,panel} from './recipe.js'
 import {gated} from './tidal.js'
+import {follow,later,comparisons,samples} from './follow.js'
 import {checked,design,digest,difference,replay} from '../matched.js'
 import {interval} from '../stats.js'
 import {transitions} from '../duelist/diagnose.js'
 import {film} from '../film.js'
 
-export const roster={...core,...gated,...bank}
-const groups={...Object.fromEntries([...Object.keys(core),...Object.keys(gated)].map(k=>[k.toLowerCase(),{[k]:roster[k]}])),candidates:bank}
+export const roster={...core,...gated,...bank,...later}
+const groups={...Object.fromEntries([...Object.keys(core),...Object.keys(gated)].map(k=>[k.toLowerCase(),{[k]:roster[k]}])),candidates:bank,...follow}
 const proto=panel(roster)
 export const schema=design({...proto,seed,n,limit})
 export const classes=Object.fromEntries(schema.enemies.map(k=>[k,types[rivals[k].build.tank].name]))
@@ -53,13 +54,13 @@ export function collect(){
     const expanded=replay(schema,reports[id].outcomes)
     assert.deepEqual(expanded,rows.map(({seed,condition,seat,enemy,result})=>({seed,condition,seat,enemy,result})))
   }
-  for(const [a,b] of [['Summit','Kestrel'],['Helm','Summit'],['Ribbon','Helm'],['Tidal','Ribbon'],['Tidal','Helm']]){
+  for(const [a,b] of [['Summit','Kestrel'],['Helm','Summit'],['Ribbon','Helm'],['Tidal','Ribbon'],['Tidal','Helm'],...comparisons]){
     const same=(x,y)=>x.result===y.result&&x.ticks===y.ticks&&x.hp.every((h,j)=>Math.abs(y.hp[j]-h)<1e-5)
     const altered=all[a].filter((g,i)=>!same(g,all[b][i]))
     changes[a+'-'+b]={...transitions(all[a],all[b],seed),changed:altered.length,
       rivals:[...new Set(altered.map(x=>x.enemy))],modes:[...new Set(altered.map(x=>x.condition))]}
   }
-  const clips=film({...roster,...rivals},cells,[
+  const clips=film({...roster,...rivals},cells,[...samples,
     ['Tidal','Formation','open',1],['Tidal','Cover','standard',-1],['Tidal','Helm','lag',1],
     ['Tidal','Gale','arena',1],['Helm','Duelist','standard',1],['Tidal','Maple','lag',0]
   ])

@@ -14,6 +14,25 @@ On a camera that updates every two ticks, Squall sometimes loses the wider-view 
 
 On the second simulator, Snap gained **23.05 percentage points** over Squall. The paired 95% bootstrap interval was +17.45 to +28.91 points, grouping both opponents and both seats by start. These 96 starts used the same two adversaries as the pilot. The seven-control test used native and sampled primary conditions with 16 starts per condition. Outcomes agreed on all 448 games per policy. Duration changed on 22 games, so the gate can affect play against other controllers. See [recorded results](results.json).
 
+## Timing on the primary simulator
+
+On 24 shared starts, both seats, two layouts and six Streamliner pilots,
+Snap held a large advantage whenever the camera updated every other tick.
+The four extra Streamliners use related Wild controllers with changed
+movement and builds. Improvement held across those four taken together.
+They probe a family of strategies, so this test has limited scope.
+
+| Camera | Input delay | Squall | Snap | Difference in points and 95% interval |
+|---|---:|---:|---:|---:|
+| Every other tick | 0 | 13.11% | 76.65% | +63.54 [57.12, 69.62] |
+| Every other tick | 2 ticks | 53.91% | 77.86% | +23.96 [18.06, 30.03] |
+| Every other tick | 4 ticks | 15.02% | 78.04% | +63.02 [57.20, 68.49] |
+| Every tick | 0 | 65.89% | 65.89% | 0.00 [0.00, 0.00] |
+
+Each row holds 576 games per player. [All 4,608 results](timing.json)
+include paired intervals that keep all observations sharing a start together.
+The clean runs also matched on duration and terminal health.
+
 ## Reproduce
 
 Use Node 26.5.0 from `rikhil/`. The native runs require the adjacent simulator. Its code and weights are kept local. The separate timing comparison runs on the primary engine with two layouts, six Streamliner players and the same starts in both seats.

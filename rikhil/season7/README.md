@@ -137,3 +137,9 @@ scripted class scores, camera opponents and spawn sensitivity separately.
 [Intercept](intercept/README.md) predicts a distribution of future movement
 from camera history. To compare its learned correction with the original pilot,
 run `npm run duel -- 1200802014 SafeStill standard 0 60 Intercept`.
+
+[Contact](contact/README.md) evaluates short changes to Intercept using
+paired final scores. [Meridian](meridian/README.md) combines the learned
+forecast with adaptive launch timing. [Cohort](cohort/README.md) evolves
+48 training lineages against previous rivals and frozen specialists.
+Its training data stays separate from the verification study.

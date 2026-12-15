@@ -1,3 +1,5 @@
+import { createContact } from '../season7/contact/index.js'
+import { createMeridian } from '../season7/meridian/index.js'
 import { createIntercept } from '../season7/intercept/index.js'
 import { createAdapt } from '../season7/adapt/index.js'
 import { createLookout } from '../season7/lookout/index.js'
@@ -49,6 +51,14 @@ import { createCaptain } from '../season5/captain.js'
 // `random` is only passed while training, to sample and record a Commander.
 export function createAgent(weights, side, random) {
   // Rollout workers pull options from the outermost policy.
+  if (weights.meridian) {
+    const {meridian,...base}=weights
+    return createMeridian(weights,side,createAgent(base,side))
+  }
+  if (weights.contact) {
+    const {contact,...base}=weights
+    return createContact(weights,side,createAgent(base,side))
+  }
   if (weights.intercept) {
     const {intercept,...base}=weights
     return createIntercept(weights,side,createAgent(base,side))

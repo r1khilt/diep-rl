@@ -64,3 +64,30 @@ test('A legacy adaptive Factory pilot still uses the generic style selector',asy
     ;[f,g]=sim.step([out,other(g)])
   }
 })
+
+test('Paired timing study keeps both layouts, both seats and six rival policies on each start',async()=>{
+  const {comparison}=await import('../season7/lookout/links.js')
+  const {estimates:transfer}=await import('../season7/lookout/transfer.js')
+  const {digest}=await import('../season7/matched.js')
+  const a=read('season7/lookout/timing.json')
+  assert.equal(a.input,digest(comparison))
+  assert.equal(a.usage.jobs,4608)
+  assert.deepEqual(transfer(a.result),a.changes)
+  assert.equal(a.result.stats.clean.changed,0)
+  for(const k of ['stride','sampled','late']){
+    assert.equal(a.changes[k].all.starts,24)
+    assert.ok(a.changes[k].extra.lo>.15)
+  }
+  a.result.stats.stride.records[1].pop()
+  assert.throws(()=>transfer(a.result))
+})
+test('Flip robustness checks perturbed and standard schedules independently',async()=>{
+  const {validate,analyze}=await import('../season7/adapt/robustness.js')
+  const study=read('season7/adapt/robustness.json')
+  assert.equal(validate(study),176)
+  assert.equal(study.stream.usage.jobs+study.breakwater.usage.jobs,864)
+  const r=analyze(study.breakwater)
+  assert.equal(r.standard.delta.Still.mean,0)
+  assert.ok(r.physics.delta.Still.lo>.16)
+  assert.deepEqual(r.physics.scores.Flip,[60,6,14])
+})

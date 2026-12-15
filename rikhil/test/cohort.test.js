@@ -1,0 +1,107 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {rng} from '../sim/engine.js'
+import {digest} from '../season7/matched.js'
+import {build} from '../season7/builds.js'
+import {roles,initial,extra,config} from '../season7/cohort/config.js'
+import {validate,groups,opponent,planCheck,total,train} from '../season7/cohort/train.js'
+import {verify,merge,migrate,reinforcements} from '../season7/cohort/merge.js'
+import {mutate} from '../season7/cohort/mutate.js'
+
+function example(){
+  const actors=Object.values(extra)
+  const roster=Array.from({length:36},(_,i)=>({
+    id:['Generalist','Champion','League','Class'][Math.floor(i/9)]+'-'+i,
+    actor:actors[i%actors.length],role:roles[Math.floor(i/9)]}))
+  return {epoch:1,roster,archive:actors.slice(0,5),threats:actors.slice(0,10)}
+}
+const bank=initial(example()),smoke=config(bank,2,'smoke'),full=config(bank)
+test('Cohort imports only training fields, balances three lines per part and keeps epochs apart',()=>{
+  const data=example()
+  Object.defineProperty(data,'other',{get(){throw Error('Unexpected read')}})
+  assert.deepEqual(initial(data),bank)
+  assert.equal(total(full),45216)
+  assert.equal(total(smoke),54)
+  const indexes=Array.from({length:16},(_,i)=>validate(full,i)).flat()
+  assert.deepEqual(indexes.sort((a,b)=>a-b),Array.from({length:48},(_,i)=>i))
+  assert.ok(full.seed+960000<smoke.seed&&smoke.seed+960000<config(bank,3).seed)
+  assert.throws(()=>validate(full,16))
+  assert.throws(()=>config(bank,32))
+  assert.throws(()=>validate({...full,rounds:5000},0))
+  assert.throws(()=>initial({...data,roster:data.roster.slice(1)}))
+})
+test('Opponent prioritization responds to losses while preserving hard and broad opponents',()=>{
+  const draw=rng(412),g=groups(bank),line=bank.lines[0]
+  const ratings=Object.fromEntries(g.ids.map(k=>[k,1]))
+  ratings.Helm=0
+  const sampled=Array.from({length:8000},()=>opponent(line,g,draw,ratings))
+  assert.ok(sampled.filter(k=>k==='Helm').length>3*sampled.filter(k=>k==='Tidal').length)
+  assert.deepEqual(new Set(sampled.map(k=>g.rivals[k].build.tank)),new Set(g.ids.map(k=>g.rivals[k].build.tank)))
+  const checked=planCheck(line,g,full.seed+16000,full.confirm)
+  assert.deepEqual(checked,planCheck(line,g,full.seed+16000,full.confirm))
+  assert.equal(new Set(checked.map(k=>k.seed)).size,full.confirm)
+})
+test('Cohort mutations preserve exact fixed builds, legal points, classes and frozen inputs',()=>{
+  const source=digest(bank),draw=rng(4081)
+  for(const {actor} of bank.lines)for(let i=0;i<10;i++){
+    const p=mutate(actor,draw)
+    assert.deepEqual(build(actor.build.tank,p.build.stats),p.build)
+    assert.equal(p.build.stats[1],actor.build.stats[1])
+    if(actor.swell||actor.ripple)assert.deepEqual(p.build,actor.build)
+    if(actor.memory)assert.deepEqual(p.memory,actor.memory)
+  }
+  assert.equal(digest(bank),source)
+})
+
+// Fixture is deliberately synthetic. One real island checks the worker
+// boundary. The others use identical actors so the expected delta is zero.
+function fixture(){
+  const source=digest(smoke),pressure=['Squall']
+  const stats={games:4,w:0,l:0,d:4,timeouts:4,ticks:500,points:.5,sec:5}
+  return Array.from({length:16},(_,part)=>({part,phase:'complete',source,epoch:2,
+    usage:{jobs:54,ticks:5900,ms:20,workers:3},
+    lines:validate(smoke,part).map(index=>{
+      const {id,actor}=bank.lines[index]
+      return {id,index,actor,history:[{accepted:false,parent:.5,score:.5,pressure,hash:digest(actor)}],
+        ratings:{Squall:.5},check:{records:[[0,0,0,0],[0,0,0,0]],base:stats,trained:stats,
+          delta:{mean:0,lo:0,hi:0,starts:2}}}
+    })}))
+}
+test('The merger verifies every game count, ordered lineage, outcome and paired estimate',()=>{
+  const shards=fixture(),merged=merge(smoke,shards)
+  assert.equal(merged.use.jobs,864)
+  assert.equal(merged.stats.overall.delta.mean,0)
+  const next=migrate(smoke,merged,reinforcements())
+  assert.equal(next.epoch,3)
+  assert.deepEqual(next.bank.lines,bank.lines)
+  assert.ok(groups(next.bank).champions.includes('Intercept'))
+  assert.deepEqual(next.bank.anchors.Flank,bank.anchors.Flank)
+  assert.throws(()=>merge(smoke,shards.slice(1)))
+  assert.throws(()=>merge(smoke,shards.toReversed()))
+  for(const corrupt of [
+    q=>q.phase='training',q=>q.source='other',q=>q.usage.jobs++,q=>q.lines[0].check.records[0][0]=1,
+    q=>q.lines[0].check.delta.lo=-1,q=>q.lines[1].history[0].hash='x',q=>q.lines[0].check.trained.ticks++,
+    q=>q.lines[2].index=4,q=>q.lines[2].ratings.Missing=.1
+  ]){
+    const q=structuredClone(shards[0])
+    corrupt(q)
+    assert.throws(()=>verify(smoke,0,q))
+  }
+})
+test('One two-seat island round-trips through the deployed trainer and verifier',async()=>{
+  let output
+  await train('cohort-smoke-test',smoke,0,2,(_,r)=>{output=structuredClone(r)})
+  assert.equal(verify(smoke,0,output).length,3)
+  assert.equal(output.usage.jobs,54)
+})
+test('Bounded cloud preview requests one copy of every part with only the training input',async()=>{
+  const {plan}=await import('../season7/cohort/pack.js')
+  const p=plan(full,'cloud-cohort-2')
+  assert.equal(p.jobs.length,16)
+  for(const [index,job] of p.jobs.entries()){
+    assert.equal(job.name,'cohort-2-'+String(index).padStart(2,'0'))
+    assert.equal(job.entry,'cohort/train')
+    assert.equal(job.args,'runs/s7/cohort-2-full-in.json '+index)
+  }
+  assert.throws(()=>plan(full,'../xyz'))
+})
