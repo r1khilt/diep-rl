@@ -186,3 +186,20 @@ Run `S4_MAX_WORKERS=1 S4_WORKERS=1 node season7/gyre/cross.js run gearpool` in a
 With [irregular and two-tick delivery](http://127.0.0.1:8765/studies.html?study=gyreinterval), Variable and Gyre produced identical outcome, duration and final health records in all 1,296 mirror games per bot. This covers six different opposing builds, nine settings and 12 starts per cell in both seats. Reproduce with `S4_MAX_WORKERS=1 node season7/gyre/cross.js run interval`.
 
 In the [48-class check](http://127.0.0.1:8765/studies.html?study=gyreoffclass) the two controllers produced identical outcomes, ticks and final health in all 5,264 games each outside the Spread Shot matchup. The test used the usual roster with School at Factory and Haven 2 at Spread Shot, 14 settings and both seats on four starts per cell. The two controllers differed in 40 terminal records against Haven 2, with 22 changes in outcome. Gyre gained 1.5 points over 5,376 games per bot, a change of +0.03 percentage points [−0.05, +0.10]. Reproduce with `S4_MAX_WORKERS=1 node season7/gyre/cross.js run offclass`.
+
+## Held-out mirror comparison
+
+[Gyre against five different pilots](http://127.0.0.1:8765/studies.html?study=gyreconfirm&reference=Stripped) tests the selected controller across 14 conditions. These opponents were excluded from the Gyre search and qualification. Each actor played 24 starts per setting and opponent in both seats, totaling 3,360 games per actor. Draws receive half credit.
+
+| Actor | Wins | Draws | Losses | Score |
+| --- | ---: | ---: | ---: | ---: |
+| Windrose | 2,166 | 383 | 811 | 70.16% |
+| Stripped | 2,344 | 62 | 954 | 70.68% |
+| Gyre | 2,306 | 371 | 683 | 74.15% |
+
+Gyre gained 3.47 points [2.49, 4.46] against Stripped, which keeps its evolved settings and removes its neural movement corrections. The correction gave up 38 wins and avoided 271 losses. Against Windrose the gain was 3.99 points [2.41, 5.57]. Intervals resample starts within each condition and opponent, keeping both seats together. This is a test of a selected component on its original build.
+
+```sh
+node season7/gyre/selection.js report trainconfirm
+S4_WORKERS=1 S4_MAX_WORKERS=1 node season7/gyre/selection.js run trainconfirm
+```

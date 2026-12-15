@@ -1,3 +1,4 @@
+import {readStudies} from '../season7/catalog.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {read} from '../season6/common.js'
@@ -43,7 +44,7 @@ test('Windrose forecast and Gust controls replay the published schedules',()=>{
 })
 
 test('Paired viewer puts the combined policy against Align and retains the large field gain',()=>{
-  const summaries=read('dashboard/studies.json')
+  const summaries=readStudies()
   for(const k of ['field','transfer','interaction']){
     const {base,after}=summaries['compass'+k]
     const q=read('season7/compass/'+k+'.json')
@@ -76,7 +77,7 @@ test('Align improves the full field while preserving every regular-feed result e
   const irregular=new Set(['jitter','short','uneven','loss','burst'])
   for(const [i,t] of rows.entries())if(!irregular.has(t.condition))
     assert.deepEqual(q.records.Align[i],q.records.Windrose[i])
-  const s=score(read('dashboard/studies.json').align,'Align','Windrose')
+  const s=score(readStudies().align,'Align','Windrose')
   assert.ok(Math.abs(s.delta-p.delta.mean)<1e-10)
 })
 
@@ -86,7 +87,7 @@ test('Compass preserves its improvement on 75 changed opponents',()=>{
   assert.deepEqual([p.after.w,p.after.l,p.after.d],[13871,327,502])
   assert.ok(p.delta.lo>.006)
   assert.equal(Object.keys(c.bench).length,75)
-  const s=score(read('dashboard/studies.json').compassshift,'Compass','Windrose')
+  const s=score(readStudies().compassshift,'Compass','Windrose')
   assert.equal(s.starts,7350)
   assert.ok(Math.abs(s.delta-p.delta.mean)<1e-10)
   const i=q.records.Compass.findIndex((r,i)=>r[0]!==q.records.Windrose[i][0])

@@ -1,4 +1,5 @@
 import {breakdown,score} from './study-score.js'
+import {picker} from './study-index.js'
 
 const el=id=>document.getElementById(id)
 const node=(tag,text,style)=>{
@@ -18,7 +19,7 @@ const names={center:'Standard',physics:'Physics shift',jitter:'Jitter',burst:'Bu
 const label=(k,id)=>k==='condition'?(names[id]||title(id)):title(id)
 const outcomes={L:'Loss',D:'Draw',W:'Win'}
 const params=new URLSearchParams(location.search)
-let study,data,axis=params.get('axis')==='enemy'?'enemy':'condition'
+let study,loadStudy,shown,axis=params.get('axis')==='enemy'?'enemy':'condition'
 function options(key,items,value){
   const e=el(key)
   e.replaceChildren(...items.map(([k,v])=>new Option(v,k)))
@@ -28,8 +29,22 @@ function select(id,value){
   const e=el(id)
   if([...e.options].some(o=>o.value===value))e.value=value
 }
-function choose(initial=false){
-  study=data[el('study').value]
+async function choose(initial=false){
+  const id=el('study').value
+  el('message').textContent='Loading the paired records…'
+  el('message').hidden=false
+  let next
+  try{
+    next=await loadStudy(id)
+  }catch(error){
+    if(!shown)throw error
+    el('study').value=shown
+    el('message').textContent='Could not open that comparison. The previous study is still selected.'
+    return
+  }
+  if(!next)return
+  study=next
+  shown=id
   const players=study.players.map(k=>[k,title(k)])
   options('candidate',players,study.after)
   options('reference',players,study.base)
@@ -48,6 +63,7 @@ function choose(initial=false){
   el('studySource').href='https://github.com/r1khilt/diep-rl/tree/main/rikhil/season7/'+study.family
   el('plotRows').scrollTop=0
   render()
+  el('message').hidden=true
 }
 function drawScores(candidate,prior,r){
   el('sample').textContent=fmt(r.starts*2)+' games each · '+fmt(r.starts)+' paired starts'
@@ -159,7 +175,8 @@ function render(){
   matrix(a,b,filter,r)
   const url=new URL(location.href)
   url.search=''
-  for(const id of ['study','candidate','reference','condition','enemy'])if(el(id).value)url.searchParams.set(id,el(id).value)
+  url.searchParams.set('study',shown)
+  for(const id of ['candidate','reference','condition','enemy'])if(el(id).value)url.searchParams.set(id,el(id).value)
   if(axis==='enemy')url.searchParams.set('axis',axis)
   history.replaceState(null,'',url)
 }
@@ -168,16 +185,21 @@ function download(){
   const rows=[['seed','seat_zero_based','opponent','condition',a,b],...selected(a,b,filters())]
   const csv=rows.map(row=>row.join(',')).join('\r\n')+'\r\n'
   const link=node('a')
-  link.download=el('study').value+'-'+a+'-vs-'+b+'.csv'
+  link.download=shown+'-'+a+'-vs-'+b+'.csv'
   link.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}))
   link.click()
   setTimeout(()=>URL.revokeObjectURL(link.href),1500)
 }
-try{
-  const req=await fetch('studies.json')
+async function loadFile(path){
+  const req=await fetch(path)
   if(!req.ok)throw Error('No paired results')
-  data=await req.json()
-  options('study',Object.entries(data).map(([k,v])=>[k,v.title]),params.get('study'))
+  return req.json()
+}
+try{
+  const index=await loadFile('studies.json')
+  loadStudy=picker(index,loadFile)
+  options('study',Object.entries(index.studies).map(([k,v])=>[k,v.title]),params.get('study'))
+  await choose(true)
   el('study').onchange=()=>choose()
   for(const k of ['reference','candidate','enemy','condition'])el(k).onchange=render
   el('swap').onclick=()=>{
@@ -193,8 +215,6 @@ try{
   el('byCondition').onclick=()=>{axis='condition';el('plotRows').scrollTop=0;render()}
   el('byEnemy').onclick=()=>{axis='enemy';el('plotRows').scrollTop=0;render()}
   el('download').onclick=download
-  choose(true)
-  el('message').hidden=true
   el('app').hidden=false
 }catch(error){
   el('message').textContent='Could not read the paired records. Reload the local dashboard to try again.'

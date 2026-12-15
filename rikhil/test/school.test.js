@@ -1,3 +1,4 @@
+import {readStudies} from '../season7/catalog.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {read} from '../season6/common.js'
@@ -79,7 +80,7 @@ test('The School field uses the same 48-class schedule for the fitted and two re
   const {spec,games,packet}=merge('breadth')
   assert.equal(new Set(Object.values(spec.bench).map(w=>w.build.tank)).size,48)
   assert.deepEqual(packet.usage,{jobs:48384,ticks:13716490})
-  const study=read('dashboard/studies.json').schoolbreadth
+  const study=readStudies().schoolbreadth
   const gain=viewer(study,'School','Kitehawk')
   assert.equal(gain.starts,8064)
   assert.deepEqual(gain.after,[2035,136,13957])
@@ -100,7 +101,7 @@ test('The School fit transfers to 14 separate Spread Shot pilots with both seats
     assert.ok(!old.has(digest(p)))
   }
   assert.deepEqual(packet.usage,{jobs:32928,ticks:6661588})
-  const study=read('dashboard/studies.json').schoolplayers
+  const study=readStudies().schoolplayers
   const diff=viewer(study,'School','Kitehawk')
   assert.equal(diff.starts,5488)
   assert.deepEqual(diff.grid,[[4815,28,2348],[8,0,15],[896,11,2855]])
@@ -115,7 +116,7 @@ test('The School fit transfers to 14 separate Spread Shot pilots with both seats
 test('School replication joins only identical schedules, with the original outcomes and seats',()=>{
   const {spec,games,packet}=merge('rematch')
   assert.deepEqual(packet.usage,{jobs:13440,ticks:3456810})
-  const study=read('dashboard/studies.json').schoolrematch
+  const study=readStudies().schoolrematch
   const diff=viewer(study,'School','Kitehawk')
   assert.equal(diff.starts,2240)
   assert.deepEqual(diff.grid,[[2512,3,755],[2,0,4],[355,2,847]])
@@ -131,7 +132,7 @@ test('School replication joins only identical schedules, with the original outco
   assert.throws(()=>merge('rematch',undefined,forged))
 })
 test('The Factory roster plays through the public registry on the original paired layouts',()=>{
-  const report=get('report'),studies=read('dashboard/studies.json')
+  const report=get('report'),studies=readStudies()
   for(const stage of ['fresh','altered','ablate']){
     const {spec,games}=compare(stage),s=studies['school'+stage]
     const scores=viewer(s,'School',s.base),ref=report[stage].paired

@@ -1,3 +1,4 @@
+import {readStudies} from '../season7/catalog.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {score,breakdown} from '../dashboard/study-score.js'
@@ -7,7 +8,7 @@ import {digest} from '../season7/matched.js'
 import {panels,analyze} from '../season7/kitehawk/transfer.js'
 import {report as haven} from '../season7/sirocco/release.js'
 import {check} from '../season7/polar/bench.js'
-const studies=read('dashboard/studies.json')
+const studies=readStudies()
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-10,a+' vs '+b)
 function checkDelta(study,delta){
   const r=score(study,study.after,study.base)

@@ -1,7 +1,8 @@
 // Public comparisons expose only paired outcomes and schedule metadata.
 // No server, optimizer checkpoints or raw training records are needed.
 import assert from 'node:assert/strict'
-import {read,save} from '../season6/common.js'
+import {read} from '../season6/common.js'
+import {publishStudies} from './catalog.js'
 import {digest} from './matched.js'
 import {panels as plover} from './plover/recipe.js'
 import {combine as ploverAway} from './plover/away.js'
@@ -134,6 +135,10 @@ export function buildStudies(){
     const spec=panels[k],games=check(spec,read(path(family,k)))
     add(id,title,family,k,after,base,note,compact(spec,games))
   }
+  polar('gyreconfirm','Gyre · five held-out mirror opponents','gyre','trainconfirm',{trainconfirm:gyre('trainconfirm')},'Gyre','Windrose',
+    'Twenty-four starts, both seats and fourteen camera settings per opponent. Stripped removes the learned movement adjustments while retaining the other settings selected in the same searches.')
+  polar('gannetfixed','Neural · 48 full-rate opponents','gannet','fixed',gannet,'Neural','Rapid5',
+    'The same eight layouts per cell and both seats for all six policies. Compare Neural against Pair to isolate the recurrent decision. Gannet uses the selective forest. Wait changes the warmup.')
   {
     const {spec,games}=rapidField()
     add('rapidfield','Rapid 5 · 48 classes, 14 settings','sundial','regular+uneven+two','Rapid5','Haven2',
@@ -715,6 +720,6 @@ export function buildStudies(){
 }
 if(import.meta.main){
   const data=buildStudies()
-  save('dashboard/studies.json',data)
+  publishStudies(data)
   console.log(Object.keys(data).length,'matched studies')
 }

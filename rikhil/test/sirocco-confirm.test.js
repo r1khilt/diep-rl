@@ -1,3 +1,4 @@
+import {readStudies} from '../season7/catalog.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {read} from '../season6/common.js'
@@ -11,7 +12,7 @@ import {score} from '../dashboard/study-score.js'
 
 const packet=k=>read('season7/sirocco/'+k+'.json')
 test('Haven 2 retains uninterrupted two-tick behaviour, including game length and terminal health',()=>{
-  const studies=read('dashboard/studies.json')
+  const studies=readStudies()
   for(const [key,n,results,minimum] of [
     ['general',48,[15072,790,266],.0099],['shift',32,[7463,382,219],.0343]
   ]){

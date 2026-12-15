@@ -21,7 +21,12 @@ Start the [open league dashboard](http://127.0.0.1:8765/series7.html) with `npm 
 
 The [policy comparison tool](http://127.0.0.1:8765/studies.html) pairs both seats of every start. Filter by opponent and setting, swap the baseline, inspect outcome changes or export the selected games as CSV.
 
+The comparison page loads a small index and one family of results at a time. Run `node season7/studies.js` to rebuild both. For offline analysis, `readStudies()` from [catalog.js](season7/catalog.js) reassembles the original keyed records and checks each page against its digest.
+
 The league uses legal level-45 builds in the pinned simulator. Players observe their own rounded camera frames and the public map size. All claims here concern offline games. The public game and human win rates have not been measured.
+
+- [Gyre](season7/gyre/README.md#held-out-mirror-comparison) gained 3.47 percentage points over its own settings with the network removed. [Neural](season7/gannet/README.md#full-rate-ablation) gained 0.68 points over Pair on 48 opponents. Both tests kept the build fixed.
+- [Sounder](season7/sounder/README.md) learned to estimate the bearing of an unseen Factory. Better predictions translated into mixed game results.
 
 The [second simulator](season7/plover/CIRRUS.md#second-simulator) gave Cirrus 93.64% and Narrow 93.86% against 50 opponents on its native feed. [Double Q](season7/expectile/README.md#larger-replications) beat implicit Q-learning on two larger replications. [Kelp](season7/kelp/README.md) learns from pairs of trajectories with identical starts. [Shoal](season7/shoal/README.md) shows why an apparent gain against one Factory pilot did not generalize.
 

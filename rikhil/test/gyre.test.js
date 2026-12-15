@@ -258,6 +258,20 @@ test('Changing the full-rate mirror specialist leaves all 47 other classes uncha
   }
   assert.equal(unaffected,5264)
 })
+test('The full Gyre selection beats the simultaneous no-network comparison on five held-out pilots',()=>{
+  const c=spec('trainconfirm'),q=read('season7/gyre/trainconfirm.json')
+  assert.equal(q.usage.jobs,10080)
+  assert.deepEqual(c.bench,hold)
+  const {whole}=paired(c,q,'Gyre','Stripped',false)
+  assert.equal(whole.starts,1680)
+  assert.ok(whole.delta.lo>.02)
+  for(const seat of [0,1]){
+    const tasks=plan(c)
+    const i=tasks.findIndex((t,i)=>t.seat===seat&&q.records.Gyre[i][0]>q.records.Stripped[i][0])
+    assert.ok(i>=0)
+    for(const id of ['Gyre','Stripped'])assert.deepEqual(match(c,tasks[i],id),q.records[id][i])
+  }
+})
 test('Full-rate qualification promotes a learned correction and keeps new opponent schedules separate',()=>{
   const c=spec('trainregular'),q=read('season7/gyre/trainregular.json')
   assert.equal(q.usage.jobs,12000)

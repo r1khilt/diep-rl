@@ -11,6 +11,20 @@ import {roster} from '../season7/gannet/cost.js'
 import {Dual5} from '../season7/gyre/paired.js'
 import {Rapid5} from '../season7/sundial/speed.js'
 
+test('The learned late decision improves on Pair at full rate across the fixed roster',()=>{
+  const c=panels.fixed,q=read('season7/gannet/fixed.json'),g=check(c,q)
+  assert.equal(q.usage.jobs,23040)
+  const r=table(g.Neural,g.Pair,c.seed,false)
+  assert.ok(r.delta.lo>0)
+  assert.equal(r.starts,1920)
+  assert.deepEqual([r.after.w,r.after.l,r.after.d],[3562,157,121])
+  for(const seat of [0,1]){
+    const i=g.Neural.findIndex((r,i)=>r.seat===seat&&r.result>g.Pair[i].result)
+    assert.ok(i>=0)
+    for(const id of ['Neural','Pair'])assert.deepEqual(match(c,g.Neural[i],id),q.records[id][i])
+  }
+})
+
 test('The late decision and the two-tick component can be removed independently',()=>{
   assert.deepEqual(combine(Rapid5),read('models/arc.json'))
   assert.deepEqual(Core,combine(Dual5))

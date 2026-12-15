@@ -113,3 +113,12 @@ Vortex recorded 2,226 wins, 102 losses and 72 draws on full-rate feeds. Against 
 S4_MAX_WORKERS=1 node season7/gannet/fusion.js run fixedfive latefive
 node season7/gannet/fusion.js report fixedfive latefive
 ```
+
+## Full-rate ablation
+
+The [fixed field](http://127.0.0.1:8765/studies.html?study=gannetfixed&reference=Pair) includes School and Haven 2. All six policies faced 48 opponents across five full-rate conditions with eight starts and both seats in each cell. Of 3,840 games, Neural won 3,562, drew 121 and lost 157. At half credit per draw it scored **94.34%**. Pair scored 93.66% and Rapid 5 scored 93.15%. Neural gained 0.68 points [0.30, 1.05] against Pair with the same build and the same mirror and Rocketeer responses. Its gain over Rapid 5 was 1.18 points [0.76, 1.60]. The intervals use matched starts within each opponent and condition.
+
+```sh
+node season7/gannet/recipe.js report fixed
+S4_WORKERS=1 S4_MAX_WORKERS=1 node season7/gannet/recipe.js run fixed
+```

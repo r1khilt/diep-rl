@@ -227,6 +227,13 @@ export function status(){
   for(const [id,q] of Object.entries(read('season7/petrel/report.json').ledger))
     if(id!=='speed')archived('petrel-'+id,q)
   archived('keelson',read('season7/keelson/ledger.json'))
+  // Sounder recorded two single-arm collections and an additional centroid
+  // comparison. Initial visibility checks and timing replays are excluded.
+  for(const name of ['survey','train','selection','hidden','fresh','ordinary','repeat','negative','centroid']){
+    const q=read('season7/sounder/'+name+'.json')
+    const matches=Array.isArray(q)?q:(q.results??q.rows.flatMap(row=>Object.values(row.results)))
+    archived('sounder-'+name,{jobs:matches.length,ticks:matches.reduce((s,r)=>s+(r.ticks??r[1]),0)})
+  }
   for(const [experiment,panels] of Object.entries({outrigger:['regular','timing','transfer'],
     solent:['train','main','guard','negative','diagnostic']}))for(const name of panels){
     const q=read('season7/'+experiment+'/'+name+'.json')
@@ -313,14 +320,14 @@ export function status(){
     ballast:['smoke','screen','scout','durable','overall','crossover','transfer','scoutelite','rematchelite','crossoverelite','fender','fade','fendercheck','fenderfield'],
     downbeat:['first','second','control','late'],
     veer:['pilot','pilothold'],
-    gyre:['pilot','gaptest','trainregular','trainhalf','traingaps','halves','regulargear','offclass','interval','gearpool'],
+    gyre:['pilot','gaptest','trainregular','trainhalf','traingaps','trainconfirm','halves','regulargear','offclass','interval','gearpool'],
     // Foil cross-validation selects already counted gearpool games.
     foil:['first'],
     gannet:['first','peer','combined','direct','regular','protected','larger','components','likelihood','quill','quill-vortex','quill-ratio','scout-rapid5','scout-dual5','scout-rapid7','scout-dual7','showdown','challenge',
       'evolved-rapid5','evolved-dual5',
       ...['rapid5','dual5','rapid7','dual7'].map(k=>'mirrors-'+k),
       ...['rapid5','haven2','vortex'].map(k=>'expanded-'+k),
-      'fixedfive','latefive','timing',
+      'fixedfive','latefive','timing','fixed',
       ...['rapid5','pair','gannet','neural','vortex'].map(k=>'sibling-'+k),
       ...['rapid5','pair','gannet','neural','wait','haven2'].map(k=>'flight-'+k)],
     halyard:['smoke','main','shift','repeat'],

@@ -1,3 +1,4 @@
+import {readStudies} from '../season7/catalog.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {read} from '../season6/common.js'
@@ -78,7 +79,7 @@ import {score as browserScore} from '../dashboard/study-score.js'
 test('The directed policy in the agent registry reproduces both seats and the corrected totals',()=>{
   const {spec,games}=tackComparison('strict-confirm')
   const stats=read(file('strict-confirm')).all
-  const study=read('dashboard/studies.json').tackdirected
+  const study=readStudies().tackdirected
   const delta=browserScore(study,'Tack','Rapid5')
   assert.equal(delta.starts,252)
   assert.ok(Math.abs(delta.delta-6/504)<1e-10)

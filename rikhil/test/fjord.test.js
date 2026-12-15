@@ -1,3 +1,4 @@
+import {readStudies} from '../season7/catalog.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {read} from '../season6/common.js'
@@ -115,7 +116,7 @@ test('Online execution agrees with selecting stored leaves using only visited pr
 test('All 33 rules share 96 openings and the dashboard retains both seats',async()=>{
   const {compare}=await import('../season7/fjord/evaluate.js')
   const {score}=await import('../dashboard/study-score.js')
-  const panel=read('dashboard/studies.json').fjorddev
+  const panel=readStudies().fjorddev
   const {spec,games,hist,usage,step,picked}=compare('dev')
   assert.equal(picked,'Wide')
   assert.equal(step,12)

@@ -1,3 +1,4 @@
+import {readStudies} from '../season7/catalog.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {read} from '../season6/common.js'
@@ -96,7 +97,7 @@ test('Tandem dashboard pairs real seeds, never credits the hindsight ceiling as 
   const {upper,base,pairs}=analyze(spec,p)
   assert.equal(upper,200.5)
   assert.equal(base,145)
-  const study=read('dashboard/studies.json').tandemdev
+  const study=readStudies().tandemdev
   assert.deepEqual(study.players,Object.keys(spec.players))
   const seeds=study.cells.flatMap(c=>Array.from({length:study.n},(_,i)=>c.seed+i*c.step))
   assert.deepEqual(seeds.toSorted((a,b)=>a-b),p.records.filter(g=>!g.seat).map(g=>g.seed))
@@ -122,7 +123,7 @@ test('The small mirror selector gives up points against five unseen pilots',()=>
   const p=read('season7/tandem/transfer.json'),spec=dataset('transfer')
   const {counts,pairs,base,upper}=analyze(spec,p)
   assert.deepEqual([counts.jobs,counts.active,counts.informative,base,upper],[4400,400,339,276,359.5])
-  const study=read('dashboard/studies.json').tandemtransfer
+  const study=readStudies().tandemtransfer
   assert.ok(study.cells.every(c=>c.step===40))
   const result=browser(study,'Paired','Pilot')
   assert.deepEqual(result.after,[126,42,232])
@@ -143,7 +144,7 @@ test('Scaled Tandem compares 24 fits on identical openings and retains exact onl
   const {spec,games,counts}=compare('transfer')
   assert.equal(counts.jobs,4400)
   assert.equal(games.BothPaired.length,400)
-  const subset=read('dashboard/studies.json').tandemtransfer
+  const subset=readStudies().tandemtransfer
   const totals=[]
   for(const [v,k] of Object.entries(variants)){
     const fit=read(path('train',v))

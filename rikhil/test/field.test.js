@@ -1,3 +1,4 @@
+import {readStudies} from '../season7/catalog.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {read} from '../season6/common.js'
@@ -20,7 +21,7 @@ test('Every class has the same 14 settings and 224 seat games per controller',()
   assert.ok(sensitivity.minOmitOne>.005&&sensitivity.maxOmitOne<.009)
   assert.ok(sensitivity.lo>0&&sensitivity.hi<.015)
   assert.deepEqual(Object.values(out.groups).map(g=>g.starts),[1920,1920,1536])
-  const s=read('dashboard/studies.json').rapidfield,v=score(s,'Rapid5','Haven2')
+  const s=readStudies().rapidfield,v=score(s,'Rapid5','Haven2')
   for(const key of ['lo','hi'])assert.ok(Math.abs(v[key]-q.delta[key])<1e-10)
   assert.deepEqual(v.grid,q.grid)
   assert.deepEqual(score(s,'Rapid5','Haven2',{enemy:'SpreadShot'}).after,[60,101,63])

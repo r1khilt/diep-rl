@@ -1,3 +1,4 @@
+import {readStudies} from '../season7/catalog.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {read} from '../season6/common.js'
@@ -100,7 +101,7 @@ test('The late decision includes unresolved games and the viewer preserves layou
   assert.deepEqual([counts.jobs,counts.active,base,upper],[2136,188,191,233.5])
   assert.deepEqual(pairs.Paired.grid,[[17,3,9],[7,35,30],[6,1,148]])
   assert.ok(pairs.Paired.delta.lo>.029&&pairs.Forest.delta.lo>.03)
-  const study=read('dashboard/studies.json').luffdev
+  const study=readStudies().luffdev
   assert.deepEqual(study.players,Object.keys(spec.players))
   const seeds=study.cells.flatMap(r=>Array.from({length:study.n},(_,i)=>r.seed+i*r.step))
   assert.deepEqual(seeds.toSorted((a,b)=>a-b),p.records.filter(r=>!r.seat).map(r=>r.seed))
@@ -129,7 +130,7 @@ test('Unfamiliar rivals reverse the recurrent pilot gain on 640 fresh paired lay
   assert.equal(Object.keys(c.bench).length,20)
   assert.deepEqual(pairs.Paired.grid,[[85,3,16],[14,18,46],[44,11,1043]])
   assert.ok(pairs.Paired.delta.hi<0&&pairs.Careful.delta.lo>0)
-  const study=read('dashboard/studies.json').lufftransfer
+  const study=readStudies().lufftransfer
   assert.ok(study.cells.every(cell=>cell.step===160))
   const {rows}=score(c,p)
   for(const k of ['Paired','Careful']){
@@ -156,7 +157,7 @@ test('The larger Luff fit shares recorded paths and reproduces actions in the li
   assert.ok(parity.worst<1e-6)
   const {spec,games,counts:cost}=expanded()
   assert.equal(cost.jobs,8580)
-  const study=read('dashboard/studies.json').lufftransfer
+  const study=readStudies().lufftransfer
   assert.deepEqual(study.players,Object.keys(spec.players))
   for(const id of ['LargeCareful','LargeRaw']){
     const q=browser(study,id,'Pilot')
@@ -178,7 +179,7 @@ test('The first fresh Luff check uses a separate control for each pilot',()=>{
   const c=followup.fresh,p=get('fresh'),rows=validated(c,p)
   const key=rows.Quick.findIndex((g,i)=>g.result!==rows.Rapid5[i].result)
   assert.ok(key>=0)
-  const q=read('dashboard/studies.json').lufffresh
+  const q=readStudies().lufffresh
   assert.equal(q.hash,digest(c))
   assert.equal(p.usage.jobs,768)
   for(const j of [key,key^1])

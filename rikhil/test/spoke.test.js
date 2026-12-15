@@ -1,3 +1,4 @@
+import {readStudies} from '../season7/catalog.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {digest} from '../season7/matched.js'
@@ -12,7 +13,7 @@ import {score} from '../dashboard/study-score.js'
 test('Spoke browser cells retain the real rotating starts and both seats',()=>{
   for(const stage of ['radial','rapid']){
     const {spec,base,games,step}=compare(stage)
-    const study=read('dashboard/studies.json')['spoke'+stage]
+    const study=readStudies()['spoke'+stage]
     const result=score(study,'Spoke',base)
     assert.equal(step,224)
     assert.ok(study.cells.every(c=>c.step===step))

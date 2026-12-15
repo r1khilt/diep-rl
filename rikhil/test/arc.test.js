@@ -1,3 +1,4 @@
+import {readStudies} from '../season7/catalog.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {read} from '../season6/common.js'
@@ -24,7 +25,7 @@ test('The published actor is the selected Arc, with the original legal build',()
   }
 })
 test('Dashboard preserves the interleaved two-seat groups and the component controls',()=>{
-  const studies=read('dashboard/studies.json')
+  const studies=readStudies()
   for(const k of ['repeat','novel','stock','ablate']){
     const {spec,games,step}=compare(k)
     assert.equal(step,spec.conditions.length*32)
@@ -72,6 +73,6 @@ test('Twelve further opponents and 384 fresh sibling layouts replicate the impro
   assert.deepEqual(q.grid,[[2,0,83],[1,0,6],[3,0,673]])
   assert.ok(q.delta.lo>.08)
   assert.equal(q.after.w,762)
-  const s=read('dashboard/studies.json').arcrepeatnative
+  const s=readStudies().arcrepeatnative
   assert.deepEqual(score(s,'Arc','Rapid5').grid,q.grid)
 })
