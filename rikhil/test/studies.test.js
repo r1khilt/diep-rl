@@ -18,8 +18,21 @@ function checkDelta(study,delta){
 test('Comparison page reconstructs exactly from the committed game records',()=>{
   assert.equal(digest(buildStudies()),digest(studies))
   const all=new Set()
-  for(const s of Object.values(studies)){
+  // The two sibling camera protocols deliberately replay the same layouts.
+  // Check every shared seed and seat count against its native counterpart.
+  const replays={rapidsettled:'rapidnative'}
+  for(const [id,s] of Object.entries(studies)){
     assert.ok(s.n>=2)
+    if(Object.hasOwn(replays,id)){
+      const primary=studies[replays[id]]
+      assert.deepEqual(s.players,primary.players)
+      assert.equal(s.n,primary.n)
+      const layouts=q=>q.cells.map(({enemy,seed,step=1})=>[enemy,seed,step])
+      assert.deepEqual(layouts(s),layouts(primary))
+      assert.ok(s.cells.every(c=>c.condition==='settled'))
+      assert.ok(primary.cells.every(c=>c.condition==='native'))
+      continue
+    }
     for(const c of s.cells)for(let j=0;j<s.n;j++){
       const seed=c.seed+j*(c.step??1)
       assert.ok(!all.has(seed))

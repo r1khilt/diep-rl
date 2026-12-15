@@ -54,3 +54,14 @@ test('Auto 5 replication uses ten different controllers and verifies both kinds 
     assert.deepEqual(match(c,plan(c)[i],'Forecast'),p.records.Forecast[i])
   }
 })
+
+test('A false positive against Spread Shot accounts for the only change on the other 47 classes',()=>{
+  const c=panels.field,p=read('season7/yawl/field.json')
+  const {Variable,Forecast}=check(c,p)
+  assert.equal(Variable.length,2632)
+  const changed=Variable.flatMap((_,i)=>digest(p.records.Variable[i])===digest(p.records.Forecast[i])?[]:[i])
+  assert.equal(changed.length,1)
+  const [i]=changed
+  assert.deepEqual([Variable[i].enemy,Variable[i].result,Forecast[i].result],['SpreadShot',1,-1])
+  assert.deepEqual(match(c,plan(c)[i],'Forecast'),p.records.Forecast[i])
+})

@@ -56,6 +56,7 @@ const e = upstream.exports
 const relay = load('dashboard/relay.json')
 const bots = [
   ['haven2', 'Haven 2', load('models/haven2.json'), 'Series 07 · Spread Shot with adaptive aim and movement from camera history'],
+  ['rapid5', 'Rapid 5', load('models/rapid5.json'), 'Series 07 · Experimental Spread Shot with extra durability and recurrent movement'],
   ['windrose', 'Windrose', load('models/windrose.json'), 'Series 07 · Spread Shot with recurrent tactics and five camera-based responses'],
   ['orrery', 'Orrery', load('models/orrery.json'), 'Series 07 · Sextant GRU with pattern checks and two learned responses'],
   ['sextant', 'Sextant', load('models/sextant.json'), 'Series 07 · picks a tactic from visible motion and shot patterns'],
@@ -313,7 +314,7 @@ server.on('upgrade', (req, socket, head) => {
 })
 server.on('error', error => { console.error('Arena listener error:', error); process.exit(1) })
 server.listen(PORT, '127.0.0.1', () => {
-  console.log('Penta Lab arena · http://127.0.0.1:' + PORT)
+  console.log('Penta Lab arena · http://127.0.0.1:' + server.address().port)
   console.log('Pick an opponent from the gamemode buttons. You spawn at level 45 as Penta Shot, 7/7/7/7/5/0/0/0.')
   for (const [key, label, , about] of bots) console.log('  ' + label.padEnd(10), about)
   console.log('Results are appended to runs/arena/results.jsonl. Ctrl+C to stop.')

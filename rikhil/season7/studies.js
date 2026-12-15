@@ -8,6 +8,8 @@ import {combined as haven} from './sirocco/release.js'
 import {panels as sirocco} from './sirocco/recipe.js'
 import {panels as cadence} from './sirocco/cadence.js'
 import {panels as extension} from './sirocco/extension.js'
+import {unpack as transport} from './sundial/transport.js'
+import {compare as eddy} from './eddy/compare.js'
 import {panels as sundial} from './sundial/recipe.js'
 import {panels as sunBuild} from './sundial/speed.js'
 import {panels as yawlMore} from './yawl/replicate.js'
@@ -95,12 +97,34 @@ export function buildStudies(){
       'One alternate pilot per class across all 14 settings. Five starts per cell, both seats. The four settings with a regular two-tick camera are controls.',
       compact(spec,games))
   }
+  for(const [mode,label,note] of [
+    ['native','sibling simulator','Native two-tick delivery is the primary transfer check.'],
+    ['settled','settled camera','This diagnostic changes camera settlement on the same starting positions.']
+  ]){
+    const {spec,games}=transport('sibling',mode)
+    add('rapid'+mode,'Rapid 5 · '+label,'sundial','sibling-'+mode,'Rapid5','Haven2',
+      note+' Fourteen opponents. Rapid 5 trades two speed points for durability. Rapid 7 uses the same recurrent correction at the original speed.',
+      compact(spec,games))
+  }
+  for(const [id,label,description] of [
+    ['fixed','School and two peers','Three familiar Factory opponents under 14 camera settings.'],
+    ['transfer','eight new opponents','Eight Factory pilots in eight settings absent from development.']
+  ]){
+    const {spec,games}=eddy(id)
+    add('eddy'+id,'Eddy · '+label,'eddy',id,'Eddy','Variable',
+      description+' The correction predicts future movement of the Factory and its escorts. The original controls are preserved when the cue is absent.',
+      compact(spec,games))
+  }
+  polar('sunisolation','Sundial · 44 other classes','sundial','isolation',sundial,'Sundial','Haven2',
+    'All 3,696 outcomes per controller were unchanged. The duration changed in two wins against Triplet and Sprayer.')
   polar('gyregear','Gyre · six different mirror builds','gyre','regulargear',gyreCross,'Gyre','Variable',
     'Six unfamiliar Spread Shot opponents and five full-rate settings. Static was optimized independently. Stripped removes the learned correction from Gyre while retaining all its other parameters.')
   polar('sundialshort','Sundial · combining the specialists','sundial','short',sundial,'Sundial','Haven2',
     'Eight opponents and six settings, three starts each. The five controllers use identical builds. Gyre changes the mirror response, Volley tests a two-volley cue, and Sundial uses both.')
   polar('sundialspeed','Sundial · speed and durability','sundial','speed',sunBuild,'Rapid5','Haven2',
     'Seven and Five differ only in equipped stats. Rapid5 and Rapid7 add a gated movement rule learned from paired games. This early screen compares twelve opponents.')
+  polar('yawlfield','Yawl · false activation check','yawl','field',yawlMore,'Forecast','Variable',
+    'Forty-seven classes outside Auto 5. One win against Spread Shot changed to a loss. The control is Variable.')
   polar('yawlrepeat','Yawl · ten new Auto 5 pilots','yawl','repeat',yawlMore,'Forecast','Variable',
     'Forecast uses the fitted Auto 5 correction alone. The larger replication includes seven starts per setting, both seats and 14 camera conditions.')
   for(const [id,label] of [['fixed','two original pilots'],['fresh','ten changed opponents']]){

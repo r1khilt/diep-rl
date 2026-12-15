@@ -57,3 +57,31 @@ The [local transfer check](away.js) runs a sibling simulator when installed at t
 node season7/sundial/away.js run demo Haven2 Rapid5 Rapid7
 node season7/sundial/away.js run sibling Haven2 Rapid5 Rapid7
 ```
+
+## Rapid 5 playable challenger
+
+Select **Rapid 5** in the [local arena](http://127.0.0.1:8090/) or load [the exported weights](../../models/rapid5.json) in the normal registry. Its equipped level-45 stats in server order are `0/7/7/7/5/4/3/0`. Its two recurrent networks choose from 11 tactical actions. The stream filter and fallback margin restrict when they can change the Variable pilot's command. Haven 2 remains the default.
+
+```sh
+node season7/sundial/challenger.js verify
+npm run duel -- 2003999701 Haven2 standard 0 60 Rapid5
+node season7/sundial/transport.js sibling
+node --test --test-concurrency=1 test/rapid.test.js test/arena-rapid.test.js
+```
+
+The sibling-engine panel used 14 pilots, each in a distinct class. Each played eight starts in both seats with a 2,250-tick cap. The camera variants share starts and are reported separately. These 1,344 games include 224 per pilot per variant. A further 36 short interface checks are excluded from the estimates.
+
+| Camera | Controller | Wins | Losses | Draws | Score | Paired difference in points |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Native | Haven 2 | 177 | 47 | 0 | 79.02% | Reference |
+| Native | Rapid 5 | 188 | 32 | 4 | 84.82% | +5.80 [+1.56, +10.27] |
+| Native | Rapid 7 | 179 | 45 | 0 | 79.91% | +0.89 [−0.89, +3.13] |
+| Settled | Haven 2 | 180 | 44 | 0 | 80.36% | Reference |
+| Settled | Rapid 5 | 183 | 37 | 4 | 82.59% | +2.23 [−2.01, +6.47] |
+| Settled | Rapid 7 | 182 | 42 | 0 | 81.25% | +0.89 [−0.89, +3.13] |
+
+On the native feed Rapid 5 converted 21 losses into wins and nine wins into losses. The intervals resample starts within each opponent and keep the two seats together. They measure uncertainty conditional on these particular opponents. The diagnostic variant has a smaller point estimate and wider uncertainty around zero.
+
+On 24 matched streams with 6,040 delivered frames, the median CPU time per frame over five passes was 87.50 microseconds for Haven 2, 98.64 for Rapid 5 and 95.49 for Rapid 7. Rapid 5's 95th percentile wall time was 277 microseconds. Training, physics, startup and transmission are excluded.
+
+The separate [isolation check](isolation.json) compared Sundial and Haven 2 against 44 classes outside the four intended interventions. All 3,696 paired outcomes matched. Two wins finished earlier, against Triplet and Sprayer. This result applies only to Sundial's changes.

@@ -67,3 +67,5 @@ node season7/yawl/replicate.js run repeat field
 Freezing only the learned Auto 5 correction produced a much smaller gain on ten additional Auto 5 controllers. Each pilot played seven starts and both seats under all 14 settings, or 1,960 games. Variable recorded 1,871 wins, 65 losses and 24 draws (96.07%). Forecast had 1,877 wins, 63 losses and 20 draws (96.28%). The paired change was +0.20 points with a 95% interval of [−0.28, +0.69]. Fourteen losses and four draws became wins. Twelve wins became losses. The full score, health or duration record changed in 691 games.
 
 The winning change on four mutations did not replicate convincingly on ten others. This reinforces the decision to keep the weights available for research and leave the default pilot unchanged.
+
+On the 47 remaining classes, the two controllers played 2,632 games each under all 14 settings. One complete record changed. Against Spread Shot a win became a loss. The scored difference was −0.038 points. The false activation is enough to reject the idea that unrelated classes are guaranteed to be unaffected.

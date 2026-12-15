@@ -222,6 +222,7 @@ export function status(){
   // Weir includes timing traces in its separate research ledger.
   for(const [key,usage] of Object.entries(read('season7/weir/ledger.json').ledger))
     if(!/streams$/i.test(key))archived('weir-'+key,usage)
+  archived('eddy-local',read('season7/eddy/audit.json'))
   archived('yawl-local',read('season7/yawl/audit.json'))
   archived('auk-local',read('season7/auk/audit.json').total)
   archived('auk-island-smoke',read('season7/auk/island.json').usage)
@@ -242,8 +243,9 @@ export function status(){
     tiller:['transfer'],
     tandem:['dev','transfer'],
     auk:['volley-screen','volley-hard','volley-fixed','volley-other'],
-    sundial:['short','speed'],
-    yawl:['repeat'],
+    sundial:['short','speed','isolation','demo-haven2','demo-rapid5','demo-rapid7',
+      'sibling-haven2','sibling-rapid5','sibling-rapid7'],
+    yawl:['repeat','field'],
     // Expectile fits reuse Gust, Knot and Trim collection games.
     expectile:['trim-first','train-first','knot-first'],
     skiff:['smoke','first','second','fixture','skiff-dev','skiff-transfer'],
