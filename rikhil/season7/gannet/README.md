@@ -16,6 +16,20 @@ In the [first simulator](http://127.0.0.1:8765/studies.html?study=vortexdirect),
 
 The four two-tick conditions accounted for all of the overall gain. At full rate the difference ranged from −4.17 points on the center and physics settings to +2.08 on arena. The five irregular conditions gave the same scores. Each slice uses only six layouts per opponent in each condition. We are keeping the default unchanged while testing the full-rate response on more opponents.
 
+## Choosing a full-rate response
+
+The [full-rate comparison](http://127.0.0.1:8765/studies.html?study=vortexregular) tests five variants with the same legal build, late neural decision and specialist for two-tick mirrors. The existing [Foil models](../foil/README.md) choose between the Gyre response and the original Orbit using the camera history at first detection. Rival keeps Gyre but calibrates the forecast of incoming objects.
+
+| Response | Wins / losses / draws | Score | Change in points with paired 95% interval |
+| --- | ---: | ---: | ---: |
+| Vortex | 21 / 22 / 77 | 49.58% | Reference |
+| Orbit | 23 / 25 / 72 | 49.17% | −0.42 [−3.75, 2.92] |
+| Linear | 21 / 20 / 79 | 50.42% | +0.83 [0.00, 1.67] |
+| Forest | 22 / 17 / 81 | 52.08% | +2.50 [0.83, 4.17] |
+| Rival | 19 / 20 / 81 | 49.58% | 0.00 [−2.92, 2.92] |
+
+Forest converted five losses into draws and one draw into a win. There are only three layouts per opponent and setting here. The intervals hold the four opponents fixed, keep the two seats together and omit any adjustment for comparing multiple variants. A [separate control](http://127.0.0.1:8765/studies.html?study=vortexprotected) found identical outcomes, final health and game lengths on all 144 two-tick or irregular games per player. Reproduce in a clean results directory with `S4_MAX_WORKERS=1 node season7/gannet/fullrate.js run regular protected` and `node season7/gannet/fullrate.js report regular protected`.
+
 ## Fifty-opponent replication
 
 [This larger replication](http://127.0.0.1:8765/studies.html?study=gannetexpandednative) uses 48 new variants of sixteen classes plus School and Haven 2, with twelve fresh layouts per opponent in both seats. The two singletons have three times the weight of a variant in the class average. The earlier 26-opponent study and this one both use the second simulator.

@@ -46,6 +46,26 @@ node season7/gannet/away.js run evolved Rapid5 Dual5
 node season7/gyre/release.js verify
 ```
 
+## Irregular delivery
+
+The [irregular camera comparison](http://127.0.0.1:8765/studies.html?study=gyregaps) selected Fixed1, which recorded 707 wins, 426 losses and 67 draws against the five training opponents. Windrose went 621 / 524 / 55 on the same 600 starts in both seats. The gain was 7.67 points [4.92, 10.21]. These starts helped choose between nine candidate policies. The interval describes the resampling of paired starts and excludes the effect of choosing the winner. This branch is still experimental. Reproduce with `S4_MAX_WORKERS=1 node season7/gyre/selection.js run traingaps` followed by `node season7/gyre/selection.js report traingaps`.
+
+## Neap · full-rate self-play inside Vortex
+
+The [direct trial](http://127.0.0.1:8765/studies.html?study=vortexdirect) identified weaker full-rate play even though Vortex improved overall. The [new search](neap.js) equips the deployed speed-five build throughout training. It keeps all other Vortex components and substitutes a candidate inside the full-rate mirror branch. With the original parameters the resulting controller has the same hash as the released Vortex.
+
+Each generation screens twenty players on ten starts and retests six on 22 other starts, with both seats for every pairing. The seven opponents include Vortex, Rapid 5, Haven 2, Stout, Armor, Mobile and Windrose. Every fifth slot targets Vortex. Other slots sample uniformly, favor recent losses or use an archived response from a previous generation. Each of the two search families has eight independent restarts. One family tunes only the original parameters. The other also evolves a small network that adjusts movement.
+
+The published two-generation checks verify configuration, model identity, records and counts on both seats. Their 152 short games are excluded from strength comparisons. The full budget is 318,720 games across sixteen restarts. Only completed, verified runs enter the dashboard.
+
+```sh
+export S4_MAX_WORKERS=1 S4_WORKERS=1
+node season7/gyre/neap.js verify neapcheck 0 2
+node --test --test-concurrency=1 test/neap.test.js test/gyre.test.js
+# Run the longer experiment in a clean results directory.
+node season7/gyre/neap.js run neap 0 16
+```
+
 ## Early pilot
 
 Windrose finished near even against Spread Shot on the [full roster](../windrose/README.md). Gyre trains a separate response for each of three observed frame patterns. This pilot did not establish an upgrade.

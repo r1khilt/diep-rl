@@ -10,7 +10,7 @@ import {rng} from '../../sim/engine.js'
 import {read,save,file} from '../../season6/common.js'
 import {digest} from '../matched.js'
 import {modes,match} from '../polar/bench.js'
-import {compose,origin,valid,mutate,families} from './genome.js'
+import {compose,origin,valid,mutate,families,specialist} from './genome.js'
 
 const clip=x=>Math.min(1,Math.max(-1,x))
 export function checkConfig(c){
@@ -27,14 +27,39 @@ export function checkConfig(c){
   assert.ok(ids.length>=2&&ids.every(k=>/^[A-Z][A-Za-z0-9]+$/.test(k)))
   assert.ok(ids.includes('Windrose')&&new Set(Object.values(c.bench).map(digest)).size===ids.length)
   assert.ok(Object.values(c.bench).every(p=>p.build.tank===42))
-  assert.ok(valid(origin(c.bench.Windrose,c.kind)))
+  if(c.loadout!==undefined){
+    assert.equal(c.loadout,'Vortex')
+    assert.equal(c.kind,'regular')
+    assert.ok(c.conditions.every(x=>['center','arena','physics','open','clean'].includes(x)))
+    const {Vortex,Rapid5}=c.bench
+    assert.deepEqual(Vortex.build,Rapid5.build)
+    assert.deepEqual(Vortex.pilot.build,Vortex.build)
+    assert.equal(Vortex.build.stats[4],5)
+    assert.equal(Vortex.pilot.ballast.pilot.prismarc.rules.regular,'Gyreregular')
+    assert.equal(Rapid5.ballast.pilot.prismarc.rules.regular,'Orbit')
+  }
+  assert.ok(valid(origin(template(c),c.kind)))
   for(const g of c.preload??[])assert.ok(g.kind===c.kind&&valid(g)&&(!g.net||c.dynamic))
   return generations*2*(first*population+deep*keep)
 }
+const template=c=>c.loadout?c.bench.Rapid5.ballast.pilot:c.bench.Windrose
+// In the original search the evolved expert played inside Windrose.
+// Neap trains inside the deployed build, preserving all other branches,
+// including the original two-tick specialist and outer corrections.
+export function contestant(c,g){
+  if(!c.loadout)return g?compose(template(c),[g]):template(c)
+  if(c.loadout!=='Vortex')throw Error('Unexpected Gyre loadout')
+  const w=c.bench.Vortex
+  if(!g)return w
+  if(g.kind!=='regular')throw Error('Expected full-rate response')
+  const {pilot}=w,{ballast}=pilot,p=ballast.pilot,a=p.prismarc
+  const experts={...a.experts,Gyreregular:specialist(template(c),g)}
+  const inner={...p,prismarc:{...a,experts}}
+  return {...w,pilot:{...pilot,ballast:{...ballast,pilot:inner}}}
+}
 export function play(c,task,g){
-  const pilot=c.bench.Windrose
-  const enemy=task.ghost?compose(pilot,[task.ghost]):c.bench[task.enemy]
-  const box={limit:c.limit,players:{Actor:g?compose(pilot,[g]):pilot},bench:{[task.enemy]:enemy}}
+  const enemy=task.ghost?contestant(c,task.ghost):c.bench[task.enemy]
+  const box={limit:c.limit,players:{Actor:contestant(c,g)},bench:{[task.enemy]:enemy}}
   const [score,ticks,,self,other]=match(box,task,'Actor')
   return [score,ticks,Math.round(100*clip((self-other)/178))]
 }
@@ -62,7 +87,7 @@ export function rank(rows,c){
 export function generation(c,i,previous){
   const random=rng(c.seed+911*Math.imul(i+1,1999))
   const pick=l=>l[Math.floor(random()*l.length)]
-  const base=origin(c.bench.Windrose,c.kind),ids=Object.keys(c.bench)
+  const base=origin(template(c),c.kind),ids=Object.keys(c.bench)
   const elite=previous?.elite??[...(c.preload??[]),base]
   const recent=previous?.recent??[]
   const effort=previous?.effort??Object.fromEntries(ids.map(k=>[k,.5]))
@@ -91,7 +116,7 @@ export function generation(c,i,previous){
     return Array.from({length:n},(_,j)=>{
       const seed=next++,condition=c.conditions[(j+modeOffset)%c.conditions.length]
       if(j%5===3&&recent.length)return {enemy:'Archive',condition,seed,ghost:pick(recent)}
-      const enemy=j%5===0?'Windrose':j%5===1?pick(ids):sample()
+      const enemy=j%5===0?(c.loadout??'Windrose'):j%5===1?pick(ids):sample()
       return {enemy,condition,seed}
     })
   }

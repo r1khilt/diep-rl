@@ -12,6 +12,7 @@ import {unpack as transport} from './sundial/transport.js'
 import {combine as rapidField} from './sundial/field.js'
 import {panels as rapid} from './sundial/rapid.js'
 import {compare as estuary} from './estuary/compare.js'
+import {comparison as lowerSpeed} from './estuary/low/study.js'
 import {panels as pressure} from './sundial/pressure.js'
 import {panel as tidepool} from './tidepool/compare.js'
 import {compare as fjord} from './fjord/evaluate.js'
@@ -61,6 +62,9 @@ import {panels as gannet} from './gannet/recipe.js'
 import {panels as vortex} from './gannet/fusion.js'
 import {study as kittiwake} from './kittiwake/study.js'
 import {panels as stride} from './stride/recipe.js'
+import {study as lantern} from './lantern/study.js'
+import {spec as largerTrim} from './gannet/trim.js'
+import {panels as fullrate} from './gannet/fullrate.js'
 import {combine as gannetAway} from './gannet/away.js'
 import {spec as gyre} from './gyre/selection.js'
 import {spec as veer} from './veer/panel.js'
@@ -131,6 +135,25 @@ export function buildStudies(){
     'Ten opponents, four conditions, two starts and both seats. Pair uses Arc and full-rate Gyre. Neural adds Luff. Core adds the two-tick response to Pair. Vortex adds both. These are initial development results.')
   polar('vortexdirect','Vortex · four strong pilots','gannet','direct',vortex,'Vortex','Rapid5',
     'Haven 2, Rapid 5, Armor and School face each policy on six starts per setting in both seats. Rapid 5 also plays itself. The score gain is concentrated on the four two-tick settings.')
+  polar('vortexregular','Vortex · full-rate responses','gannet','regular',fullrate,'Forest','Vortex',
+    'A small screen against four strong pilots. Forest and Linear use the early camera history to choose between the existing response and Orbit. Rival calibrates the forecast of incoming objects. Each arm keeps the same build.')
+  polar('vortexprotected','Vortex · timing controls','gannet','protected',fullrate,'Forest','Vortex',
+    'The full-rate switch should leave other feeds unchanged. Both controls matched Vortex on all outcomes, durations and final health values across nine settings.')
+  polar('gyregaps','Gyre · irregular camera qualification','gyre','traingaps',{traingaps:gyre('traingaps')},'Fixed1','Windrose',
+    'Each entrant plays 600 pairs against five training rivals in five irregular camera settings. This panel selected Fixed1. The intervals do not account for selecting the best of multiple entries.')
+  for(const [k,title] of [['main','two-tick cameras'],['shift','four other settings']]){
+    const {config,games}=lowerSpeed(k)
+    add('dualstats'+k,'Dual 4 · '+title,'estuary/low',k,'Dual4','Dual5',
+      'Dual 4 moves one point from projectile speed to body damage. Every opponent gets equal weight here. The study also reports a separate average giving Factory, Spread Shot and the rest equal weight. See individual opponents for the tradeoff.',
+      compact(config,games))
+  }
+  polar('trimlarger','Vortex · larger Trim training','gannet','larger',{larger:largerTrim('larger')},'Large','Vortex',
+    'Large and Monte use 104,061 training games. Defer disables the movement correction. Margin raises the confidence required for Large to act. This is a small transfer screen with two starts per opponent and setting.')
+  for(const [k,title] of [['repeat','eight changed opponents'],['fixed','original Penta Shot'],['ablate','three controls']]){
+    const {spec,games,step}=lantern(k)
+    add('lantern'+k,'Lantern · '+title,'lantern',k,'Lantern','Vortex',
+      'Lantern waits 420 ticks before allowing the learned corrections against an apparent Penta Shot on a regular feed. The late release helped against the original pilot. The gain disappeared on the eight new variants.',compact(spec,games,step))
+  }
   for(const [id,label,note] of [
     ['main','twenty new variants','Five classes, four new opponents per class, five new starts per setting. The sampled branch uses Drift. The burst branch can also use the learned timing model.'],
     ['shift','five delivery changes','Two starts per rival and setting. The slower connection exposed a drop. Inspect the settings separately.'],

@@ -21,6 +21,52 @@ The [collection](trim-both.json) records a manifest for 3,063 simulated games, 1
 
 The action space includes eleven options, including doing nothing. The controller observes its equipped stat and delivered camera history. It can change course after 72 ticks, then every 96 ticks when the target is visible or recently seen and the bot is healthy. The bot backs off after a hit and stops intervening after a recognizable Spread Shot fan. The eleven outputs select movement and aim rules that account for remaining travel time and nearby objects.
 
+## Expanded training
+
+The larger run collected 104,061 games, 52,989,081 simulation ticks and 447,134 decisions. Each of the 16 shards used one of four legal speeds. The 27,648 starting seats cover 72 opponents and eight settings. Of these, 25,471 reached the first decision and 9,104 had different outcomes between continuations. Every fit uses this same collection, which the ledger counts once.
+
+| Encoder | Entity attention | GRU memory | Checkpoint |
+| --- | --- | --- | --- |
+| MLP | Off | Off | [Weights](trimlarge-mlp.json) |
+| Attention | Two heads | Off | [Weights](trimlarge-attention.json) |
+| GRU | Off | On | [Weights](trimlarge-gru.json) |
+| Both | Two heads | On | [Weights](trimlarge-both.json) |
+
+Each checkpoint contains Monte Carlo and Double Q fits from two random initializations each. The [training code](../gust/fit.py) uses nine epochs, with identical targets and batch order for the first three. The [encoder](../memory/model.py) uses a width of 32 and up to sixteen visible objects per observation. All four exports agreed with PyTorch to within 0.0000002 on 188 saved decisions per architecture.
+
+### Transfer to Vortex
+
+The [first test](http://127.0.0.1:8765/studies.html?study=trimlarger) replaces only the tactical action selector in Vortex. Its build uses speed five, absent from training. The camera gate, warm-up, fallback controller, late-game policy and other specialists remain fixed. Eight new opponents played two starts per setting on open, clean, sampled and burst, both seats. Scores give half credit to draws. Intervals resample layouts inside each opponent and setting.
+
+| Policy | Wins / losses / draws | Score | Difference from Vortex in points |
+| --- | ---: | ---: | ---: |
+| Original Vortex | 122 / 4 / 2 | 96.09% | Reference |
+| Larger Double Q | 119 / 3 / 6 | 95.31% | −0.78 [−2.73, 1.17] |
+| Larger Monte Carlo | 122 / 3 / 3 | 96.48% | +0.39 [−1.56, 2.73] |
+| Defer to pilot | 121 / 4 / 3 | 95.70% | −0.39 [−2.73, 1.95] |
+| Double Q with double the margin | 119 / 5 / 4 | 94.53% | −1.56 [−3.91, 0.78] |
+
+The learned arms here all use attention and a GRU. Each interval spans zero. The broader encoder comparison uses separate opponents, ten settings and 1,280 games per player.
+
+From `rikhil/` use a clean results directory, CPU PyTorch and NumPy. All commands below run locally.
+
+```sh
+export S4_WORKERS=1 S4_MAX_WORKERS=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+node season7/trim/data.js run trimlarge
+for variant in both gru attention mlp
+do
+  python3 -B season7/gust/fit.py trimlarge --variant "$variant" --count 2
+  node season7/trim/study.js export trimlarge "$variant" 2
+done
+python3 -B season7/expectile/train.py trimlarge --count 2
+node season7/expectile/archive.js export trimlarge
+node season7/gannet/trim.js run larger components
+node season7/gannet/trim.js report larger components
+node season7/gannet/trim.js run likelihood
+node season7/gannet/trim.js report likelihood
+node --test --test-concurrency=1 test/trim-large.test.js test/trim.test.js
+```
+
 Both estimators use two independent seeds, entity attention, a residual connection and a recurrent GRU. The [Gust trainer](../gust/README.md) gives both the same three warmup epochs and then compares Monte Carlo returns to Double Q estimates with traces. The default margin of 0.045 retains the pilot when two actions have similar estimates. Across 264 saved frames, the maximum numerical discrepancy between PyTorch and JavaScript was below 0.00000012.
 
 ## Reproduce

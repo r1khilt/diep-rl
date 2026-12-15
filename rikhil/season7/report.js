@@ -220,9 +220,14 @@ export function status(){
   archived('spindle-probe',{jobs:probe.length,ticks:probe.reduce((s,[,g])=>s+g[1],0)})
   archived('tandem-pilot',read('season7/tandem/pilot-both.json').manifest.counts)
   archived('trim-collection',read('season7/trim/trim-both.json').manifest.counts)
+  // Four encoder designs and all alternate learning rules share one collection.
+  archived('trimlarge-collection',read('season7/trim/trimlarge-both.json').manifest.counts)
+  archived('lantern',read('season7/lantern/report.json'))
+  archived('estuary-low',read('season7/estuary/low/audit.json'))
   for(const stage of ['pilot','train'])archived('gust-collection-'+stage,read('season7/gust/'+stage+'-both.json').manifest.counts)
   for(const stage of ['smoke','pilot','train'])for(let i=0;i<(stage==='train'?18:6);i++)
     archived('gyre-'+stage+'-'+i,read('season7/gyre/'+stage+'-'+i+'.json').usage)
+  for(let i=0;i<2;i++)archived('neapcheck-'+i,read('season7/gyre/neapcheck-'+i+'.json').usage)
   for(const stage of ['smoke','pilot'])for(let i=0;i<4;i++)
     archived('veer-'+stage+'-'+i,read('season7/veer/'+stage+'-'+i+'.json').usage)
   for(const [id,q] of Object.entries(read('season7/marlin/report.json')))
@@ -290,10 +295,10 @@ export function status(){
     ballast:['smoke','screen','scout','durable','overall','crossover','transfer','scoutelite','rematchelite','crossoverelite','fender','fade','fendercheck','fenderfield'],
     downbeat:['first','second','control','late'],
     veer:['pilot','pilothold'],
-    gyre:['pilot','gaptest','trainregular','trainhalf','halves','regulargear','offclass','interval','gearpool'],
+    gyre:['pilot','gaptest','trainregular','trainhalf','traingaps','halves','regulargear','offclass','interval','gearpool'],
     // Foil cross-validation selects already counted gearpool games.
     foil:['first'],
-    gannet:['first','peer','combined','direct','scout-rapid5','scout-dual5','scout-rapid7','scout-dual7',
+    gannet:['first','peer','combined','direct','regular','protected','larger','scout-rapid5','scout-dual5','scout-rapid7','scout-dual7',
       'evolved-rapid5','evolved-dual5',
       ...['rapid5','dual5','rapid7','dual7'].map(k=>'mirrors-'+k),
       ...['rapid5','haven2','vortex'].map(k=>'expanded-'+k),

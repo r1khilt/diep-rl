@@ -45,12 +45,14 @@ if(c.family==='fjord'){
   const {hydrate,run}=await import('../tandem/collect.js')
   await run(hydrate(c,read('runs/s7/tandem-'+c.stage+'-roster.json')),'runs/s7/'+name+'.json')
 }else if(c.family==='gyre'){
-  if(!/^breakwater-gyre-(?:smoke|pilot|train|scale)-[0-9]+$/.test(name)||path!=='runs/s7/'+name+'-in.json')
+  if(!/^breakwater-gyre-(?:smoke|pilot|train|scale|neap|neapcheck)-[0-9]+$/.test(name)||path!=='runs/s7/'+name+'-in.json')
     throw Error('Invalid Gyre search name')
+  const equipped=name.startsWith('breakwater-gyre-neap')
+  if(equipped!==(c.loadout==='Vortex'))throw Error('Gyre build mismatch')
   const {search}=await import('../gyre/league.js')
   if(c.bench===null){
     const {digest}=await import('../matched.js')
-    c.bench=read('runs/s7/gyre-league.json')
+    c.bench=read(equipped?'runs/s7/neap-league.json':'runs/s7/gyre-league.json')
     if(digest(c.bench)!==c.rosterHash)throw Error('Changed Gyre opponents')
     delete c.rosterHash
   }
