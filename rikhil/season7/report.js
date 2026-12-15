@@ -215,6 +215,8 @@ export function status(){
     for(const [i,{jobs,ticks,workers,ms}] of p.parts.entries())
       archived('cohort-'+epoch+'-'+String(i).padStart(2,'0'),{jobs,ticks,workers,ms})
   }
+  archived('auk-local',read('season7/auk/audit.json').total)
+  archived('auk-island-smoke',read('season7/auk/island.json').usage)
   const school=read('season7/school/report.json').total
   archived('school-local',{jobs:school.trials,ticks:school.ticks})
   archived('kitehawk-search',read('season7/kitehawk/work.json'))

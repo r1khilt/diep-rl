@@ -1,0 +1,92 @@
+# Auk
+
+The local checkpoint is [Momentum](local.json), a Hunter and Predator aim correction for the frozen Haven2 Spread Shot policy. The pilot receives a rounded camera and public field side. No opponent identifier, transport label, hidden clock, seed, seat or true health enters it. The scorer reads true health separately at the end of each game.
+
+## Local evidence
+
+**Keep Haven2 as the general default.** Auk beat the eight changed and alternative pilots by 7.20 percentage points, but its score against the two original pilots was indistinguishable from Haven2's. The detector sometimes changed aim against unrelated classes, which cost points across each wider panel. A narrower detector is needed before considering general use.
+
+| Detector | Fixed pilots W/D/L vs Haven2 | Fixed gain and paired 95% interval | Hard panel W/D/L vs Haven2 | Hard gain and paired 95% interval |
+| --- | --- | --- | --- | --- |
+| Initial | 772/1/123 vs 774/1/121 | −0.22 [−2.34, +1.90] | 819/2/75 vs 755/1/140 | +7.20 [+5.02, +9.38] |
+| Fast launch | 570/1/101 vs 573/4/95 | −0.67 [−3.35, +2.01] | 801/0/95 vs 751/0/145 | +5.58 [+3.57, +7.59] |
+| Paired speeds | 578/2/92 vs 580/0/92 | −0.15 [−3.20, +3.05] | 801/0/95 vs 725/0/171 | +8.48 [+6.47, +10.60] |
+
+On the initial hard panel, the six screened mutations gained 4.69 points together and the two alternative openings gained 14.73. One mutation declined 2.68 points. Changes in opponent composition can materially change the total. On the unrelated-class panels the initial detector changed commands in 18 of 368 games, costing 1.22 points. Fast launch changed 27 of 920, costing 0.54 points. Paired speeds changed 16 of 920, costing 0.27 points.
+
+The [audit](audit.json) totals 32,080 simulated games, 9,909,434 ticks and 5,362 paired starts through the paired-speeds follow-up. It counts 20,928 original games and 5,576 per follow-up. The 2,653.708 seconds sum worker times excluding setup, timing and test replays.
+
+| Timing run | Delivered frames | Haven2 µs/frame | Auk µs/frame |
+| --- | ---: | ---: | ---: |
+| [Initial](cost.json) | 10,683 | 34.76 | 38.74 |
+| [Fast launch](guard-cost.json) | 11,710 | 35.41 | 40.03 |
+| [Paired speeds](pair-cost.json) | 10,752 | 32.75 | 36.24 |
+
+Each timing run uses identical Haven2 camera histories for both actors, two warm-ups and the median of seven passes. Cross-run absolute times depend on the host and the sampled games.
+
+## Controller
+
+The [agent registry](../../season4/agents.js) accepts Auk as an optional wrapper. To run the original Momentum specialist on a public camera stream, supply the arena side length and the two frozen checkpoints.
+
+```js
+import {createAgent} from './season4/agents.js'
+import {read} from './season6/common.js'
+
+const bot = createAgent({...read('models/haven2.json'), auk:read('season7/auk/local.json')}, 3000)
+```
+
+To reproduce the independent search package, run `node season7/wild/response-pack.js 131 auk main` from a disposable checkout. This prepares the input without provisioning a machine. Check the plan with `python3 -B season7/cloud/launch.py plan131.json --check`. The [search verifier](../wild/auk-search.js) regenerates the populations and rankings for each of the 14 islands. Once all results have been retrieved, run `node season7/wild/auk-search.js unpack main`. The [64-game fixture](island.json) exercises packaging and accounting separately from the main search.
+
+The [tracker](track.js) associates hostile circles across observations and retains six ticks of evidence. An approaching smaller circle followed by a larger one in the same lane can trigger the correction even when their velocity measurements arrive in different images. The ordinary pilot continues receiving every delivered frame.
+
+[Momentum](predict.js) uses the Drift estimator to match outgoing projectile groups to recent commands and infer a likely release slot. A constant-velocity estimate leads the visible body for the delay and projectile travel time. The predicted camera displacement is subtracted before choosing which side of the fan should cross the target. When no body is visible or the pilot is not firing, aim stays with Haven2. Movement and firing decisions are unchanged. Other candidates used a short causal archive of prior turns, multi-slot prediction and a route planner with possible control delays. The selected local checkpoint has online displacement learning disabled.
+
+## Development evidence
+
+* The [initial audit](scout.json) covered 784 games on 14 conditions. Haven2 won 660. Both recognition rules triggered at some point in all 784 games, so total recognition coverage did not explain the losses. Against Predator the lowest scores were 13/28 in sampled and 14/28 in physics. Hunter had 17/28 in sampled and 18/28 in burst.
+* In the [first probe](probe.json), direct pursuit won 61 of 96 games and direct body aim won 23 with one draw. Haven2 won 90. This motivated preserving the Spread Shot release pattern. On a new, difficult [timing panel](hypotheses.json), Momentum scored 76.5 of 100 versus Haven2's 66.
+* The [local search](search-0.json) evaluated 20 candidates for 11 generations on changing pilots. Each had two original and two mutated opponents, four modes, one paired start per cell and a 1,250-tick limit. Ranking uses 80% score, 10% worst mode, 10% worst class and a small final health term (0.105 times the average health difference divided by 180).
+* Six recurring leaders and three timing controls joined Haven2 in a [168-game shortlist](short.json) per actor. The [qualifier](qualify.json) compared three finalists, with and without timing restrictions, on six opponents across eight modes. Momentum scored 252 wins, one draw and 35 losses versus Haven2's 234 wins and 54 losses. An evolved controller restricted to feeds outside the every-other-tick pattern also scored 252.5 points. Momentum had the higher ranking fitness. All those games guided selection.
+
+## Verification design
+
+The checkpoint was frozen before the evaluation panels. Starts are distinct across stages and paired across policies, with both seats. A win earns one point and a draw earns half. The 95% intervals use 4,000 paired bootstrap samples of complete starts within each fixed opponent and condition. These intervals quantify variation across starts in the simulator. They cannot establish live-game performance.
+
+1. The [fixed panel](fixed.json) uses the two original rivals, all 14 conditions and 16 starts per cell.
+2. A separate [screen](screen.json) challenged Haven2 alone with ten mutations of each class. The three highest scoring opponents per class, with a small remaining-health term, entered the [hard panel](hard.json) along with one alternative opening per class. The eight opponents and all test seeds differ from development. Each opponent plays four paired starts per condition. No model is fitted to these outcomes.
+3. The [other-class panel](other.json) checks all 46 remaining classes on center, sampled, burst and physics. Its one paired start per cell is a specificity check and provides no measure of within-cell uncertainty.
+
+## Follow-up recognition tests
+
+The initial other-class check revealed accidental activation on Sprayer, Skimmer, Gunner and Spread Shot. Two follow-ups used the same Momentum parameters and added a second check outside the original controller. Each used new starts for all panels and new opponent mutations. Those pilots were screened against Haven2 alone. Alternative openings and the original fixed pilots were reused. These are development follow-ups, so raw differences between rows cannot isolate the effect of switching the detector.
+
+* [Fast launch](guard.js) requires an additional large circle moving at 33–42 pixels per tick, recently seen near an opposing body, travelling approximately radially from there toward the player. False activations remained on Triplet, Sprayer and Spread Shot.
+* [Paired speeds](pair.js) checks the nearest earlier circle of each size over at most four ticks, requiring both speeds, direction and projected separation to agree. False activations remained on Sprayer, Skimmer and Spread Shot.
+
+The two follow-ups use 12 starts per fixed opponent and condition, four per changed pilot and condition, and two starts per unrelated class and condition. The fifth unrelated condition is far. Neither follow-up comes from the cloud search. The detector and policy module used by the original evolutionary search remain frozen.
+
+## Reproduction
+
+From `rikhil/`, use the pinned simulator and Node supporting `import.meta.main`. These commands verify the published evidence. The audit rebuilds the local mutation sequence, rankings, selected model, hard rival sets, match counts and intervals.
+
+```sh
+export S4_WORKERS=1 S4_MAX_WORKERS=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+node --single-threaded-gc --v8-pool-size=1 --test test/auk.test.js
+node --single-threaded-gc --v8-pool-size=1 season7/auk/audit.js
+```
+
+The following longer recipe reruns all local simulations and writes working packets under `runs/s7/auk-*`. The guard scripts load the original published local.json. Check the new winner matches it before comparing follow-ups. Timing varies with host load.
+
+```sh
+auk_stage() {
+  node --single-threaded-gc --v8-pool-size=1 "season7/auk/$1.js" "${2:-}"
+}
+for stage in scout probe hypotheses; do auk_stage "$stage" || exit 1; done
+auk_stage search 0 || exit 1
+for stage in choose verify cost; do auk_stage "$stage" || exit 1; done
+cmp runs/s7/auk-local.json season7/auk/local.json || exit 1
+for stage in guard-study guard-cost pair-study; do auk_stage "$stage" || exit 1; done
+auk_stage guard-cost --pair
+```
+
+Searches numbered 1–14 use disjoint seeds. A separate combined study can run after all 15 search packets are present by invoking choose.js, verify.js and cost.js in order with `--merge`. Those outputs have the `auk-merge-` prefix and use new seeds. They are outside the evidence reported here.

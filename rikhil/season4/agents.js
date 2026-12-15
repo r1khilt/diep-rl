@@ -1,3 +1,4 @@
+import { createAuk } from '../season7/auk/index.js'
 import { createLuff } from '../season7/luff/index.js'
 import { createTandem } from '../season7/tandem/index.js'
 import { createSextile } from '../season7/sextile/index.js'
@@ -94,6 +95,10 @@ import { createCaptain } from '../season5/captain.js'
 
 // `random` is only passed while training, to sample and record a Commander.
 export function createAgent(weights, side, random) {
+  if (weights.auk) {
+    const {auk,...pilot}=weights
+    return createAuk(auk,side,createAgent(pilot,side))
+  }
   if (weights.luff) {
     const {luff,...pilot}=weights
     return createLuff(luff,side,createAgent(pilot,side),weights.build.stats[4])

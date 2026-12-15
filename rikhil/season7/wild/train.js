@@ -9,7 +9,11 @@ import {continuation,stream} from './checkpoint.js'
 
 const [name='wild7',id='0',scale='smoke',prefix]=process.argv.slice(2)
 if(!/^wild7[\w.-]*$/.test(name))throw Error('Invalid Wild run')
-if(scale==='sextile'){
+if(scale==='auk'){
+  if(prefix!==undefined)throw Error('Invalid response arguments')
+  const {train}=await import('./auk-search.js')
+  await train(name,id)
+}else if(scale==='sextile'){
   if(prefix!==undefined)throw Error('Invalid response arguments')
   const {train}=await import('./responses.js')
   await train(name,id)
