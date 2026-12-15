@@ -193,12 +193,14 @@ export function status(){
   // Count both independent searches once, including component controls
   // only when they required another simulation.
   for(const [id,r] of Object.entries(read('season7/windrose/work.json')))archived(id,r)
+  archived('kitehawk-search',read('season7/kitehawk/work.json'))
   archived('arcade-opponents',read('season7/arcade/opponents.json'))
   for(const [name,stages] of Object.entries({
     orrery:['ablation','observe','offset','regression','stress','transfer','alternate','field','changed','mirror','away'],
     trellis:['screen','verify','controls','confirm'],
     windrose:['smoke','short','full','variants','novel','mixed','mirror','away'],
     arcade:['training','verification','rematch','challenge'],
+    kitehawk:['transfer'],
     halyard:['smoke','main'],
     capstan:['isolate','timing','scale','stress','cross','field'],
     leeward:['screen','pilot'],

@@ -1,3 +1,5 @@
+import { createKitehawk } from '../season7/kitehawk/index.js'
+import { createOsprey } from '../season7/osprey/index.js'
 import { createPrismArc } from '../season7/prismarc/index.js'
 import { createStarling } from '../season7/starling/index.js'
 import { createTrellis } from '../season7/trellis/index.js'
@@ -83,6 +85,8 @@ import { createCaptain } from '../season5/captain.js'
 
 // `random` is only passed while training, to sample and record a Commander.
 export function createAgent(weights, side, random) {
+  if (weights.kitehawk) return createKitehawk(weights, side)
+  if (weights.osprey) return createOsprey(weights, side)
   // Rollout workers pull options from the outermost policy.
   if (weights.prismarc) {
     const {prismarc,...base}=weights
