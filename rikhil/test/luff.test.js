@@ -144,3 +144,48 @@ test('Unfamiliar rivals reverse the recurrent pilot gain on 640 fresh paired lay
     }
   }
 })
+
+import {compare as expanded,panels as followup} from '../season7/luff/large.js'
+import {check as validated} from '../season7/polar/bench.js'
+
+test('The larger Luff fit shares recorded paths and reproduces actions in the live actor',()=>{
+  const {counts,parity}=verifyModel('train',get('train'))
+  assert.deepEqual([counts.records,counts.active,counts.informative,counts.jobs,counts.ticks],
+    [12288,8130,4647,93588,63670401])
+  assert.equal(parity.probes,90)
+  assert.ok(parity.worst<1e-6)
+  const {spec,games,counts:cost}=expanded()
+  assert.equal(cost.jobs,8580)
+  const study=read('dashboard/studies.json').lufftransfer
+  assert.deepEqual(study.players,Object.keys(spec.players))
+  for(const id of ['LargeCareful','LargeRaw']){
+    const q=browser(study,id,'Pilot')
+    assert.equal(q.starts,640)
+    if(id==='LargeCareful')assert.ok(Math.abs(q.delta-15/1280)<1e-10&&q.lo>0)
+    const k=games[id].findIndex((g,i)=>g.code&&g.result!==games.Pilot[i].result)
+    assert.ok(k>=0)
+    const c={...spec,players:{[id]:deployed(spec,id)}}
+    for(const j of [k,k^1]){
+      const g=games[id][j]
+      assert.deepEqual(match(c,g,id).slice(0,2),[g.result,g.ticks])
+    }
+  }
+  const {choice,main}=get('train-cost')
+  assert.equal(choice.n,188)
+  assert.equal(main.frames,10089)
+})
+test('The first fresh Luff check uses a separate control for each pilot',()=>{
+  const c=followup.fresh,p=get('fresh'),rows=validated(c,p)
+  const key=rows.Quick.findIndex((g,i)=>g.result!==rows.Rapid5[i].result)
+  assert.ok(key>=0)
+  const q=read('dashboard/studies.json').lufffresh
+  assert.equal(q.hash,digest(c))
+  assert.equal(p.usage.jobs,768)
+  for(const j of [key,key^1])
+    assert.deepEqual(match(c,rows.Quick[j],'Quick'),p.records.Quick[j])
+  for(const [a,b,n] of [['Quick','Rapid5',3.5],['Careful','Variable',5],['Raw','Variable',6.5]]){
+    const r=browser(q,a,b)
+    assert.equal(r.starts,64)
+    assert.ok(Math.abs(r.delta-n/128)<1e-10)
+  }
+})

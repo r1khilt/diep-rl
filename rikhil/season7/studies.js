@@ -13,6 +13,10 @@ import {combine as rapidField} from './sundial/field.js'
 import {panels as pressure} from './sundial/pressure.js'
 import {panel as tidepool} from './tidepool/compare.js'
 import {compare as fjord} from './fjord/evaluate.js'
+import {panels as overlook} from './overlook/recipe.js'
+import {compare as arc} from './arc/compare.js'
+import {unpack as arcAway} from './arc/away.js'
+import {compare as largeLuff,panels as luffPanels} from './luff/large.js'
 import {compare as spindle} from './spindle/compare.js'
 import {compare as largeTandem} from './tandem/compare.js'
 import {panels as optics} from './refraction/recipe.js'
@@ -118,6 +122,23 @@ export function buildStudies(){
       'One alternate pilot per class across all 14 settings. Five starts per cell, both seats. The four settings with a regular two-tick camera are controls.',
       compact(spec,games))
   }
+  for(const [k,title] of [['novel','five Rocketeer variants'],['repeat','original rival'],['stock','three stock openings'],['ablate','which changes helped?']]){
+    const {spec,games,step}=arc(k)
+    add('arc'+k,'Arc · '+title,'spindle/rock',k,'Arc','Rapid5',
+      k==='ablate'?'Defense only avoids incoming tracks. Search only changes the direction of travel. Arc combines the two. All four actors keep the same aim.':
+        'A camera-only change to Rapid 5 against Rocketeer. Arc estimates a direction to search from visible tracks when the opposing body is out of view. Both seats play each layout in 14 settings.',
+      compact(spec,games,step))
+  }
+  for(const [k,title] of [['sibling','nine Rocketeers'],['other','eight other classes']]){
+    for(const mode of ['native','settled']){
+      const {spec,games}=arcAway(k,mode)
+      add('arc'+k+mode,'Arc · '+title+' · '+mode,'arc',k,'Arc','Rapid5',
+        'Second simulator. Both camera modes reuse each layout. Count the native comparison once and use the settled camera as a diagnostic.',
+        compact(spec,games))
+    }
+  }
+  polar('overlookscreen','Overlook · searching outside the camera','overlook','screen',overlook,'Guard','Rapid5',
+    'A development screen across six classes and four settings. Guard changes movement to avoid incoming objects. Direct follows the estimated direction. Cover combines both changes. All arms use the same 48 layouts and both seats.')
   polar('rapidfactories','Rapid 5 · six Factory opponents','sundial','factories',pressure,'Rapid5','Haven2',
     'Five opponents come from the training league after epoch two. The sixth is School. Five changes only the stat allocation of Haven2. Every setting uses both seats on 16 fresh layouts.')
   {
@@ -287,13 +308,13 @@ export function buildStudies(){
       compact(spec,rows,step))
   }
   {
-    const spec=luff('transfer','pilot'),p=read(path('luff','transfer'))
-    const {rows}=replayTandem(spec,p)
-    const step=Object.keys(spec.bench).length*spec.conditions.length
-    add('lufftransfer','Luff · twenty unfamiliar opponents','luff','transfer','Paired','Pilot',
-      'The original recurrent controller lost ground on new opponents. Careful is the more selective regression forest. All arms share 640 starts and both seats.',
-      compact(spec,rows,step))
+    const {spec,games,step}=largeLuff()
+    add('lufftransfer','Luff · twenty unfamiliar opponents','luff','transfer','LargeCareful','Pilot',
+      'Each policy picks among the same measured continuations. Large labels the fits trained on 93,588 games. Careful is a selective regression forest. This panel helped select the new candidates. All arms share 640 layouts in both seats.',
+      compact(spec,games,step))
   }
+  polar('lufffresh','Luff · eight new opponents','luff','fresh',luffPanels,'Quick','Rapid5',
+    'Small check on fresh layouts. Careful uses a selective forest and Margin and Raw use recurrent networks. All three change Variable late in a fight. Quick applies Careful to Rapid 5. Compare each to its own pilot.')
   {
     const {spec,games,step}=largeTandem('transfer')
     add('tandemtransfer','Tandem · five other mirror opponents','tandem','transfer','BothPaired','Pilot',

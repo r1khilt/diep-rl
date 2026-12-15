@@ -206,9 +206,12 @@ export function status(){
   archived('knot-collection',read('season7/knot/knot-both.json').manifest.counts)
   // Every Relay architecture and loss reuses the very same stopping paths.
   archived('relay-pilot',read('season7/relay/pilot-both.json').manifest.counts)
+  archived('luff-train',read('season7/luff/train.json').manifest.counts)
   archived('luff-pilot',read('season7/luff/pilot.json').manifest.counts)
   // These fits read the same saved trajectories. Count all 24 together once.
   archived('tandem-train',read('season7/tandem/train-both.json').manifest.counts)
+  const rock=read('season7/spindle/rock/report.json')
+  archived('arc-home',{jobs:rock.duels,ticks:rock.ticks})
   const spindle=read('season7/spindle/report.json')
   archived('spindle',{jobs:spindle.duels,ticks:spindle.ticks})
   const probe=read('season7/spindle/probe.json').rows
@@ -272,7 +275,9 @@ export function status(){
     expectile:['trim-first','train-first','knot-first'],
     skiff:['smoke','first','second','fixture','skiff-dev','skiff-transfer'],
     knot:['fixture','knot-dev','knot-transfer'],
-    luff:['fixture','dev','transfer','shield'],
+    arc:['sibling','other'],
+    overlook:['screen'],
+    luff:['fixture','dev','transfer','shield','fresh'],
     trim:['trim-dev','trim-transfer'],
     ballast:['smoke','screen','scout','durable','overall','crossover','transfer','scoutelite','rematchelite','fender','fade','fendercheck'],
     downbeat:['first','second','control','late'],

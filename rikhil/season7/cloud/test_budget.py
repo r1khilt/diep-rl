@@ -192,6 +192,16 @@ class Limits(unittest.TestCase):
         self.assertEqual(counters('128 5000 9000','cascade-r01-s001'),(128,5000))
         self.assertEqual(counters('7 3 128 5000 1 10 1 0','wild7-fleet-7'),(128,5000))
 
+    def test_branch_progress_counts_games_instead_of_openings(self):
+        for family in ['Tandem','luff','relay','fjord']:
+            tag='breakwater-'+family.lower()+'-train-2'
+            good=family+' 28 180 196 173220 5612'
+            bad=family+' 29 180 10 196000 7460'
+            self.assertEqual(counters(good+'\n'+bad,tag),(196,173220))
+            self.assertEqual(counters(bad,tag),(0,0))
+            self.assertEqual(counters(good,'unrelated'),(0,0))
+        self.assertEqual(counters('Gust 6390 2476969 1728 1728 134596','gust-trimlarge-6'),(6390,2476969))
+
     def test_recovery_requires_a_unique_record_and_matching_training_command(self):
         mid=str(uuid.uuid4())
         row=dict(tag='wave-9',created='/'+mid,cpu=14,gib=8,at=100)

@@ -77,3 +77,37 @@ Recompute from the stored outcomes with `node season7/luff/evaluate.js report tr
 The [stream gate trial](http://127.0.0.1:8765/studies.html?study=luffshield) allowed a late Luff choice only after detecting repeated small circles, retiring it for the duel on a large circle or recognized Spread Shot fan. Eight opponents each faced six delivery settings, three starts and both seats. All 36 mirror games retained the pilot's outcome, duration and health with the gate enabled.
 
 Of 288 games Variable won 253, lost 28 and drew seven. Guarded, the recurrent model behind this check, won 255, lost 29 and drew four. The gain of 0.17 points has a paired interval of [−1.56, +2.08]. The corresponding tree lost 0.69 points, with both points lost against Penta Shot. This first check does not justify deploying it. Run `node season7/luff/filter.js run shield` and `node --test test/steering.test.js` from `rikhil/`.
+
+## Larger fit and a fresh comparison
+
+The [larger fit](train.json) used **93,588 simulated games** on 12,288 openings across 16 shards. In 8,130 openings a choice became possible. In 4,647 of those the choices led to different results. The six neural fits used the same 63,670,401 ticks as the 96-tree forest. Maximum error across 90 network checks between PyTorch and JavaScript was below 0.00000024.
+
+On the existing [20-opponent development panel](http://127.0.0.1:8765/studies.html?study=lufftransfer), LargeCareful made a change 289 times and scored 90.00% with 1,125 wins, 101 losses and 54 draws. Variable scored 88.83%. The paired difference was +1.17 points [0.66, 1.68]. LargeRaw scored 89.84%, LargeMargin 89.73% and LargePaired 89.49%. Each used the existing 8,580 continuations. This development panel helped select the models for the next test.
+
+The following [fresh results](http://127.0.0.1:8765/studies.html?study=lufffresh) use eight new variants and both seats on 64 layouts. Scores count draws as half. Intervals resample layouts within opponent and setting. Two layouts per cell make the intervals sensitive to individual games.
+
+| Player | Wins / losses / draws | Score | Change from own pilot in points, 95% interval |
+| --- | ---: | ---: | ---: |
+| Variable | 113 / 7 / 8 | 91.41% | Reference |
+| Careful | 121 / 5 / 2 | 95.31% | +3.91 [1.95, 5.86] |
+| Margin | 118 / 7 / 3 | 93.36% | +1.95 [0.39, 3.52] |
+| Raw | 122 / 3 / 3 | 96.48% | +5.08 [2.34, 7.42] |
+| Rapid 5 | 114 / 12 / 2 | 89.84% | Reference |
+| Quick | 117 / 8 / 3 | 92.58% | +2.73 [0.39, 5.08] |
+
+Quick puts the same selective forest on Rapid 5. One earlier win became a draw. Three losses and one draw became wins, and another loss became a draw. This experiment by itself does not establish the best architecture across all classes.
+
+The [timing run](train-cost.json) used 10,089 delivered frames. The median CPU cost per frame was 120.41 µs for Variable, 126.85 µs with the paired recurrent network and 127.81 µs with the forest. The one-time decision took a median 401.06 µs for the paired network and 26.89 µs for the forest.
+
+To reproduce the larger fit in a clean run directory and examine both comparisons, run the following from `rikhil/` with the setup above.
+
+```sh
+export S4_MAX_WORKERS=2 S4_WORKERS=2 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+node season7/luff/recipe.js run train 0 16
+node season7/luff/data.js prepare train
+python3 -B season7/tandem/fit.py train --family luff --count 2
+node season7/luff/data.js export train
+node season7/luff/cost.js train
+node season7/luff/large.js run fresh
+node season7/luff/large.js report transfer fresh
+```

@@ -1,3 +1,5 @@
+import { createArc } from '../season7/spindle/rock/index.js'
+import { createOverlook } from '../season7/overlook/index.js'
 import { createDownbeat } from '../season7/downbeat/index.js'
 import { createYawl } from '../season7/yawl/index.js'
 import { createSkiff } from '../season7/skiff/index.js'
@@ -101,6 +103,13 @@ import { createCaptain } from '../season5/captain.js'
 
 // `random` is only passed while training, to sample and record a Commander.
 export function createAgent(weights, side, random) {
+  if (weights.arc && weights.pilot) {
+    const {build,arc,pilot}=weights
+    if (build?.tank!==42||pilot.build?.tank!==42||pilot.arc||
+      build.stats.join()!==pilot.build.stats.join()) throw Error('Invalid Arc pilot')
+    return createArc(arc,side,createAgent(pilot,side))
+  }
+  if (weights.overlook) return createOverlook(weights, side, createAgent)
   if (weights.downbeat) return createDownbeat(weights, side, createAgent)
   if (weights.yawl) {
     const {yawl,...pilot}=weights
