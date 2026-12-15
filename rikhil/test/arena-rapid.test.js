@@ -13,6 +13,8 @@ for(const [id,name,human='Penta Shot'] of [['rapid5','Rapid 5'],['arc','Arc'],['
   ['kepler5','Kepler 5'],['layer5','Layer 5'],['lunar8','Lunar 8'],['lumen8','Lumen 8'],
   ['pulsarguard','Pulsar Guard','Spread Shot'],['pulsar','Pulsar','Spread Shot'],['vega5','Vega 5'],['vegawide8','Vega Wide 8'],
   ['aster5','Aster 5'],['aster8','Aster 8'],['asteraim8','Aster Aim 8'],
+  ['helios','Helios','Spread Shot'],['heliosfive','Helios Five','Spread Shot'],
+  ['heliospress','Helios Press','Spread Shot'],['heliostree','Helios Tree'],
   ['bearing','Bearing','Spread Shot'],['ternion','Ternion Learned','Spread Shot'],
   ['guardfast','Guard vs Five','Spread Shot'],['quasar','Quasar','Spread Shot'],
   ['quasarfast','Quasar vs Five','Spread Shot'],['quasarpress','Quasar Press','Spread Shot'],

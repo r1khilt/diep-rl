@@ -21,6 +21,7 @@ import { playable as ternion } from '../season7/ternion/playable.js'
 import { playable as quasar } from '../season7/quasar/playable.js'
 import { playable as vega } from '../season7/vega/playable.js'
 import { playable as aster } from '../season7/aster/playable.js'
+import { playable as helios } from '../season7/helios/playable.js'
 import { playable as lyra } from '../season7/lyra/playable.js'
 import { equip as pulsar, options as approaches } from '../season7/pulsar/index.js'
 import { lossMask } from '../season7/transfer/stress.js'
@@ -73,6 +74,10 @@ const e = upstream.exports
 const relay = readModel('dashboard/relay.json')
 const bots = [
   ['haven2', 'Haven 2', load('models/haven2.json'), 'Series 07 · Spread Shot with adaptive aim and movement from camera history'],
+  ['helios', 'Helios', () => helios('Helios',readModel), 'Series 07 · you play speed five against a speed-two bot. Both sides receive every frame.', { mirror: true, fast: true }],
+  ['heliospress', 'Helios Press', () => helios('HeliosPress',readModel), 'Series 07 · both sides use speed two. The bot presses forward on a recognized mirror.', { mirror: true }],
+  ['heliostree', 'Helios Tree', () => helios('HeliosTree',readModel), 'Series 07 · learns where you are heading. The bot loses 20% of frames and has four ticks of input delay.', { inputTicks: 4, drop: .2 }],
+  ['heliosfive', 'Helios Five', () => helios('HeliosFive',readModel), 'Series 07 · two speed-five builds. The bot uses a two-tick camera with five ticks of input delay.', { mirror: true, stride: 2, inputTicks: 5 }],
   ['guardfast', 'Guard vs Five', () => pulsar(lagoon(readModel('models/vortex.json'), readModel('season7/lagoon/local.json'), true), approaches.Guard), 'Series 07 · you use speed five. Guard approaches under cover after recognizing a fast fan.', { mirror: true, fast: true }],
   ['quasar', 'Quasar', () => quasar('Quasar',readModel), 'Series 07 · both use speed two. A recurrent network chooses among eleven tactics.', { mirror: true }],
   ['quasarfast', 'Quasar vs Five', () => quasar('Quasar',readModel), 'Series 07 · you use speed five against Quasar’s learned decisions. Both get every frame.', { mirror: true, fast: true }],

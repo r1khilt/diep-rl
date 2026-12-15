@@ -28,9 +28,9 @@ function distribution(s,fromTree){
   if(fromTree)return predict(tree.tree,s.context)
   return s.mass.slice(2)
 }
-export function createAim(base,side,p,model,selector){
+export function createAim(base,side,p,model,selector,{level=5,pad=0,gaps=false}={}){
   if(!p&&!selector)return base
-  const edge=z*side/2,timer=clock(),mirror=gate()
+  const edge=z*side/2+pad,timer=clock(),mirror=gate()
   const motion=p?.net||selector?service(model,side):null
   let last,out,target,changes=0,seen=0,wide=false,one=false,blocked=false
   const act=f=>{
@@ -54,13 +54,13 @@ export function createAim(base,side,p,model,selector){
       const x=f.gridX+b.x,y=f.gridY+b.y,h=s.t-target?.t,c=h<=8?.68**h:0
       target={x,y,t:s.t,u:c?c*target.u+(1-c)*(x-target.x)/h:0,v:c?c*target.v+(1-c)*(y-target.y)/h:0}
     }
-    const eligible=(one||wide)&&a.fire&&s.t>=40&&seen>=4&&s.t-target.t<=12&&s.c.points>=4
+    const eligible=(!gaps||s.peak>=2)&&(one||wide)&&a.fire&&s.t>=40&&seen>=4&&s.t-target.t<=12&&s.c.points>=4
     const choice=selector?selector(f,s,a,eligible):p
     if(!eligible||!choice)return finish(a)
     const rule={...tree.routes.sampled,lead:choice.lead,stay:choice.stay}
     const weights=distribution(s,choice.tree)
     const forecast=choice.net?motion.proposal(null,choice):{shift:true}
-    const r=optimize(rule,s,target,a,edge,weights,forecast)
+    const r=optimize(rule,s,target,a,edge,weights,forecast,level)
     if(a!==r)changes++
     return finish(r)
   }

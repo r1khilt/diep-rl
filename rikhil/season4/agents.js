@@ -1,4 +1,5 @@
 import { createAster } from '../season7/aster/index.js'
+import { createHelios } from '../season7/helios/index.js'
 import { create as createQuasar } from '../season7/quasar/index.js'
 import { createPulsar } from '../season7/pulsar/index.js'
 import { createLyra } from '../season7/lyra/index.js'
@@ -118,6 +119,7 @@ import { createCaptain } from '../season5/captain.js'
 
 // `random` is only passed while training, to sample and record a Commander.
 export function createAgent(weights, side, random) {
+  if (weights.helios) return createHelios(weights, side, createAgent)
   if (weights.aster) return createAster(weights, side, createAgent)
   if (weights.quasar) return createQuasar(weights, side, createAgent)
   if (weights.pulsar) return createPulsar(weights, side, createAgent)
