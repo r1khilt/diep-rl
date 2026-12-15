@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Adversarial league · Penta Lab</title>
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="population.css">
+<script type="module" src="population.js"></script>
+</head>
+<body>
+<header><nav><a class="brand" href="index.html"><i class="logo"></i>Penta Lab</a><a href="series7.html">← Open league</a><a href="#opponents">Opponents</a><a href="#training">Training</a><span class="status mono">OFFLINE DUELS</span></nav></header>
+<main>
+<div class="heading row"><div><small id="cycle">Series 07</small><h1>Adversarial league</h1></div>
+<div class="links"><a class="btn" href="series7.html">Open league</a><a class="btn dark" href="population.json" download>↓ Results</a></div></div>
+<div id="error" role="alert" hidden></div>
+<div class="switch" aria-label="Choose a benchmark" role="group">
+<button data-panel="historical">Historical</button>
+<button data-panel="evolving">Evolving</button>
+<button data-panel="blind">Blind</button>
+</div>
+<div id="app" hidden>
+<div class="layout">
+<section class="panel">
+<small id="schedule"></small>
+<h2 id="purpose"></h2><p id="explain"></p>
+<div id="ranking" aria-live="polite"></div>
+<p id="margin"></p>
+</section>
+<section class="panel ink">
+<small>Opponents before and after training</small>
+<h2>Did the league get harder?</h2>
+<div id="change"></div>
+<div id="strength"></div>
+<p id="uncertainty"></p>
+</section>
+</div>
+<section class="panel" id="opponents">
+<div class="row"><div><small>Matchup scores</small><h2 id="matrixTitle">Opponent breakdown</h2></div>
+<label>Setting <select id="setting"></select></label></div>
+<p id="detail"></p>
+<div class="wrap"><table><thead id="heads"></thead><tbody id="matrix"></tbody></table></div>
+<p id="cell" aria-live="polite">Choose any score to see the wins, losses and draws.</p>
+</section>
+<section class="panel" id="selection" hidden>
+<small>Second selection · Independent starts</small>
+<h2>Did the replacements hold up?</h2>
+<p id="gateSummary"></p>
+<div class="wrap"><table><thead><tr><th>Tank class</th><th>Proposal</th><th>Original</th><th>Proposed</th><th>Change</th></tr></thead><tbody id="gateRows"></tbody></table></div>
+<p id="gateNote"></p>
+</section>
+<section class="panel" id="training">
+<div class="row"><div><small>Population training</small><h2 id="trainingTitle"></h2></div>
+<label>Round <select id="generation"></select></label></div>
+<div id="lineages"></div>
+<p id="round"></p>
+<p>Each square is one agent. A filled square means its proposal scored higher than its parent on the same eight training games. Select one to inspect its history. Four Overlords use PPO updates. The other agents search over controller settings.</p>
+<div id="agent" aria-live="polite"></div>
+</section>
+<footer><p>All panels use level 45, both starting seats and a 60-second limit. A win earns one point and a draw earns half. Rankings apply only to the selected opponents and settings. Intervals resample starts within each setting with both seats and opponents kept together. They describe this run, without accounting for variation across training runs.</p><p id="freeze"></p></footer>
+</div></main>
+</body></html>
