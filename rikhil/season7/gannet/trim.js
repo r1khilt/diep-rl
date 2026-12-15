@@ -46,6 +46,10 @@ export function roster(design){
     assert.deepEqual(arms.DoubleQ,DoubleQ)
     assert.deepEqual(arms.MC,MC)
     for(const id of ['IQL','Ratio','Clone','Limited'])list[id]=transplant(arms[id])
+  }else if(design==='replicate'||design==='paired'){
+    const {arms}=expectile(stage)
+    const compare={Vortex,Ratio:transplant(arms.Ratio)}
+    return design==='paired'?compare:{...compare,Large:transplant(DoubleQ),Limited:transplant(arms.Limited)}
   }else assert.equal(design,'compact')
   return list
 }
@@ -56,6 +60,12 @@ const varied=[...simple,'half','near','physics','loss','jitter','uneven']
 const all=Object.keys(modes)
 const design=(seed,n,bench,conditions,kind)=>({seed,n,bench,conditions,kind})
 export const cases={
+  quill:design(1788500000,4,rivals([...focus,...extra],1788800000,2),varied,'paired'),
+  broader:design(1788510000,8,rivals([...focus,...extra],1788810000,3),all,'replicate'),
+  untrained:design(1788520000,6,rivals(['Twin','TripleShot','Destroyer','TwinFlank','OctoTank','Hunter',
+    'AutoGunner','Hybrid','Fighter','Booster','Ranger','GunnerTrapper'],1788820000,3),all,'replicate'),
+  quillfield:design(1788530000,8,entireField,all,'replicate'),
+  triad:design(1788540000,14,rivals(['PentaShot','Triplet','TripleTwin'],1788830000,6),all,'paired'),
   larger:design(1787900000,2,rivals(focus,1788360000),simple,'basic'),
   components:design(1787910000,4,rivals([...focus,...extra],1788370000),varied,'architecture'),
   likelihood:design(1787920000,4,rivals([...focus,...extra],1788380000),varied,'implicit'),

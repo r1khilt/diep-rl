@@ -13,11 +13,16 @@ import {Haven2} from '../sirocco/recipe.js'
 import {Rapid5,Rapid7} from '../sundial/speed.js'
 import {Dual5,Dual7} from '../gyre/paired.js'
 import {Gannet,Pair,Neural,Wait,Core,Vortex,panels} from './recipe.js'
+import {roster as largerTrim} from './trim.js'
 
 const classes=['Twin','Triplet','MachineGun','TwinFlank','FlankGuard','PentaShot','Hunter',
   'Predator','Rocketeer','Auto5','GunnerTrapper','Streamliner']
-const pilots={Haven2,Rapid5,Rapid7,Dual5,Dual7,Pair,Gannet,Neural,Wait,Core,Vortex}
+const {Ratio,Limited,Large}=largerTrim('implicit')
+const pilots={Haven2,Rapid5,Rapid7,Dual5,Dual7,Pair,Gannet,Neural,Wait,Core,Vortex,Ratio,Limited,Large}
 export const cases={
+  quill:{seed:1788570000,n:12,limit:2250,bench:{
+    ...rivals([...classes,'Overlord','AutoGunner','Annihilator','Hybrid'],1788850000,3),School,Haven2
+  }},
   flight:{seed:2140000000,n:8,limit:2250,bench:{...rivals(classes,2141100000),School,Haven2}},
   sibling:{seed:2140100000,n:24,limit:2250,bench:{...rivals(classes,2141110000,2),School,Haven2}},
   mirrors:{seed:2140200000,n:20,limit:2250,bench:panels.mirrors.bench},

@@ -158,6 +158,16 @@ export function buildStudies(){
   for(const [k,title] of [['classic','the original 48 classes'],['other','an alternate 48-class roster']])
     polar('sun'+k,'Sundial · '+title,'sundial',k,sundial,'Sundial','Haven2',
       'Three equal-speed builds face every class on eight paired starts per setting. Sundial combines the mirror response with a narrow timing correction. Variable isolates the change to the underlying pilot.')
+  for(const [k,title] of [['quicker','familiar classes'],['extended','other classes']])
+    polar('luff'+k,'Luff with Rapid 5 · '+title,'luff',k,luffPanels,'Neural','Rapid5',
+      'Each panel has 24 opponents and 4,032 games per arm. Quick adds a learned forest. Protected restricts the same forest to narrower streams. Neural adds the recurrent policy with a margin.')
+  polar('luffbroad','Luff · 48 classes at two speeds','luff','broad',luffPanels,'Quick','Rapid5',
+    'Quick and Rapid5 use the slower build. Careful and Variable repeat the comparison at the original speed. Both versions of the forest decide once, after a sustained encounter.')
+  polar('sunmirror','Sundial · mirror matches','sundial','mirror',sundial,'Sundial','Haven2',
+    'Six Spread Shot pilots, sixteen layouts per opponent and setting. This panel includes the slower builds and all fourteen settings.')
+  for(const [k,title] of [['lines','34 other opponents'],['peers','14 Spread Shot opponents']])
+    polar('sun'+k,'Training league · '+title,'sundial',k,pressure,'Sundial','Haven2',
+      'The training league after epoch two. Each opponent plays five new layouts per setting in both seats. These are development results. The two panels together cover 48 pilots across nine classes.')
   polar('sunfragile','Stout · 24 variants of six classes','sundial','fragile',sunBuild,'Stout','Haven2',
     'Four variants each of Annihilator, Hybrid, Rocketeer, Predator, Hunter and Sprayer. Stout and Six use the same underlying pilot as Swift and move points from projectile speed into body damage and health. This is a selected subset of the league.')
   for(const [k,title] of [['repeat','fresh starts'],['layout','two other layouts'],['newpilot','changed rivals']]){
@@ -175,6 +185,17 @@ export function buildStudies(){
     add('dualstats'+k,'Dual 4 · '+title,'estuary/low',k,'Dual4','Dual5',
       'Dual 4 moves one point from projectile speed to body damage. Every opponent gets equal weight here. The study also reports a separate average giving Factory, Spread Shot and the rest equal weight. See individual opponents for the tradeoff.',
       compact(config,games))
+  }
+  polar('trimcomponents','Trim · comparing four encoders','gannet','components',{components:largerTrim('components')},'Large','Vortex',
+    'Every new network used the same 104,061 games. Large combines entity attention with GRU memory. MLP removes both. Monte trains on complete returns. The other versions use Double Q. This is an architecture screen.')
+  polar('trimlikelihood','Trim · offline policy extraction','gannet','likelihood',{likelihood:largerTrim('likelihood')},'Ratio','Vortex',
+    'Ratio subtracts the logits of the imitation model from the advantage-weighted actor. Limited uses the same networks with a margin. Both were selected for follow-up on the basis of this screen.')
+  polar('trimquill','Ratio · 32 new variants','gannet','quill',{quill:largerTrim('quill')},'Ratio','Vortex',
+    'Two new versions of each of sixteen classes play four new layouts in both seats under ten settings. Same learned pilot and decision times as Vortex, with only the Trim action selector replaced.')
+  for(const mode of ['native','settled']){
+    const {spec,games}=gannetAway('quill',mode,['Vortex','Ratio'])
+    add('gannetquill'+mode,'Ratio · 50 opponents · '+mode,'gannet','quill','Ratio','Vortex',
+      'Twelve layouts per opponent in the second simulator. Each opponent has equal weight. Native is the primary outcome and the settled camera repeats the starts for diagnosis.',compact(spec,games))
   }
   polar('trimlarger','Vortex · larger Trim training','gannet','larger',{larger:largerTrim('larger')},'Large','Vortex',
     'Large and Monte use 104,061 training games. Defer disables the movement correction. Margin raises the confidence required for Large to act. This is a small transfer screen with two starts per opponent and setting.')

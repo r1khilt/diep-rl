@@ -17,6 +17,14 @@ Each actor plays 4,032 games per panel across 24 opponents and fourteen settings
 
 Use `node season7/luff/large.js report familiar changed` to reconstruct the comparisons. To replay in a clean results directory run `S4_MAX_WORKERS=1 node season7/luff/large.js run familiar changed`.
 
+## Rapid 5 and the late switch
+
+With [24 opponents from eight familiar classes](http://127.0.0.1:8765/studies.html?study=luffquicker), the neural model with a confidence margin added 0.26 points [0.00, 0.55] over Rapid 5. With [24 variants from other classes](http://127.0.0.1:8765/studies.html?study=luffextended), the gain was 0.17 points [−0.01, 0.36]. Each comparison covers 4,032 games per player on new starts.
+
+On the [48-class field](http://127.0.0.1:8765/studies.html?study=luffbroad), Quick used the selective forest at speed five. Its 5,034 wins, 230 losses and 112 draws beat Rapid 5 by 0.21 points [0.065, 0.372]. Careful used the same forest at speed seven and beat Variable by 0.23 points [0.074, 0.391]. Both comparisons include 5,376 games per player. Each class has a single representative in this field.
+
+From a clean results directory run `S4_MAX_WORKERS=1 node season7/luff/large.js run quicker extended broad`. Inspect with `node season7/luff/large.js report quicker extended broad`.
+
 ## Early development
 
 Haven 2 often beats its opponent before a new tactic could help. In longer games it can keep a safe distance until the duel times out. Luff waits at least 384 observed ticks before making a single choice. Its pilot is [Variable](../sirocco/extension.js), the Haven 2 variant with a selective Rocketeer response. The original pilot keeps running under every intervention.

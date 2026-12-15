@@ -11,6 +11,19 @@ The [six-class comparison](http://127.0.0.1:8765/studies.html?study=sunfragile) 
 
 Reproduce with `S4_MAX_WORKERS=1 node season7/sundial/recipe.js run classic other` and `S4_MAX_WORKERS=1 node season7/sundial/speed.js run fragile` from a clean results directory.
 
+## Training league after epoch two
+
+Seven players each faced the [14 Spread Shot pilots](http://127.0.0.1:8765/studies.html?study=sunpeers) and [34 other opponents](http://127.0.0.1:8765/studies.html?study=sunlines) from the evolving training league. Each played 6,720 games, five new starts in both seats under fourteen settings. Haven 2 scored 88.94% by opponent and 90.23% by class. Sundial scored 89.06% and 90.28%, respectively. Rapid 5 scored 88.73% and 90.07%. All six alternatives had paired 95% intervals that included zero change against Haven 2. There are nine classes and 48 pilots in this development pool.
+
+The separate [six-opponent mirror study](http://127.0.0.1:8765/studies.html?study=sunmirror) found Sundial 0.74 points behind Haven 2 [−1.69, 0.17]. This trial had 2,688 games per arm. Reproduce from a clean results directory with one worker per command.
+
+```sh
+export S4_MAX_WORKERS=1
+node season7/sundial/pressure.js run lines peers
+node season7/sundial/pressure.js report
+node season7/sundial/recipe.js run mirror
+```
+
 ## Rapid 5 against all 48 classes
 
 **Rapid 5 scored 95.00% against Haven 2's 94.24%.** The [paired comparison](http://127.0.0.1:8765/studies.html?study=rapidfield) used one fixed opponent per class, eight new layouts per setting, both seats, a 1,500-tick limit and all 14 delivery and arena settings. Each bot played 10,752 games. The full run covered 32,256 duels and 10,523,354 ticks. The measured advantage describes this simulator roster.

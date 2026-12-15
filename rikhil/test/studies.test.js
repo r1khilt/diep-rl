@@ -21,7 +21,7 @@ test('Comparison page reconstructs exactly from the committed game records',()=>
   // The two sibling camera protocols deliberately replay the same layouts.
   // Check every shared seed and seat count against its native counterpart.
   const replays={arcrepeatsettled:'arcrepeatnative',arcsiblingsettled:'arcsiblingnative',arcothersettled:'arcothernative',rapidsettled:'rapidnative',crossedsettled:'crossednative'}
-  for(const k of ['scout','flight','sibling','evolved','mirrors','expanded'])
+  for(const k of ['scout','flight','sibling','evolved','mirrors','expanded','quill'])
     replays['gannet'+k+'settled']='gannet'+k+'native'
   for(const [id,s] of Object.entries(studies)){
     assert.ok(s.n>=2)
