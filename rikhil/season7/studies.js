@@ -1,3 +1,4 @@
+import {comparison as estrelStudy} from './estrel/comparison.js'
 import {panels as kepler} from './kepler/recipe.js'
 import {panels as phaseStudy} from './kepler/phase.js'
 import {comparison as coveStudy} from './cove/comparison.js'
@@ -152,6 +153,21 @@ export function buildStudies(){
     const spec=panels[k],games=check(spec,read(path(family,k)))
     add(id,title,family,k,after,base,note,compact(spec,games))
   }
+  polar('keplerunsampled','Shield · 48 evolving opponents','kepler','unsampled',phaseStudy,'Shield','Lumen',
+    'Three other delayed settings against evolving league pilots. Shield applies an uncertainty-weighted forecast only at longer even offsets. Solis uses the same gate without weighting.')
+  polar('keplerforeign','Kepler · 40 evolving opponents','kepler','foreign',kepler,'Kepler','Lumen',
+    'Three starts per cell and both seats on five odd offsets. The roster excludes all opponent checkpoints used for the matched fit, its diagnostics or extra training.')
+  polar('lumenrivals','Lumen · ten odd delays','lumen','rivals',lumen,'Lumen','Auriga',
+    'Five paired starts per condition on 48 evolving league pilots. Straight extends the same rule with linear tracking. Compare it with Lumen to isolate learned forecasting.')
+  polar('strandgeneral','Strand · 48 altered pilots','strand','general',strand,'Strand','Vortex',
+    'Four variants per class across twelve classes and all fourteen ordinary settings. Two uses the same speed-two build without Lagoon movement or Halo tracking.')
+  for(const [k,title] of [['leaders','three leaders'],['transfer','eight additional opponents'],['ablate','reverting changes']]){
+    const {spec,games}=estrelStudy(k)
+    add('estrel'+k,'Estrel · '+title,'estrel',k,k==='ablate'?'BaseAim':'Estrel','School',
+      'A Factory challenger against Spread Shot. Both players have the same build across all settings within a comparison. BaseAim restores the earlier aim while retaining the new movement. The ablation is exploratory.',compact(spec,games))
+  }
+  polar('ternguard','Tern · specialist controls','tern','guard',tern,'Tern','Vortex',
+    'Four reference opponents and ten odd delays. Petrel and Tern preserved all win, draw and loss results on these paired starts.')
   polar('keplerrecheck','Kepler · 36 altered opponents','kepler','recheck',kepler,'Kepler','Lumen',
     'Three new variants per class, five delayed feeds and two starts per cell. Neither the forecast fit nor the diagnostic collection used these opponent checkpoints. Conservative downweights uncertain predictions.')
   polar('keplerbroader','Solis · 48 fixed classes','kepler','broader',phaseStudy,'Solis','Lumen',
@@ -201,6 +217,11 @@ export function buildStudies(){
     const {spec,games}=aurigaAway('field',mode,['Vortex','Auriga','Simple','Strand','Haven2','Halo'])
     add('aurigafield'+mode,'Auriga · 48 fixed classes · '+mode,'auriga','field','Auriga','Vortex',
       'Second simulator with eight starts per opponent in both seats. Native and settled cameras replay the same layouts. The result in one view cannot count as an independent replication in the other.',compact(spec,games))
+  }
+  for(const mode of ['native','settled']){
+    const {spec,games}=aurigaAway('rivals',mode,['Vortex','Auriga','Simple','Strand','Haven2','Halo'])
+    add('aurigarivals'+mode,'Auriga · 48 evolving opponents · '+mode,'auriga','rivals','Auriga','Vortex',
+      'Second simulator with eight new starts per opponent and both seats. Native and settled cameras share layouts. Compare Haven 2 and Strand for the trade between wins and losses.',compact(spec,games))
   }
   for(const [k,title] of [['newactors','different opponents and settings'],['newstarts','new starts']]){
     const {spec,games,step}=towlineFit(k)

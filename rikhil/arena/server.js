@@ -65,6 +65,8 @@ const e = upstream.exports
 const relay = readModel('dashboard/relay.json')
 const bots = [
   ['haven2', 'Haven 2', load('models/haven2.json'), 'Series 07 · Spread Shot with adaptive aim and movement from camera history'],
+  ['shield8', 'Shield 8', () => playable('Shield',readModel), 'Series 07 · uncertainty-weighted tracking, two-tick camera and eight ticks of bot input delay', { stride: 2, inputTicks: 8 }],
+  ['solis8', 'Solis 8', () => playable('Solis',readModel), 'Series 07 · direct forecast on a two-tick camera with eight ticks of bot input delay', { stride: 2, inputTicks: 8 }],
   ['lumen', 'Lumen', () => deploy('Lumen',readModel), 'Series 07 · combined Spread Shot controller on the normal camera'],
   ['lumen5', 'Lumen 5', () => deploy('Lumen',readModel), 'Series 07 · Lumen with a two-tick camera and five ticks of bot input delay', { stride: 2, inputTicks: 5 }],
   ['kepler5', 'Kepler 5', () => playable('Kepler',readModel), 'Series 07 · learned motion with object attention and memory, two-tick camera and five ticks of bot input delay', { stride: 2, inputTicks: 5 }],

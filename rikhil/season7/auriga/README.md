@@ -16,6 +16,13 @@ The defensive response reduced losses from 71 to 39 on the slow mirrors. Wins ro
 
 ## Second simulator
 
+The [evolving roster](http://127.0.0.1:8765/studies.html?study=aurigarivalsnative) used 48 opponents and eight starts per opponent from both seats. Haven 2 had the highest score on both feeds. Strand lost fewer games and had many more draws. Relative to Vortex, Auriga gained 0.65 points [0.00, 1.30] in both views, which share the same layouts. Verify with `node season7/auriga/away.js report rivals Vortex Auriga Simple Strand Haven2 Halo`.
+
+| Camera | Haven 2 | Auriga | Vortex | Strand | Simple | Halo |
+|---|---:|---:|---:|---:|---:|---:|
+| Native | 91.99% | 91.41% | 90.76% | 90.69% | 90.76% | 90.76% |
+| Settled | 91.67% | 90.56% | 89.91% | 89.65% | 89.91% | 89.91% |
+
 The [sibling simulator](away.js) used eight new starts for each of 48 fixed opponents and both seats. Each camera has 768 games per policy. The two views reuse starts and are correlated. On the native feed Auriga won 725, lost 42 and drew once. The gain against Vortex was 0.91 percentage points with a paired 95% interval of [0.13, 1.69] conditional on this roster. Simple won one more game.
 
 | Player | Native | Settled |

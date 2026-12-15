@@ -199,5 +199,9 @@ test('Replication retains intact opponent blocks and includes both seats for eve
   assert.equal(s.interval.n,48)
   assert.equal(s.whole.after.n,576)
   assert.deepEqual(s.whole.base,b.whole.base)
+  const more=audit('unsampled').Shield
+  assert.deepEqual(more.counts,[42,6,0])
+  assert.equal(more.whole.after.w,476)
+  assert.equal(more.whole.base.l,334)
   assert.throws(()=>audit('invalid'))
 })

@@ -235,6 +235,8 @@ export function status(){
   for(const k of ['learn','regular','tune'])
     archived('kepler-traces-'+k,read('season7/kepler/'+k+'-traces.json'))
   archived('cove',read('season7/cove/ledger.json'))
+  for(const k of ['train','screen','routes',...Array.from({length:14},(_,i)=>'round'+i),'qualify','leaders','transfer','ablate'])
+    archived('estrel-'+k,read('season7/estrel/'+k+'.json').usage)
   archived('lagoon',read('season7/lagoon/ledger.json'))
   for(const [id,q] of Object.entries(read('season7/monsoon/manifest.json')))archived('monsoon-camera-'+id,q)
   // Sounder recorded two single-arm collections and an additional centroid
@@ -303,12 +305,12 @@ export function status(){
     relay:['smoke','dev-0','risk-0'],
     tandem:['dev','transfer'],
     refraction:['first','second','rapid','stout','gated'],
-    tern:['control','ordinary','field','lines','timing','opener','turning','transfer','wide','downlink'],
+    tern:['guard','control','ordinary','field','lines','timing','opener','turning','transfer','wide','downlink'],
     monsoon:['first','transfer','outside','control','replay','matched','repeat'],
-    strand:['first','standard','varied','half',...['vortex','strand','lagoon','halo','haven2'].map(k=>'challenge-'+k),...['vortex','haven2','one','two','lagoon','strand','halo','plover'].map(k=>'roster-'+k)],
-    kepler:['screen','blend','optical','routine','recheck','broader'],
-    lumen:['first','adjust','peers','preview','broader'],
-    auriga:['start','target','counter',...['vortex','auriga','simple','strand','haven2','halo'].map(k=>'field-'+k)],
+    strand:['first','standard','varied','half','general',...['vortex','strand','lagoon','halo','haven2'].map(k=>'challenge-'+k),...['vortex','haven2','one','two','lagoon','strand','halo','plover'].map(k=>'roster-'+k)],
+    kepler:['screen','blend','optical','routine','recheck','broader','unsampled','foreign'],
+    lumen:['first','adjust','peers','preview','broader','rivals'],
+    auriga:['start','target','counter',...['vortex','auriga','simple','strand','haven2','halo'].flatMap(k=>['field-'+k,'rivals-'+k])],
     swash:['initial','check'],
     towline:['small-0','small-1','newstarts-0','newactors-0','trial','two','cross','smoke-0','pilot-0','one','half'],
     plover:['scout','confirm','fixed','simple','guard','refine','safety','join',

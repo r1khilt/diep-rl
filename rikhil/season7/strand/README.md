@@ -1,5 +1,11 @@
 # Strand and Halo on the same 48 classes
 
+## Altered opponents
+
+[A wider panel](http://127.0.0.1:8765/studies.html?study=strandgeneral) tested four variants of each of twelve classes across fourteen settings with six starts per cell and both seats. Across 8,064 games per policy Vortex scored 94.64%, Two 96.09%, Lagoon 96.51% and Strand 96.69%. Strand won 7,746 games, lost 216 and drew 102. The gain over Vortex was 2.05 points [1.59, 2.51]. Adding Halo tracking to Lagoon gave 0.18 points [0.09, 0.27]. These intervals resample starts within each fixed opponent and setting. Run `node season7/strand/study.js report general`.
+
+## Fixed classes
+
 **Halo won three more games. Strand lost two fewer.** The [native camera test](http://127.0.0.1:8765/studies.html?study=strandrosternative) leaves their ranking uncertain. The clearest result is that enabling the same tracking change helped both Vortex and Lagoon in this simulator.
 
 All eight players faced exactly the same eight layouts per class in both seats. Each played 768 native games on the second simulator. There were 48 opponents, including School and Haven 2, with no additional weight on mirror matches. A draw earns half a win. The 95% intervals resample whole starts separately for each fixed opponent.

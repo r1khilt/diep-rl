@@ -27,6 +27,7 @@ test('Comparison page reconstructs exactly from the committed game records',()=>
   for(const k of ['nativeprobe','repeat','refine','course'])
     replays['plover'+k+'settled']='plover'+k+'native'
   replays.aurigafieldsettled='aurigafieldnative'
+  replays.aurigarivalssettled='aurigarivalsnative'
   replays.strandchallengesettled='strandchallengenative'
   replays.strandrostersettled='strandrosternative'
   for(const [id,s] of Object.entries(studies)){

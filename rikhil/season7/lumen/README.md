@@ -4,6 +4,8 @@ Lumen extends [Auriga](../auriga/README.md) to a broader range of visible oppone
 
 ## Results with delayed observations
 
+[Ten odd-delay settings](http://127.0.0.1:8765/studies.html?study=lumenrivals) provided a larger replication on 48 evolving opponents with five starts per cell and both seats. Each pilot played 4,800 games. Lumen scored 88.70% versus Auriga at 41.65%. The gain of 47.05 points had a whole-opponent interval of [39.91, 53.57]. Straight, the timing correction with a linear forecast, scored 88.41%. Most of this improvement comes from the timing rule. Run `node season7/lumen/recipe.js report rivals` and `node season7/lumen/audit.js report rivals` to verify.
+
 The first two comparisons cover the same four profiles on different layouts. Each policy plays 48 opponents, four profiles, two starts and both seats. The game limit is 1,500 ticks. All opponents come from development, including 48 evolving lines from [epoch two](../cohort/README.md). The two rosters are distinct studies. There are no public-server results here.
 
 | Opponents | Auriga W/L/D | Lumen W/L/D | Auriga score | Lumen score | Gain in points, 95% interval |

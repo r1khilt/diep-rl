@@ -46,6 +46,22 @@ Flat tied Kepler on the first screen. On longer even delays, simply extending th
 
 The broader panel keeps the same three delay settings and expands to 48 classes. Shield won 533, lost 40 and drew three. Lumen won 308, lost 255 and drew 13. Shield improved against 32 classes, tied 13 and regressed against three. Resampling whole opponents gives [+27.86, +48.18] points. The two candidate rows share Lumen's 576 games.
 
+## Evolving league
+
+On [five odd delays](http://127.0.0.1:8765/studies.html?study=keplerforeign), 40 evolving pilots outside all forecast collections played three paired starts per setting. Kepler scored 89.29% (1,060 wins, 117 losses, 23 draws) against Lumen's 87.83% (1,037 wins, 129 losses, 34 draws). The 1.46-point difference had a within-cell interval of [0.38, 2.54] but a whole-opponent interval of [−0.29, 3.42]. Kepler improved against 11 pilots and regressed against 12. The size of the improvements was enough to offset the losses on this roster.
+
+[The next comparison](http://127.0.0.1:8765/studies.html?study=keplerunsampled) uses 48 evolving opponents with three different combinations of delays. Each opponent has two starts per setting, both seats and a limit of 1,500 ticks. All three players face exactly the same tasks.
+
+| Pilot | Wins | Losses | Draws | Score | Change vs Lumen, opponent bootstrap |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Lumen | 181 | 334 | 61 | 36.72% | — |
+| Solis | 469 | 92 | 15 | 82.73% | +46.01 [35.76, 56.42] |
+| Shield | 476 | 89 | 11 | 83.59% | +46.88 [36.98, 56.94] |
+
+Shield improved on Lumen against 42 pilots, tied six and fell behind none. The two seats gained 46.70 and 47.05 points. Compared directly with Solis, Shield turned 25 losses into wins, lost 20 games Solis had won and had eight half-point changes each way. Five extra points in 576 games is a small edge. These results concern long delays. They provide no evidence of an advantage over Lumen on the normal camera.
+
+In the [arena](http://127.0.0.1:8090/) choose **Shield 8**, **Solis 8** or **Lumen 8**. The number is the input delay in ticks. The bot sees every other camera frame. Human input uses the normal route.
+
 ## Reproduction
 
 Use the [parent setup](../../README.md#setup) and run these commands in `rikhil/`. The frozen comparisons and JavaScript model verification need no Python or raw trace archive.
@@ -53,9 +69,9 @@ Use the [parent setup](../../README.md#setup) and run these commands in `rikhil/
 ```sh
 node season7/kepler/fit.js verify
 node season7/kepler/fit.js verify mixed
-node season7/kepler/recipe.js report screen blend recheck
-node season7/kepler/phase.js report optical routine broader
-node season7/kepler/audit.js recheck broader
+node season7/kepler/recipe.js report screen blend recheck foreign
+node season7/kepler/phase.js report optical routine broader unsampled
+node season7/kepler/audit.js recheck broader unsampled foreign
 node --test --test-concurrency=1 test/kepler.test.js test/lumen.test.js
 ```
 
@@ -77,8 +93,8 @@ done
 node season7/kepler/fit.js export
 node season7/kepler/fit.js export mixed
 node season7/kepler/diagnose.js
-node season7/kepler/recipe.js run screen blend recheck
-node season7/kepler/phase.js run optical routine broader
+node season7/kepler/recipe.js run screen blend recheck foreign
+node season7/kepler/phase.js run optical routine broader unsampled
 node season7/kepler/recipe.js cost
 ```
 
