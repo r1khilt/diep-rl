@@ -9,6 +9,7 @@ import { createAdapt } from '../season7/adapt/index.js'
 import { createLookout } from '../season7/lookout/index.js'
 import { createCurrent } from '../season7/current/index.js'
 import { createFlank } from '../season7/flank/index.js'
+import { createRiptide } from '../season7/riptide/index.js'
 import { createJetty } from '../season7/jetty/index.js'
 import { createBreakwater } from '../season7/breakwater/index.js'
 import { createLee } from '../season7/lee/index.js'
@@ -85,6 +86,9 @@ export function createAgent(weights, side, random) {
   if (weights.lookout) {
     const {lookout,...base}=weights
     return createLookout(weights,side,createAgent(base,side))
+  }
+  if (weights.riptide) {
+    return createRiptide(weights,side,createAgent)
   }
   if (weights.jetty) {
     const {jetty,...base}=weights

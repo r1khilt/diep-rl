@@ -61,6 +61,7 @@ const bots = [
   ['pincer', 'Pincer', load('season7/pincer/early.json'), 'Series 07 · Factory with early escape movement'],
   ['tidal', 'Tidal', load('models/tidal.json'), 'Series 07 · Spread Shot with timed mirror and Factory responses'],
   ['flip', 'Flip', load('season7/adapt/flip.json'), 'Series 07 · estimates changes in Spread Shot timing'],
+  ['riptide', 'Riptide', load('models/riptide.json'), 'Series 07 · rule-based Spread Shot with predictive steering and delayed tracking'],
   ['jetty', 'Jetty', load('models/jetty.json'), 'Series 07 · rule-based spacing and timing for Spread Shot matchups'],
   ['beacon', 'Beacon', load('models/beacon.json'), 'Series 07 · experimental combined Spread Shot controller'],
   ['forecast', 'Forecast', load('models/forecast.json'), 'Series 07 · Beacon with future fan prediction'],

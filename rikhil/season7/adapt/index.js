@@ -38,7 +38,7 @@ function retime(s,a,rows,near,far,p,speed,edge,c){
  const angle=Math.atan2(out.aimY*540,out.aimX*960)-2*tilt
  return {...out,aimX:.55*Math.cos(angle),aimY:.55*960/540*Math.sin(angle)}
 }
-export function createAdapt({build,adapt},side,pilot,adjust){
+export function createAdapt({build,adapt},side,pilot,adjust,plan){
  if(build.tank!==42||build.stats.join()!=='0,7,7,7,7,3,2,0')throw Error('Adapt requires Tidal stats')
  const baseline={...defaults,gap:370,protect:2.6,future:0}
  const changed={...baseline,...adapt,future:0}
@@ -61,7 +61,9 @@ export function createAdapt({build,adapt},side,pilot,adjust){
    const near=paths(s,rows.foes,false,p,speed,edge)
    const far=paths(s,rows.allies,true,p,speed,edge)
    if(adjust)p=adjust(f,s,near,far,p)
-   const aimed=altered?retime(s,base,rows,near,far,p,speed,edge,c):fire(s,base,rows,far,p,speed,edge,near)
+   let aimed=altered?retime(s,base,rows,near,far,p,speed,edge,c):fire(s,base,rows,far,p,speed,edge,near)
+   if(plan?.aim)aimed=plan.aim(f,s,rows,near,far,p,speed,edge,aimed,c)
+   if(plan?.steer)return action=plan.steer(f,s,rows,near,far,p,speed,edge,aimed)
    if(adapt.collect)sample={...c,altered,aimed:aimed!==base}
    return action=move(s,aimed,near,far,p,edge)
  }
