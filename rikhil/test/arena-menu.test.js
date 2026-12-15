@@ -46,6 +46,8 @@ test('Catalog links preserve the pinned client and keep each room selectable', {
     const json=async path=>JSON.parse(await load(path,'application/json'))
     const publicList=await json('/api/servers'),catalog=await json('/api/opponents')
     assert.equal(catalog.find(row=>row.id==='corona').human,'Spread Shot')
+    assert.equal(catalog.find(row=>row.id==='briar').human,'Tri-Trapper')
+    assert.equal(catalog.find(row=>row.id==='briartrack').human,'Auto Trapper')
     assert.deepEqual(catalog.map(r=>({gamemode:r.id,name:r.name})),publicList)
     assert.deepEqual((await json('/play/api/servers')).map(r=>r.gamemode),quick)
     assert.equal(new URL((await request('/')).url).pathname,'/play/')

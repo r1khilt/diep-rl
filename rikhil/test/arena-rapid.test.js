@@ -8,6 +8,7 @@ import {fileURLToPath} from 'node:url'
 
 for(const [id,name,human='Penta Shot',opponent='Spread Shot'] of [['rapid5','Rapid 5'],['arc','Arc'],['dual5','Dual 5','Spread Shot'],
   ['corona','Corona','Spread Shot','Factory'],
+  ['briar','Briar','Tri-Trapper'],['briartrack','Briar Track','Auto Trapper'],
   ['vortex','Vortex'],['petrel','Petrel'],['cirrus','Cirrus'],['monsoon','Monsoon'],['exact','Exact'],
   ['lagoon','Lagoon'],['one','One'],['auriga','Auriga'],['auriga5','Auriga 5'],
   ['simple','Simple'],['lumen','Lumen'],['lumen5','Lumen 5'],['strand','Strand'],

@@ -2,6 +2,7 @@ import {playable as ternion} from '../season7/ternion/playable.js'
 import {playable as quasar,names as quasarIds} from '../season7/quasar/playable.js'
 import {playable as aster,names as asterIds} from '../season7/aster/playable.js'
 import {playable as helios,names as heliosIds} from '../season7/helios/playable.js'
+import {playable as briar,names as briarIds} from '../season7/briar/playable.js'
 import {soloFeeds} from '../season7/orion/feeds.js'
 import {playable as vega,names as vegaIds} from '../season7/vega/playable.js'
 import {playable as lyra,names as lyraIds} from '../season7/lyra/playable.js'
@@ -40,6 +41,7 @@ for(const id of new Set([player,opponent])){
   if(quasarIds.includes(id)){weights[id]=quasar(id,read);continue}
   if(asterIds.includes(id)){weights[id]=aster(id,read);continue}
   if(heliosIds.includes(id)){weights[id]=helios(id,read);continue}
+  if(briarIds.includes(id)){weights[id]=briar(id,read);continue}
   if(['Bearing','TernionLearned'].includes(id)){weights[id]=ternion(id,read);continue}
   if(vegaIds.includes(id)){weights[id]=vega(id,read);continue}
   if(lyraIds.includes(id)){weights[id]=lyra(id,read);continue}

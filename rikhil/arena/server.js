@@ -22,6 +22,8 @@ import { playable as quasar } from '../season7/quasar/playable.js'
 import { playable as vega } from '../season7/vega/playable.js'
 import { playable as aster } from '../season7/aster/playable.js'
 import { playable as helios } from '../season7/helios/playable.js'
+import { playable as briar } from '../season7/briar/playable.js'
+import { preset, types } from '../season7/builds.js'
 import { playable as lyra } from '../season7/lyra/playable.js'
 import { equip as pulsar, options as approaches } from '../season7/pulsar/index.js'
 import { lossMask } from '../season7/transfer/stress.js'
@@ -74,6 +76,8 @@ const e = upstream.exports
 const relay = readModel('dashboard/relay.json')
 const bots = [
   ['haven2', 'Haven 2', load('models/haven2.json'), 'Series 07 · Spread Shot with adaptive aim and movement from camera history'],
+  ['briartrack', 'Briar Track', () => briar('BriarTrack',readModel), 'Series 07 · try Auto Trapper against a Spread Shot that adjusts its aim when it sees traps.', { player: { name:types[44].name, build:preset(44) } }],
+  ['briar', 'Briar', () => briar('Briar',readModel), 'Series 07 · try Tri-Trapper against a Spread Shot that learned to choose among eleven tactics.', { player: { name:types[35].name, build:preset(35) } }],
   ['corona', 'Corona', load('season7/corona/model.json'), 'Series 07 · play a speed-five Spread Shot against a Factory that learns how to move with its escorts.', { fast: true }],
   ['helios', 'Helios', () => helios('Helios',readModel), 'Series 07 · you play speed five against a speed-two bot. Both sides receive every frame.', { mirror: true, fast: true }],
   ['heliospress', 'Helios Press', () => helios('HeliosPress',readModel), 'Series 07 · both sides use speed two. The bot presses forward on a recognized mirror.', { mirror: true }],
@@ -201,11 +205,11 @@ const alive = c => { const p = c?.camera?.cameraData.values.player; return p?.ha
 
 // Danny's room uses the middle of his duel training format: a 6,500 arena with
 // 90 shapes. His Booster keeps his build and never trained in a 3,000 arena.
-function arena(key, label, weights, { mirror = false, slow = false, fast = false, stride = 1, inputTicks = 0, drop = 0 } = {}) {
+function arena(key, label, weights, { mirror = false, slow = false, fast = false, stride = 1, inputTicks = 0, drop = 0, player } = {}) {
   const net = weights.booster ? loadNet(weights.booster) : null
   const side = net ? 6500 : SIDE, inside = v => Math.abs(v) < side / 2 - 250
-  const humanBuild = fast ? { tank: 42, stats: [0,7,7,7,5,4,3,0] }
-    : slow ? { tank: 42, stats: [0,7,7,7,2,6,4,0] } : mirror ? weights.build : { tank: PENTA, stats: duelStats }
+  const humanBuild = player?.build ?? (fast ? { tank: 42, stats: [0,7,7,7,5,4,3,0] }
+    : slow ? { tank: 42, stats: [0,7,7,7,2,6,4,0] } : mirror ? weights.build : { tank: PENTA, stats: duelStats })
   const botBuild = net ? boosterBuild(net) : weights.build ?? humanBuild
   const game = new e.Game('ffa', label)
   game.gamemode = key

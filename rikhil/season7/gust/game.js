@@ -1,4 +1,5 @@
 import {createQuasar} from '../quasar/index.js'
+import {createBriar} from '../briar/index.js'
 import assert from 'node:assert/strict'
 import {duelWorker} from '../../sim/episode.js'
 import {rng} from '../../sim/engine.js'
@@ -64,7 +65,9 @@ export function play(spec,task,{replica=0,policy,view='stock',record=false}={}){
   }
   const optionsForActor=policy??{stride,constant:0},base=createAgent(pilot,p.side)
   const sampler=record?recorder:undefined
-  const main=spec.adapter==='quasar'
+  const main=spec.adapter==='briar'
+    ?createBriar(optionsForActor,p.side,base,pilot.build.stats,sampler)
+    :spec.adapter==='quasar'
     ?createQuasar(optionsForActor,p.side,base,pilot.build.stats,sampler)
     :spec.adapter==='skiff'
     ?createSkiff(optionsForActor,p.side,base,pilot.build.stats,sampler)
