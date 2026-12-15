@@ -28,6 +28,7 @@ import { accelerate } from '../season7/zenith/quick.js'
 import { playable as cinder } from '../season7/cinder/playable.js'
 import { playable as juno } from '../season7/juno/playable.js'
 import { playable as azimuth } from '../season7/meridian/azimuth/playable.js'
+import { playable as equinox7 } from '../season7/meridian/equinox7/playable.js'
 import { playable as parhelion } from '../season7/parhelion/index.js'
 import { playable as vesper } from '../season7/vesper/playable.js'
 import { playable as caldera } from '../season7/caldera/playable.js'
@@ -92,6 +93,8 @@ const bots = [
   ['calderamirror', 'Caldera Mirror', () => caldera('CalderaRank',readModel), 'Series 07 · play the same speed-two Spread Shot build as Caldera Rank with full-rate controls.', { mirror:true }],
   ['overtimefour', 'Overtime Four', () => overtime('OvertimeFour',readModel), 'Series 07 · your speed-seven build faces Helios Press with four regeneration points. Both get full-rate controls.', { player:{ name:types[42].name, build:azimuth('AzimuthLinear',readModel).build } }],
   ['overtimesix', 'Overtime Six', () => overtime('OvertimeSix',readModel), 'Series 07 · the same speed-seven matchup with six regeneration points on the bot.', { player:{ name:types[42].name, build:azimuth('AzimuthLinear',readModel).build } }],
+  ['equinox7', 'Equinox 7', () => equinox7('Equinox7',readModel), 'Series 07 · play Factory against a speed-seven pilot that predicts minion movement. Both sides get full-rate controls.', { player:{ name:types[52].name, build:preset(52) } }],
+  ['equinox7mirror', 'Equinox 7 Mirror', () => equinox7('Equinox7',readModel), 'Series 07 · identical speed-seven builds with full-rate controls. The bot leaves its general movement planner off when it recognizes a mirror.', { mirror:true }],
   ['calderamemory', 'Caldera Memory', () => caldera('CalderaMemory',readModel), 'Series 07 · play Auto Trapper against a three-model recurrent ensemble. Both players receive every frame.', { player:{ name:types[44].name, build:preset(44) } }],
   ['parhelion', 'Parhelion', () => parhelion('Parhelion',readModel), 'Series 07 · play the speed-two build against a speed-seven mirror pilot. The bot receives every other frame and two ticks of input delay.', { slow:true, stride:2, inputTicks:2 }],
   ['parhelionmirror', 'Parhelion Mirror', () => parhelion('Parhelion',readModel), 'Series 07 · identical speed-seven builds. Only the bot loses 20% of frames and has four ticks of input delay.', { mirror:true, inputTicks:4, drop:.2 }],

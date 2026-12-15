@@ -5,6 +5,7 @@ import { createRollout } from '../season7/rollout/index.js'
 import { createCassini } from '../season7/cassini/index.js'
 import { create as createEclipse } from '../season7/eclipse/index.js'
 import { createAzimuth } from '../season7/meridian/azimuth/playable.js'
+import { createEquinox7 } from '../season7/meridian/equinox7/playable.js'
 import { create as createVesper } from '../season7/vesper/index.js'
 import { createEddylineAgent } from '../season7/eddyline/playable.js'
 import { create as createParhelion } from '../season7/parhelion/index.js'
@@ -138,6 +139,7 @@ export function createAgent(weights, side, random) {
   if (weights.cassini) return createCassini(weights, side, createAgent)
   if (weights.eclipse) return createEclipse(weights, side, createAgent)
   if (weights.azimuth) return createAzimuth(weights, side, createAgent)
+  if (weights.equinox7) return createEquinox7(weights, side, createAgent)
   if (weights.vesper) return createVesper(weights, side, createAgent)
   if (weights.eddyline) return createEddylineAgent(weights, side, createAgent)
   if (weights.parhelion) return createParhelion(weights, side, createAgent)

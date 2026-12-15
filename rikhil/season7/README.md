@@ -4,6 +4,8 @@ Run these commands from `rikhil/` after [setup](../README.md#setup). The recorde
 
 ## Play the latest candidates
 
+Play Factory against [Equinox 7](http://127.0.0.1:8090/play/equinox7/) or try an [identical build](http://127.0.0.1:8090/play/equinox7mirror/). On [new opponent variants](meridian/equinox7/), this speed-seven pilot improved over Azimuth Linear. Linear remained stronger in the mirror comparison. The [Overtime](overtime/) study tests how reallocating build points changes long duels.
+
 For a Factory matchup try [Eddyline Juno](http://127.0.0.1:8090/play/eddylinejuno/). For an Auto Trapper matchup try [Caldera Rank](http://127.0.0.1:8090/play/calderarank/), [Vesper](http://127.0.0.1:8090/play/vesper/) or [Vesper Camera](http://127.0.0.1:8090/play/vespercamera/). [Parhelion](http://127.0.0.1:8090/play/parhelion/) tests the speed-seven mirror specialist with delayed bot commands. See [Caldera](caldera/), [Vesper](vesper/) and [Parhelion](parhelion/) for the training recipes, match conditions and results.
 
 The [mixed-strategy study](metagame/) compares a fixed pilot with a pre-game draw over whole builds. The experiment uses its own round-robin training games.

@@ -10,6 +10,7 @@ import {playable as juno,names as junoIds} from '../season7/juno/playable.js'
 import {playable as rollout,names as rolloutIds} from '../season7/rollout/playable.js'
 import {playable as eclipse,names as eclipseIds} from '../season7/eclipse/playable.js'
 import {playable as azimuth} from '../season7/meridian/azimuth/playable.js'
+import {playable as equinox7,names as equinox7Ids} from '../season7/meridian/equinox7/playable.js'
 import {playable as parhelion,names as parhelionIds} from '../season7/parhelion/index.js'
 import {playable as vesper,names as vesperIds} from '../season7/vesper/playable.js'
 import {playable as overtime,names as overtimeIds} from '../season7/overtime/playable.js'
@@ -59,6 +60,7 @@ for(const id of new Set([player,opponent])){
   if(rolloutIds.includes(id)){weights[id]=rollout(id,read);continue}
   if(eclipseIds.includes(id)){weights[id]=eclipse(id,read);continue}
   if(id.startsWith('Azimuth')){weights[id]=azimuth(id,read);continue}
+  if(equinox7Ids.includes(id)){weights[id]=equinox7(id,read);continue}
   if(parhelionIds.includes(id)){weights[id]=parhelion(id,read);continue}
   if(vesperIds.includes(id)){weights[id]=vesper(id,read);continue}
   if(overtimeIds.includes(id)){weights[id]=overtime(id,read);continue}
