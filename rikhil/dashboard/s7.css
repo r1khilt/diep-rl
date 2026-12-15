@@ -1,0 +1,30 @@
+h2{margin-top:5px}nav .brand{color:#fff}.night{background:#0c262c;color:#fff;border-color:#0c262c;display:flex;flex-direction:column}
+.night small,.night p,.night .key{color:#b4cbc7}.night select,.night button{background:#193c42;color:white;border-color:#406068}
+#map{display:grid;gap:3px;min-width:540px;margin:16px 1px;align-items:center;font:600 11px ui-monospace,monospace}
+#map button{border:none;padding:0;width:100%;aspect-ratio:1;border-radius:4px;font:inherit;letter-spacing:-.03em;min-width:0}
+#map span{text-align:center;color:#b9ccc8}#map .name{text-align:left}
+#map .on,#map button:focus,#map button:hover{outline:2px solid #fff;outline-offset:1px}
+.key{display:flex;gap:8px;align-items:center;font-size:12px}.key i{height:10px;width:90px;border-radius:4px;background:linear-gradient(90deg,#ff946e,#edf0de,#40d59e)}
+#detail{border-top:1px solid #305158;padding:17px 0 0;margin-top:auto;min-height:86px}#detail h3{letter-spacing:-.5px}
+#detail p{color:#bdd7d1}.wrap{max-width:100%}#trials{max-height:450px}td,th{white-space:nowrap;padding:8px 6px}#ladder button{border:0;padding:0;background:none;text-align:left;letter-spacing:0;font-weight:600}
+tr.active td{background:#e2f8eb}td .bar{display:inline-block;min-width:58px}th{position:sticky;top:0;background:white;z-index:1}
+#log td:last-child{white-space:normal} .night .wrap{margin-bottom:2px}#ladder td:first-child{font-weight:650}
+#ladder tbody tr{cursor:pointer}#ladder tbody tr:hover{background:#f0f6ee}.layout{grid-template-columns:1.45fr 1fr}
+@media(max-width:1100px){.layout{grid-template-columns:1fr}#map{max-width:790px;margin:16px auto}#detail{margin-top:20px}}
+@media(max-width:620px){#map{min-width:610px}nav .brand{display:flex}#detail h3{font-size:16px}td,th{font-size:12px;padding:8px 4px}.stats b{font-size:23px}}
+#plot{width:100%;display:block;max-height:510px;object-fit:contain;margin:10px 0}
+#bars{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:15px}#bars .row{font-size:14px}
+.track{background:#2c454a;height:5px;border-radius:4px;margin-top:6px}
+.track b{height:100%;display:block;border-radius:4px}.controls{display:flex;gap:12px;align-items:center}
+#time{flex:1;min-width:40px;accent-color:#85efbc}#toggle{min-width:77px}#enemy{margin-top:14px}
+#firstTrials h2.sub{margin-top:26px}.night .key{margin:10px 0}
+#ladder button{font:600 14px -apple-system,BlinkMacSystemFont,Arial,sans-serif}
+@media(max-width:620px){#bars .row{font-size:12px;gap:4px}#bars{gap:10px}.controls{gap:6px}.controls button,.controls select{padding:8px}#toggle{min-width:56px}#elapsed{font-size:11px}.links{flex-wrap:wrap}}
+
+#ppo{margin-top:18px}.learn{margin-top:20px;display:grid;grid-template-columns:minmax(0,1.8fr) minmax(305px,1fr);gap:26px}
+#nettable button{background:transparent;border:0;padding:0;font:600 14px -apple-system,BlinkMacSystemFont,Arial,sans-serif}
+#nettable tbody tr{cursor:pointer}#nettable tbody tr:hover{background:#f0f6ee}
+.against{min-width:0;padding:16px 18px;background:#f5f8f1;border-radius:12px}.against .wrap{max-height:272px;margin-top:12px}
+#splits th{background:#f5f8f1}#nettable td{padding:11px 6px}#splits td{padding:6px}
+@media(max-width:1150px){.learn{grid-template-columns:1fr}}
+@media(max-width:650px){.learn{grid-template-columns:minmax(0,1fr)}.against{padding:14px 10px}#ppo .row{flex-wrap:wrap}}

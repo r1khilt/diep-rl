@@ -1,0 +1,151 @@
+const el=id=>document.getElementById(id)
+const fmt=n=>n.toLocaleString('en-US')
+const pct=x=>(100*x).toFixed(1)+'%'
+const table=(heads,rows)=>'<table><thead><tr>'+heads.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+const data=await fetch('s7-field.json').then(r=>r.json())
+const names=[...new Set(data.round.flatMap(r=>[r.a,r.b]))]
+let a='Annihilator',b='Hybrid'
+function draw(){
+ const mode=el('condition').value
+ function record(name,rival){
+   let w=0,l=0,d=0,t=0
+   for(const r of data.round){
+     if(mode&&mode!==r.condition)continue
+     if(r.a!==name&&r.b!==name||rival&&r.a!==rival&&r.b!==rival)continue
+     w+=r.a===name?r.w:r.l;l+=r.a===name?r.l:r.w;d+=r.d;t+=r.ticks
+   }
+   const n=w+l+d
+   return {name,w,l,d,t,n,p:(w+.5*d)/n}
+ }
+ const ranks=names.map(n=>record(n)).sort((x,y)=>y.p-x.p)
+ el('ladder').innerHTML=table(['Player','W','L','D','Score'],ranks.map(({name,w,l,d,p})=>['<button>'+name+'</button>',w,l,d,'<b class="bar">'+pct(p)+'</b>']))
+ el('ladder').querySelectorAll('tbody tr').forEach((tr,i)=>{
+   tr.classList.toggle('active',a===ranks[i].name)
+   tr.onclick=()=>{a=ranks[i].name;b=names.filter(n=>n!==a).sort((x,y)=>record(a,x).p-record(a,y).p)[0];draw()}
+ })
+ const grid=el('map')
+ grid.style.gridTemplateColumns='89px repeat('+ranks.length+',1fr)'
+ grid.replaceChildren(document.createElement('span'))
+ for(const [i,x] of ranks.entries()){
+   const n=document.createElement('span');n.textContent=i+1;n.title=x.name;grid.append(n)
+ }
+ for(const [i,x] of ranks.entries()){
+   const n=document.createElement('span');n.className='name';n.textContent=(i+1)+' '+x.name;grid.append(n)
+   for(const y of ranks){
+     if(x===y){grid.append(document.createElement('span'));continue}
+     const r=record(x.name,y.name),q=r.p
+     const btn=document.createElement('button')
+     btn.textContent=Math.round(q*100)
+     btn.style.background='color-mix(in srgb,'+(q>.5?'#40d59e':'#ff946e')+' '+100*Math.abs(q*2-1)+'%,#edf0de)'
+     btn.style.color='#123336';btn.title=x.name+' vs '+y.name+' · '+r.w+'–'+r.l+'–'+r.d
+     btn.setAttribute('aria-label',btn.title);btn.classList.toggle('on',x.name===a&&y.name===b)
+     btn.onclick=()=>{a=x.name;b=y.name;draw();grid.querySelector('.on').focus({preventScroll:true})}
+     grid.append(btn)
+   }
+ }
+ const r=record(a,b)
+ el('detail').innerHTML='<h3>'+a+' vs '+b+' &nbsp; · &nbsp; '+pct(r.p)+'</h3><p>'+r.w+' wins &nbsp; '+r.l+' losses &nbsp; '+r.d+' draws &nbsp; · &nbsp; '+(r.t/r.n/25).toFixed(1)+' s on average</p>'
+}
+function screen(){
+ const list=data.screen.filter(r=>!el('tank').value||el('tank').value===r.name).sort((a,b)=>b.w-b.l-a.w+a.l||a.ticks-b.ticks)
+ el('trials').innerHTML=table(['Class','Build','Wins','Losses','Draws','Mean duration'],list.map(r=>[r.name,r.build.stats.toReversed().join(' / '),r.w,r.l,r.d,(r.ticks/16/25).toFixed(1)+' s']))
+}
+async function refresh(){
+ const p=await fetch('s7-progress.json',{cache:'no-store'}).then(r=>r.json())
+ const blocks=[['Duels logged',fmt(p.games),'All saved batches'],['Ticks',fmt(p.ticks),'25 per simulated second'],['Classes',new Set(data.screen.map(r=>r.name)).size,'Reachable at level 45'],['Opening builds',data.screen.length,'Tested against Tempo']]
+ el('stats').innerHTML=blocks.map(([label,n,note])=>'<div><small>'+label+'</small><b>'+n+'</b><p>'+note+'</p></div>').join('')
+ el('log').innerHTML=table(['Run','Workers','Duels','Ticks','Generations'],p.runs.map(r=>[r.id,r.workers,fmt(r.jobs),fmt(r.ticks),r.g??'—']))
+}
+for(const name of [...new Set(data.screen.map(r=>r.name))].sort())el('tank').add(new Option(name,name))
+el('condition').onchange=draw;el('tank').onchange=screen;draw();screen();await refresh();setInterval(refresh,15000)
+const {summary,away}=await fetch('s7-trials.json').then(r=>r.json())
+for(const name of Object.keys(summary[0].by))el('enemy').add(new Option('Against '+name,name))
+function comparison(){
+ const opp=el('enemy').value
+ const list=summary.map(r=>{const [w,l,d]=r.by[opp];return {...r,w,l,d,score:(w+d/2)/(w+l+d)}})
+ list.sort((a,b)=>b.score-a.score)
+ el('records').innerHTML=table(['Player','Class','W','L','D','Score'],list.map(r=>[r.name,r.tank,r.w,r.l,r.d,pct(r.score)]))
+}
+comparison();el('enemy').onchange=comparison
+el('away').innerHTML=table(['Player','Win','Loss','Draw','vs Booster'],Object.entries(away).map(([id,r])=>[id==='Reference'?'Booster':id,pct(r.w),pct(r.l),pct(r.d),r.head.games?[r.head.w,r.head.l,r.head.d].join('–'):'—']))
+const {clips}=await fetch('s7-clips.json').then(r=>r.json())
+const palette=['#87efbf','#ff986c'],plot=el('plot'),ctx=plot.getContext('2d')
+let clip,playing=false,clock=0,previous,raf
+for(const [i,r] of clips.entries())el('clip').add(new Option(r.a+' vs '+r.b+' · '+r.condition,i))
+function frame(){
+ const {trace,ticks,side}=clip,t=Math.round(clock),i=t===ticks||trace.length<2?trace.length-1:Math.min(trace.length-1,Math.floor(t/trace[1][0]))
+ const [stamp,left,right,objects]=trace[i]
+ const q=678/side,x=u=>540+u*q,y=v=>360+v*q
+ ctx.clearRect(0,0,1080,720)
+ ctx.fillStyle='#133238';ctx.fillRect(201,21,678,678)
+ ctx.lineWidth=1.5;ctx.strokeStyle='#2b494d'
+ for(let v=0;v<=10;v++){
+   const d=678*v/10
+   ctx.beginPath();ctx.moveTo(201+d,21);ctx.lineTo(201+d,699)
+   ctx.moveTo(201,21+d);ctx.lineTo(879,21+d);ctx.stroke()
+ }
+ ctx.strokeStyle='#668481';ctx.strokeRect(201,21,678,678)
+ const dot=(a,b,r,c)=>{ctx.beginPath();ctx.arc(x(a),y(b),r,0,Math.PI*2);ctx.fillStyle=c;ctx.fill()}
+ ctx.save();ctx.beginPath();ctx.rect(201,21,678,678);ctx.clip()
+ for(const [a,b,owner,r] of objects)dot(a,b,Math.max(3,r*q),palette[owner]+'ac')
+ for(const k of [0,1]){
+   const [u,v,h]=k?right:left,c=palette[k]
+   ctx.lineWidth=4;ctx.strokeStyle=c+'78';ctx.beginPath()
+   for(let j=Math.max(0,i-85);j<=i;j++){
+     const [a,b]=trace[j][k+1]
+     ctx.lineTo(x(a),y(b))
+   }
+   ctx.stroke()
+   dot(u,v,20,'#051c22');dot(u,v,16,c)
+   ctx.fillStyle='#10272e';ctx.font='bold 20px sans-serif';ctx.textAlign='center';ctx.fillText(k?'B':'A',x(u),y(v)+7)
+   el('hp'+k).textContent=h+' HP'
+   el('fill'+k).style.width=Math.max(0,Math.min(100,h*100/clip.hp[k]))+'%'
+ }
+ ctx.restore()
+ el('time').value=t;el('elapsed').textContent=(stamp/25).toFixed(1)+' / '+(ticks/25).toFixed(1)+' s'
+}
+function play(v){cancelAnimationFrame(raf);playing=v;el('toggle').textContent=v?'Pause':clock===clip.ticks?'Replay':'Play'}
+function select(){
+ clip=clips[+el('clip').value];clock=0;play(false)
+ el('time').max=clip.ticks
+ el('pair').textContent=clip.a+' vs '+clip.b
+ el('bars').innerHTML=[clip.a,clip.b].map((v,k)=>'<div><div class="row" style="color:'+palette[k]+'"><b>'+(k?'B':'A')+' · '+v+'</b><span id="hp'+k+'"></span></div><div class="track"><b id="fill'+k+'" style="background:'+palette[k]+'"></b></div></div>').join('')
+ el('description').textContent=clip.classes.join(' vs ')+' · Seed '+clip.seed+' · '+clip.a+' in seat '+(clip.seat+1)+' · '+(clip.result===0?'Draw':(clip.result>0?clip.a:clip.b)+' won')
+ frame()
+}
+function loop(now){
+ if(!playing)return
+ const elapsed=Math.min(100,now-previous)
+ previous=now
+ clock=Math.min(clip.ticks,clock+elapsed*.025*Number(el('rate').value))
+ frame()
+ if(clock>=clip.ticks)play(false)
+ else raf=requestAnimationFrame(loop)
+}
+el('toggle').onclick=()=>{
+ play(!playing)
+ if(playing){if(clock>=clip.ticks)clock=0;previous=performance.now();raf=requestAnimationFrame(loop)}
+}
+el('time').oninput=()=>{clock=Number(el('time').value);play(false);frame()}
+el('clip').onchange=select;select()
+
+const actors=await fetch('s7-ppo.json').then(r=>r.json())
+const rec=r=>[r.w,r.l,r.d].join('–')
+const gain=n=>(n>0?'+':'')+(100*n).toFixed(1)
+function learned(){
+ const id=el('actor').value
+ const item=actors.find(r=>r.title===id)
+ el('nettable').innerHTML=table(['Player','Tank','Off','On','W–L–D on','Gain in points'],actors.map(r=>[
+  '<button>'+r.title+'</button>',r.tank,pct(r.plain.points),pct(r.trained.points),rec(r.trained),
+  '<b>'+gain(r.difference.mean)+'</b> &nbsp; ['+gain(r.difference.lo)+', '+gain(r.difference.hi)+']']))
+ el('nettable').querySelectorAll('tbody tr').forEach((tr,i)=>{
+    tr.classList.toggle('active',actors[i].title===id)
+    tr.onclick=()=>{el('actor').value=actors[i].title;learned()}
+ })
+ el('learning').textContent=id+' · '+item.tank
+ el('trainInfo').textContent='Selected update '+item.update+' of 340. The full run sampled '+fmt(item.decisions)+' decisions.'
+ el('splits').innerHTML=table(['Enemy','Off · W–L–D','On · W–L–D'],item.splits.map(r=>[r.name,rec(r.before),rec(r.after)]))
+}
+for(const r of actors)el('actor').add(new Option(r.title,r.title))
+el('actor').onchange=learned
+learned()

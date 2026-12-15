@@ -15,7 +15,7 @@ export const workerLimit = Number(process.env.S4_MAX_WORKERS) || 5
 
 export async function withPool(run, requested = workerLimit) {
   // S4_WORKERS lowers the count so a long run and a short check share the ceiling.
-  const count = Math.max(1, Math.min(workerLimit, requested, Number(process.env.S4_WORKERS) || workerLimit, availableParallelism() - 2))
+  const count = Math.max(1, Math.min(workerLimit, requested, Number(process.env.S4_WORKERS) || workerLimit, availableParallelism() - (process.env.S4_DEDICATED === '1' ? 0 : 2)))
   const workers = Array.from({ length: count }, () => new Worker(new URL(import.meta.url)))
   const usage = { workers: count, jobs: 0, ticks: 0, ms: 0 }
   async function play(jobs) {

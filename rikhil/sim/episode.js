@@ -195,7 +195,7 @@ function start(options, allocate, duel, fast = false, layout = 'center', builds 
         first = false
         return position
       }
-    } else if (layout === 'spread') {
+    } else if (layout === 'spread' || layout === 'arrival') {
       // The spawn rule of Danny's duel training: the first tank anywhere at
       // least 300 from the walls, the second 600–2200 away from it.
       const limit = profile.side / 2 - 300, clamp = v => Math.max(-limit, Math.min(limit, v))
@@ -225,6 +225,9 @@ function start(options, allocate, duel, fast = false, layout = 'center', builds 
     camera.cameraData.values.player.setTank(build.tank)
     build.stats.forEach((value, i) => camera.setStat(i, value))
     camera.cameraData.statsAvailable = 0
+    // Optional stress case for a camera still marked for replacement on
+    // the first automatic volley. Match the sibling's headless spawn flag.
+    if (layout === 'arrival') camera.entityState |= 4
   }
   e.advance() // Populate the first camera view.
   let tick = 0

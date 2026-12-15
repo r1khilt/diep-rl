@@ -1,8 +1,7 @@
 // Play the bots yourself. Runs the pinned DiepCustom server in real time on
-// this machine, with one 1v1 arena per bot. Every tank, yours included, spawns
-// at level 45 as Penta Shot with all 33 points spent as 7/7/7/7/5/0/0/0, the
-// build the bots were trained with. The exception is Danny's PPO Booster, which
-// keeps his build and his larger arena. Pick the opponent from the gamemode
+// this machine, with one 1v1 arena per bot. The human plays a level-45
+// Penta Shot. Series 07 bots and the PPO Booster keep their own builds.
+// Pick the opponent from the gamemode
 // buttons in the game menu. A round ends at the first knockout; the
 // leaderboard shows rounds won. Bots act only on their own camera frames,
 // exactly as in the simulator.
@@ -30,6 +29,7 @@ const output = await build({
     resolveDir: src, loader: 'ts',
     contents: `
       export { default as Client } from './Client'
+      export { default as Bullet } from './Entity/Tank/Projectile/Bullet'
       export { default as Game } from './Game'
       export { default as Writer } from './Coder/Writer'
       export { default as tanks, TankCount } from './Const/TankDefinitions'
@@ -55,6 +55,9 @@ const e = upstream.exports
 
 const relay = load('dashboard/relay.json')
 const bots = [
+  ['pioneer', 'Pioneer', load('models/pioneer.json'), 'Series 07 · PPO Overlord'],
+  ['orbit', 'Orbit', load('models/orbit.json'), 'Series 07 · Annihilator'],
+  ['prism', 'Prism', load('models/prism.json'), 'Series 07 · Spread Shot'],
   ['danny', 'Danny', { booster: 'models/danny-fix3-2650' }, "Danny's PPO Booster · fix3 update 2650 · his 6,500 arena with shapes"],
   ['tempo', 'Tempo', load('models/tempo.json'), 'Series 06 · level-45 specialist'],
   ['fusion', 'Fusion', load('models/fusion.json'), 'Series 06 · Inside pressure with Tempo defense'],
@@ -81,6 +84,8 @@ const alive = c => { const p = c?.camera?.cameraData.values.player; return p?.ha
 function arena(key, label, weights) {
   const net = weights.booster ? loadNet(weights.booster) : null
   const side = net ? 6500 : SIDE, inside = v => Math.abs(v) < side / 2 - 250
+  const humanBuild = { tank: PENTA, stats: duelStats }
+  const botBuild = net ? boosterBuild(net) : weights.build ?? humanBuild
   const game = new e.Game('ffa', label)
   game.gamemode = key
   const map = game.arena
@@ -95,7 +100,7 @@ function arena(key, label, weights) {
     spawn(tank, owner)
     const camera = owner.camera
     camera.setLevel(45)
-    const build = net && owner === bot ? boosterBuild(net) : { tank: PENTA, stats: duelStats }
+    const build = owner === bot ? botBuild : humanBuild
     tank.setTank(build.tank)
     build.stats.forEach((value, i) => camera.setStat(i, value))
     camera.cameraData.statsAvailable = 0
@@ -121,13 +126,24 @@ function arena(key, label, weights) {
       tank.setVelocity(0, 0)
       tank.healthData.health = tank.healthData.values.maxHealth
     }
+    // Align the new pilot with a fresh firing cycle, including rematches.
+    if (weights.build) {
+      for (const obj of game.entities.inner.slice()) {
+        if (obj instanceof e.Bullet && obj.hash) obj.destroy(false)
+      }
+      me.setTank(humanBuild.tank)
+      it.setTank(botBuild.tank)
+      // A freshly created stand-in has no remote view to replace. Leaving
+      // its camera flagged for deletion strips the team from its drones.
+      bot.camera.entityState &= ~4
+    }
     // A fresh controller every life
     agent = net ? createBooster(net, { e, game, client: bot }) : createAgent(weights, SIDE)
     round = { start: game.tick, number: ++count }
     // Danny's Booster sees scores, so his room keeps the real ones and the tally stays in the notices.
     if (!net) me.scoreData.score = record.win
     if (!net) it.scoreData.score = record.loss
-    human.notify('Round ' + count + ' · ' + label + ' · Penta Shot vs ' + (net ? 'Booster' : 'Penta Shot'), 0x000000, 3000, 'round')
+    human.notify('Round ' + count + ' · ' + label + ' · Penta Shot vs ' + e.tanks[botBuild.tank].name, 0x000000, 3000, 'round')
   }
 
   function endRound(result) {
@@ -221,10 +237,10 @@ server.on('upgrade', (req, socket, head) => {
   }, { ipAddress: socket.remoteAddress, gamemode: room.key })
   if (ws) player = room.join(ws)
 })
-process.on('uncaughtException', error => console.error('Arena error:', error))
+server.on('error', error => { console.error('Arena listener error:', error); process.exit(1) })
 server.listen(PORT, '127.0.0.1', () => {
   console.log('Penta Lab arena · http://127.0.0.1:' + PORT)
-  console.log('Pick an opponent from the gamemode buttons. Everyone spawns at level 45 as Penta Shot, 7/7/7/7/5/0/0/0.')
+  console.log('Pick an opponent from the gamemode buttons. You spawn at level 45 as Penta Shot, 7/7/7/7/5/0/0/0.')
   for (const [key, label, , about] of bots) console.log('  ' + label.padEnd(10), about)
   console.log('Results are appended to runs/arena/results.jsonl. Ctrl+C to stop.')
 })

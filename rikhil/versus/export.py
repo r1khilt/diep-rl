@@ -25,7 +25,7 @@ p.add_argument("--out", default=str(ROOT / "models/danny-fix3-2650"))
 p.add_argument("--check", help="JSON list of observation vectors; prints Danny's logits for each")
 a = p.parse_args()
 
-ck = upgrade_checkpoint(torch.load(a.ckpt, map_location="cpu", weights_only=False))
+ck = upgrade_checkpoint(torch.load(a.ckpt, map_location="cpu", weights_only=True))
 model = Policy(ck["layout"], ck["n_move"], ck["n_aim"], hidden=ck["hidden"], legacy_pool=not ck.get("pool_fix"))
 model.load_state_dict(ck["model"])
 model.eval()
@@ -42,7 +42,7 @@ keep = [k for k in ck["model"] if k.startswith("actor.") or k.split(".")[0] in (
 tensors = [(k, list(ck["model"][k].shape)) for k in keep]
 blob = np.concatenate([ck["model"][k].float().numpy().ravel() for k in keep]).astype("<f4")
 meta = {
-    "source": "danny/models/fix3_2650.pt (update %d, %d steps)" % (ck["update"], ck["global_step"]),
+    "source": "danny/models/%s (update %d, %d steps)" % (Path(a.ckpt).name, ck["update"], ck["global_step"]),
     "layout": ck["layout"], "n_move": ck["n_move"], "n_aim": ck["n_aim"], "hidden": ck["hidden"],
     "pool_fix": bool(ck.get("pool_fix")), "obs_version": ck.get("obs_version", 1),
     "frame_skip": ck["env"]["frame_skip"], "build": ck["env"]["agent_build"], "path": ck["env"]["agent_path"],

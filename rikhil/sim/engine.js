@@ -65,7 +65,9 @@ const bundle = await build({
   platform: 'node', bundle: true, packages: 'external', write: false, format: 'cjs',
   banner: { js: 'const Math = globalThis.Math; Math.random = random;' }
 })
-const script = new Script(bundle.outputFiles[0].text, { filename: 'offline-server.cjs' })
+// The same compiled game can be packaged for disposable Linux workers.
+export const offlineSource = bundle.outputFiles[0].text
+const script = new Script(offlineSource, { filename: 'offline-server.cjs' })
 
 // Mulberry32. Streams for transport and physics are independent.
 export function rng(seed) {

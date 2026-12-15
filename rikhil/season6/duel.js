@@ -1,4 +1,5 @@
-// Pure level-45 matches. Read true HP for adjudication even if a camera is delayed.
+// Level-45 matches. Read true HP for adjudication even if a camera is delayed.
+import { build } from '../season7/builds.js'
 import { duelWorker } from '../sim/episode.js'
 import { createAgent } from '../season4/agents.js'
 import { rng } from '../sim/engine.js'
@@ -13,12 +14,14 @@ export function options(seed, condition = 'standard') {
   else if (condition === 'physics') {
     const r=rng(seed ^ 0xc1aa5)
     for (const k of ['reloadScale','movementScale','damageScale','projectileSpeedScale']) p[k]=.95+.1*r()
-  } else if (condition === 'wide') p.side=6000
-  else if (condition === 'danny') {
+  } else if (condition === 'open') p.side=4000
+  else if (condition === 'wide') p.side=6000
+  else if (condition === 'danny' || condition === 'arrival') {
     // Danny's duel training format at stock physics: a 5,000–8,000 arena with 50–130 shapes.
     const r=rng(seed ^ 0xda22e)
     p.side=Math.round(5000+3000*r())
     p.shapes=50+Math.floor(81*r())
+    if(condition==='arrival') p.inputTicks=2
   }
   else if (condition !== 'standard' && condition !== 'arena') throw Error('Unknown condition '+condition)
   return p
@@ -26,9 +29,9 @@ export function options(seed, condition = 'standard') {
 
 export function duel({seed, condition='standard', seat=0, policies, limit=1500, stride=0}) {
   // A policy {booster: weights} is Danny's PPO Booster, see versus/booster.js.
-  const builds=policies.map(w=>w.booster ? boosterBuild(net(w)) : undefined)
+  const builds=policies.map(w=>w.booster ? boosterBuild(net(w)) : w.build ? build(w.build.tank,w.build.stats) : undefined)
   if (seat) builds.reverse()
-  const layout={arena:'arena',danny:'spread'}[condition] ?? 'center'
+  const layout={arena:'arena',danny:'spread',open:'spread',arrival:'arrival'}[condition] ?? 'center'
   const sim=(make ??= duelWorker())(options(seed,condition),layout,builds)
   const bots=policies.map(w=>w.booster ? null : createAgent(w, sim.profile.side))
   if (seat) bots.reverse()
@@ -47,9 +50,14 @@ export function duel({seed, condition='standard', seat=0, policies, limit=1500, 
       a.objects.filter(o=>o[2]===0||o[2]===1).map(([x,y,k,r])=>[x,y,k^seat,r])])
   }
   if (stride) take()
+  let held
   while (t<limit && state[0].health>0 && state[1].health>0) {
-    f=sim.step([bots[0](f[0]),bots[1](f[1])])
+    if(condition!=='arrival'||t%2===0)held=[bots[0](f[0]),bots[1](f[1])]
+    f=sim.step(held)
     const pilot=bots[seat]
+    // Training rewards are computed here, outside both controllers.
+    const sample=pilot.pull?.()
+    if(sample)decisions.push({...sample,t,hp:order(state.map(p=>p.health))})
     const decision=pilot.decision?.()
     if(decision&&policies[0].horizon.collect){
       decisions.push({...decision,t,hp:order(state.map(p=>p.health))})
