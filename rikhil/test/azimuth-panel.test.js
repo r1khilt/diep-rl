@@ -36,3 +36,21 @@ test('The normal duel dispatcher reproduces the independently wrapped movement p
     }
   }
 })
+
+test('Both head-to-head orientations exclude self-play and replay from fresh agents',()=>{
+  const spec=panels.direct,q=read('season7/azimuth/direct.json'),g=check(spec,q)
+  const wdl=rows=>[1,0,-1].map(r=>rows.filter(x=>x.result===r).length)
+  const direct=g.Linear.filter(x=>x.enemy==='HeliosPress')
+  const reverse=g.HeliosPress.filter(x=>x.enemy==='Linear')
+  assert.deepEqual(wdl(direct),[46,1,1])
+  assert.deepEqual(wdl(reverse),[3,5,40])
+  assert.equal(new Set([...direct,...reverse].map(x=>x.seed)).size,48)
+  for(const id of ['Linear','HeliosPress']){
+    const i=g[id].findIndex(t=>t.enemy!==id)
+    assert.ok(i>=0)
+    for(const k of [i,i+1])assert.deepEqual(match(spec,g[id][k],id),q.records[id][k])
+  }
+  const e=panels.evolved,rows=check(e,read('season7/azimuth/evolved.json'))
+  assert.deepEqual(wdl(rows.Linear),[97,8,7])
+  assert.deepEqual(wdl(rows.HeliosPress),[96,16,0])
+})

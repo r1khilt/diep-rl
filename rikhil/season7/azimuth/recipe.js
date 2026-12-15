@@ -10,6 +10,7 @@ import {focus,league} from '../zenith/recipe.js'
 import {field} from '../strand/study.js'
 import {Guard} from '../meridian/azimuth/bench.js'
 import {playable} from '../meridian/azimuth/playable.js'
+import {playable as helios} from '../helios/playable.js'
 import {panels as original} from '../meridian/azimuth/scale.js'
 
 const {HeliosPress,HeliosFive,Strand,Haven2,Vortex}=focus
@@ -27,6 +28,8 @@ export const panels={
   first:panel(2007250000,3,peers,['arena','clean'],team),
   evolved:panel(2007251000,2,mirrors,['arena','clean'],trio),
   direct:panel(2007252000,8,{HeliosPress,Linear},['arena','clean','open'],{HeliosPress,Linear},3000),
+  challenge:panel(2007252400,32,{HeliosPress},full,{Linear,Azimuth,Guard},1500),
+  tougher:panel(2007252600,12,{HeliosMonte:helios('HeliosMonte',read),HeliosFive,Guard,Strand},['arena','center','clean'],trio,2250),
   common:panel(2007253000,16,peers,full,team),
   motion:panel(2007254000,14,mirrors,full,{...team,Raw,Still}),
   competition:panel(2007256000,8,league,full,team),

@@ -27,6 +27,7 @@ import { playable as zenith } from '../season7/zenith/playable.js'
 import { accelerate } from '../season7/zenith/quick.js'
 import { playable as cinder } from '../season7/cinder/playable.js'
 import { playable as juno } from '../season7/juno/playable.js'
+import { playable as azimuth } from '../season7/meridian/azimuth/playable.js'
 import { preset, types } from '../season7/builds.js'
 import { playable as lyra } from '../season7/lyra/playable.js'
 import { equip as pulsar, options as approaches } from '../season7/pulsar/index.js'
@@ -80,6 +81,9 @@ const e = upstream.exports
 const relay = readModel('dashboard/relay.json')
 const bots = [
   ['haven2', 'Haven 2', load('models/haven2.json'), 'Series 07 · Spread Shot with adaptive aim and movement from camera history'],
+  ['azimuthlinear', 'Azimuth Linear', () => azimuth('AzimuthLinear',readModel), 'Series 07 · play the Helios Press speed-two build against the speed-seven mirror specialist. Both get full-rate controls.', { slow:true }],
+  ['azimuthmirror', 'Azimuth Mirror', () => azimuth('AzimuthLinear',readModel), 'Series 07 · play Azimuth Linear with identical speed-seven Spread Shot builds and full-rate controls.', { mirror:true }],
+  ['azimuth', 'Azimuth', () => azimuth('Azimuth',readModel), 'Series 07 · the speed-seven bot learns to predict your lateral movement. You play the speed-two build.', { slow:true }],
   ['juno', 'Juno', () => juno('Juno',readModel), 'Series 07 · mirror duel with identical speed-two Spread Shot builds and full-rate controls.', { mirror:true }],
   ['junolate', 'Juno Late', () => juno('JunoLate',readModel), 'Series 07 · play Auto Trapper against a pilot that can close the distance after 24 seconds.', { player: { name:types[44].name, build:preset(44) } }],
   ['junolinear', 'Juno Linear', () => juno('JunoLinear',readModel), 'Series 07 · play Gunner Trapper against a linear motion forecast. The bot receives alternate frames.', { player: { name:types[32].name, build:preset(32) }, stride:2, inputTicks:2 }],

@@ -4,7 +4,9 @@ Run these commands from `rikhil/` after [setup](../README.md#setup). The recorde
 
 ## Play the latest candidates
 
-Run `npm run arena` and open [the local bot list](http://127.0.0.1:8090/bots/). For a full-rate mirror with identical Spread Shot builds, try [Helios Press](http://127.0.0.1:8090/play/heliospress/) or [Juno](http://127.0.0.1:8090/play/juno/). For a different matchup, play Auto Trapper against [Juno Late](http://127.0.0.1:8090/play/junolate/) or Gunner Trapper against [Juno Linear](http://127.0.0.1:8090/play/junolinear/) and [Juno Hidden](http://127.0.0.1:8090/play/junohidden/). The Gunner Trapper rooms delay only the bot.
+Run `npm run arena` and open [the local bot list](http://127.0.0.1:8090/bots/). To face [Azimuth Linear](http://127.0.0.1:8090/play/azimuthlinear/), use the speed-two Spread Shot build or [match its speed-seven build](http://127.0.0.1:8090/play/azimuthmirror/). [Azimuth](http://127.0.0.1:8090/play/azimuth/) learns a lateral movement forecast as it plays. See the [head-to-head results](azimuth/) for the strengths and limits of this build.
+
+For a full-rate mirror with identical speed-two builds, try [Helios Press](http://127.0.0.1:8090/play/heliospress/) or [Juno](http://127.0.0.1:8090/play/juno/). For a different matchup, play Auto Trapper against [Juno Late](http://127.0.0.1:8090/play/junolate/) or Gunner Trapper against [Juno Linear](http://127.0.0.1:8090/play/junolinear/) and [Juno Hidden](http://127.0.0.1:8090/play/junohidden/). The Gunner Trapper rooms delay only the bot.
 
 The [Juno ablations](juno/README.md) separate its trap response and movement forecast. [Rollout](rollout/README.md) includes a runnable policy improvement experiment. The [second simulator](helios/README.md) checks whether changes survive a different game implementation. These are development tests in private simulators. Strength against human players in the public game is unmeasured.
 
