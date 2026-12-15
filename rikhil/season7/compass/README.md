@@ -30,3 +30,5 @@ To reproduce the entire simulation in a clean copy, run `S4_MAX_WORKERS=2 node s
 ## Fourteen settings
 
 On a [new 48-class panel](http://127.0.0.1:8765/studies.html?study=compassbreadth) with 13,440 games each, Compass scored 93.59%, Earlier 93.44%, Guarded 93.47% and Windrose 93.19%. The gain for Compass was +0.41 percentage points [0.22, 0.60]. This four-arm test used 53,760 simulated games including both seats. Reproduce with `S4_MAX_WORKERS=2 node season7/compassaim/bench.js run breadth`.
+
+The [next comparison](http://127.0.0.1:8765/studies.html?study=compassshift) used 75 changed pilots, five per class, with all 14 settings. Each controller played 14,700 games. Compass had 13,871 wins, 327 losses and 502 draws, scoring 96.07%. Windrose scored 95.21%, Earlier 95.99% and Guarded 96.00%. The gain for Compass over Windrose was +0.86 points [0.61, 1.11]. This is a test of the forecast component alone. Run `S4_MAX_WORKERS=2 node season7/compassaim/bench.js run shift` to reproduce it.

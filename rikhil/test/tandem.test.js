@@ -117,3 +117,23 @@ test('Tandem separates the one-time choice cost from complete pilot frame cost',
     assert.ok(q.p99>=q.p95&&q.p95>=q.medianWall&&q.medianWall>0)
   }
 })
+
+test('The small mirror selector gives up points against five unseen pilots',()=>{
+  const p=read('season7/tandem/transfer.json'),spec=dataset('transfer')
+  const {counts,pairs,base,upper}=analyze(spec,p)
+  assert.deepEqual([counts.jobs,counts.active,counts.informative,base,upper],[4400,400,339,276,359.5])
+  const study=read('dashboard/studies.json').tandemtransfer
+  assert.ok(study.cells.every(c=>c.step===40))
+  const result=browser(study,'Paired','Pilot')
+  assert.deepEqual(result.after,[126,42,232])
+  assert.equal(result.starts,200)
+  assert.ok(Math.abs(result.delta-pairs.Paired.delta.mean)<1e-10&&result.hi<0)
+  const {rows}=score(spec,p)
+  const live=replaySpec(spec,'Paired')
+  const switched=rows.Paired.findIndex(g=>g.code>0)
+  assert.ok(switched>=0)
+  for(const i of [switched,switched^1]){
+    const g=rows.Paired[i]
+    assert.deepEqual(match(live,g,'Paired').slice(0,2),[g.result,g.ticks])
+  }
+})

@@ -82,12 +82,13 @@ export function buildStudies(){
       'One alternate pilot per class across all 14 settings. Five starts per cell, both seats. The four settings with a regular two-tick camera are controls.',
       compact(spec,games))
   }
-  {
-    const spec=tandem('dev'),p=read(path('tandem','dev'))
+  for(const k of ['dev','transfer']){
+    const spec=tandem(k),p=read(path('tandem',k))
     const {rows}=replayTandem(spec,p)
     const step=Object.keys(spec.bench).length*spec.conditions.length
-    add('tandemdev','Tandem · eleven continuations','tandem','dev','Paired','Pilot',
-      'Each of 256 decisions has eleven measured outcomes. Learned policies receive only the delivered history up to that decision. These are new starts against four training rivals.',
+    add('tandem'+k,'Tandem · '+(k==='dev'?'eleven continuations':'five new rivals'),'tandem',k,'Paired','Pilot',
+      k==='dev'?'Each of 256 decisions has eleven measured outcomes. Learned policies receive only the delivered history up to that decision. These are new starts against four training rivals.':
+      'The pilot network chooses one of eleven tactics against five unfamiliar Spread Shot policies. It sees only the history delivered before its choice.',
       compact(spec,rows,step))
   }
   polar('selective','Haven 2 · selective response','sirocco','selective',extension,'Variable','Haven2',
@@ -153,6 +154,8 @@ export function buildStudies(){
     'Each Plain arm changes the actual build and keeps the original pilot. The number is its projectile speed stat.')
   polar('alignmirrors','Align · nine mirror pilots','gust','mirrors',fields,'Align','Windrose',
     'Align on irregular feeds against nine Spread Shot pilots. The decay in this matchup motivated retaining the previous specialist after fan detection.')
+  polar('compassshift','Compass · 75 changed rivals','compass','shift',compass,'Compass','Windrose',
+    'Five separate mutations of each of 15 classes. All fourteen settings are included, with seven starts and both seats in each cell.')
   polar('compassbreadth','Compass · fourteen settings','compass','breadth',compass,'Compass','Windrose',
     'The fixed 48-class roster. Earlier uses the first forecast fit. Guarded retains the original aim on uninterrupted and regular two-tick feeds.')
   polar('gustcontrols','Align · alternative timing rules','gust','controls',fields,'Align','Windrose',

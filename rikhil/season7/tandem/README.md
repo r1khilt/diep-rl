@@ -62,3 +62,9 @@ node season7/tandem/cost.js pilot
 ```
 
 The larger recipe uses eight training opponents, all fourteen settings, 64 starts and both seats, split across sixteen independent shards. `node season7/tandem/recipe.js run train 0 16` runs them sequentially in one process. Use `train` in place of `pilot` in the data, fit and archive commands. To prepare one four-machine package without launching it, use `node season7/tandem/recipe.js pack train 0 4 126` and `python3 -B season7/cloud/launch.py plan126.json --check`. Repeat with offsets 4, 8 and 12, choosing a fresh plan number for each group. The [cloud guide](../cloud/README.md) describes costs, quotas and cleanup.
+
+## Five new mirror opponents
+
+On the [transfer panel](http://127.0.0.1:8765/studies.html?study=tandemtransfer) the frozen pilot won 250 games, lost 98 and drew 52 for a 69.00% score. Paired won 232, lost 126 and drew 42 for 63.25%. The change was −5.75 percentage points [−8.25, −3.25]. Raw scored 66.13%, Centered 64.13%, Margin 65.50% and Conservative 65.13%. None improved on the pilot.
+
+This comparison used five previously unseen policies, eight settings, five starts per cell and both seats. The simulator measured 4,400 continuations for 400 decisions over 2,367,889 ticks. Paired chose Outside on 113 decisions even though always choosing it scored 50.75%. The hindsight bound was 89.88%. Every arm was limited to 1,200 ticks. Use `node season7/tandem/evaluate.js report transfer` for the archived choices. To recreate the panel in a fresh results directory run `node season7/tandem/recipe.js run transfer` and `node season7/tandem/evaluate.js save transfer`.
