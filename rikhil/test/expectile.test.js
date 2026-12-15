@@ -88,6 +88,21 @@ test('Every measured first comparison replays through the ordinary camera-only a
     assert.throws(()=>results(c,p))
   }
 })
+test('Double Q gains against the pilot and IQL on new delayed and stalemate starts',()=>{
+  for(const [stage,count] of [['train',27648],['trim',16128]]){
+    const c=setup(stage,'repeat'),p=read(studyPath(stage,'repeat')),q=results(c,p)
+    assert.equal(p.usage.jobs,count)
+    const points=k=>q[k].reduce((s,r)=>s+1+r.result,0)
+    assert.equal(points('Clone'),points('Pilot'))
+    assert.ok(points('DoubleQ')>points('IQL')&&points('DoubleQ')>points('Pilot'))
+    for(const seat of [0,1]){
+      const i=q.DoubleQ.findIndex((r,i)=>r.seat===seat&&r.result>q.Pilot[i].result&&modes[r.condition])
+      assert.ok(i>=0)
+      const config={...c,players:{DoubleQ:actor(c,'DoubleQ')}}
+      assert.deepEqual(match(config,q.DoubleQ[i],'DoubleQ'),p.records.DoubleQ[i].slice(0,5))
+    }
+  }
+})
 test('IQL timing archives use the same streams and full inference rounds for each actor',()=>{
   for(const stage of stages){
     const p=read('season7/expectile/'+stage+'-cost.json')

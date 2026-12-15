@@ -9,7 +9,7 @@ import {cirrus,changeTracking} from '../season7/plover/playable.js'
 import {delayedPilot} from '../season7/tern/index.js'
 import {panels,players} from '../season7/plover/combined.js'
 import {panels as fusion} from '../season7/gannet/fusion.js'
-import {cases} from '../season7/plover/wide.js'
+import {cases,combine} from '../season7/plover/wide.js'
 
 test('Cirrus composes the frozen pilot without mutating the original or loading a rival roster',()=>{
   const w=read('models/vortex.json'),before=digest(w)
@@ -57,6 +57,24 @@ test('A paired CLI example uses the deployed Cirrus and Vortex against Predator'
   assert.match(won,/First player won/)
   assert.match(lost,/7\.84 s/)
   assert.match(lost,/Second player won/)
+})
+test('Mirror responses stay inactive outside the regular two-tick camera',()=>{
+  const q=read('season7/gannet/timing.json')
+  check(fusion.timing,q)
+  assert.equal(q.usage.jobs,3200)
+  for(const rows of Object.values(q.records))assert.deepEqual(rows,q.records.Pair)
+})
+test('Cirrus and Halo share the starts of the secondary simulator',()=>{
+  for(const mode of ['native','settled']){
+    const {spec,games}=combine('course',mode,['Vortex','Halo','Cirrus','Narrow'])
+    assert.equal(Object.keys(spec.bench).length,50)
+    assert.deepEqual(games.Cirrus,games.Halo)
+    assert.equal(table(games.Narrow,games.Vortex,spec.seed,false).after.w,mode==='native'?1312:1314)
+    for(const rows of Object.values(games)){
+      assert.equal(rows.length,1400)
+      assert.ok(rows.every(r=>r.condition===mode))
+    }
+  }
 })
 test('Full-rate and irregular settings use the same 48 frozen opponent weights',()=>{
   const a=fusion.fixedfive,b=fusion.latefive

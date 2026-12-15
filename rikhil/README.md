@@ -23,6 +23,8 @@ The [policy comparison tool](http://127.0.0.1:8765/studies.html) pairs both seat
 
 The league uses legal level-45 builds in the pinned simulator. Players observe their own rounded camera frames and the public map size. All claims here concern offline games. The public game and human win rates have not been measured.
 
+The [second simulator](season7/plover/CIRRUS.md#second-simulator) gave Cirrus 93.64% and Narrow 93.86% against 50 opponents on its native feed. [Double Q](season7/expectile/README.md#larger-replications) beat implicit Q-learning on two larger replications. [Kelp](season7/kelp/README.md) learns from pairs of trajectories with identical starts. [Shoal](season7/shoal/README.md) shows why an apparent gain against one Factory pilot did not generalize.
+
 **[Cirrus](season7/plover/CIRRUS.md)** is playable in the [local arena](http://127.0.0.1:8090/). It combines Early and Halo. In a [six-class timing challenge](http://127.0.0.1:8765/studies.html?study=cirrusjoin), Cirrus scored 67.62% compared with 41.93% for Vortex and 64.50% for Early. The arena gives only the bot a two-tick camera and one tick of input delay.
 
 Run `npm run duel -- 1789060036 Predator half 1 60 Cirrus` for a win after 8.72 seconds. Substitute `Vortex` for a loss after 7.84 seconds. In this example both players have a two-tick camera without extra delay.

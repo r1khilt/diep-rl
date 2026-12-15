@@ -37,3 +37,19 @@ node season7/plover/combined.js report join
 S4_MAX_WORKERS=1 node season7/plover/combined.js run join
 node season7/plover/combined.js cost
 ```
+
+## Second simulator
+
+The [native camera](http://127.0.0.1:8765/studies.html?study=plovercoursenative) trial used 48 variants of 16 classes, School and Haven 2. Each pilot played 14 layouts per rival in both seats. The [settled camera](http://127.0.0.1:8765/studies.html?study=plovercoursesettled) replays the same starts, so the results share evidence. The archives include all 11,200 games.
+
+| Camera | Vortex | Halo | Cirrus | Narrow |
+| --- | ---: | ---: | ---: | ---: |
+| Native | 93.14% | 93.64% | 93.64% | 93.86% |
+| Settled | 93.32% | 93.82% | 93.82% | 94.04% |
+
+Cirrus and Halo produced identical outcomes and durations across these two protocols. The gain against Vortex on each camera was 0.50 percentage points [−0.21, +1.29]. Narrow gained 0.71 points [+0.21, +1.29] on each. The difference between Narrow and Cirrus amounts to only three wins per protocol. This test offers no evidence that Early contributes anything on the second simulator's native feed.
+
+```sh
+node season7/plover/wide.js report course Vortex Halo Cirrus Narrow
+S4_WORKERS=1 S4_MAX_WORKERS=1 node season7/plover/wide.js run course Vortex Halo Cirrus Narrow
+```

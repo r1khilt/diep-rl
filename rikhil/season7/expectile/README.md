@@ -32,6 +32,19 @@ Clone left the pilot untouched in every game. IQL changed at least one command i
 
 The timings cover five passes over the same 16 streams per task on one machine, excluding physics. Each stream uses pilot trajectories to keep inputs fixed.
 
+## Larger replications
+
+The original networks played 43,776 additional games against changed pilots. Both tasks use six starts per opponent and setting with both seats. Scores give half credit to draws. The intervals resample starts in pairs within each opponent and setting.
+
+| Task | Games per actor | Pilot | Double Q | IQL | Ratio | IQL minus Double Q in points, 95% interval |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [Gust](http://127.0.0.1:8765/studies.html?study=iqlrepeattrain) | 3,456 | 81.13% | 85.94% | 82.36% | 85.69% | −3.57 [−4.47, −2.63] |
+| [Trim](http://127.0.0.1:8765/studies.html?study=iqlrepeattrim) | 2,304 | 91.71% | 93.23% | 91.73% | 91.38% | −1.50 [−2.39, −0.61] |
+
+Double Q improved on the underlying pilot on both tasks. On Gust, the fixed timing correction Align scored 86.86%. Subtracting the behavior clone closed most of the gap to Double Q on Gust, while on Trim it lost 1.84 points [−2.89, −0.83] against Double Q. The clone alone left every command unchanged.
+
+Run `node season7/expectile/study.js report train repeat` and `node season7/expectile/study.js report trim repeat` to verify these records. Replace `report` with `run` in a fresh checkout to replay the schedules.
+
 ## Replay
 
 From `rikhil/`, inspect the archive and compare actors with Node.

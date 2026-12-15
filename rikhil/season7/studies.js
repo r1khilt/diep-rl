@@ -6,6 +6,9 @@ import {digest} from './matched.js'
 import {panels as plover} from './plover/recipe.js'
 import {combine as ploverAway} from './plover/away.js'
 import {panels as cirrus} from './plover/combined.js'
+import {combine as cirrusAway} from './plover/wide.js'
+import {panels as kelp} from './kelp/recipe.js'
+import {panels as shoal} from './shoal/probe.js'
 import {check} from './polar/bench.js'
 import {combined as haven} from './sirocco/release.js'
 import {panels as sirocco} from './sirocco/recipe.js'
@@ -137,6 +140,19 @@ export function buildStudies(){
       'Each of 48 classes has one fixed opponent. All three players face both seats of eight starts per setting. Rapid 5 trades two speed points for durability. Rapid 7 keeps the original speed. The interval resamples starts, keeping the roster fixed.',
       compact(spec,games))
   }
+  for(const mode of ['native','settled']){
+    const {spec,games}=cirrusAway('course',mode,['Vortex','Halo','Cirrus','Narrow'])
+    add('plovercourse'+mode,'Cirrus · 50 opponents · '+mode,'plover','course','Cirrus','Vortex',
+      'The second simulator plays each pairing in both seats. The two camera protocols share starts. Cirrus and Halo produced identical results and durations. Narrow uses a stricter visual check.',
+      compact(spec,games))
+  }
+  polar('kelpfirst','Kelp · learning from better trajectories','kelp','first',kelp,'MeanSafe','Vortex',
+    'Ten policies face eight opponents in six settings. The preference fits learn from alternative trajectories with identical starting conditions. This small screen informed which variants to test further.')
+  for(const [k,title] of [['alone','School alone'],['compare','three Factory pilots'],['second','six other Factory pilots'],['half','two-tick control']])
+    polar('shoal'+k,'Shoal · '+title,'shoal',k,shoal,'Lead','Vortex',
+      'Six variants allow the Factory controller on full-rate feeds. Open changes only the activation rule. Lead also adjusts its timing. All seven players use the same build.')
+  polar('vortextiming','Vortex · other mirror timings','gannet','timing',vortex,'Vortex','Pair',
+    'All four controllers share a build and full-rate response. This control excludes the four steady two-tick feeds. Every policy produced identical terminal records in all 800 matched games.')
   polar('cirrusjoin','Cirrus · two independent corrections','plover','join',cirrus,'Cirrus','Vortex',
     'Compare the two changes separately with Early and Halo, then together with Cirrus. Narrow uses the extra size check. Twelve opponents across six classes, three starts per condition, both seats. This is a development screen.')
   for(const [k,title] of [['fixedfive','full-rate delivery'],['latefive','irregular delivery']])
@@ -468,6 +484,12 @@ export function buildStudies(){
     const {spec,rows}=yawl(id)
     add('yawl'+id,'Yawl · '+label,'yawl',id,'Yawl','Variable',
       'The controller uses a fitted lead against Auto 5 and a movement correction against Streamliner. The two classes react differently. Variable is the frozen pilot.',
+      compact(spec,rows))
+  }
+  for(const [stage,title] of [['train','delayed frames'],['trim','breaking a stalemate']]){
+    const spec=expectile(stage,'repeat'),rows=checkGust(spec,read(expectilePath(stage,'repeat')))
+    add('iqlrepeat'+stage,'IQL replication · '+title,'expectile',stage+'-repeat','IQL','DoubleQ',
+      'Both seats of six starts per opponent and setting. Each actor uses the original training data. Ratio subtracts the behavior clone logits. Limited adds a margin for keeping the original command.',
       compact(spec,rows))
   }
   for(const [stage,title,note] of [
