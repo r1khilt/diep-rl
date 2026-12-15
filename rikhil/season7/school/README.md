@@ -40,6 +40,20 @@ School gained 1.02 points over Pursuit [−0.38, +2.38]. Relative to Kitehawk it
 
 To inspect the saved data use `node season7/school/rematch.js rematch`. To simulate the new schedules from scratch in a clean results directory, run `S4_MAX_WORKERS=1 S4_WORKERS=1 node season7/school/independent.js run rematch trained`. The rematch starts at seed 1,918,100,000.
 
+## Does the fitted response help against other pilots?
+
+School gained **13.34 percentage points over Kitehawk** and **3.34 over Pursuit** on [14 other Spread Shot pilots](http://127.0.0.1:8765/studies.html?study=schoolplayers). The four training opponents were absent. The three Factory controllers played both seats of 28 new layouts per opponent in each of 14 settings. They shared 5,488 starting layouts, for a total of 32,928 games and 6,661,588 ticks.
+
+| Factory controller | Wins | Losses | Draws | Score | Gain over Kitehawk in points |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Kitehawk | 3,762 | 7,191 | 23 | 34.38% | Reference |
+| Pursuit | 4,851 | 6,084 | 41 | 44.38% | +10.00 [9.07, 10.96] |
+| School | 5,218 | 5,719 | 39 | 47.72% | +13.34 [12.39, 14.31] |
+
+The paired 95% interval for School versus Pursuit was +2.39 to +4.27 points. Each resample keeps both seats of a layout together within opponent and setting. School improved on Kitehawk against all 14 rivals, with scores ranging from 40.75% against PPOFirst to 52.87% against Intercept. These pilots share parts of their controllers. This result describes the roster as tested and still leaves Factory below 50% overall.
+
+Inspect the records with `node season7/school/rematch.js players`. Regenerate them in a clean results directory with `S4_MAX_WORKERS=1 S4_WORKERS=1 node season7/school/independent.js run players held`.
+
 ## How it works
 
 Kitehawk still moves the Factory and controls the formation between volleys. A separate camera tracker associates visible friendly minions and estimates each release phase from nearby newly observed pellets. Gaps in delivered ticks broaden the timing window. Minions close to firing vote on a common cursor, with more weight on closer and more precisely timed releases.

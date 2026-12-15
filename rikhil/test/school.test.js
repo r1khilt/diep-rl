@@ -75,6 +75,27 @@ import {score as viewer} from '../dashboard/study-score.js'
 import {compare} from '../season7/school/compare.js'
 import {match} from '../season7/polar/bench.js'
 import {merge} from '../season7/school/rematch.js'
+test('The School fit transfers to 14 separate Spread Shot pilots with both seats paired',()=>{
+  const {spec,games,packet}=merge('players')
+  const old=new Set(Object.values(train).map(digest))
+  assert.equal(Object.keys(spec.bench).length,14)
+  for(const p of Object.values(spec.bench)){
+    assert.equal(p.build.tank,42)
+    assert.ok(!old.has(digest(p)))
+  }
+  assert.deepEqual(packet.usage,{jobs:32928,ticks:6661588})
+  const study=read('dashboard/studies.json').schoolplayers
+  const diff=viewer(study,'School','Kitehawk')
+  assert.equal(diff.starts,5488)
+  assert.deepEqual(diff.grid,[[4815,28,2348],[8,0,15],[896,11,2855]])
+  assert.ok(viewer(study,'School','Pursuit').lo>.02)
+  for(const seat of [0,1]){
+    const i=games.School.findIndex((g,i)=>g.seat===seat&&g.result!==games.Pursuit[i].result)
+    assert.ok(i>=0)
+    assert.deepEqual(match(spec,games.School[i],'School'),packet.records.School[i])
+  }
+  assert.throws(()=>merge('players',undefined,get('trained')))
+})
 test('School replication joins only identical schedules, with the original outcomes and seats',()=>{
   const {spec,games,packet}=merge('rematch')
   assert.deepEqual(packet.usage,{jobs:13440,ticks:3456810})

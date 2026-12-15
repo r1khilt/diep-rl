@@ -25,13 +25,17 @@ Every option played the [same 48 games](http://127.0.0.1:8765/studies.html?study
 
 The eight-tick pause gained one win while adding six losses. These are exploratory results. The same experiment with Gyre uses a separate seed range. The control panel tests the pause alone, resetting the pilot alone and doing both. The late panel delays the decision until tick 576 and requires 395 pixels of separation.
 
+## A different pilot
+
+[Gyre](http://127.0.0.1:8765/studies.html?study=downbeatsecond) repeated the experiment with fresh starts, playing 384 games over 299,636 ticks. The original took 23.5 points in 48 games (11 wins, 12 losses and 25 draws). At pauses of 2, 4, 6, 8, 10, 12 and 14 ticks, the totals were 14.5, 22, 21.5, 19.5, 14, 3 and 1.5. The largest decreases occurred at the two longest pauses for both pilots.
+
 ## Reproduce
 
 After [setup](../../README.md#setup), inspect the saved result and run the tests from `rikhil/`. The last two commands replay the experiments in a clean results directory.
 
 ```sh
 export S4_MAX_WORKERS=1 S4_WORKERS=1
-node season7/downbeat/recipe.js report first
+node season7/downbeat/recipe.js report first second
 node --test --test-concurrency=1 test/downbeat.test.js
 node season7/downbeat/recipe.js run first second
 node season7/downbeat/recipe.js run control late

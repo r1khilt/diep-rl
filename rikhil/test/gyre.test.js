@@ -206,6 +206,13 @@ test('All six regular restarts regenerate the exact Linux proposals and selected
 })
 
 import {selected,panels as varied} from '../season7/gyre/cross.js'
+test('The full-rate correction leaves every recorded irregular and two-tick mirror unchanged',()=>{
+  const c=varied.interval,q=read('season7/gyre/interval.json')
+  const {whole}=paired(c,q,'Gyre','Variable',false)
+  assert.equal(whole.starts,648)
+  assert.equal(q.usage.ticks,2664594)
+  assert.deepEqual(q.records.Gyre,q.records.Variable)
+})
 test('All 18 Gyre histories replay and account for each generation exactly once',()=>{
   const ticks={regular:0,half:0,gaps:0},counts={regular:0,half:0,gaps:0}
   const ledger=read('dashboard/s7-progress.json').runs.filter(r=>r.id.startsWith('gyre-train-'))

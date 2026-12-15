@@ -10,6 +10,15 @@ import {read} from '../season6/common.js'
 
 const {Rapid5}=panels.first.players
 const {Haven2}=panels.first.bench
+test('The second pilot also gives up points with all seven offsets',()=>{
+  const c=panels.second,p=read('season7/downbeat/second.json'),g=check(c,p)
+  assert.equal(p.usage.ticks,299636)
+  const points=Object.values(g).map(rows=>rows.reduce((n,r)=>n+(1+r.result)/2,0))
+  assert.deepEqual(points,[23.5,14.5,22,21.5,19.5,14,3,1.5])
+  const i=g.Wait4.findIndex((r,i)=>r.result!==g.Gyre[i].result)
+  assert.ok(i>=0)
+  assert.deepEqual(match(c,g.Wait4[i],'Wait4'),p.records.Wait4[i])
+})
 test('The first screen counts each arm and replays both a gain and a loss',()=>{
   const c=panels.first,p=read('season7/downbeat/first.json'),g=check(c,p)
   assert.equal(p.usage.jobs,384)

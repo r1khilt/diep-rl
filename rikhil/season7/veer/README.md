@@ -23,6 +23,23 @@ No correction improved on Gyre here. Each interval resamples the two seats of a 
 
 The [timing test](pilot-cost.json) used the same 12,000 delivered frames across 20 clips for all controllers, with one warmup and six measured passes. Median CPU times per frame were 122.3 μs for Variable, 127.8 for Gyre, 127.0 for Fixed, 128.1 for Blind, 132.2 for Instant and 132.6 for Memory. The wall time at the 95th percentile for Memory was 249.3 μs. Timings depend on the host and other work.
 
+## Eight different opponents
+
+Gyre led the [follow-up](http://127.0.0.1:8765/studies.html?study=veerhold) with 52.97%. The four short searches failed to improve on Gyre on this roster too. Each pilot played four fresh starts per setting and opponent with both seats at the same 1,500-tick limit. The total was 2,560 games and 3,364,321 ticks.
+
+| Pilot | Wins | Losses | Draws | Score | Difference from Gyre in points |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Gyre | 82 | 63 | 175 | 52.97% | Reference |
+| Variable | 51 | 66 | 203 | 47.66% | −5.31 [−9.06, −1.56] |
+| Fixed | 63 | 58 | 199 | 50.78% | −2.19 [−6.25, +2.03] |
+| Blind | 51 | 77 | 192 | 45.94% | −7.03 [−11.41, −2.50] |
+| Instant | 68 | 65 | 187 | 50.47% | −2.50 [−6.41, +1.41] |
+| Memory | 56 | 80 | 184 | 46.25% | −6.72 [−10.78, −2.97] |
+| NoSpeed | 64 | 73 | 183 | 48.59% | −4.38 [−8.44, −0.47] |
+| NoState | 59 | 86 | 175 | 45.78% | −7.19 [−11.56, −2.66] |
+
+Blind and Instant trained separately. NoSpeed and NoState remove one signal from the already trained Memory model. Adding the speed signal back changed 92 outcomes and cost 2.34 points [−5.78, +0.94]. Adding the state back changed 144 outcomes and gained 0.47 points [−3.59, +4.53]. These uncertain effects do not explain the entire regression. The parent Gyre policy remains the stronger candidate for this setting.
+
 ## Reproduction
 
 Run these checks from `rikhil/` after [setup](../../README.md#setup). The verifier reconstructs the optimizer state and proposal hashes after every update.
@@ -30,7 +47,7 @@ Run these checks from `rikhil/` after [setup](../../README.md#setup). The verifi
 ```sh
 node season7/veer/recipe.js verify smoke 0 4
 node season7/veer/recipe.js verify pilot 0 4
-node season7/veer/panel.js report pilot
+node season7/veer/panel.js report pilot pilothold
 node --test --test-concurrency=1 test/veer.test.js
 ```
 

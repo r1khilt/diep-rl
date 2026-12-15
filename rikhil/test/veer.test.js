@@ -2,12 +2,35 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {read} from '../season6/common.js'
 import {digest} from '../season7/matched.js'
-import {match} from '../season7/polar/bench.js'
+import {match,check,plan} from '../season7/polar/bench.js'
+import {table} from '../season7/polar/paired.js'
 import {Gyre,gearset} from '../season7/gyre/cross.js'
 import {initial,families,attach,policy,valid} from '../season7/veer/policy.js'
 import {validate,init,generation,schedule,update,effects,play,audit} from '../season7/veer/search.js'
 import {config,path,bench,stages} from '../season7/veer/recipe.js'
-import {hold,qualify,report} from '../season7/veer/panel.js'
+import {hold,qualify,report,confirmation} from '../season7/veer/panel.js'
+
+test('Veer keeps confirmation separate and masks the existing model without another fit',()=>{
+  const c=confirmation('pilot'),q=read('season7/veer/pilothold.json')
+  const games=check(c,q),prior=new Set(plan(qualify('pilot')).map(x=>x.seed))
+  assert.ok(plan(c).every(x=>!prior.has(x.seed)))
+  assert.equal(q.usage.jobs,2560)
+  assert.equal(q.usage.ticks,3364321)
+  const z=report(c,q)
+  assert.equal(z.Gyre.after.w,82)
+  assert.equal(z.Memory.after.l,80)
+  assert.ok(z.Memory.delta.hi<-.029)
+  const model=k=>c.players[k].prismarc.experts.Gyreregular.breakwater.veer
+  for(const [k,id,changed] of [['NoSpeed','blind',92],['NoState','instant',144]]){
+    assert.deepEqual(model(k),{...model('Memory'),id})
+    const t=table(games.Memory,games[k],c.seed,false)
+    assert.equal(t.changed,changed)
+    assert.ok(t.delta.lo<0&&t.delta.hi>0)
+    const i=games[k].findIndex((r,i)=>r.result!==games.Memory[i].result)
+    assert.ok(i>=0)
+    assert.deepEqual(match(c,games[k][i],k),q.records[k][i])
+  }
+})
 
 test('Matched Veer pilot searches reproduce every generation and replay the scored panel',()=>{
   const totals={jobs:0,ticks:0}

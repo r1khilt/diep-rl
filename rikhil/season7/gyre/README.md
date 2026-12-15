@@ -100,4 +100,6 @@ S4_MAX_WORKERS=1 node season7/gyre/cross.js run regulargear
 
 ## Does the specialist change other matchups?
 
+With [irregular and two-tick delivery](http://127.0.0.1:8765/studies.html?study=gyreinterval), Variable and Gyre produced identical outcome, duration and final health records in all 1,296 mirror games per bot. This covers six different opposing builds, nine settings and 12 starts per cell in both seats. Reproduce with `S4_MAX_WORKERS=1 node season7/gyre/cross.js run interval`.
+
 In the [48-class check](http://127.0.0.1:8765/studies.html?study=gyreoffclass) the two controllers produced identical outcomes, ticks and final health in all 5,264 games each outside the Spread Shot matchup. The test used the usual roster with School at Factory and Haven 2 at Spread Shot, 14 settings and both seats on four starts per cell. The two controllers differed in 40 terminal records against Haven 2, with 22 changes in outcome. Gyre gained 1.5 points over 5,376 games per bot, a change of +0.03 percentage points [−0.05, +0.10]. Reproduce with `S4_MAX_WORKERS=1 node season7/gyre/cross.js run offclass`.

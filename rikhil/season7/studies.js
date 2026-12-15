@@ -120,10 +120,13 @@ export function buildStudies(){
       detail+' All rules share one speed-five build. Rapid accepts the first offer. Delay waits until tick 300. Unprefixed neural policies combine attention and a GRU. Scalar removes both. Objects keeps attention alone and Memory keeps the GRU alone. Each rule uses only the available prefix.',
       compact(spec,games,step))
   }
-  {
-    const {spec,games}=rematch('rematch')
-    add('schoolrematch','School · independent replication','school','rematch+trained','School','Kitehawk',
-      'Three Factory players against the same four familiar Spread Shot rivals. Each appeared on 40 new layouts per setting, in both seats. Pursuit has the hand-selected response and School has its fitted parameters.',compact(spec,games))
+  for(const [k,arm,title,details] of [
+    ['rematch','trained','independent replication','The same four familiar Spread Shot rivals on 40 new layouts per setting.'],
+    ['players','held','14 other Spread Shot pilots','Fourteen pilots outside the four-opponent fit. Each played both seats of 28 new layouts per setting.']
+  ]){
+    const {spec,games}=rematch(k)
+    add('school'+k,'School · '+title,'school',k+'+'+arm,'School','Kitehawk',
+      details+' All three Factory players face the same opponents and starts. Pursuit has the hand-selected response and School has its fitted parameters.',compact(spec,games))
   }
   for(const k of ['fresh','fixed']){
     const {spec,games}=council(k)
@@ -165,12 +168,18 @@ export function buildStudies(){
     'All 3,696 outcomes per controller were unchanged. The duration changed in two wins against Triplet and Sprayer.')
   polar('downbeatfirst','Downbeat · seven timing offsets','downbeat','first',downbeat,'Wait8','Rapid5',
     'Four Spread Shot opponents, three settings and two starts in both seats. Each Wait arm pauses for that many ticks exactly once after observing the rival fan and our own repeating cycle. The displayed arm led among the seven changes.')
+  polar('downbeatsecond','Downbeat · timing with Gyre','downbeat','second',downbeat,'Wait4','Gyre',
+    'The same four opponents and three settings with new starts and Gyre at the controls. Each Wait arm pauses for the indicated number of ticks and resynchronizes the pilot.')
   polar('veerpilot','Veer · four movement corrections','veer','pilot',{pilot:veer('pilot')},'Memory0','Gyre',
     'Eight familiar pilots with five full-rate settings. Fixed learns offsets. Blind removes the rival speed estimate. Instant removes the recurrent state. Memory includes both. Each fit uses the same training schedule.')
+  polar('veerhold','Veer · eight different opponents','veer','pilothold',{pilothold:veer('pilothold')},'Memory','Gyre',
+    'Four new starts in both seats per rival and setting. Blind and Instant learned with an input or memory removed. NoSpeed and NoState remove the same information from the existing Memory model without retraining.')
   polar('gyreoffclass','Gyre · 48-class isolation test','gyre','offclass',gyreCross,'Gyre','Variable',
     'Four starts in both seats against each of 48 rivals in 14 settings. Gyre changes the response to an observed Spread Shot fan. The Spread Shot rival is Haven 2 and the Factory rival is School.')
   polar('gyregear','Gyre · six different mirror builds','gyre','regulargear',gyreCross,'Gyre','Variable',
     'Six unfamiliar Spread Shot opponents and five full-rate settings. Static was optimized independently. Stripped removes the learned correction from Gyre while retaining all its other parameters.')
+  polar('gyreinterval','Gyre · timing isolation','gyre','interval',gyreCross,'Gyre','Variable',
+    'On six different builds with irregular updates or two-tick delivery, the full-rate mirror controller should leave the original policy intact. Twelve starts in each of nine settings and both seats.')
   polar('sundialshort','Sundial · combining the specialists','sundial','short',sundial,'Sundial','Haven2',
     'Eight opponents and six settings, three starts each. The five controllers use identical builds. Gyre changes the mirror response, Volley tests a two-volley cue, and Sundial uses both.')
   polar('sundialspeed','Sundial · speed and durability','sundial','speed',sunBuild,'Rapid5','Haven2',
