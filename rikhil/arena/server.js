@@ -13,6 +13,8 @@ import { fileURLToPath } from 'node:url'
 import { accept } from './socket.js'
 import { capture, packets, duelStats } from '../sim/episode.js'
 import { createAgent } from '../season4/agents.js'
+import { delayedPilot } from '../season7/tern/index.js'
+import { cameraLink } from './link.js'
 import { dannyExports, dannyPlugin } from '../versus/headless.js'
 import { loadNet, createBooster, boosterBuild } from '../versus/booster.js'
 
@@ -57,6 +59,7 @@ const relay = load('dashboard/relay.json')
 const bots = [
   ['haven2', 'Haven 2', load('models/haven2.json'), 'Series 07 · Spread Shot with adaptive aim and movement from camera history'],
   ['vortex', 'Vortex', load('models/vortex.json'), 'Series 07 · Dual 5 with Rocketeer tracking and a neural late-game policy'],
+  ['petrel', 'Petrel', delayedPilot(load('models/vortex.json'), 'Petrel'), 'Series 07 · Vortex with two-tick camera sampling and a one-tick input delay on the bot', { stride: 2, inputTicks: 1 }],
   ['dual5', 'Dual 5', load('models/dual5.json'), 'Series 07 · You both play Spread Shot. Dual 5 reads its camera every other tick.', { mirror: true, stride: 2 }],
   ['arc', 'Arc', load('models/arc.json'), 'Series 07 · Rapid 5 with offscreen tracking against Rocketeer'],
   ['rapid5', 'Rapid 5', load('models/rapid5.json'), 'Series 07 · Experimental Spread Shot with extra durability and recurrent movement'],
@@ -145,7 +148,7 @@ const alive = c => { const p = c?.camera?.cameraData.values.player; return p?.ha
 
 // Danny's room uses the middle of his duel training format: a 6,500 arena with
 // 90 shapes. His Booster keeps his build and never trained in a 3,000 arena.
-function arena(key, label, weights, { mirror = false, stride = 1 } = {}) {
+function arena(key, label, weights, { mirror = false, stride = 1, inputTicks = 0 } = {}) {
   const net = weights.booster ? loadNet(weights.booster) : null
   const side = net ? 6500 : SIDE, inside = v => Math.abs(v) < side / 2 - 250
   const humanBuild = mirror ? weights.build : { tank: PENTA, stats: duelStats }
@@ -216,7 +219,7 @@ function arena(key, label, weights, { mirror = false, stride = 1 } = {}) {
     }
     // A fresh controller every life
     agent = net ? createBooster(net, { e, game, client: bot }) : createAgent(weights, SIDE)
-    round = { start: game.tick, number: ++count }
+    round = { start: game.tick, number: ++count, input: cameraLink(stride, inputTicks) }
     // Danny's Booster sees scores, so his room keeps the real ones and the tally stays in the notices.
     if (!net) me.scoreData.score = record.win
     if (!net) it.scoreData.score = record.loss
@@ -249,11 +252,13 @@ function arena(key, label, weights, { mirror = false, stride = 1 } = {}) {
     else if (!round && me && (restart === null || game.tick >= restart)) startRound(restart === null)
     if (round && agent && net) agent() // writes the bot's inputs itself
     // startRound runs after the camera update. Its first view is stale.
-    else if (round && agent && game.tick > round.start && (game.tick-round.start-1)%stride === 0) {
-      const frame = capture(bot, game.tick, e)
-      frame.observation.gridX = Math.round(frame.camera.x * frame.camera.zoom)
-      frame.observation.gridY = Math.round(frame.camera.y * frame.camera.zoom)
-      for (const bytes of packets(e, agent(frame.observation), frame)) bot.onMessage(bytes.buffer, true)
+    else if (round && agent && game.tick > round.start) {
+      round.input(game.tick-round.start-1, () => {
+        const frame = capture(bot, game.tick, e)
+        frame.observation.gridX = Math.round(frame.camera.x * frame.camera.zoom)
+        frame.observation.gridY = Math.round(frame.camera.y * frame.camera.zoom)
+        return packets(e, agent(frame.observation), frame)
+      }, bytes => bot.onMessage(bytes.buffer, true))
     }
     if (game.tick % 250 === 0) bot.onMessage(Uint8Array.of(e.ServerBound.Ping).buffer, true)
   }

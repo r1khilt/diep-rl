@@ -1,6 +1,8 @@
 import {duel} from './duel.js'
 import {stress} from '../season7/transfer/stress.js'
 import {modes} from '../season7/polar/bench.js'
+import {delayed} from '../season7/tern/feeds.js'
+import {delayedPilot} from '../season7/tern/index.js'
 import {fixed,read} from './common.js'
 const [seed='8300000',opponent='Vanguard',condition='standard',seat='0',seconds='60',player='Tempo']=process.argv.slice(2)
 const weights={...fixed,Tempo:read('models/tempo.json'),Base:read('models/tempo-base.json'),Danny:{booster:'models/danny-fix3-2650'}}
@@ -12,13 +14,16 @@ for(const [name,model] of [['School','school/local'],['Kitehawk','kitehawk/local
   ['Flank','flank/local'],['Direct','flank/direct'],['Flow','undertow/flow'],['Quay','quay/balanced'],['Ribbon','swell/ribbon'],['Harbor','harbor/strict'],['Chorus','chorus/local'],['Helm','ripple/helm'],['Duelist','duelist/local'],['Surge','duelist/surge'],['Formation','formation/local'],['Sail','typhoon/sail'],['Sweep','wild/guard/sweep'],['Gale','wild/gale'],['Snare','exploiters/snare'],['Phase','phase/phase'],['VTrace','vtrace/local'],['Cross','vtrace/cross'],['Citadel','citadel/adaptive'],['Student','student/local'],['Flock','flock/local']]){
   if(player===name||opponent===name)weights[name]=read('season7/'+model+'.json')
 }
+for(const id of ['Petrel','Tern','Frozen']){
+  if(player===id||opponent===id)weights[id]=delayedPilot(read('models/vortex.json'),id)
+}
 // Reproduce representative class trials with the frozen Wild roster.
-for(const [name,id] of Object.entries({Ranger:22,Assassin:15,Predator:28,Hunter:19,AutoTrapper:44,GunnerTrapper:32,AutoGunner:39,Sprayer:29,Hybrid:25,Rocketeer:55,MegaTrapper:34,TriTrapper:35})){
+for(const [name,id] of Object.entries({Twin:1,Triplet:2,PentaShot:14,Ranger:22,Assassin:15,Predator:28,Hunter:19,AutoTrapper:44,GunnerTrapper:32,AutoGunner:39,Sprayer:29,Hybrid:25,Rocketeer:55,MegaTrapper:34,TriTrapper:35})){
   if(player===name||opponent===name)weights[name]=read('season7/wild/first-wave.json').roster[id]
 }
 if(!Object.hasOwn(weights,opponent)||!Object.hasOwn(weights,player)) throw Error('Choose '+Object.keys(weights).join(', '))
 if(!['0','1'].includes(seat)||!Number.isInteger(+seconds)||+seconds<1||+seconds>600)throw Error('Expected seat 0 or 1 and duration 1–600 s')
-const mode=Object.hasOwn(modes,condition)?modes[condition]:{condition}
+const mode=Object.hasOwn(modes,condition)?modes[condition]:Object.hasOwn(delayed,condition)?delayed[condition]:{condition}
 const play=mode.transport?stress:duel
 const g=play({seed:+seed,...mode,seat:+seat,policies:[weights[player],weights[opponent]],limit:+seconds*25})
 console.log('Level 45 · seed',seed,condition,'·',player,'in seat',+seat+1,'·',g.ticks/25,'s')

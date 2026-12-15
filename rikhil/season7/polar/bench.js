@@ -10,6 +10,7 @@ import {duel} from '../../season6/duel.js'
 import {stress,profile} from '../transfer/stress.js'
 import {digest} from '../matched.js'
 import {build} from '../builds.js'
+import {delayed} from '../tern/feeds.js'
 
 export const modes={
   center:{condition:'standard'},arena:{condition:'arena'},open:{condition:'open'},physics:{condition:'physics'},
@@ -62,8 +63,8 @@ export function plan(spec){
   let next=seed
   const rows=[]
   for(const condition of conditions){
-    assert.ok(Object.hasOwn(modes,condition))
-    profile(modes[condition].transport)
+    assert.ok(Object.hasOwn(modes,condition)||Object.hasOwn(delayed,condition))
+    profile((modes[condition]??delayed[condition]).transport)
     for(const enemy of enemies)for(let j=0;j<n;j++,next++){
       for(const seat of [0,1])rows.push({seed:next,seat,enemy,condition,tank:bench[enemy].build.tank})
     }
@@ -77,7 +78,7 @@ export function encode(g){
   return [result,ticks,+timeout,...hp]
 }
 export function match({players,bench,limit},{seed,seat,condition,enemy},id){
-  const options=modes[condition],policies=[players[id],bench[enemy]]
+  const options=modes[condition]??delayed[condition],policies=[players[id],bench[enemy]]
   const play=options.transport?stress:duel
   return encode(play({seed,seat,limit,policies,...options}))
 }
@@ -144,6 +145,6 @@ export async function run(spec,path){
 }
 if(isMainThread&&import.meta.main){
   const [tag,path]=process.argv.slice(2)
-  assert.match(tag,/^(?:polar|solstice|facets|lodestar|equinox|sextant|orrery|capstan|trellis|halyard|windrose|zephyr|gust|compass|gyre|ballast|tiller|sirocco|school|luff|skiff|yawl|sundial|veer|downbeat|refraction|overlook|gannet|foil|stride)-[a-z0-9-]+$/)
+  assert.match(tag,/^(?:polar|solstice|facets|lodestar|equinox|sextant|orrery|capstan|trellis|halyard|windrose|zephyr|gust|compass|gyre|ballast|tiller|sirocco|school|luff|skiff|yawl|sundial|veer|downbeat|refraction|overlook|gannet|foil|stride|tern)-[a-z0-9-]+$/)
   await run(read(path),'runs/s7/'+tag+'.json')
 }

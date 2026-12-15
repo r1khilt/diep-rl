@@ -1,0 +1,30 @@
+# Tern and the timing of a late correction
+
+[Petrel](../petrel/README.md) estimates when a command will take effect from successive observations on a regularly sampled feed. Its original rule protects the late movement specialist even when waiting until that specialist finishes costs a win. Tern changes one rule. When the inferred offset is at least seven ticks, the correction can run alongside late movement. Early uses three and Later uses nine. The mirror and Rocketeer protections stay in place.
+
+## Choosing a threshold
+
+In an [80-game screen](http://127.0.0.1:8765/studies.html?study=terntiming) against mutated variants of Twin, Triplet, Machine Gun and Penta Shot, Early won 59 games, Tern won 57 and Vortex won 32. A [second test](http://127.0.0.1:8765/studies.html?study=ternopener) used the four fixed field pilots. Each faced both seats of eight starts at each delay of one, three, five, seven and nine ticks. A draw counts for half a win.
+
+| Player | Wins / losses / draws | Score | Change from Vortex in points [95% interval] |
+| --- | ---: | ---: | ---: |
+| Vortex | 93 / 227 / 0 | 29.06% | Reference |
+| Frozen | 156 / 161 / 3 | 49.22% | +20.16 [15.00, 25.31] |
+| Petrel | 137 / 181 / 2 | 43.13% | +14.06 [9.53, 18.75] |
+| Tern | 179 / 139 / 2 | 56.25% | +27.19 [22.19, 32.50] |
+| Early | 196 / 121 / 3 | 61.72% | +32.66 [27.66, 37.81] |
+
+These are development panels. The paired bootstrap keeps both seats together within each opponent and setting. Its intervals exclude the uncertainty of selecting among thresholds and hold the four opponents fixed. The large differences here apply to a particular weakness under delayed camera sampling.
+
+## Play and reproduce
+
+Choose Petrel in the [local arena](http://127.0.0.1:8090/) after running `npm run arena` in `rikhil/`. The bot samples every other frame and its inputs wait one tick. The human client runs as usual. The following terminal replay gives both players the same timing. In a clean results directory the last two commands reproduce both panels.
+
+```sh
+npm run duel -- 1769735001 Twin lag1 0 60 Vortex
+npm run duel -- 1769735001 Twin lag1 0 60 Petrel
+S4_MAX_WORKERS=1 node season7/tern/panel.js run timing opener
+node season7/tern/panel.js report Vortex timing opener
+```
+
+The example is a Vortex loss after 32 seconds and a Petrel win after 32.84 seconds. The arena re-encodes commands at the time of observation and clears the delivery queue at each respawn. Neither controller receives a delay label.

@@ -1,5 +1,24 @@
 # Luff · learning when to break a stalemate
 
+## Wider replication
+
+The neural decision raised the score by **1.41 percentage points** on new variants of eight familiar classes. Against eight other classes its gain shrank to **0.012 points** and losses increased from 145 to 152. The more selective forest earned 15 extra wins from draws on that second panel, while two wins became a draw and a loss. These tests use the Variable pilot at speed seven. The effect can change with the underlying player.
+
+Each actor plays 4,032 games per panel across 24 opponents and fourteen settings. Each cell has six layouts in both seats. Draws count half. The paired 95% intervals resample starts within each opponent and setting.
+
+| Panel | Actor | Wins / losses / draws | Score | Change from Variable in points |
+| --- | --- | ---: | ---: | ---: |
+| [Familiar classes](http://127.0.0.1:8765/studies.html?study=lufffamiliar) | Variable | 3,759 / 133 / 140 | 94.97% | Reference |
+| | Neural | 3,867 / 127 / 38 | 96.38% | +1.41 [0.97, 1.86] |
+| | Selective forest | 3,837 / 126 / 69 | 96.02% | +1.05 [0.76, 1.35] |
+| [Other classes](http://127.0.0.1:8765/studies.html?study=luffchanged) | Variable | 3,854 / 145 / 33 | 95.99% | Reference |
+| | Neural | 3,862 / 152 / 18 | 96.01% | +0.01 [−0.22, 0.24] |
+| | Selective forest | 3,867 / 146 / 19 | 96.14% | +0.15 [0.05, 0.26] |
+
+Use `node season7/luff/large.js report familiar changed` to reconstruct the comparisons. To replay in a clean results directory run `S4_MAX_WORKERS=1 node season7/luff/large.js run familiar changed`.
+
+## Early development
+
 Haven 2 often beats its opponent before a new tactic could help. In longer games it can keep a safe distance until the duel times out. Luff waits at least 384 observed ticks before making a single choice. Its pilot is [Variable](../sirocco/extension.js), the Haven 2 variant with a selective Rocketeer response. The original pilot keeps running under every intervention.
 
 On [128 fresh starts](http://127.0.0.1:8765/studies.html?study=luffdev) in both seats, the paired recurrent model scored **80.66% versus 74.61%** for the pilot. It converted 30 draws into wins and seven into losses. Nine losses became wins and six wins became losses. The roster was familiar, so these are development results.

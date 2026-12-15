@@ -223,6 +223,10 @@ export function status(){
   // Four encoder designs and all alternate learning rules share one collection.
   archived('trimlarge-collection',read('season7/trim/trimlarge-both.json').manifest.counts)
   archived('lantern',read('season7/lantern/report.json'))
+  // The last Petrel entry is a timing benchmark.
+  for(const [id,q] of Object.entries(read('season7/petrel/report.json').ledger))
+    if(id!=='speed')archived('petrel-'+id,q)
+  archived('keelson',read('season7/keelson/ledger.json'))
   archived('estuary-low',read('season7/estuary/low/audit.json'))
   for(const stage of ['pilot','train'])archived('gust-collection-'+stage,read('season7/gust/'+stage+'-both.json').manifest.counts)
   for(const stage of ['smoke','pilot','train'])for(let i=0;i<(stage==='train'?18:6);i++)
@@ -275,12 +279,13 @@ export function status(){
     relay:['smoke','dev-0','risk-0'],
     tandem:['dev','transfer'],
     refraction:['first','second','rapid','stout','gated'],
+    tern:['timing','opener'],
     stride:['first','control'],
     fjord:['smoke','pilot','dev'],
     auk:['volley-screen','volley-hard','volley-fixed','volley-other',
       'merge-short','merge-qualify','merge-screen','merge-hard','merge-fixed','merge-other'],
     estuary:['first','screen','league','peers','variants','factory'],
-    sundial:['regular','uneven','two','changed','intense','short','speed','isolation','sensors','demo-haven2','demo-rapid5','demo-rapid7',
+    sundial:['regular','uneven','two','changed','intense','short','classic','other','fragile','powered','speed','isolation','sensors','demo-haven2','demo-rapid5','demo-rapid7',
       'sibling-haven2','sibling-rapid5','sibling-rapid7','rematch',
       'crossed-haven2','crossed-rapid5','crossed-rapid7','exchange','factories','fans','sixbuilds','shuffled','head'],
     yawl:['repeat','field'],
@@ -290,7 +295,7 @@ export function status(){
     knot:['fixture','knot-dev','knot-transfer'],
     arc:['sibling','other','repeat'],
     overlook:['screen','outside','inside','other'],
-    luff:['fixture','dev','transfer','shield','fresh'],
+    luff:['fixture','dev','transfer','shield','fresh','familiar','changed'],
     trim:['trim-dev','trim-transfer'],
     ballast:['smoke','screen','scout','durable','overall','crossover','transfer','scoutelite','rematchelite','crossoverelite','fender','fade','fendercheck','fenderfield'],
     downbeat:['first','second','control','late'],

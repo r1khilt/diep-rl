@@ -1,5 +1,16 @@
 # Testing a successor to Haven 2
 
+## Speed and the opponent mix
+
+Across [28 variants of seven classes](http://127.0.0.1:8765/studies.html?study=sunpowered), Rapid 5 and Rapid 7 both scored **95.33%**. Rapid 5 won 5,212 games, lost 237 and drew 39. Rapid 7 traded 26 of those draws for 13 more wins and 13 more losses in aggregate. Haven 2 scored 94.43%. With the same stat change and no Trim response, Five scored just 90.82%. These 27,440 games used fourteen settings and seven fresh starts per pairing in both seats. Reproduce with `S4_MAX_WORKERS=1 node season7/sundial/speed.js run powered`.
+
+
+At the original speed, Sundial and Haven 2 scored 94.32% and 94.26% on [one 48-class roster](http://127.0.0.1:8765/studies.html?study=sunclassic), a change of +0.06 points [−0.11, 0.22]. On [another roster](http://127.0.0.1:8765/studies.html?study=sunother), scores were 92.43% and 92.36%, a gain of +0.07 [−0.10, 0.24]. Both panels include 10,752 duels per player in fourteen settings.
+
+The [six-class comparison](http://127.0.0.1:8765/studies.html?study=sunfragile) included four variants each of Annihilator, Hybrid, Rocketeer, Predator, Hunter and Sprayer. Stout scored **94.57%**, with 3,784 wins, 190 losses and 58 draws. Haven 2 scored **91.75%**, with 3,676 wins, 309 losses and 47 draws. The gain was 2.81 points [1.93, 3.66]. At speed six the same pilot scored 93.08%, and at speed seven it scored 91.88%. The paired intervals keep both seats of a layout together. This subset does not establish an overall ranking.
+
+Reproduce with `S4_MAX_WORKERS=1 node season7/sundial/recipe.js run classic other` and `S4_MAX_WORKERS=1 node season7/sundial/speed.js run fragile` from a clean results directory.
+
 ## Rapid 5 against all 48 classes
 
 **Rapid 5 scored 95.00% against Haven 2's 94.24%.** The [paired comparison](http://127.0.0.1:8765/studies.html?study=rapidfield) used one fixed opponent per class, eight new layouts per setting, both seats, a 1,500-tick limit and all 14 delivery and arena settings. Each bot played 10,752 games. The full run covered 32,256 duels and 10,523,354 ticks. The measured advantage describes this simulator roster.

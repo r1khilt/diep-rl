@@ -63,6 +63,9 @@ import {panels as vortex} from './gannet/fusion.js'
 import {study as kittiwake} from './kittiwake/study.js'
 import {panels as stride} from './stride/recipe.js'
 import {study as lantern} from './lantern/study.js'
+import {study as petrel} from './petrel/study.js'
+import {panels as tern} from './tern/panel.js'
+import {study as keelson} from './keelson/study.js'
 import {spec as largerTrim} from './gannet/trim.js'
 import {panels as fullrate} from './gannet/fullrate.js'
 import {combine as gannetAway} from './gannet/away.js'
@@ -135,8 +138,34 @@ export function buildStudies(){
     'Ten opponents, four conditions, two starts and both seats. Pair uses Arc and full-rate Gyre. Neural adds Luff. Core adds the two-tick response to Pair. Vortex adds both. These are initial development results.')
   polar('vortexdirect','Vortex · four strong pilots','gannet','direct',vortex,'Vortex','Rapid5',
     'Haven 2, Rapid 5, Armor and School face each policy on six starts per setting in both seats. Rapid 5 also plays itself. The score gain is concentrated on the four two-tick settings.')
+  for(const [k,title] of [['odd','odd offsets'],['unfamiliar','other delayed cameras'],['even','even offsets'],
+    ['burst','bursts'],['irregular','irregular delivery'],['outside','other opponents']]){
+    const {spec,games}=petrel(k)
+    add('petrel'+k,'Petrel · '+title,'petrel',k,'Petrel','Vortex',
+      'Petrel estimates the delay from the camera. It keeps the original decisions for mirror matches, Rocketeer and late movement. Frozen applies the Kittiwake correction without these protections. Both seats of each layout stay together.',
+      compact(spec,games))
+  }
+  for(const [k,title] of [['timing','initial screen'],['opener','four fixed opponents']])
+    polar('tern'+k,'Tern · '+title,'tern',k,tern,'Tern','Vortex',
+      'All players have the same build. Petrel protects the late decision. Tern allows a correction at an inferred offset of seven or more and Early starts at three. These panels informed the choice of threshold.')
+  polar('sunpowered','Rapid 5 · 28 variants of seven classes','sundial','powered',sunBuild,'Rapid5','Haven2',
+    'Each player faced seven paired layouts per opponent in fourteen settings. Five and Seven have no learned Trim response. Compare their scores with Rapid5 and Rapid7 to isolate its effect at the same speed.')
   polar('vortexregular','Vortex · full-rate responses','gannet','regular',fullrate,'Forest','Vortex',
     'A small screen against four strong pilots. Forest and Linear use the early camera history to choose between the existing response and Orbit. Rival calibrates the forecast of incoming objects. Each arm keeps the same build.')
+  for(const [k,title] of [['familiar','familiar classes'],['changed','other classes']])
+    polar('luff'+k,'Luff · '+title,'luff',k,luffPanels,'Raw','Variable',
+      'Three trained decisions share the same underlying pilot. Raw uses the neural model, Margin requires more confidence and Careful uses a selective forest. Each panel covers 24 variants of eight classes, six paired layouts and fourteen settings.')
+  for(const [k,title] of [['classic','the original 48 classes'],['other','an alternate 48-class roster']])
+    polar('sun'+k,'Sundial · '+title,'sundial',k,sundial,'Sundial','Haven2',
+      'Three equal-speed builds face every class on eight paired starts per setting. Sundial combines the mirror response with a narrow timing correction. Variable isolates the change to the underlying pilot.')
+  polar('sunfragile','Stout · 24 variants of six classes','sundial','fragile',sunBuild,'Stout','Haven2',
+    'Four variants each of Annihilator, Hybrid, Rocketeer, Predator, Hunter and Sprayer. Stout and Six use the same underlying pilot as Swift and move points from projectile speed into body damage and health. This is a selected subset of the league.')
+  for(const [k,title] of [['repeat','fresh starts'],['layout','two other layouts'],['newpilot','changed rivals']]){
+    const {spec,games,step}=keelson(k)
+    add('keelson'+k,'Keelson · '+title,'keelson',k,'Keelson','Vortex',
+      'In a full-rate mirror, the learned forest may change course once. If it stays with Vortex, the two continuations are identical and share one simulation. The three panels combined added thirteen wins and thirteen losses.',
+      compact(spec,games,step))
+  }
   polar('vortexprotected','Vortex · timing controls','gannet','protected',fullrate,'Forest','Vortex',
     'The full-rate switch should leave other feeds unchanged. Both controls matched Vortex on all outcomes, durations and final health values across nine settings.')
   polar('gyregaps','Gyre · irregular camera qualification','gyre','traingaps',{traingaps:gyre('traingaps')},'Fixed1','Windrose',

@@ -23,6 +23,10 @@ The [policy comparison tool](http://127.0.0.1:8765/studies.html) pairs both seat
 
 The league uses legal level-45 builds in the pinned simulator. Players observe their own rounded camera frames and the public map size. All claims here concern offline games. The public game and human win rates have not been measured.
 
+**[Petrel](season7/petrel/README.md)** is available in the [local arena](http://127.0.0.1:8090/). Its room gives the bot every other frame and delays its input by one tick. Petrel gained 21.53 percentage points over Vortex on [odd offsets](http://127.0.0.1:8765/studies.html?study=petrelodd) and 29.17 on [unfamiliar feeds](http://127.0.0.1:8765/studies.html?study=petrelunfamiliar). The tests covered four opponent classes. In 448 games on three other panels it made no changes. [Tern](season7/tern/README.md) tests whether to keep correcting aim during late movement.
+
+Run `npm run duel -- 1769735001 Twin lag1 0 60 Petrel` for a win in 32.84 seconds. Substitute `Vortex` to see a loss in 32 seconds. In this offline replay both sides have the same delayed feed.
+
 **[Vortex](season7/gannet/README.md)** is playable in the [local arena](http://127.0.0.1:8090/). It combines Dual 5, Arc and a neural decision about late movement. Against [26 opponents in the second simulator](http://127.0.0.1:8765/studies.html?study=gannetsiblingnative) it won 1,136 games, lost 110 and drew two. With half credit for draws and equal weight per opponent, that is 91.11% versus 87.94% for Rapid 5. The gain was 3.17 points with a 95% interval of [1.88, 4.45]. The [first simulator trial](http://127.0.0.1:8765/studies.html?study=vortex) used only two starts per opponent and setting. Haven 2 remains the default.
 
 Run `npm run duel -- 2140500036 Haven2 sampled 0 60 Vortex` to watch the outcome in the terminal. Vortex wins in 36.20 seconds. Substitute `Rapid5` for the same start and the game ends in a loss after 55.04 seconds.
@@ -36,6 +40,8 @@ Run `npm run duel -- 2140500036 Haven2 sampled 0 60 Vortex` to watch the outcome
 - [Neap](season7/gyre/README.md#neap--full-rate-self-play-inside-vortex) runs full-rate self-play inside the deployed Vortex build. The paired search targets Vortex, other recent challengers and an archive of earlier responses.
 - [Full-rate Vortex](http://127.0.0.1:8765/studies.html?study=vortexregular) converted five losses to draws and a draw to a win with a learned choice between two mirror responses. This small screen had 120 games per arm.
 - [Dual 4](season7/estuary/low/README.md) beat three Factory pilots in 70 of 72 two-tick games, up from 64 for Dual 5. Across [all 36 opponents](http://127.0.0.1:8765/studies.html?study=dualstatsmain), Dual 5 scored 92.13% and Dual 4 scored 91.15%.
+- [Luff](season7/luff/README.md#wider-replication) raised its underlying pilot’s score by 1.41 percentage points on familiar classes and just 0.012 on eight other classes. [Keelson](season7/keelson/README.md) added thirteen wins and thirteen losses in 384 mirror games, tying Vortex on score.
+- [Stout](http://127.0.0.1:8765/studies.html?study=sunfragile) beat Haven 2’s score by 2.81 points in a six-class test. [Sundial at the original speed](season7/sundial/README.md#speed-and-the-opponent-mix) had no clear lead in two full 48-class trials.
 
 **[Dual 5](season7/gyre/README.md)** is available in the [local arena](http://127.0.0.1:8090/). Choose Dual 5 to play a Spread Shot mirror with identical builds. The bot observes every other tick. In the [two-tick trial](http://127.0.0.1:8765/studies.html?study=gyrehalves) Dual 5 won 91 games against Rapid 5's 34 over 160 games each, scoring 72.19% versus 51.56%. A [small second-simulator trial](http://127.0.0.1:8765/studies.html?study=gannetscoutnative) also favored Dual 5.
 
