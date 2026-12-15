@@ -5,10 +5,10 @@
 <link rel="stylesheet" href="base.css"><link rel="stylesheet" href="s7.css">
 </head>
 <body><header><nav><a class="brand" href="index.html"><i class="logo"></i>Penta Lab</a>
-<a href="#ppo">Learning</a><a href="#replays">Replays</a><a href="#league">Round robin</a><a href="#screen">Class trials</a><a href="series6.html">Series 06 ↗</a><span class="status mono" id="status">OFFLINE DUELS</span></nav></header>
+<a href="#replays">Leaders</a><a href="#ppo">Learning</a><a href="#league">Round robin</a><a href="#screen">Class trials</a><a href="series6.html">Series 06 ↗</a><span class="status mono" id="status">OFFLINE DUELS</span></nav></header>
 <main>
 <div class="heading row"><div><small>Series 07 &nbsp; / &nbsp; Level 45 &nbsp; / &nbsp; 1v1</small><h1>Open league</h1></div>
-<div class="links"><a class="btn" href="s7-field.json" download>↓ Opening results</a><a class="btn dark" href="http://127.0.0.1:8090/">Play the bots ↗</a></div></div>
+<div class="links"><a class="btn" href="s7-development.json" download>↓ League results</a><a class="btn dark" href="http://127.0.0.1:8090/">Play the bots ↗</a></div></div>
 <section class="stats" id="stats" aria-label="Experiment statistics"></section>
 <section class="layout" id="replays">
 <div class="panel night">
@@ -17,15 +17,29 @@
 <canvas id="plot" width="1080" height="720" aria-label="Recorded player positions, paths and visible projectiles"></canvas>
 <div class="controls"><button id="toggle">Play</button><input id="time" aria-label="Replay time" type="range" value="0" min="0" step="1"><span id="elapsed" class="mono"></span><select id="rate" aria-label="Playback speed"><option value=".25">¼×</option><option value="1" selected>1×</option><option value="4">4×</option><option value="12">12×</option></select></div>
 <p id="description"></p></div>
-<div class="panel" id="firstTrials">
-<small>First finalists &nbsp; / &nbsp; 9,600 games</small><h2>How the matchup changes</h2>
-<p>Each pairing used 24 starts in both seats in four formats. Switch the opponent to compare tactics.</p>
-<select id="enemy" aria-label="Opponent for comparison"></select>
-<div class="wrap" id="records"></div>
-<h2 class="sub">In the other simulator</h2>
-<p>Win rate averaged equally over 32 full-strength scripted classes. Both sides made a decision every two ticks with two ticks of input delay.</p>
-<div class="wrap" id="away"></div>
-<p>The final column shows direct wins, losses and draws against the latest PPO Booster. Each candidate also played 1,180 scripted games.</p></div>
+<div class="panel" id="development">
+<small>Development league &nbsp; / &nbsp; 19,200 games</small>
+<div class="row"><h2>Current contenders</h2><select id="devRival" aria-label="Filter opponents"><option value="">All opponents</option></select></div>
+<p>20 opponents, five formats and 16 starts in both seats. Eight opponents are Overlords. Each draw counts half. Select a row to inspect a player.</p>
+<div id="devRecords" class="wrap"></div>
+<div id="devInfo" aria-live="polite">
+<div class="row"><h3 id="devName"></h3><b class="mono" id="devScore"></b></div>
+<p id="devBuild"></p><div id="devBars"></div>
+<p id="devMatch"></p>
+</div>
+</div>
+</section>
+<section class="panel sub" id="transfer">
+<div class="row"><div><small>Second simulator &nbsp; / &nbsp; 8,388 games</small><h2>How well do these tactics transfer?</h2></div>
+<a class="btn" href="#league">Opening tournament ↓</a></div>
+<div class="learn"><div>
+<p>Each player faced 59 builds at full strength. Class mean weights each of 32 classes equally. The next column pools all 1,298 scripted games. The last column shows 100 separate games against the latest PPO Booster.</p>
+<div class="wrap" id="devAway"></div>
+<p>Both controllers use native two-tick decision and delay queues. The Booster always occupied the first slot in this screen. Observations differ. These results apply to the offline simulator.</p></div>
+<div class="against"><small>Earlier 9,600-game screen</small><h3>First finalists</h3>
+<p>Choose an opponent to compare the opening group, before the league expanded.</p>
+<select id="enemy" aria-label="Opening opponent"></select><div class="wrap" id="records"></div>
+<details><summary>Earlier simulator transfer results</summary><p>Class means over 1,180 games plus 64 games against the latest Booster.</p><div class="wrap" id="away"></div></details></div></div>
 </section>
 <section id="ppo" class="panel">
 <div class="row"><div><small>First PPO training runs</small><h2>What did the network add?</h2></div><select id="actor" aria-label="Select learned policy for breakdown"></select></div>

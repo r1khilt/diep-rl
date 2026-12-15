@@ -1,3 +1,5 @@
+import { createCrush } from '../season7/crush/index.js'
+import { createSight } from '../season7/sight/index.js'
 import { createVTrace } from '../season7/vtrace/index.js'
 import { createMemory } from '../season7/memory/index.js'
 import { createCitadel } from '../season7/citadel/index.js'
@@ -19,6 +21,11 @@ import { createCaptain } from '../season5/captain.js'
 
 // `random` is only passed while training, to sample and record a Commander.
 export function createAgent(weights, side, random) {
+  if (weights.crush) {
+    const {crush,...base}=weights
+    return createCrush(weights,side,createAgent(base,side))
+  }
+  if (weights.sight) return createSight(weights,side)
   if (weights.memory) {
     const {memory,...base}=weights
     return createMemory(weights,side,createAgent(base,side))

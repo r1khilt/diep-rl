@@ -28,3 +28,21 @@ tr.active td{background:#e2f8eb}td .bar{display:inline-block;min-width:58px}th{p
 #splits th{background:#f5f8f1}#nettable td{padding:11px 6px}#splits td{padding:6px}
 @media(max-width:1150px){.learn{grid-template-columns:1fr}}
 @media(max-width:650px){.learn{grid-template-columns:minmax(0,1fr)}.against{padding:14px 10px}#ppo .row{flex-wrap:wrap}}
+
+#replays{align-items:stretch}#replays>.panel{min-width:0}
+#replays>.night{justify-content:space-between;min-width:0}
+#development .row{margin-top:6px;gap:10px}#devRecords table{margin-top:10px}
+#devRecords tbody tr{cursor:pointer}#devRecords tbody tr:hover{background:#eff8ef}
+#devRecords button{font:650 14px -apple-system,BlinkMacSystemFont,Arial,sans-serif;border:0;background:none;padding:0;color:#173738}
+#devInfo{background:#edf4e9;padding:14px 16px;border-radius:12px;margin-top:14px}
+#devInfo .row{margin-top:0}#devInfo h3{font-size:16px;letter-spacing:-.35px}
+#devInfo p{font-size:13px;margin-top:5px}#devScore{color:#076b51;font-size:16px}
+#devBars{display:grid;gap:5px;margin-top:12px;font:500 12px -apple-system,BlinkMacSystemFont,Arial,sans-serif}
+#devBars div{display:grid;align-items:center;grid-template-columns:70px 1fr 52px}
+#devBars i{height:6px;border-radius:5px;overflow:hidden;background:#d1e5d9}
+#devBars i b{display:block;height:100%;background:#11815f;border-radius:5px}
+#devBars div>b{text-align:right}#transfer .learn{margin-top:12px}
+#transfer summary{cursor:pointer;margin-top:16px;font-size:13px;font-weight:600}
+#transfer .against h3{margin-top:6px}#log{max-height:500px}
+#replays select{max-width:100%}#replays .row{flex-wrap:wrap}
+@media(max-width:740px){#devInfo{padding:12px}#development h2{font-size:19px}.layout{grid-template-columns:minmax(0,1fr)}}

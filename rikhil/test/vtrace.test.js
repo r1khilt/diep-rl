@@ -89,3 +89,20 @@ test('Saved local checkpoint reproduces its frozen teammate outside the fan gate
   const play=w=>duel({...job(w,read('models/snow.json'),seed,0,'standard',100),stride:5})
   assert.deepEqual(play(p),play(frozen))
 })
+test('The compact confirmation reproduces each paired difference and interval',async()=>{
+  const {interval}=await import('../season7/stats.js')
+  const {seed,n,metrics,results,modes,names}=read('season7/vtrace/confirmation.json')
+  const rows=id=>results[id].map((result,i)=>({
+    seed:seed+Math.floor(i/2),seat:i%2,condition:modes[Math.floor(i/2)%modes.length],
+    enemy:names[Math.floor(i/(2*modes.length))%names.length],result
+  }))
+  for(const id of Object.keys(results)){
+    const games=rows(id)
+    assert.equal(games.length,n*modes.length*names.length*2)
+    assert.equal(games.filter(g=>g.result===1).length,metrics[id].w)
+    assert.equal(games.filter(g=>g.result===-1).length,metrics[id].l)
+    for(const [other,expected] of Object.entries(metrics[id].versus)){
+      assert.deepEqual(interval(games,rows(other),4000,seed),expected)
+    }
+  }
+})

@@ -22,7 +22,11 @@ export function status(){
     'oracle-q','oracle-qt','oracle-qc','climb','climb-away','oracle-local','oracle-local-test','oracle-local-recheck',
     'oracle-mini','oracle-mini-test','flock-panel','student-local','student-followup','citadel-confirm','citadel-adaptive',
     ...Array.from({length:7},(_,i)=>'zenith'+i),
-    ...['control','mlp','attention','gru','both','depth'].flatMap(a=>['echo-'+a,'ablate-'+a]),'ablate-pilot']
+    ...['control','mlp','attention','gru','both','depth'].flatMap(a=>['echo-'+a,'ablate-'+a]),'ablate-pilot',
+    'vtrace-confirm','vtrace-pilot','sight-confirm','sight-final','crush-confirm','role','synthesis',
+    'sight-lanes','sight-main','student-scale','student-duel','crush-main','crush-lag','crush-stock',
+    'citadel-shooters','citadel-mixed','citadel-swarm','citadel-escort','vtrace-plate','vtrace-crossfit',
+    'vtrace-bolt','vtrace-runner','vtrace-crossbolt']
   const runs=[]
   for(const id of jobs){
     const r=get(id)

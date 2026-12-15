@@ -68,9 +68,11 @@ function comparison(){
 }
 comparison();el('enemy').onchange=comparison
 el('away').innerHTML=table(['Player','Win','Loss','Draw','vs Booster'],Object.entries(away).map(([id,r])=>[id==='Reference'?'Booster':id,pct(r.w),pct(r.l),pct(r.d),r.head.games?[r.head.w,r.head.l,r.head.d].join('–'):'—']))
-const {clips}=await fetch('s7-clips.json').then(r=>r.json())
+const development=await fetch('s7-development.json').then(r=>r.json())
+const earlier=await fetch('s7-clips.json').then(r=>r.json())
+const clips=[...development.clips,...earlier.clips]
 const palette=['#87efbf','#ff986c'],plot=el('plot'),ctx=plot.getContext('2d')
-let clip,playing=false,clock=0,previous,raf
+let clip,playing=false,clock=0,previous,raf,preview=true
 for(const [i,r] of clips.entries())el('clip').add(new Option(r.a+' vs '+r.b+' · '+r.condition,i))
 function frame(){
  const {trace,ticks,side}=clip,t=Math.round(clock),i=t===ticks||trace.length<2?trace.length-1:Math.min(trace.length-1,Math.floor(t/trace[1][0]))
@@ -106,7 +108,7 @@ function frame(){
 }
 function play(v){cancelAnimationFrame(raf);playing=v;el('toggle').textContent=v?'Pause':clock===clip.ticks?'Replay':'Play'}
 function select(){
- clip=clips[+el('clip').value];clock=0;play(false)
+ clip=clips[+el('clip').value];clock=preview?Math.floor(clip.ticks*.46):0;play(false)
  el('time').max=clip.ticks
  el('pair').textContent=clip.a+' vs '+clip.b
  el('bars').innerHTML=[clip.a,clip.b].map((v,k)=>'<div><div class="row" style="color:'+palette[k]+'"><b>'+(k?'B':'A')+' · '+v+'</b><span id="hp'+k+'"></span></div><div class="track"><b id="fill'+k+'" style="background:'+palette[k]+'"></b></div></div>').join('')
@@ -123,11 +125,12 @@ function loop(now){
  else raf=requestAnimationFrame(loop)
 }
 el('toggle').onclick=()=>{
+ if(preview){preview=false;clock=0}
  play(!playing)
  if(playing){if(clock>=clip.ticks)clock=0;previous=performance.now();raf=requestAnimationFrame(loop)}
 }
-el('time').oninput=()=>{clock=Number(el('time').value);play(false);frame()}
-el('clip').onchange=select;select()
+el('time').oninput=()=>{preview=false;clock=Number(el('time').value);play(false);frame()}
+el('clip').onchange=()=>{preview=false;select()};select()
 
 const actors=await fetch('s7-ppo.json').then(r=>r.json())
 const rec=r=>[r.w,r.l,r.d].join('–')
@@ -149,3 +152,47 @@ function learned(){
 for(const r of actors)el('actor').add(new Option(r.title,r.title))
 el('actor').onchange=learned
 learned()
+
+
+const dev=Object.entries(development.reports).sort((a,b)=>b[1].score.mean-a[1].score.mean)
+let focused=dev[0][0]
+for(const enemy of development.enemies)el('devRival').add(new Option('vs '+enemy,enemy))
+function devTally(player,enemy,mode){
+  const result={w:0,l:0,d:0}
+  for(const [them,m,w,l,d] of player.records){
+    if(enemy&&enemy!==them||mode&&mode!==m)continue
+    result.w+=w;result.l+=l;result.d+=d
+  }
+  result.score=(result.w+result.d/2)/(result.w+result.l+result.d)
+  return result
+}
+function contenders(){
+  const opponent=el('devRival').value
+  const scores=dev.map(([name,r])=>({name,...devTally(r,opponent)})).sort((a,b)=>b.score-a.score)
+  el('devRecords').innerHTML=table(['Player','Wins','Losses','Draws','Score'],scores.map(r=>[
+    '<button type="button" aria-pressed="'+(r.name===focused)+'">'+r.name+'</button>',fmt(r.w),fmt(r.l),fmt(r.d),'<b>'+pct(r.score)+'</b>']))
+  el('devRecords').querySelectorAll('tbody tr').forEach((tr,i)=>{
+    const id=scores[i].name
+    tr.classList.toggle('active',id===focused)
+    tr.onclick=()=>{focused=id;contenders();el('devRecords').querySelector('.active button').focus({preventScroll:true})}
+  })
+  const p=development.reports[focused],a=scores.find(q=>q.name===focused)
+  el('devName').textContent=focused+' · '+p.tank
+  el('devScore').textContent=pct(a.score)
+  el('devBuild').textContent='Build '+p.build.join(' / ')+' · regen to speed'
+  el('devBars').replaceChildren()
+  const titles={standard:'Center',arena:'Off-center',open:'Open',lag:'Delay',physics:'Physics'}
+  for(const mode of development.modes){
+    const r=devTally(p,opponent,mode),row=document.createElement('div')
+    row.title=rec(r)+' wins, losses and draws'
+    row.innerHTML='<span>'+titles[mode]+'</span><i><b style="width:'+pct(r.score)+'"></b></i><b>'+pct(r.score)+'</b>'
+    el('devBars').append(row)
+  }
+  const weak=development.enemies.map(k=>[k,devTally(p,k)]).sort((a,b)=>a[1].score-b[1].score)[0]
+  el('devMatch').textContent=opponent?rec(a)+' against '+opponent+' across all five formats.':
+    'Hardest matchup was '+weak[0]+' at '+pct(weak[1].score)+' ('+rec(weak[1])+').'
+}
+el('devRival').onchange=contenders
+contenders()
+el('devAway').innerHTML=table(['Player','Class mean','Pooled W–L–D','vs Booster'],dev.map(([id,p])=>[
+  id,pct(p.away.mean),rec(p.away.total),rec(p.away.head)]))
