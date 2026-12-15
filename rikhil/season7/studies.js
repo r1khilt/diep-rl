@@ -7,6 +7,7 @@ import {check} from './polar/bench.js'
 import {combined as haven} from './sirocco/release.js'
 import {panels as sirocco} from './sirocco/recipe.js'
 import {panels as extension} from './sirocco/extension.js'
+import {dataset as tandem,score as replayTandem} from './tandem/evaluate.js'
 import {panels as wind} from './windrose/recipe.js'
 import {panels as depth} from './halyard/recipe.js'
 import {panels as kite} from './kitehawk/transfer.js'
@@ -30,7 +31,8 @@ import {schedule as sextileJobs,baseline,targets} from './sextile/games.js'
 import {held as sextileHeld} from './sextile/verify.js'
 
 const path=(family,k)=>'season7/'+family+'/'+k+'.json'
-export function compact(spec,games){
+export function compact(spec,games,step=1){
+  assert.ok(Number.isSafeInteger(step)&&step>0)
   const players=Object.keys(spec.players)
   assert.deepEqual(Object.keys(games),players)
   const cells=[],seen=new Set(),keys=new Set()
@@ -49,17 +51,17 @@ export function compact(spec,games){
       let outcomes=''
       for(let i=0;i<n;i++){
         const q=rows[start+i]
-        assert.ok(q.seed===seed+(i>>1)&&q.seat===(i&1)&&q.condition===condition&&q.enemy===enemy)
+        assert.ok(q.seed===seed+(i>>1)*step&&q.seat===(i&1)&&q.condition===condition&&q.enemy===enemy)
         assert.ok([-1,0,1].includes(q.result))
         outcomes+='LDW'[q.result+1]
       }
       values.push(outcomes)
     }
     for(let i=0;i<spec.n;i++){
-      assert.ok(!seen.has(seed+i))
-      seen.add(seed+i)
+      assert.ok(!seen.has(seed+i*step))
+      seen.add(seed+i*step)
     }
-    cells.push({enemy,condition,seed,values})
+    cells.push({enemy,condition,seed,values,...(step===1?{}:{step})})
   }
   return {hash:digest(spec),seed:spec.seed,n:spec.n,players,cells}
 }
@@ -79,6 +81,14 @@ export function buildStudies(){
     add('haven2','Haven 2 · alternate roster','sirocco','alternate+steady','Haven2','Windrose',
       'One alternate pilot per class across all 14 settings. Five starts per cell, both seats. The four settings with a regular two-tick camera are controls.',
       compact(spec,games))
+  }
+  {
+    const spec=tandem('dev'),p=read(path('tandem','dev'))
+    const {rows}=replayTandem(spec,p)
+    const step=Object.keys(spec.bench).length*spec.conditions.length
+    add('tandemdev','Tandem · eleven continuations','tandem','dev','Paired','Pilot',
+      'Each of 256 decisions has eleven measured outcomes. Learned policies receive only the delivered history up to that decision. These are new starts against four training rivals.',
+      compact(spec,rows,step))
   }
   polar('selective','Haven 2 · selective response','sirocco','selective',extension,'Variable','Haven2',
     'Seven new Rocketeer pilots. Variable requires a disrupted delivery history to intervene. Haven3 is the experimental version without this restriction.')

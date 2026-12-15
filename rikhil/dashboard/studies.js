@@ -111,7 +111,7 @@ function* selected(candidate,prior,filter){
   for(const c of study.cells){
     if(filter.condition&&filter.condition!==c.condition||filter.enemy&&filter.enemy!==c.enemy)continue
     for(let i=0;i<study.n*2;i++)
-      yield [c.seed+(i>>1),i%2,c.enemy,c.condition,c.values[a][i],c.values[b][i]]
+      yield [c.seed+(i>>1)*(c.step??1),i%2,c.enemy,c.condition,c.values[a][i],c.values[b][i]]
   }
 }
 function matrix(candidate,prior,filter,r){

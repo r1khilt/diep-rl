@@ -21,8 +21,9 @@ test('Comparison page reconstructs exactly from the committed game records',()=>
   for(const s of Object.values(studies)){
     assert.ok(s.n>=2)
     for(const c of s.cells)for(let j=0;j<s.n;j++){
-      assert.ok(!all.has(c.seed+j))
-      all.add(c.seed+j)
+      const seed=c.seed+j*(c.step??1)
+      assert.ok(!all.has(seed))
+      all.add(seed)
     }
   }
 })

@@ -199,6 +199,7 @@ export function status(){
   archived('tiller-screen',read('season7/tiller/screen.json').usage)
   for(const stage of ['pilot','scale','repeat'])archived('tiller-'+stage,read('season7/tiller/'+stage+'.json').total)
   // All Gust estimators and architecture controls reuse the same collection.
+  archived('tandem-pilot',read('season7/tandem/pilot-both.json').manifest.counts)
   archived('trim-collection',read('season7/trim/trim-both.json').manifest.counts)
   for(const stage of ['pilot','train'])archived('gust-collection-'+stage,read('season7/gust/'+stage+'-both.json').manifest.counts)
   for(const stage of ['smoke','pilot'])for(let i=0;i<6;i++)
@@ -218,6 +219,7 @@ export function status(){
     compass:['smoke','preflight','transfer','field','interaction','breadth'],
     gust:['eval-pilot-pilot','eval-train-dev','probe','fresh','alt','controls','mirrors'],
     tiller:['transfer'],
+    tandem:['dev'],
     trim:['trim-dev','trim-transfer'],
     ballast:['smoke','screen','scout','crossover'],
     gyre:['pilot','gaptest'],
