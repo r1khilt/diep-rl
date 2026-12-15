@@ -1,8 +1,10 @@
 import {duel} from './duel.js'
+import {stress} from '../season7/transfer/stress.js'
+import {modes} from '../season7/polar/bench.js'
 import {fixed,read} from './common.js'
 const [seed='8300000',opponent='Vanguard',condition='standard',seat='0',seconds='60',player='Tempo']=process.argv.slice(2)
 const weights={...fixed,Tempo:read('models/tempo.json'),Base:read('models/tempo-base.json'),Danny:{booster:'models/danny-fix3-2650'}}
-for(const name of ['Haven2','Rapid5','Arc','Windrose','Orrery','Sextant','SextantGRU','Equinox','Solstice','Facets','Polar','Northstar','Aurora','Riptide','Jetty','Beacon','Forecast','Squall','Tempest','Tidal','Summit','Atlas','Maple','Pulse','Kestrel','Echo','Dance','Bolt','Breach','Oracle','Talon','Lake','Sieve','Snow','Pioneer','Orbit','Prism','Press','Trap','Rally','Commit','Hunt','Pivot','Inside','Corner','Fusion']){
+for(const name of ['Haven2','Rapid5','Dual5','Arc','Windrose','Orrery','Sextant','SextantGRU','Equinox','Solstice','Facets','Polar','Northstar','Aurora','Riptide','Jetty','Beacon','Forecast','Squall','Tempest','Tidal','Summit','Atlas','Maple','Pulse','Kestrel','Echo','Dance','Bolt','Breach','Oracle','Talon','Lake','Sieve','Snow','Pioneer','Orbit','Prism','Press','Trap','Rally','Commit','Hunt','Pivot','Inside','Corner','Fusion']){
   if(player===name||opponent===name)weights[name]=read('models/'+name.toLowerCase()+'.json')
 }
 for(const [name,model] of [['School','school/local'],['Kitehawk','kitehawk/local'],['Osprey','osprey/local'],['Outlier','outlier/local'],['Bastion','bastion/local'],['Garrison','garrison/local'],['Pincer','pincer/early'],['Coastline','drift/coastline'],['Intercept','intercept/local'],['Flip','adapt/flip'],
@@ -16,7 +18,10 @@ for(const [name,id] of Object.entries({Ranger:22,Assassin:15,Predator:28,Hunter:
 }
 if(!Object.hasOwn(weights,opponent)||!Object.hasOwn(weights,player)) throw Error('Choose '+Object.keys(weights).join(', '))
 if(!['0','1'].includes(seat)||!Number.isInteger(+seconds)||+seconds<1||+seconds>600)throw Error('Expected seat 0 or 1 and duration 1–600 s')
-const g=duel({seed:+seed,condition,seat:+seat,policies:[weights[player],weights[opponent]],limit:+seconds*25})
+const mode=Object.hasOwn(modes,condition)?modes[condition]:{condition}
+const play=mode.transport?stress:duel
+const g=play({seed:+seed,...mode,seat:+seat,policies:[weights[player],weights[opponent]],limit:+seconds*25})
 console.log('Level 45 · seed',seed,condition,'·',player,'in seat',+seat+1,'·',g.ticks/25,'s')
-console.table(g.hp.map((hp,i)=>({player:i?opponent:player,hp:Math.round(hp),damageTaken:Math.round(g.hurt[i])})))
+console.table(g.hp.map((hp,i)=>({player:i?opponent:player,hp:Math.round(hp),
+  ...(g.channels?{frames:g.channels[i].used}:{damageTaken:Math.round(g.hurt[i])})})))
 console.log(g.timeout?'Time limit · draw':g.result===0?'Double knockout':g.result>0?'First player won':'Second player won')

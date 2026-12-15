@@ -285,7 +285,12 @@ export function status(){
     ballast:['smoke','screen','scout','durable','overall','crossover','transfer','scoutelite','rematchelite','crossoverelite','fender','fade','fendercheck','fenderfield'],
     downbeat:['first','second','control','late'],
     veer:['pilot','pilothold'],
-    gyre:['pilot','gaptest','trainregular','regulargear','offclass','interval','gearpool'],
+    gyre:['pilot','gaptest','trainregular','trainhalf','halves','regulargear','offclass','interval','gearpool'],
+    // Foil cross-validation selects already counted gearpool games.
+    foil:['first'],
+    gannet:['first','peer','scout-rapid5','scout-dual5',
+      ...['rapid5','pair','gannet','neural'].map(k=>'sibling-'+k),
+      ...['rapid5','pair','gannet','neural','wait','haven2'].map(k=>'flight-'+k)],
     halyard:['smoke','main','shift','repeat'],
     capstan:['isolate','timing','scale','stress','cross','field'],
     leeward:['screen','pilot'],

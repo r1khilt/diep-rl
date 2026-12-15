@@ -23,6 +23,13 @@ The [policy comparison tool](http://127.0.0.1:8765/studies.html) pairs both seat
 
 The league uses legal level-45 builds in the pinned simulator. Players observe their own rounded camera frames and the public map size. All claims here concern offline games. The public game and human win rates have not been measured.
 
+**[Dual 5](season7/gyre/README.md)** is available in the [local arena](http://127.0.0.1:8090/). Choose Dual 5 to play a Spread Shot mirror with identical builds. The bot observes every other tick. In the [two-tick trial](http://127.0.0.1:8765/studies.html?study=gyrehalves) Dual 5 won 91 games against Rapid 5's 34 over 160 games each, scoring 72.19% versus 51.56%. A [small second-simulator trial](http://127.0.0.1:8765/studies.html?study=gannetscoutnative) also favored Dual 5.
+
+Run `npm run duel -- 1768100022 Haven2 sampled 0 60 Dual5` for a recorded starting position, then replace `Dual5` with `Rapid5` for the paired baseline. The command-line player accepts the [camera settings](season7/polar/bench.js) used in the studies, including `sampled`, `half`, `near`, `far` and `burst`.
+
+- [Gannet](season7/gannet/README.md) combined Arc, Gyre and a neural tactic selector. On [26 opponents in the second simulator](http://127.0.0.1:8765/studies.html?study=gannetsiblingnative) it gained 2.38 points by class over Rapid 5. Removing the learned late decision reduced the gain to 0.93.
+- [Foil](season7/foil/README.md) learned when to use Gyre from 2,400 matched histories. Its early gains were small and inconsistent on fresh opponents.
+
 **[Rapid 5 vs Haven 2](http://127.0.0.1:8765/studies.html?study=rapidfield)** covers 32,256 games with a third speed-seven control. Rapid 5 scored 95.00% versus Haven 2's 94.24% across 48 classes and 14 settings. It recorded 105 fewer losses and 48 more draws. Its toughest matchup was [Spread Shot](http://127.0.0.1:8765/studies.html?study=rapidfield&enemy=SpreadShot) at 50.67%. The new [Estuary experiment](season7/estuary/FIRST.md) tests which pilots hold up when opponents adapt.
 
 - **[Arc](season7/spindle/rock/README.md)** is playable. Select Arc in the [arena](http://127.0.0.1:8090/) or run `npm run duel -- 2130300000 Rocketeer standard 0 60 Arc`. Its score against [five modified Rocketeers](http://127.0.0.1:8765/studies.html?study=arcnovel) rose from Rapid 5’s 90.95% to 99.05%. In the [second simulator](http://127.0.0.1:8765/studies.html?study=arcsiblingnative) it lost four games versus 22 for Rapid 5. This is a specialist change.

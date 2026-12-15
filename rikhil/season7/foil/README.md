@@ -1,0 +1,29 @@
+# Foil · choosing a mirror response from the camera
+
+The question is whether the player should keep the original controller or switch to Gyre. [The earlier paired study](../gyre/README.md) contains the outcomes of both choices on each of 2,400 starts and seats. In 545 cases the result differs. A draw counts half. Foil predicts the gain from switching, using 24 quantities measured before the first differing command.
+
+The collector independently replays both actors until the fan detector triggers. The two prefixes must agree on the decision tick and feature vector. The sensor uses up to 64 delivered frames and the current camera. It estimates projectile speed from short tracks, measures relative movement and counts visible objects. The training target is the difference between the two game scores. No ID, layout seed, seat, true health, future frame or transport label enters the policy. A replay test confirms that each selected branch reproduces both health values, duration and result on changed outcomes from both seats.
+
+| Rule | Leave one rival out, 2,400 games | [Four new pilots](http://127.0.0.1:8765/studies.html?study=foilfirst), 72 games each |
+| --- | ---: | ---: |
+| Base5 | 49.50% | 50.00% |
+| Gyre5 | 50.77% | 53.47% |
+| Measured speed threshold | 51.06% | — |
+| Ridge regression | 51.25% | 52.78% |
+| Ridge without the four speed sensors | 50.77% | — |
+| Forest | 51.17% | 54.17% |
+
+Each [Fold entry](http://127.0.0.1:8765/studies.html?study=gyrepool) uses predictions from models fit to the other eleven rivals. The forest has 80 shallow trees. Disjoint sets of layouts determine each tree's partitions and estimate the leaf values. The dashboard intervals condition on fitted choices. The 2,400 selected continuations reuse existing games. Only the separate 288-game trial adds to the simulation count.
+
+The fitted linear and forest policies each differed from Gyre5 by half a point of total game credit on new starts, in opposite directions. Both intervals include zero. Neither replaces Gyre5.
+
+Rebuild from the committed Gyre outcomes, then run the new trials in a clean results directory.
+
+```sh
+node season7/foil/collect.js run
+node season7/foil/fit.js fit
+node season7/foil/fit.js verify
+S4_MAX_WORKERS=1 node season7/foil/recipe.js run first
+node season7/foil/recipe.js report folds first
+node --test test/foil.test.js
+```

@@ -33,7 +33,10 @@ export function createLuff(p,side,base,level,select){
   const decide=select??(constant===undefined?
     rows=>choose(forest?values(forest,rows):prediction(rows,nets),margin,penalty):()=>constant)
   const lag=lagFilter(),watch=sensor(side*z/2),mirror=fan(),rows=[]
-  const permit=p.guard?streamGate(p.guard):null,detector=p.guard?fan():null
+  // A separate camera-only veto can preserve a specialist for mirror
+  // duels without requiring a stream of the same size in every class.
+  if(p.preserveMirror!==undefined&&typeof p.preserveMirror!=='boolean')throw Error('Invalid mirror veto')
+  const permit=p.guard?streamGate(p.guard):null,detector=p.guard||p.preserveMirror?fan():null
   let blocked=false
   let last,first,out,hp=1,heat=0,lastHit=0,code,at,seen=false,interval=0
   let minimum=Infinity,maximum=0,distance=0,visible=0,frames=0,shots=0,large=0,turns=0,spin=0
@@ -45,9 +48,9 @@ export function createLuff(p,side,base,level,select){
     const a=base(f),t=f.tick-(first??=f.tick)
     // The optional gate watches the entire duel. Preserve the original
     // feature window and pilot state when the gate permits a decision.
-    if(permit){
+    if(detector){
       if(blocked)return out=a
-      const status=permit(f)
+      const status=permit?permit(f):1
       if(status<0||detector(f)){blocked=true;return out=a}
       if(!status&&t>=warm){blocked=true;return out=a}
     }

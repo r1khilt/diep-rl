@@ -55,6 +55,10 @@ import {spec as gustStudy} from './gust/study.js'
 import {verify as checkGust} from './gust/evaluate.js'
 import {fields} from './gust/field.js'
 import {panels as gyreCross} from './gyre/cross.js'
+import {panels as pairedGyre} from './gyre/paired.js'
+import {panels as foil,compare as crossfit} from './foil/recipe.js'
+import {panels as gannet} from './gannet/recipe.js'
+import {combine as gannetAway} from './gannet/away.js'
 import {spec as gyre} from './gyre/selection.js'
 import {spec as veer} from './veer/panel.js'
 import {panels as downbeat} from './downbeat/recipe.js'
@@ -120,6 +124,27 @@ export function buildStudies(){
       'Each of 48 classes has one fixed opponent. All three players face both seats of eight starts per setting. Rapid 5 trades two speed points for durability. Rapid 7 keeps the original speed. The interval resamples starts, keeping the roster fixed.',
       compact(spec,games))
   }
+  polar('gyrehalves','Dual 5 · five Spread Shot opponents','gyre','halves',pairedGyre,'Dual5','Rapid5',
+    'Both pilots spend five points on projectile speed. The camera delivers one frame every two ticks. Dual5 uses the winning fixed two-tick response after detecting a mirror. Dual7 and Rapid7 repeat the comparison with the faster build.')
+  polar('gyrehalf','Gyre · two-tick qualification','gyre','trainhalf',{trainhalf:gyre('trainhalf')},'Fixed0','Windrose',
+    'Selection on five training pilots. Each of the ten contenders faces 24 starts per opponent and setting in both seats. Fixed0 won this round. Use the separate Dual 5 panels for transfer.')
+  for(const [key,title,ids,after] of [
+    ['scout','Dual 5 · eight mirrors',['Rapid5','Dual5'],'Dual5'],
+    ['sibling','Gannet · 26 opponents',['Rapid5','Pair','Gannet','Neural'],'Neural'],
+    ['flight','Gannet · 14 opponents',['Rapid5','Pair','Gannet','Neural','Wait','Haven2'],'Neural']
+  ])for(const mode of ['native','settled']){
+    const {spec,games}=gannetAway(key,mode,ids)
+    add('gannet'+key+mode,title+' · '+mode,'gannet',key,after,'Rapid5',
+      (key==='scout'?'Three fresh layouts per Spread Shot opponent. ':'Pair adds Arc and full-rate Gyre. Gannet and Neural add two versions of Luff. Compare Neural with Pair to isolate the late decision. ')+
+      'The second simulator delivers one frame every two ticks. Each opponent gets the same weight. Settled is a diagnostic on the native layouts.',
+      compact(spec,games))
+  }
+  polar('gannetfirst','Gannet · twelve altered rivals','gannet','first',gannet,'Neural','Rapid5',
+    'Pair combines Arc with full-rate Gyre. Neural, Cautious and Gannet add different late decisions from Luff. Wait also delays the Trim correction. Each uses the same speed-five build.')
+  polar('gannetpeer','Gannet · four mirror rivals','gannet','peer',gannet,'Gannet','Pair',
+    'Both Gannet and Free use the same forest for the late decision. Only Gannet suppresses it upon observing a Spread Shot fan. Each player faced 72 games.')
+  polar('foilfirst','Foil · four new builds','foil','first',foil,'Forest','Gyre5',
+    'Linear and Forest select between Gyre5 and Base5 when the camera first confirms a mirror. Four pilots outside the training panel. Three starts per condition and both seats.')
   polar('rapidchanged','Rapid 5 · alternate pilots in 48 classes','sundial','changed',rapid,'Rapid5','Haven2',
     'A second 48-class roster uses opening 1 in 46 classes, Haven 2 as Spread Shot and School as Factory. Each player sees both seats of seven starts per rival and setting. These are development opponents.')
   polar('rapidintense','Rapid 5 · 48 changed opponents','sundial','intense',rapid,'Rapid5','Five',
@@ -280,8 +305,12 @@ export function buildStudies(){
     'Six unfamiliar Spread Shot opponents and five full-rate settings. Static was optimized independently. Stripped removes the learned correction from Gyre while retaining all its other parameters.')
   polar('gyreinterval','Gyre · timing isolation','gyre','interval',gyreCross,'Gyre','Variable',
     'On six different builds with irregular updates or two-tick delivery, the full-rate mirror controller should leave the original policy intact. Twelve starts in each of nine settings and both seats.')
-  polar('gyrepool','Gyre · speed five against 12 builds','gyre','gearpool',gyreCross,'Gyre5','Base5',
-    'Each pilot faces 12 Spread Shot rivals on 20 layouts per full-rate setting in both seats. Gyre5 and Base5 have the same speed-five build. Gyre and Variable are the speed-seven pair. These four players have no Trim overlay.')
+  {
+    const {spec,games}=crossfit()
+    add('gyrepool','Gyre and Foil · twelve mirror builds','gyre','gearpool','Gyre5','Base5',
+      'Four measured controllers without Trim. Each Fold entry selects one of the two speed-five continuations using a camera prefix and a model trained on the other eleven pilots. This reuses the same games. Intervals condition on the fitted choices and exclude refitting uncertainty.',
+      compact(spec,games))
+  }
   polar('sundialshort','Sundial · combining the specialists','sundial','short',sundial,'Sundial','Haven2',
     'Eight opponents and six settings, three starts each. The five controllers use identical builds. Gyre changes the mirror response, Volley tests a two-volley cue, and Sundial uses both.')
   polar('sundialspeed','Sundial · speed and durability','sundial','speed',sunBuild,'Rapid5','Haven2',

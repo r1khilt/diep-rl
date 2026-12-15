@@ -1,7 +1,7 @@
 // Estimate the visible speed stat from short tracks of newly observed fan
 // circles. A track casts one vote. A longer match replaces its earlier vote.
 import {z} from '../builds.js'
-import {fan} from '../prismarc/index.js'
+import {fan} from '../prismarc/fan.js'
 
 const norm=Math.hypot
 const clip=x=>Math.min(7,Math.max(0,x))

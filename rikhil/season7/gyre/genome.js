@@ -80,7 +80,10 @@ export function specialist(pilot,g){
     return {...base,breakwater:{...base.breakwater,...params,...correction},
       intercept:{...base.intercept,tie},orbitals:{...base.orbitals,blind:!!blind}}
   }
-  const {squint,drift,swell,surgeTrap,haloaim,glint,bastion,lens,prismarc,starling,
+  // Keep the exact inner expert used during training. Later pilots put
+  // these four wrappers outside the switch. Compass also depends on
+  // Glint, which is absent inside the delayed expert.
+  const {compassAim,gust,rudder,sextile,squint,drift,swell,surgeTrap,haloaim,glint,bastion,lens,prismarc,starling,
     bramble,leeward,sextant,switchback,trellis,updraft,...base}=pilot
   const {lead,extra,stack,own,protect,tie,block,rate,follow,guard,queue,burst,
     spin,sharp,center,blend,guardrail,queueMargin,polar,slide,gap,drive,turn,margin,danger,hold}=k

@@ -1,6 +1,6 @@
 // Play the bots yourself. Runs the pinned DiepCustom server in real time on
-// this machine, with one 1v1 arena per bot. The human plays a level-45
-// Penta Shot. Series 07 bots and the PPO Booster keep their own builds.
+// this machine, with one 1v1 arena per bot. The default human build is
+// level-45 Penta Shot. The mirror room uses its opponent's exact build.
 // Pick the opponent from the gamemode
 // buttons in the game menu. A round ends at the first knockout; the
 // leaderboard shows rounds won. Bots act only on their own camera frames,
@@ -56,6 +56,7 @@ const e = upstream.exports
 const relay = load('dashboard/relay.json')
 const bots = [
   ['haven2', 'Haven 2', load('models/haven2.json'), 'Series 07 · Spread Shot with adaptive aim and movement from camera history'],
+  ['dual5', 'Dual 5', load('models/dual5.json'), 'Series 07 · You both play Spread Shot. Dual 5 reads its camera every other tick.', { mirror: true, stride: 2 }],
   ['arc', 'Arc', load('models/arc.json'), 'Series 07 · Rapid 5 with offscreen tracking against Rocketeer'],
   ['rapid5', 'Rapid 5', load('models/rapid5.json'), 'Series 07 · Experimental Spread Shot with extra durability and recurrent movement'],
   ['windrose', 'Windrose', load('models/windrose.json'), 'Series 07 · Spread Shot with recurrent tactics and five camera-based responses'],
@@ -143,10 +144,10 @@ const alive = c => { const p = c?.camera?.cameraData.values.player; return p?.ha
 
 // Danny's room uses the middle of his duel training format: a 6,500 arena with
 // 90 shapes. His Booster keeps his build and never trained in a 3,000 arena.
-function arena(key, label, weights) {
+function arena(key, label, weights, { mirror = false, stride = 1 } = {}) {
   const net = weights.booster ? loadNet(weights.booster) : null
   const side = net ? 6500 : SIDE, inside = v => Math.abs(v) < side / 2 - 250
-  const humanBuild = { tank: PENTA, stats: duelStats }
+  const humanBuild = mirror ? weights.build : { tank: PENTA, stats: duelStats }
   const botBuild = net ? boosterBuild(net) : weights.build ?? humanBuild
   const game = new e.Game('ffa', label)
   game.gamemode = key
@@ -218,7 +219,7 @@ function arena(key, label, weights) {
     // Danny's Booster sees scores, so his room keeps the real ones and the tally stays in the notices.
     if (!net) me.scoreData.score = record.win
     if (!net) it.scoreData.score = record.loss
-    human.notify('Round ' + count + ' · ' + label + ' · Penta Shot vs ' + e.tanks[botBuild.tank].name, 0x000000, 3000, 'round')
+    human.notify('Round ' + count + ' · ' + label + ' · ' + e.tanks[humanBuild.tank].name + ' vs ' + e.tanks[botBuild.tank].name, 0x000000, 3000, 'round')
   }
 
   function endRound(result) {
@@ -247,7 +248,7 @@ function arena(key, label, weights) {
     else if (!round && me && (restart === null || game.tick >= restart)) startRound(restart === null)
     if (round && agent && net) agent() // writes the bot's inputs itself
     // startRound runs after the camera update. Its first view is stale.
-    else if (round && agent && game.tick > round.start) {
+    else if (round && agent && game.tick > round.start && (game.tick-round.start-1)%stride === 0) {
       const frame = capture(bot, game.tick, e)
       frame.observation.gridX = Math.round(frame.camera.x * frame.camera.zoom)
       frame.observation.gridY = Math.round(frame.camera.y * frame.camera.zoom)
@@ -288,7 +289,7 @@ function arena(key, label, weights) {
     }
   }
 }
-const arenas = new Map(bots.map(([key, label, weights]) => [key, arena(key, label, weights)]))
+const arenas = new Map(bots.map(([key, label, weights, , options]) => [key, arena(key, label, weights, options)]))
 
 const files = { '/': ['index.html', 'text/html'], '/loader.js': ['loader.js', 'application/javascript'], '/input.js': ['input.js', 'application/javascript'],
   '/dma.js': ['dma.js', 'application/javascript'], '/config.js': ['config.js', 'application/javascript'] }
@@ -316,7 +317,7 @@ server.on('upgrade', (req, socket, head) => {
 server.on('error', error => { console.error('Arena listener error:', error); process.exit(1) })
 server.listen(PORT, '127.0.0.1', () => {
   console.log('Penta Lab arena · http://127.0.0.1:' + server.address().port)
-  console.log('Pick an opponent from the gamemode buttons. You spawn at level 45 as Penta Shot, 7/7/7/7/5/0/0/0.')
+  console.log('You spawn at level 45 as Penta Shot. Pick Dual 5 for a Spread Shot mirror.')
   for (const [key, label, , about] of bots) console.log('  ' + label.padEnd(10), about)
   console.log('Results are appended to runs/arena/results.jsonl. Ctrl+C to stop.')
 })

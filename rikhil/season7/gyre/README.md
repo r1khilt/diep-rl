@@ -1,5 +1,42 @@
 # Gyre · Spread Shot self-play
 
+## Dual 5 · two-tick mirror response
+
+[Dual 5](../../models/dual5.json) keeps Rapid 5’s legal build and Trim movement. On recognizing a Spread Shot fan, the pilot can select Dynamic2 for full-rate delivery or Fixed0 for regular two-tick delivery. This choice uses only the intervals between delivered camera frames. Irregular delivery keeps the original response. The delayed expert has the same inner controller as during training. The newer aim and movement wrappers run once, outside the switch.
+
+| Comparison | Player | Wins / losses / draws | Score | Difference in points with 95% interval |
+| --- | --- | ---: | ---: | ---: |
+| [Qualification](http://127.0.0.1:8765/studies.html?study=gyrehalf) | Windrose | 462 / 362 / 136 | 55.21% | Reference |
+| Training opponents, five pilots | Fixed0 | 679 / 250 / 31 | 72.34% | +17.14 [14.38, 19.90] |
+| [Fresh starts](http://127.0.0.1:8765/studies.html?study=gyrehalves) | Rapid 5 | 34 / 29 / 97 | 51.56% | Reference at five |
+| Five other pilots | Dual 5 | 91 / 20 / 49 | 72.19% | +20.63 [15.00, 26.25] |
+| Same starts | Rapid 7 | 58 / 44 / 58 | 54.38% | Reference at seven |
+| Same five pilots | Dual 7 | 85 / 47 / 28 | 61.88% | +7.50 [0.31, 14.69] |
+| [Second simulator](http://127.0.0.1:8765/studies.html?study=gannetscoutnative) | Rapid 5 | 9 / 8 / 31 | 51.04% | Reference |
+| Eight mirror pilots, three layouts each | Dual 5 | 25 / 8 / 15 | 67.71% | +16.67 [6.25, 26.04] |
+
+Qualification selected the highest conservative rank on the training roster. Fixed0 uses evolved parameters with no neural correction. The first transfer panel covers Haven 2, Rapid 5, Gyre and two other builds under half, sampled, near and far. It uses four layouts per opponent and setting with both seats. All intervals keep both seats of each start together and resample within each pilot and mode. The second simulator replays each layout with a settled camera as a diagnostic. Its 48 native games per arm offer an early check. Each comparison is specific to regular two-tick mirrors.
+
+The Dual 5 room in the [local arena](http://127.0.0.1:8090/) equips both players with Spread Shot. Only the bot samples every other tick. A human's input and display run normally. For the precise offline protocol, play the following pair from `rikhil/`. Both use the same starting conditions. Each policy receives every second frame, and both input queues have two ticks of delay.
+
+```sh
+npm run duel -- 1768100022 Haven2 sampled 0 60 Dual5
+npm run duel -- 1768100022 Haven2 sampled 0 60 Rapid5
+```
+
+After the training step below, reproduce the comparison in a fresh results directory. The last command checks the archived model against the full controller used in the comparisons.
+
+```sh
+export S4_MAX_WORKERS=1 S4_WORKERS=1
+node season7/gyre/selection.js run trainhalf
+node season7/gyre/paired.js run halves
+node season7/gyre/paired.js report halves
+node season7/gannet/away.js run scout Rapid5 Dual5
+node season7/gyre/release.js verify
+```
+
+## Early pilot
+
 Windrose finished near even against Spread Shot on the [full roster](../windrose/README.md). Gyre trains a separate response for each of three observed frame patterns. This pilot did not establish an upgrade.
 
 | Development comparison | Games each | W / L / D | Score | Change from Windrose in percentage points with 95% interval |
