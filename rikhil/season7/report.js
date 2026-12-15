@@ -162,6 +162,11 @@ export function status(){
   for(const name of ['auto0','gunner0','gunner1','gunner2'])
     archived('surge-'+name,read('season7/surge/'+name+'.json').total)
   archived('surge-gate',read('season7/surge/gate.json'))
+  archived('thicket-diagnostic',read('season7/thicket/diagnostic.json'))
+  archived('thicket-candidate',read('season7/thicket/candidate.json').usage)
+  archived('thicket-guard',read('season7/thicket/guard.json'))
+  for(const [id,r] of Object.entries(read('season7/thicket/controls.json')))
+    archived('thicket-'+id,r.simulated)
   const surge=read('season7/surge/pilot.json')
   archived('surge-fit',{jobs:256,ticks:surge.trainTicks})
   for(const arm of ['control','candidate'])archived('surge-'+arm,surge[arm])
@@ -187,9 +192,9 @@ export function status(){
   // only when they required another simulation.
   for(const [id,r] of Object.entries(read('season7/windrose/work.json')))archived(id,r)
   for(const [name,stages] of Object.entries({
-    orrery:['ablation','observe','offset','regression','stress','transfer','alternate','field','changed','away'],
+    orrery:['ablation','observe','offset','regression','stress','transfer','alternate','field','changed','mirror','away'],
     trellis:['screen','verify','controls','confirm'],
-    windrose:['smoke'],
+    windrose:['smoke','short'],
     halyard:['smoke'],
     leeward:['screen','pilot'],
     switchback:['training','verification'],

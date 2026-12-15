@@ -232,3 +232,25 @@ tr.active td{background:#e2f8eb}td .bar{display:inline-block;min-width:58px}th{p
 #scaleMatch{padding:12px 0;border-top:1px solid #dce6e1;border-bottom:1px solid #dce6e1;margin:14px 0;color:#213e3d}
 @media(max-width:680px){#scale>.row{gap:10px;flex-wrap:wrap}#scale td,#scale th{font-size:11px;padding:8px 3px}#scale td:first-child{white-space:normal}#scale .mono{font-size:11px}#scale select{font-size:12px}}
 @media(max-width:360px){#scale th{font-size:10px}}
+
+#windrose>.row,#windrose .links{flex-wrap:wrap;gap:9px}
+.wrLayout{display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1.6fr);gap:4%;margin-top:18px}
+#wrPair{font-size:17px;letter-spacing:-.45px}
+#windrose .eq-lead{margin:16px 0;line-height:1.15}
+#wrInterval{display:block;margin-top:6px}
+#wrLead.wr-up{color:#067457}#wrLead.wr-down{color:#af411c}
+#wrDetail{background:#edf4e9;border-left:3px solid #157659;border-radius:0 7px 7px 0;padding:12px 14px;color:#234747;min-height:76px}
+#wrScale{font-size:13px;margin-top:0}
+#wrScroll{height:364px;overscroll-behavior:contain;scroll-padding:40px 0 0 115px;margin-top:8px}
+#wrScroll table{border-collapse:separate;border-spacing:3px;margin:0;font-size:12px}
+#wrScroll td,#wrScroll th{font-size:12px;padding:0;text-align:center;border:0;vertical-align:middle}
+#wrScroll th{position:sticky;padding:9px 3px;background:#fff}
+#wrHead th{top:0;z-index:2;font-size:11px;text-transform:none;letter-spacing:0}
+#wrScroll th:first-child{left:0;text-align:left;padding-right:9px}
+#wrHead th:first-child{z-index:3}
+#wrBody th{top:auto;color:#234747;font-weight:600;z-index:1}
+#wrBody button{border:0;border-radius:5px;padding:9px 3px;background:#f1f5f0;color:#203737;min-width:40px;width:100%;font:550 12px ui-monospace,monospace}
+#wrBody td:last-child button{font-weight:750}
+#wrBody button:hover,#wrBody button:focus-visible,#wrBody button[aria-pressed=true]{outline:2px solid #122f31;outline-offset:-2px}
+@media(max-width:1060px){.wrLayout{grid-template-columns:minmax(0,1fr);gap:16px}.wrSummary{max-width:760px}#wrDetail{min-height:0}}
+@media(max-width:620px){#wrScroll{height:334px}#wrPair{font-size:15px}#windrose select{font-size:12px;padding:8px;max-width:100%}#wrScroll th{font-size:11px}}

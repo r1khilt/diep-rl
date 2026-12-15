@@ -166,3 +166,19 @@ released only after a verified local save. If recovery fails, inspect
 snapshots may contain fewer games than requested and require the experiment's
 own validation before comparison. A cached chunk is reused only under its
 expected digest and the final transfer is checked end to end.
+
+### Unconfirmed deletion during setup
+
+When setup ends before training and the subsequent deletion cannot be
+confirmed, the launcher records a failed cleanup. A regular recovery
+attempt cannot find a training command. For an entry from the current
+launcher, wait for its cleanup routine to return. Validate that exact
+job's local receipt with `python3 -B season7/cloud/unstarted.py example-two`.
+
+With `--apply`, this command checks the machine identity, resources and
+all recorded execution pages. It only retries deletion if the history is
+empty or consists entirely of completed commands from the install step.
+It refuses unknown commands, running jobs and any evidence of training.
+If the provider already removed the machine, it records the confirmation.
+Otherwise the estimated billing interval stays open until deletion is
+confirmed. The command never launches a machine or restarts training.

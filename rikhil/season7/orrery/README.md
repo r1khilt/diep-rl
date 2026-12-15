@@ -114,6 +114,12 @@ for 4.17. The other four classes had zero net change. Most of this
 gain therefore comes from fixing a specific mistake. The two camera
 results share the same layouts.
 
+The [eight-opponent mirror study](mirror.json) covers 5,376 games.
+Orrery scored 63.09% with 1,003 wins, 534 losses and 255 draws. The GRU
+scored 16.13%. The paired improvement was 46.96 percentage points
+[45.15, 48.69]. Orrery and Equinox produced identical terminal records
+on every start. This is a recovery of the older policy's mirror play.
+
 ## Inference time
 
 On [9,348 common frames](cost.json) from 48 Equinox streams, median
@@ -143,6 +149,7 @@ node season7/orrery/cost.js
 node season7/orrery/repair.js alternate run
 node season7/orrery/repair.js field run
 node season7/orrery/repair.js changed run
+node season7/orrery/repair.js mirror run
 node season7/orrery/away.js run
 node season7/orrery/evidence.js
 ```

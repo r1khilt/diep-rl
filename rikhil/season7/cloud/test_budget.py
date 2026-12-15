@@ -12,6 +12,7 @@ import uuid
 from recover import selected,trainer,persist,executions
 from launch import dispatch
 from pending import retry, inventory
+import unstarted
 
 def spec(name,**kw):
     return dict(cpu=4,gib=4,timeout=300,max_usd=.1,project_max_usd=.1,jobs=[{'name':name}])|kw
@@ -207,6 +208,42 @@ class Limits(unittest.TestCase):
         for items in [[item,item],[],[dict(item,machine_id='other')],
                       [dict(item,command=['sh','-c',item['command'][2].replace('wave-9','wave-90')])]]:
             with self.assertRaises(ValueError):trainer(row,items)
+
+    def test_unstarted_cleanup_requires_receipt_and_setup_only(self):
+        self.use_root()
+        mid=str(uuid.uuid4())
+        now=unstarted.time.time()
+        row=dict(tag='interrupted',created='/'+mid,cpu=14,gib=8,at=now-2,disk=4,work='/var/tmp/work')
+        receipt=dict(tag=row['tag'],at=now-1,cleanup_pending=row['created'],completed=False)
+        path=self.root/'costs.jsonl'
+        path.write_text(json.dumps(row)+'\n')
+        with self.assertRaises(ValueError):unstarted.documented(self.root,row['tag'])
+        with path.open('a') as f:f.write(json.dumps(receipt)+'\n')
+        self.assertEqual(unstarted.documented(self.root,row['tag']),row)
+        detail=dict(machine_id=mid,vcpu=14,memory_mib=8192,storage_gib=4,status=dict(phase='running'))
+        setup=dict(machine_id=mid,status='succeeded',command=['sh','-c',launch.install])
+        commands=[]
+        def api(p):
+            if p=='/'+mid:return detail
+            self.assertEqual(p,'/'+mid+'/executions')
+            return dict(items=commands)
+        calls=[]
+        def destroy(*args):
+            calls.append(args)
+            return True
+        for bad in [dict(setup,command=['sh','-c','cd /var/tmp/work && ./node train.js']),
+                    dict(setup,machine_id='other'),dict(setup,status='queued'),
+                    dict(setup,command=['sh','-c',launch.install+'\nunknown'])]:
+            commands[:]=[setup,bad]
+            with self.assertRaises(ValueError):unstarted.reconcile(self.root,row,api,RuntimeError,destroy)
+        self.assertFalse(calls)
+        commands[:]=[setup]
+        self.assertFalse(unstarted.reconcile(self.root,row,api,RuntimeError,lambda *_:False))
+        self.assertEqual(unstarted.documented(self.root,row['tag']),row)
+        self.assertTrue(unstarted.reconcile(self.root,row,api,RuntimeError,destroy))
+        self.assertEqual(calls,[(row['created'],row['tag'])])
+        self.assertEqual(history(self.root)[:2],([],1))
+        with self.assertRaises(ValueError):unstarted.documented(self.root,row['tag'])
 
     def test_execution_cursor_is_encoded_and_does_not_cycle(self):
         pages={'/task/executions':dict(items=[1],next_cursor='a+b/c='),

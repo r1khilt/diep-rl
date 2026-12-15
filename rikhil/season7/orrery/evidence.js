@@ -95,7 +95,7 @@ export function cameras(packet){
   }
   return result
 }
-export const published=['transfer','stress','alternate','field','changed']
+export const published=['transfer','stress','alternate','field','changed','mirror']
 export function reconstruct(panels=published){
   const initial=ablate('ablation',get('ablation'))
   assert.equal(initial.mismatches.length,0)

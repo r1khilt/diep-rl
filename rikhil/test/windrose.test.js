@@ -63,3 +63,59 @@ test('Windrose dispatch reproduces both seats of a changed and unchanged duel',(
     for(const id of keys)for(const j of [i,i^1])assert.deepEqual(match(c,jobs[j],id),q.records[id][j])
   }
 })
+
+import {matrix} from '../season7/windrose/report.js'
+import {paired} from '../season7/polar/paired.js'
+test('Windrose dashboard counts match each seat, class and delivery cell',()=>{
+  assert.deepEqual(read('models/windrose.json'),Windrose)
+  const plots=read('dashboard/s7-windrose.json')
+  for(const [id,v] of Object.entries(plots)){
+    const packet=get(id),spec=panels[id]
+    const r=matrix(id,packet)
+    assert.deepEqual(r,v)
+    assert.equal(r.whole.starts*2,plan(spec).length)
+    assert.equal(r.weights,digest(Windrose))
+    assert.equal(r.prior,digest(Orrery))
+    for(const seat of r.seats)for(const side of ['base','after']){
+      const {w,l,d,games}=seat[side]
+      assert.equal(w+l+d,games)
+      assert.equal(games,r.whole.starts)
+    }
+    for(const [key,{values}] of Object.entries(r.rows)){
+      const sum=q=>q.reduce((s,n)=>s+n,0)
+      assert.equal(sum(Object.values(values).flat()),r.classes[key].starts*2)
+      assert.equal(Object.keys(values).length,spec.conditions.length)
+    }
+  }
+  const q=plots.short
+  assert.equal(Object.keys(q.classes).length,48)
+  assert.equal(q.whole.starts,1536)
+  assert.deepEqual(q.whole.grid,[[175,2,53],[11,47,50],[10,3,2721]])
+  assert.ok(q.whole.delta.lo>.015&&q.whole.delta.hi<.025)
+  assert.equal(q.other.delta.mean,0)
+  assert.equal(q.conditions.burst.after.l,79)
+  assert.equal(q.classes[42].after.l,27)
+})
+test('Paired results reject stale hashes, invalid actors and incomplete records',()=>{
+  const p=get('short')
+  assert.throws(()=>paired(panels.short,p,'Renewal','Orrery'))
+  assert.throws(()=>paired(panels.short,p,'Orrery','Orrery'))
+  assert.throws(()=>matrix('short',{...p,hash:'wrong'}))
+  assert.throws(()=>matrix('short',{...p,done:false}))
+  const row=p.records.Windrose.pop()
+  assert.throws(()=>matrix('short',p))
+  p.records.Windrose.push(row)
+  row[0]=9
+  assert.throws(()=>matrix('short',p))
+})
+test('Timing uses identical streams, with one sample per model in each round',()=>{
+  const {rounds,frames,streams,results}=get('cost')
+  assert.equal(streams.length,64)
+  assert.equal(frames,streams.reduce((s,r)=>s+r.n,0))
+  assert.deepEqual(Object.keys(results),['Orrery','Windrose','Renewal'])
+  for(const q of Object.values(results)){
+    assert.equal(q.cpu.length,rounds)
+    assert.equal(q.medianCPU,q.cpu.toSorted((a,b)=>a-b)[Math.floor(rounds/2)])
+    assert.ok(q.medianWall>0&&q.p95>=q.medianWall&&q.p99>=q.p95)
+  }
+})

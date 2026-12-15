@@ -5,7 +5,7 @@
 <link rel="stylesheet" href="base.css"><link rel="stylesheet" href="s7.css">
 </head>
 <body><header><nav><a class="brand" href="index.html"><i class="logo"></i>Penta Lab</a>
-<a href="#replays">Leaders</a><a href="population.html">Adversarial league</a><a href="#memory">Learning</a><a href="#validation">Robustness</a><a href="#league">Round robin</a><a href="#screen">Class trials</a><a href="series6.html">Series 06 ↗</a><span class="status mono" id="status">OFFLINE DUELS</span></nav></header>
+<a href="#windrose">Windrose</a><a href="#replays">Leaders</a><a href="population.html">Adversarial league</a><a href="#memory">Learning</a><a href="#validation">Robustness</a><a href="#league">Round robin</a><a href="#screen">Class trials</a><a href="series6.html">Series 06 ↗</a><span class="status mono" id="status">OFFLINE DUELS</span></nav></header>
 <main>
 <div class="heading row"><div><small>Series 07 &nbsp; / &nbsp; Level 45 &nbsp; / &nbsp; 1v1</small><h1>Open league</h1></div>
 <div class="links"><a class="btn" href="s7-clash.json" download>↓ League results</a><a class="btn dark" href="http://127.0.0.1:8090/">Play the bots ↗</a></div></div>
@@ -32,6 +32,29 @@
 <div class="row"><h3 id="devName"></h3><b class="mono" id="devScore"></b></div>
 <p id="devBuild"></p><div id="devBars"></div>
 <p id="devMatch"></p>
+</div>
+</div>
+</section>
+<section class="panel sub" id="windrose">
+<div class="row">
+<div><small>Windrose &nbsp; / &nbsp; Integrated policy</small><h2>Where does the new bot still lose?</h2></div>
+<div class="links"><select id="wrPanel" aria-label="Windrose comparison"></select>
+<select id="wrMetric" aria-label="Sort results and choose a measure"><option value="loss">Most losses</option><option value="gain">Biggest gains</option><option value="down">Biggest setbacks</option></select></div>
+</div>
+<div class="wrLayout">
+<div class="wrSummary" aria-live="polite">
+<h3 id="wrPair"></h3>
+<div class="eq-lead"><strong id="wrLead"></strong><span id="wrInterval"></span></div>
+<p id="wrRecords"></p><p id="wrChange"></p>
+<p>Each win earns one point and each draw earns half. Each cell compares the same opponent, starts, seats and delivery condition. Select any cell to see the record.</p>
+<p id="wrDetail"></p>
+<a class="evidence" href="s7-windrose.json" download>↓ Download the matchup data</a>
+</div>
+<div class="wrMatrix">
+<p id="wrScale"></p>
+<div id="wrScroll" class="wrap" tabindex="0" role="region" aria-label="Scrollable matchup table">
+<table><thead id="wrHead"></thead><tbody id="wrBody"></tbody></table>
+</div>
 </div>
 </div>
 </section>
@@ -249,4 +272,4 @@
 <p>Eight starts in both seats per build. These are early controller tests. Builds use the in-game display order, from regen to movement speed.</p><div id="trials" class="wrap"></div></section>
 <section class="panel sub"><small>Experiment log</small><h2>Simulation batches</h2><p>Counts include saved checkpoints only. The page refreshes the totals automatically.</p><div class="wrap" id="log"></div></section>
 <footer>25 ticks per second · 60-second opening tournament · Offline DiepCustom simulator · Live-game performance unverified</footer>
-</main><script type="module" src="s7.js"></script><script type="module" src="s7-cameras.js"></script><script type="module" src="s7-classes.js"></script><script type="module" src="s7-equinox.js"></script><script type="module" src="s7-sextant.js"></script><script type="module" src="s7-orrery.js"></script><script type="module" src="s7-scale.js"></script></body></html>
+</main><script type="module" src="s7.js"></script><script type="module" src="s7-cameras.js"></script><script type="module" src="s7-classes.js"></script><script type="module" src="s7-equinox.js"></script><script type="module" src="s7-sextant.js"></script><script type="module" src="s7-orrery.js"></script><script type="module" src="s7-scale.js"></script><script type="module" src="s7-windrose.js"></script></body></html>
