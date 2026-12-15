@@ -10,12 +10,14 @@ import {panels as cadence} from './sirocco/cadence.js'
 import {panels as extension} from './sirocco/extension.js'
 import {unpack as transport} from './sundial/transport.js'
 import {combine as rapidField} from './sundial/field.js'
+import {panels as rapid} from './sundial/rapid.js'
 import {panels as pressure} from './sundial/pressure.js'
 import {panel as tidepool} from './tidepool/compare.js'
 import {compare as fjord} from './fjord/evaluate.js'
 import {panels as overlook} from './overlook/recipe.js'
 import {compare as tack} from './tack/compare.js'
-import {compare as arc} from './arc/compare.js'
+import {compare as arc,rotation} from './arc/compare.js'
+import * as whorl from './whorl/run.js'
 import {unpack as arcAway} from './arc/away.js'
 import {compare as largeLuff,panels as luffPanels} from './luff/large.js'
 import {compare as spindle} from './spindle/compare.js'
@@ -117,6 +119,8 @@ export function buildStudies(){
       'Each of 48 classes has one fixed opponent. All three players face both seats of eight starts per setting. Rapid 5 trades two speed points for durability. Rapid 7 keeps the original speed. The interval resamples starts, keeping the roster fixed.',
       compact(spec,games))
   }
+  polar('rapidchanged','Rapid 5 · alternate pilots in 48 classes','sundial','changed',rapid,'Rapid5','Haven2',
+    'A second 48-class roster uses opening 1 in 46 classes, Haven 2 as Spread Shot and School as Factory. Each player sees both seats of seven starts per rival and setting. These are development opponents.')
   {
     const {spec,games}=haven()
     add('haven2','Haven 2 · alternate roster','sirocco','alternate+steady','Haven2','Windrose',
@@ -138,12 +142,21 @@ export function buildStudies(){
         compact(spec,games))
     }
   }
+  for(const [k,title] of [['repeat','Triplet across 14 settings'],['novel','five new Triplet variants'],['stock','three stock openings'],['control','ten other classes'],['ablate','tracking versus timed reversals']]){
+    const ids=k==='ablate'?['Rapid5','Whorl','Timed']:['Rapid5','Whorl']
+    const {spec,games,step}=rotation(k,ids,whorl)
+    add('whorl'+k,'Whorl · '+title,'whorl',k,'Whorl',k==='ablate'?'Timed':'Rapid5',
+      'Whorl can reverse direction when the incoming stream leads its current movement. Timed disables that feedback and retains the wall and time triggers. Both keep Rapid 5’s aim.',
+      compact(spec,games,step))
+  }
   for(const [key,label] of [['strict-confirm','six new Penta Shot variants'],['confirm','initial Penta Shot check']]){
     const {spec,games}=tack(key)
     add(key==='confirm'?'tackinitial':'tackdirected','Tack · '+label,'tack',key,'Tack','Rapid5',
       'Five removes the steering correction from Rapid 5. Tack changes that correction after detecting two pairs of objects near the opposing body. Intervals here resample within each opponent and setting. The separate study report resamples within each setting.',
       compact(spec,games))
   }
+  polar('gearcross','Ballast · three speeds with or without Trim','ballast','crossoverelite',gear,'Trim4','Speed4',
+    'The same 12 opponents play all seven builds in both seats and 14 settings. Four opponents use Spread Shot. Each opponent has the same weight. Trim here uses the earlier movement rule without the Rapid filter.')
   polar('fenderfield','Rapid 5 · early or late steering','ballast','fenderfield',fender,'Wait5','Rapid5',
     'Eight policies on 48 classes with School and Haven 2 replacing two of the original pilots. Wait5 and Wait6 wait 240 ticks before the steering correction becomes available. Rapid5 and Rapid6 need 72 ticks. Base5 and Base6 never add the correction.')
   for(const [k,title] of [['outside','twelve new variants'],['inside','ten additional settings'],['other','eight more classes']])

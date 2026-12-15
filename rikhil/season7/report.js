@@ -212,6 +212,7 @@ export function status(){
   archived('tandem-train',read('season7/tandem/train-both.json').manifest.counts)
   const rock=read('season7/spindle/rock/report.json')
   archived('tack',read('season7/tack/report.json'))
+  archived('whorl',read('season7/whorl/report.json'))
   archived('arc-home',{jobs:rock.duels,ticks:rock.ticks})
   const spindle=read('season7/spindle/report.json')
   archived('spindle',{jobs:spindle.duels,ticks:spindle.ticks})
@@ -269,7 +270,7 @@ export function status(){
     fjord:['smoke','pilot','dev'],
     auk:['volley-screen','volley-hard','volley-fixed','volley-other'],
     estuary:['first'],
-    sundial:['regular','uneven','two','short','speed','isolation','demo-haven2','demo-rapid5','demo-rapid7',
+    sundial:['regular','uneven','two','changed','short','speed','isolation','demo-haven2','demo-rapid5','demo-rapid7',
       'sibling-haven2','sibling-rapid5','sibling-rapid7','rematch',
       'crossed-haven2','crossed-rapid5','crossed-rapid7','exchange','factories'],
     yawl:['repeat','field'],
@@ -281,7 +282,7 @@ export function status(){
     overlook:['screen','outside','inside','other'],
     luff:['fixture','dev','transfer','shield','fresh'],
     trim:['trim-dev','trim-transfer'],
-    ballast:['smoke','screen','scout','durable','overall','crossover','transfer','scoutelite','rematchelite','fender','fade','fendercheck','fenderfield'],
+    ballast:['smoke','screen','scout','durable','overall','crossover','transfer','scoutelite','rematchelite','crossoverelite','fender','fade','fendercheck','fenderfield'],
     downbeat:['first','second','control','late'],
     veer:['pilot','pilothold'],
     gyre:['pilot','gaptest','trainregular','regulargear','offclass','interval','gearpool'],

@@ -151,6 +151,18 @@ node season7/sundial/recipe.js run rematch
 node --test --test-concurrency=1 test/rapid.test.js test/studies.test.js
 ```
 
+## Alternate roster
+
+The [alternate roster](http://127.0.0.1:8765/studies.html?study=rapidchanged) played 28,224 games across all 48 classes. It uses the second stock opening in 46 classes, Haven 2 for Spread Shot and School for Factory. These are familiar development policies with fresh seeds. Each class played seven new starts under each of 14 settings, with both seats per start. Intervals resample paired starts within the fixed class and setting.
+
+| Player | Wins / losses / draws | Score | Change from Haven 2 in points with 95% interval |
+| --- | ---: | ---: | ---: |
+| Haven 2 | 8,815 / 389 / 204 | 94.78% | Reference |
+| Rapid 5 | 8,976 / 303 / 129 | 96.09% | +1.31 [0.95, 1.69] |
+| Rapid 7 | 8,948 / 402 / 58 | 95.42% | +0.64 [0.46, 0.82] |
+
+Rapid 5 converted 205 losses to wins but also reversed 131 Haven 2 wins. Rapid 7 lost 13 more games than Haven 2 despite the score increase. Run `S4_MAX_WORKERS=2 node season7/sundial/rapid.js run changed` from a clean results directory and verify with `node --test test/build-transfer.test.js`.
+
 ## Separating Penta Shot builds and steering
 
 The [primary simulator follow-up](http://127.0.0.1:8765/studies.html?study=rapidexchange) crossed two Penta Shot builds with the two policies from the sibling replication. Each of the four pairings faced five players on 10 fresh starts in both seats under four camera settings. These are targeted diagnostics after observing a reversal. The effects are conditional on these two opponents.

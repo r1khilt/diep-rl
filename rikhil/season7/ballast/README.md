@@ -124,6 +124,18 @@ Rapid converted 215 of the original 257 draws to wins and 14 to losses. It also 
 
 Run `node --test test/fender.test.js` to audit the archived outcomes. To replay, use `S4_MAX_WORKERS=2 node season7/ballast/fender.js run fendercheck` with a clean results directory.
 
+## Repeating the Trim comparison at three speeds
+
+The [matched build trial](http://127.0.0.1:8765/studies.html?study=gearcross) ran 18,816 games. Twelve pilots, including four Spread Shots, each played eight starts in both seats at each of 14 settings. The comparison weights each pilot equally. At each speed the baseline uses Variable and the treatment adds the original Trim correction. Variable alone at speed seven scored 69.40%.
+
+| Speed | Variable at this speed | With Trim | Change in points with paired 95% interval |
+| --- | ---: | ---: | ---: |
+| Six | 70.46% | 69.40% | −1.06 [−1.88, −0.30] |
+| Five | 70.37% | 70.42% | +0.06 [−0.82, 0.91] |
+| Four | 71.67% | 72.60% | +0.93 [0.15, 1.71] |
+
+Trim at speed four lost 419 games versus the control's 371, while draws fell from 781 to 635. Its score advantage comes with a higher chance of losing. The pilot mix favors mirror play. The later Rapid gate is absent. From a clean results directory run `S4_MAX_WORKERS=2 node season7/ballast/elite.js run crossoverelite` and `node --test test/build-transfer.test.js`.
+
 ## Delaying the steering change
 
 [Eight policies](http://127.0.0.1:8765/studies.html?study=fenderfield) played the same 5,376 games each across all 48 classes. This panel replaced the usual Spread Shot and Factory opponents with Haven 2 and School. The 14 settings each used four starts per class and both seats. Both speed-five variants traded two points of projectile speed for additional durability. Base5 retained the original Variable controller, Rapid5 could begin adjusting movement after 72 ticks and Wait5 waited until tick 240.

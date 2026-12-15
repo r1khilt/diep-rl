@@ -5,10 +5,14 @@ import {design,load,model} from '../spindle/rock/run.js'
 
 export function compare(stage){
   assert.ok(['repeat','novel','stock','ablate'].includes(stage))
+  const ids=stage==='ablate'?['Rapid5','Arc','Defense','Search']:['Rapid5','Arc']
+  return rotation(stage,ids,{design,load,model})
+}
+export function rotation(stage,ids,{design,load,model}){
   const {tasks,players:arms,bench}=design(stage),{rows,players:saved}=load(stage)
   assert.deepEqual(saved,arms)
   assert.equal(rows.length,tasks.length)
-  const ids=stage==='ablate'?['Rapid5','Arc','Defense','Search']:['Rapid5','Arc']
+  assert.equal(new Set(ids).size,ids.length)
   assert.equal(ids.length,arms.length)
   const games=Object.fromEntries(ids.map(k=>[k,[]])),cells=new Map()
   for(const [i,[task,g]] of rows.entries()){
