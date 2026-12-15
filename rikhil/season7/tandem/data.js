@@ -20,11 +20,13 @@ export function audit(stage,m,source=tandem){
     assert.equal(item.name,tag(stage,i))
     assert.match(item.sha256,/^[a-f0-9]{64}$/)
     assert.equal(item.records,rows.length)
-    assert.equal(item.jobs,item.records+(names.length-1)*item.active)
+    const stopping=spec.family==='relay'
+    assert.equal(item.jobs,item.records+(stopping?item.frames:(names.length-1)*item.active))
     assert.ok(item.ticks>=item.jobs&&item.ticks<=spec.limit*item.jobs)
     assert.ok(item.informative<=item.active&&item.active<=item.records)
     assert.ok(item.unique>=item.active+item.informative&&item.unique<=item.active*names.length)
-    assert.ok(item.frames>=item.active&&item.frames<=window*item.active)
+    assert.ok(item.frames>=item.active&&item.frames<=(stopping?names.length-1:window)*item.active)
+    if(stopping)assert.ok(item.unique<=item.active+item.frames)
     for(const key of Object.keys(totals)){
       assert.ok(Number.isSafeInteger(item[key])&&item[key]>=0)
       totals[key]+=item[key]

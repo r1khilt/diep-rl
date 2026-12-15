@@ -1,5 +1,6 @@
 // Full-information contextual bandit data from deterministic simulator
-// continuations. Each active group has all eleven outcomes.
+// continuations. Tandem and Luff have eleven outcomes at one decision.
+// Relay enumerates all possible first takeover times on a pilot path.
 import assert from 'node:assert/strict'
 import {Worker,workerData,isMainThread,parentPort} from 'node:worker_threads'
 import {availableParallelism} from 'node:os'
@@ -10,9 +11,13 @@ import {build} from '../builds.js'
 import {modes} from '../polar/bench.js'
 import {WIDTH,FEATURES,DIM} from '../memory/observe.js'
 import {digest} from '../matched.js'
-import {group} from './game.js'
+import {group as allActions} from './game.js'
+import {group as stopping} from '../relay/game.js'
+import {validate as validateStopping} from '../relay/check.js'
 import {window,names} from './index.js'
 import {names as late} from '../luff/index.js'
+
+const group=(c,q)=>c.family==='relay'?stopping(c,q):allActions(c,q)
 
 export function hydrate(q,{pilot,router,bench}){
   const {family,stage,part,seed,conditions,n,limit,parts,hash}=q
@@ -22,7 +27,7 @@ export function hydrate(q,{pilot,router,bench}){
 }
 export function schedule(c){
   const {family,pilot,router,part,parts,n,bench,seed,conditions,limit}=c
-  assert.ok(['tandem','luff'].includes(family))
+  assert.ok(['tandem','luff','relay'].includes(family))
   assert.ok([part,parts,n,seed,limit].every(Number.isSafeInteger))
   assert.ok(part>=0&&part<parts&&parts>0&&parts<=64&&n>0&&n<=256&&n%parts===0)
   assert.ok(limit>=200&&limit<=1500)
@@ -30,7 +35,13 @@ export function schedule(c){
   assert.ok(keys.length&&conditions.length&&new Set(conditions).size===conditions.length)
   const end=seed+keys.length*n*conditions.length
   assert.equal(new Set(Object.values(bench).map(digest)).size,keys.length)
-  if(family==='luff'){
+  if(family==='relay'){
+    assert.ok(seed>=2060000000&&end<=2067000000)
+    assert.deepEqual(pilot.build,build(42,pilot.build.stats))
+    assert.ok([5,7].includes(pilot.build.stats[4])&&!pilot.trim&&!pilot.relay)
+    assert.ok(router.trim.gate==='rapid'&&router.trim.warm===72&&router.trim.stride===96)
+    for(const w of Object.values(bench))assert.deepEqual(w.build,build(w.build.tank,w.build.stats))
+  }else if(family==='luff'){
     assert.ok(seed>=1950000000&&end<=1955000000)
     assert.equal(names.length,late.length)
     assert.deepEqual(pilot.build,build(42,pilot.build.stats))
@@ -62,8 +73,13 @@ export function verify(c,p,partial=false){
   const counts={jobs:0,ticks:0,active:0,informative:0,unique:0,frames:0}
   for(const [i,{seed,seat,at,rows,history}] of p.records.entries()){
     assert.deepEqual([seed,seat],[tasks[i].seed,tasks[i].seat])
-    assert.equal(rows.length,at===null?1:names.length)
-    assert.equal(history.length===0,at===null)
+    if(c.family==='relay'){
+      assert.equal(at,null)
+      validateStopping(rows,history,c)
+    }else{
+      assert.equal(rows.length,at===null?1:names.length)
+      assert.equal(history.length===0,at===null)
+    }
     if(at!==null){
       assert.ok(Number.isInteger(at)&&at>=c.router.warm)
       assert.ok(history.length>0&&history.length<=window)
@@ -76,6 +92,8 @@ export function verify(c,p,partial=false){
           if(j>=FEATURES&&(j-FEATURES)%DIM===0)assert.equal(bytes[j],60)
         }
       }
+    }
+    if(history.length){
       counts.active++
       counts.frames+=history.length
       counts.informative+=+rows.some(q=>q[0]!==rows[0][0])

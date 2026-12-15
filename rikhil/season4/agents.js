@@ -3,6 +3,7 @@ import { createSkiff } from '../season7/skiff/index.js'
 import { createKnot } from '../season7/knot/index.js'
 import { createAuk } from '../season7/auk/index.js'
 import { createVolleyAuk } from '../season7/auk/volley-gate.js'
+import { createRelay } from '../season7/relay/index.js'
 import { createLuff } from '../season7/luff/index.js'
 import { createTandem } from '../season7/tandem/index.js'
 import { createSextile } from '../season7/sextile/index.js'
@@ -121,6 +122,10 @@ export function createAgent(weights, side, random) {
     const {auk,...pilot}=weights
     const wrap=auk.volley?createVolleyAuk:createAuk
     return wrap(auk,side,createAgent(pilot,side))
+  }
+  if (weights.relay) {
+    const {relay,...pilot}=weights
+    return createRelay(relay,side,createAgent(pilot,side),weights.build.stats[4])
   }
   if (weights.luff) {
     const {luff,...pilot}=weights

@@ -204,6 +204,8 @@ export function status(){
   // stay outside this total. Count actual training and evaluation games.
   archived('skiff-collection',read('season7/skiff/skiff-both.json').manifest.counts)
   archived('knot-collection',read('season7/knot/knot-both.json').manifest.counts)
+  // Every Relay architecture and loss reuses the very same stopping paths.
+  archived('relay-pilot',read('season7/relay/pilot-both.json').manifest.counts)
   archived('luff-pilot',read('season7/luff/pilot.json').manifest.counts)
   archived('tandem-pilot',read('season7/tandem/pilot-both.json').manifest.counts)
   archived('trim-collection',read('season7/trim/trim-both.json').manifest.counts)
@@ -243,6 +245,7 @@ export function status(){
     compass:['smoke','preflight','transfer','field','interaction','breadth','shift'],
     gust:['eval-pilot-pilot','eval-train-dev','eval-train-verify','eval-train-shift','eval-train-other','eval-train-anatomy','probe','fresh','alt','controls','mirrors'],
     tiller:['transfer'],
+    relay:['smoke','dev-0'],
     tandem:['dev','transfer'],
     auk:['volley-screen','volley-hard','volley-fixed','volley-other'],
     sundial:['short','speed','isolation','demo-haven2','demo-rapid5','demo-rapid7',

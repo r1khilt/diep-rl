@@ -11,6 +11,7 @@ import {panels as extension} from './sirocco/extension.js'
 import {unpack as transport} from './sundial/transport.js'
 import {compare as eddy} from './eddy/compare.js'
 import {panels as sundial} from './sundial/recipe.js'
+import {compare as relay} from './relay/contrast.js'
 import {panels as fanTrial} from './sundial/fan.js'
 import {panels as delayGate} from './luff/filter.js'
 import {panels as sunBuild} from './sundial/speed.js'
@@ -98,6 +99,12 @@ export function buildStudies(){
     add('haven2','Haven 2 · alternate roster','sirocco','alternate+steady','Haven2','Windrose',
       'One alternate pilot per class across all 14 settings. Five starts per cell, both seats. The four settings with a regular two-tick camera are controls.',
       compact(spec,games))
+  }
+  {
+    const {spec,games,step}=relay('dev')
+    add('relaydev','Relay · when to change course','relay','dev','Direct','Rapid',
+      'All rules share one speed-five build. Rapid accepts the first offer. Delay waits until tick 300. Unprefixed neural policies combine attention and a GRU. Scalar removes both. Objects keeps attention alone and Memory keeps the GRU alone. Each rule uses only the available prefix.',
+      compact(spec,games,step))
   }
   for(const mode of ['native','settled']){
     const {spec,games}=transport('crossed',mode)

@@ -11,7 +11,13 @@ import {defaults} from './index.js'
 
 const [name='breakwater-pilot',path='runs/s7/'+name+'-in.json']=process.argv.slice(2)
 const c=read(path)
-if(c.family==='luff'){
+if(c.family==='relay'){
+  if(!/^breakwater-relay-(?:smoke|pilot|dev|risk|train|fast|familiar|transfer|shift)-[0-9]+$/.test(name)||
+    name!=='breakwater-relay-'+c.stage+'-'+c.part||path!=='runs/s7/'+name+'-in.json')
+    throw Error('Invalid Relay collection')
+  const {hydrate,run}=await import('../tandem/collect.js')
+  await run(hydrate(c,read('runs/s7/relay-'+c.stage+'-roster.json')),'runs/s7/'+name+'.json')
+}else if(c.family==='luff'){
   if(!/^breakwater-luff-(?:pilot|train|scale|heavy|long|dev|transfer)-[0-9]+$/.test(name)||
     name!=='breakwater-luff-'+c.stage+'-'+c.part||path!=='runs/s7/'+name+'-in.json')
     throw Error('Invalid Luff collection')
