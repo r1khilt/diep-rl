@@ -2,11 +2,26 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {read} from '../season6/common.js'
 import {verify} from '../season7/wild/auk-search.js'
+import {resumeState} from '../season7/wild/islands.js'
 import {match} from '../season7/polar/bench.js'
 import {baseline,targets} from '../season7/auk/games.js'
 import {audit} from '../season7/auk/audit.js'
 
 const load=k=>read('season7/auk/'+k+'.json')
+test('An unfinished search resumes only from a verified extension of its saved islands',()=>{
+  const spec={kind:'auk',get:()=>({start:1,count:2}),auditShard:(stage,i,q)=>{
+    assert.equal(q.i,i)
+    return {jobs:1,ticks:q.ticks}
+  }}
+  const a={name:'wild7-auk-main',done:false,shards:{1:{i:1,ticks:10}},usage:{jobs:1,ticks:10}}
+  const b={...a,done:true,shards:{...a.shards,2:{i:2,ticks:14}},usage:{jobs:2,ticks:24}}
+  assert.equal(resumeState(spec,'main',a,null),a)
+  assert.equal(resumeState(spec,'main',a,b),b)
+  assert.throws(()=>resumeState(spec,'main',b,null))
+  assert.throws(()=>resumeState(spec,'main',a,{...a,shards:{2:{i:2,ticks:10}}}))
+  assert.throws(()=>resumeState(spec,'main',a,{...a,usage:{jobs:1,ticks:11}}))
+  assert.throws(()=>resumeState(spec,'main',a,{...a,shards:{1:{i:1,ticks:10,different:true}}}))
+})
 test('Auk registry agrees with the original recorded matchup and audited ledger',()=>{
   assert.deepEqual(audit(),load('audit'))
   const p=load('fixed'),actor={...baseline,auk:load('local')}

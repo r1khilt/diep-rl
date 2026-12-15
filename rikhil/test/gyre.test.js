@@ -206,6 +206,21 @@ test('All six regular restarts regenerate the exact Linux proposals and selected
 })
 
 import {selected,panels as varied} from '../season7/gyre/cross.js'
+test('The pooled mirror transfer separates equal-build gains at speed five and speed seven',()=>{
+  const spec=varied.gearpool,q=read('season7/gyre/gearpool.json')
+  assert.equal(q.usage.jobs,9600)
+  assert.equal(q.usage.ticks,13118462)
+  for(const [k,b] of [['Gyre5','Base5'],['Gyre','Variable']]){
+    assert.deepEqual(spec.players[k].build,spec.players[b].build)
+    const {whole}=paired(spec,q,k,b,false)
+    assert.equal(whole.starts,1200)
+    assert.equal(whole.delta.lo>0,k==='Gyre5')
+    assert.equal(whole.after.d,k==='Gyre5'?2039:1269)
+    const tasks=plan(spec)
+    const i=q.records[k].findIndex((r,i)=>r[0]!==q.records[b][i][0])
+    assert.deepEqual(match(spec,tasks[i],k),q.records[k][i])
+  }
+})
 test('The full-rate correction leaves every recorded irregular and two-tick mirror unchanged',()=>{
   const c=varied.interval,q=read('season7/gyre/interval.json')
   const {whole}=paired(c,q,'Gyre','Variable',false)

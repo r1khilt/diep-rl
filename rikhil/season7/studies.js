@@ -12,6 +12,7 @@ import {unpack as transport} from './sundial/transport.js'
 import {combine as rapidField} from './sundial/field.js'
 import {panels as pressure} from './sundial/pressure.js'
 import {panel as tidepool} from './tidepool/compare.js'
+import {compare as spoke} from './spoke/compare.js'
 import {compare as eddy} from './eddy/compare.js'
 import {panels as sundial} from './sundial/recipe.js'
 import {compare as relay} from './relay/contrast.js'
@@ -115,6 +116,12 @@ export function buildStudies(){
   }
   polar('rapidfactories','Rapid 5 · six Factory opponents','sundial','factories',pressure,'Rapid5','Haven2',
     'Five opponents come from the training league after epoch two. The sixth is School. Five changes only the stat allocation of Haven2. Every setting uses both seats on 16 fresh layouts.')
+  for(const k of ['radial','rapid']){
+    const {spec,games,step,base}=spoke(k)
+    add('spoke'+k,'Spoke · '+base+' vs Octo Tank','spoke',k,'Spoke',base,
+      'The same frozen pilot and build, with a movement adjustment after tick 700 if the radial pattern is visible. Three fixed opponents and four mutations in all 14 settings. The two pilots have separate schedules.',
+      compact(spec,games,step))
+  }
   for(const [k,label] of [['burst','burst delivery'],['shift','eight other timings'],['off','other classes']])
     for(const id of ['rapid','variable']){
       const {spec,games}=tidepool(id,k)
@@ -182,6 +189,10 @@ export function buildStudies(){
     'Four Spread Shot opponents, three settings and two starts in both seats. Each Wait arm pauses for that many ticks exactly once after observing the rival fan and our own repeating cycle. The displayed arm led among the seven changes.')
   polar('downbeatsecond','Downbeat · timing with Gyre','downbeat','second',downbeat,'Wait4','Gyre',
     'The same four opponents and three settings with new starts and Gyre at the controls. Each Wait arm pauses for the indicated number of ticks and resynchronizes the pilot.')
+  polar('downbeatcontrol','Downbeat · separating the timing changes','downbeat','control',downbeat,'Both8','Rapid5',
+    'Three offsets on 96 games each. Pause interrupts the stream while retaining the original controller. Reset restarts the controller on a shifted prefix while holding the command down. Both applies the two changes together.')
+  polar('downbeatlate','Downbeat · timing after tick 576','downbeat','late',downbeat,'Late4','Rapid5',
+    'The pilot waits until tick 576 or later and requires 395 pixels of separation before pausing. Four opponents, three layouts and five fresh starts per cell in both seats.')
   polar('veerpilot','Veer · four movement corrections','veer','pilot',{pilot:veer('pilot')},'Memory0','Gyre',
     'Eight familiar pilots with five full-rate settings. Fixed learns offsets. Blind removes the rival speed estimate. Instant removes the recurrent state. Memory includes both. Each fit uses the same training schedule.')
   polar('veerhold','Veer · eight different opponents','veer','pilothold',{pilothold:veer('pilothold')},'Memory','Gyre',
@@ -192,6 +203,8 @@ export function buildStudies(){
     'Six unfamiliar Spread Shot opponents and five full-rate settings. Static was optimized independently. Stripped removes the learned correction from Gyre while retaining all its other parameters.')
   polar('gyreinterval','Gyre · timing isolation','gyre','interval',gyreCross,'Gyre','Variable',
     'On six different builds with irregular updates or two-tick delivery, the full-rate mirror controller should leave the original policy intact. Twelve starts in each of nine settings and both seats.')
+  polar('gyrepool','Gyre · speed five against 12 builds','gyre','gearpool',gyreCross,'Gyre5','Base5',
+    'Each pilot faces 12 Spread Shot rivals on 20 layouts per full-rate setting in both seats. Gyre5 and Base5 have the same speed-five build. Gyre and Variable are the speed-seven pair. These four players have no Trim overlay.')
   polar('sundialshort','Sundial · combining the specialists','sundial','short',sundial,'Sundial','Haven2',
     'Eight opponents and six settings, three starts each. The five controllers use identical builds. Gyre changes the mirror response, Volley tests a two-volley cue, and Sundial uses both.')
   polar('sundialspeed','Sundial · speed and durability','sundial','speed',sunBuild,'Rapid5','Haven2',

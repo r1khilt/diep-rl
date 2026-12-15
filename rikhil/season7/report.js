@@ -229,6 +229,8 @@ export function status(){
   archived('reef-local',reefLedger().total)
   for(const [id,{games,ticks}] of Object.entries(read('season7/tidepool/report.json').ledger))
     archived('tidepool-'+id,{jobs:games,ticks})
+  for(const [id,{duels,ticks}] of Object.entries(read('season7/spoke/report.json').records))
+    archived('spoke-'+id,{jobs:duels,ticks})
   archived('council-local',read('season7/council/audit.json'))
   archived('eddy-local',read('season7/eddy/audit.json'))
   archived('yawl-local',read('season7/yawl/audit.json'))
@@ -265,9 +267,9 @@ export function status(){
     luff:['fixture','dev','transfer','shield'],
     trim:['trim-dev','trim-transfer'],
     ballast:['smoke','screen','scout','durable','overall','crossover','transfer','scoutelite','rematchelite','fender','fade','fendercheck'],
-    downbeat:['first','second'],
+    downbeat:['first','second','control','late'],
     veer:['pilot','pilothold'],
-    gyre:['pilot','gaptest','trainregular','regulargear','offclass','interval'],
+    gyre:['pilot','gaptest','trainregular','regulargear','offclass','interval','gearpool'],
     halyard:['smoke','main','shift','repeat'],
     capstan:['isolate','timing','scale','stress','cross','field'],
     leeward:['screen','pilot'],

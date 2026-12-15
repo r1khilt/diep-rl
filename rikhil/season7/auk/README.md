@@ -6,6 +6,12 @@ The local checkpoint is [Momentum](local.json), a Hunter and Predator aim correc
 
 The [guarded follow-up](VOLLEY.md) uses the same Momentum weights. It changed a single game against 46 unrelated classes in 920 trials, with no change to the result. It gained 6.42 points on the selected hard panel. Use `{...read('models/haven2.json'),auk:{...read('season7/auk/local.json'),volley:true}}` with `createAgent` to replay this variant. The default arena bot stays unchanged.
 
+## Recovering an interrupted multi-island search
+
+With an archived partial result at `runs/s7/wild7-auk-main-partial.json`, run `S4_MAX_WORKERS=1 S4_WORKERS=1 node season7/wild/auk-search.js resume main`. The runner checks the completed islands, including their proposals, rankings, seeds and trial counts. It plays only missing islands and keeps the downloaded file intact. A local continuation must include the same saved islands without changes. If there is an unbundled working file for an incomplete island, the coordinator stops before overwriting it.
+
+Once complete, `node season7/wild/auk-search.js unpack main` validates the entire bundle and writes each missing island to the local results directory for selection. A repeated unpack checks matching results and refuses conflicts.
+
 ## Local evidence
 
 **Keep Haven2 as the general default.** Auk beat the eight changed and alternative pilots by 7.20 percentage points, but its score against the two original pilots was indistinguishable from Haven2's. The detector sometimes changed aim against unrelated classes, which cost points across each wider panel. A narrower detector is needed before considering general use.

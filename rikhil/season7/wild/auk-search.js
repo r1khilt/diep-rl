@@ -61,6 +61,7 @@ if(!isMainThread&&workerData?.wildResponse){
 }
 if(isMainThread&&import.meta.main){
   const [op,stage]=process.argv.slice(2)
-  assert.ok(['unpack','verify'].includes(op))
+  assert.ok(['unpack','verify','resume'].includes(op))
+  if(op==='resume')await runResponse(spec,'wild7-auk-'+stage,stage,true)
   console.log(op==='unpack'?unpack(stage):verify(stage,read('runs/s7/wild7-auk-'+stage+'.json')))
 }

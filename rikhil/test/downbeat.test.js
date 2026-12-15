@@ -10,6 +10,25 @@ import {read} from '../season6/common.js'
 
 const {Rapid5}=panels.first.players
 const {Haven2}=panels.first.bench
+test('Waiting longer at distance still costs points in the final timing screen',()=>{
+  const c=panels.late,p=read('season7/downbeat/late.json'),g=check(c,p)
+  assert.equal(p.usage.jobs,600)
+  assert.equal(p.usage.ticks,749917)
+  const points=Object.values(g).map(v=>v.reduce((n,r)=>n+(r.result+1)/2,0))
+  assert.deepEqual(points,[57,35.5,50.5,43.5,31])
+  assert.ok(Object.values(c.players).slice(1).every(w=>w.downbeat.space===395&&w.downbeat.warm===576))
+})
+test('The control arms separate a phase reset from the actual pause',()=>{
+  const c=panels.control,p=read('season7/downbeat/control.json'),g=check(c,p)
+  assert.equal(p.usage.jobs,960)
+  assert.equal(p.usage.ticks,903602)
+  const points=Object.values(g).map(v=>v.reduce((n,r)=>n+(r.result+1)/2,0))
+  assert.deepEqual(points,[45,36.5,38.5,34.5,43.5,22,30,2,30.5,5])
+  for(const k of ['Pause8','Reset8','Both8']){
+    const i=g[k].findIndex((r,i)=>r.result!==g.Rapid5[i].result)
+    assert.deepEqual(match(c,g[k][i],k),p.records[k][i])
+  }
+})
 test('The second pilot also gives up points with all seven offsets',()=>{
   const c=panels.second,p=read('season7/downbeat/second.json'),g=check(c,p)
   assert.equal(p.usage.ticks,299636)

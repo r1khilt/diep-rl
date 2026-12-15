@@ -27,7 +27,20 @@ export function verifyResponse(spec,stage,data,partial=false){
   assert.deepEqual([jobs,ticks],[data.usage.jobs,data.usage.ticks])
   return {jobs,ticks}
 }
-export async function runResponse(spec,name,stage){
+// Keep the downloaded partial bundle immutable. If a subsequent local
+// run also stopped, accept it only as a verified extension of the bundle.
+export function resumeState(spec,stage,prefix,local){
+  verifyResponse(spec,stage,prefix,true)
+  assert.ok(!prefix.done&&Object.keys(prefix.shards).length>0)
+  if(!local)return prefix
+  verifyResponse(spec,stage,local,true)
+  for(const [i,q] of Object.entries(prefix.shards)){
+    assert.ok(local.shards[i],'Missing downloaded shard '+i)
+    assert.equal(digest(local.shards[i]),digest(q),'Changed downloaded shard '+i)
+  }
+  return local
+}
+export async function runResponse(spec,name,stage,resume=false){
   const {get,kind,auditShard,local,entry}=spec
   const {start,count}=get(stage)
   assert.equal(name,'wild7-'+kind+'-'+stage)
@@ -35,10 +48,16 @@ export async function runResponse(spec,name,stage){
   assert.ok(Number.isSafeInteger(cap)&&cap>0)
   const workers=Math.min(cap,availableParallelism(),count)
   const path=output(name)
-  const data=existsSync(file(path))?read(path):{name,done:false,shards:{},usage:{workers,jobs:0,ticks:0,ms:0}}
+  const found=existsSync(file(path))?read(path):null
+  const data=resume?resumeState(spec,stage,read(output(name+'-partial')),found):
+    found??{name,done:false,shards:{},usage:{workers,jobs:0,ticks:0,ms:0}}
   verifyResponse(spec,stage,data,true)
   if(data.done)return data
   const ids=Array.from({length:count},(_,i)=>start+i).filter(i=>!data.shards[i])
+  if(resume){
+    console.log('Verified',data.usage.jobs,'saved games. Remaining shards',ids)
+    data.usage.workers=Math.max(data.usage.workers,Math.min(workers,ids.length))
+  }
   if(ids.some(i=>existsSync(file(local(i)))))throw Error('Use a clean directory for these shards')
   const previous=data.usage.ms,then=Date.now()
   const pool=Array.from({length:Math.min(ids.length,workers)},()=>new Worker(new URL(entry),

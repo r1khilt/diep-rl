@@ -98,6 +98,21 @@ The strongest transfer gain was against the speed-six pilot. Gyre scored seven f
 S4_MAX_WORKERS=1 node season7/gyre/cross.js run regulargear
 ```
 
+## Twelve builds at two speeds
+
+The [larger transfer panel](http://127.0.0.1:8765/studies.html?study=gyrepool) tested the same full-rate champion with two equipped builds. Every controller faced both seats on 20 layouts per setting against 12 pilots in five settings. The 9,600 games took 13,118,462 ticks. Each score weights the 12 pilots equally. Five speed points leave two extra points for durability. Base5 and Gyre5 use this build without Trim.
+
+| Controller | Wins | Losses | Draws | Score | Gain over same-speed control in points |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Variable | 497 | 516 | 1,387 | 49.60% | Reference at 7 |
+| Gyre | 569 | 562 | 1,269 | 50.15% | +0.54 [−1.17, +2.17] |
+| Base5 | 153 | 177 | 2,070 | 49.50% | Reference at 5 |
+| Gyre5 | 199 | 162 | 2,039 | 50.77% | +1.27 [+0.23, +2.27] |
+
+At speed five, Gyre won 46 more games and lost 15 fewer. The high draw rate and the related opponent policies limit what we can infer about other matchups. At speed seven, the extra wins came with 46 additional losses. The two estimates alone do not establish that the improvement depends on speed.
+
+Run `S4_MAX_WORKERS=1 S4_WORKERS=1 node season7/gyre/cross.js run gearpool` in a clean results directory to regenerate the records.
+
 ## Does the specialist change other matchups?
 
 With [irregular and two-tick delivery](http://127.0.0.1:8765/studies.html?study=gyreinterval), Variable and Gyre produced identical outcome, duration and final health records in all 1,296 mirror games per bot. This covers six different opposing builds, nine settings and 12 starts per cell in both seats. Reproduce with `S4_MAX_WORKERS=1 node season7/gyre/cross.js run interval`.
