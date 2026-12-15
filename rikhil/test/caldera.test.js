@@ -70,3 +70,13 @@ test('A three-replica ranking ensemble changes decisions against Auto Trappers',
     for(const j of [i&~1,i|1])assert.deepEqual(match(spec,g[id][j],id),q.records[id][j])
   }
 })
+
+test('The wider Factory panel pairs all seven opponents and isolates the opening',()=>{
+  const packet=read(path('counter')),g=check(panels.counter,packet)
+  assert.deepEqual(summary(g.Juno),[268,1,151])
+  assert.deepEqual(summary(g.CalderaRank),[273,0,147])
+  assert.deepEqual(packet.records.CalderaRank,packet.records.EddylineJuno)
+  const gate=check(panels.gate,read(path('gate')))
+  assert.deepEqual(summary(gate.Linear),[359,16,9])
+  assert.deepEqual(summary(gate.CalderaRank),[359,15,10])
+})

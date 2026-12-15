@@ -22,16 +22,20 @@ Each row gives wins, draws and losses on the same starts, with both seats played
 
 On both Factory schedules, Juno Linear reproduced Juno's terminal states exactly, and Caldera did the same for Eddyline Juno. Against the five Auto Trappers, the memory-only variant finished 88 / 1 / 1. That one-game gap gives little evidence to favor one encoder. Resampling entire opponents instead of starts gives a Caldera Rank improvement interval of 0.00 to 6.67 points. The comparison needs broader confirmation.
 
+## Larger Factory test
+
+The [seven-opponent comparison](counter.json) played six fresh starts per opponent and condition, both seats, on five settings including delay on the candidate alone. Juno scored 268 / 1 / 151. Both Eddyline Juno and Caldera Rank scored 273 / 0 / 147. A gain of 1.07 points with a paired interval of −1.90 to 3.93 is inconclusive. On the [48 stock classes](gate.json), Juno Linear scored 359 / 16 / 9 and Caldera Rank 359 / 15 / 10. Neither comparison establishes a stronger generalist.
+
 ## Reproduction
 
 Run from `rikhil/`. The [Eddyline recipe](../eddyline/recipe.sh) and [Briar training instructions](../briar/README.md) regenerate the specialists. These commands use their published weights.
 
 ```sh
 node --test --test-concurrency=1 test/eddyline.test.js test/caldera.test.js
-node season7/caldera/recipe.js report first other traps
+node season7/caldera/recipe.js report first other traps gate counter
 node season6/play.js 2029420500 Corona arena 0 60 EddylineJuno
 node season6/play.js 2029420501 AutoTrapper near 1 60 CalderaRank
 npm run arena
 ```
 
-To regenerate the three studies in a clean checkout use `S4_MAX_WORKERS=1 node season7/caldera/recipe.js run first other traps`. Larger comparisons use separate starts.
+To regenerate these studies in a clean checkout use `S4_MAX_WORKERS=1 node season7/caldera/recipe.js run first other traps gate counter`. Larger comparisons use separate starts.

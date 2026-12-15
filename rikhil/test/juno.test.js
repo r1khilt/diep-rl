@@ -69,6 +69,13 @@ test('Juno Linear and Hidden replay changed outcomes and the timing archive cove
   assert.equal(q.streams.reduce((a,s)=>a+s.n,0),q.frames)
   for(const r of Object.values(q.results))assert.ok(r.cpu.length===5&&r.cpu.every(x=>x>0)&&r.p99>=r.p95)
 })
+test('Juno changes four of the 48 stock classes and keeps all 44 other terminal records',()=>{
+  const q=read('season7/juno/classic.json'),g=check(panels.classic,q)
+  const changed=id=>[...new Set(g.Juno.filter((r,j)=>q.records.Juno[j].some((v,i)=>v!==q.records[id][j][i])).map(x=>x.enemy))]
+  assert.deepEqual(changed('HeliosPress'),['Trapper','Overtrapper','TriTrapper','AutoTrapper'])
+  assert.deepEqual(changed('Zenith'),['AutoTrapper'])
+  assert.deepEqual([1,0,-1].map(v=>g.Juno.filter(x=>x.result===v).length),[3608,130,102])
+})
 test('The sibling simulator pairs both seats and rejects inconsistent starting layouts',()=>{
   const keys=['HeliosPress','Juno','JunoLate','JunoLinear','JunoHidden']
   for(const mode of ['native','settled']){

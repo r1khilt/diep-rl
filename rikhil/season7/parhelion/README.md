@@ -22,13 +22,30 @@ The [second simulator](away.js) uses two new starts per rival, both seats and a 
 
 The [cost trace](cost.json) came from Linear across four settings. Over 9,825 shared delivered frames and five timed passes, median process CPU time per frame was 185.43 µs for Linear, 214.46 µs for Parhelion and 256.62 µs for Press. The measurements include a mix of active and inactive corrections. They exclude simulation and model construction.
 
+## Longer second-simulator test
+
+Ten additional starts per rival, both seats and a 2,250-tick limit yielded 160 games per pilot for each camera initialization. The initializations reuse the same layouts. Here are the native results.
+
+| Controller | Wins | Draws | Losses | Score |
+| --- | ---: | ---: | ---: | ---: |
+| [Linear](extended-linear.json) | 43 | 15 | 102 | 31.56% |
+| [Aim alone](extended-aim.json) | 75 | 35 | 50 | 57.81% |
+| [Movement alone](extended-move.json) | 79 | 27 | 54 | 57.81% |
+| [Parhelion](extended-both.json) | 109 | 8 | 43 | 70.63% |
+| [Press](extended-press.json) | 124 | 24 | 12 | 85.00% |
+
+Parhelion gained 39.06 percentage points over Linear with a 95% paired-start interval of 30.63 to 47.19. The alternate initialization gave the same totals. The speed-seven pilot still lost 43 games to Press's 12 against these common opponents.
+
+Two separate exploratory screens used 64 games per arm in the primary simulator. In the [aim screen](aim.json), shifting both estimated release slots one tick earlier improved the score from 66.41% to 73.44%. Shifting them one tick later scored 3.13%, as did using the full timing distribution. In the [movement screen](move.json), the more aggressive Fast preset raised wins from 40 to 45 and losses from 12 to 16. These screens do not establish that either change will carry over to other timing conditions.
+
 ## Run
 
 Use these commands from `rikhil/`. The archived reports can be read without the second simulator. Fresh sibling games require the checkout described in [the adapter](../away.js).
 
 ```sh
-node season7/parhelion/recipe.js report first
+node season7/parhelion/recipe.js report first aim move
 node season7/parhelion/away.js report test Linear Both Press Move Aim
+node season7/parhelion/away.js report extended Linear Both Press Move Aim
 node season6/play.js 2029350500 HeliosPress near 0 60 Parhelion
 node --test --test-concurrency=1 test/parhelion.test.js
 ```

@@ -95,5 +95,17 @@ test('Sibling transfer reuses both seats of each layout and counts each camera s
   for(const mode of ['native','settled']){
     const {games}=combine('test',mode,ids)
     assert.deepEqual(ids.map(k=>record(games[k])),[[6,14,12],[14,10,8],[21,11,0],[10,13,9],[9,13,10]])
+    const extended=combine('extended',mode,ids).games
+    assert.deepEqual(ids.map(k=>record(extended[k])),[[43,15,102],[109,8,43],[124,24,12],[79,27,54],[75,35,50]])
   }
+})
+
+test('Home timing and movement sweeps use independent layouts and fixed pilots',()=>{
+  const aim=check(panels.aim,read('season7/parhelion/aim.json'))
+  const move=check(panels.move,read('season7/parhelion/move.json'))
+  assert.deepEqual(record(aim.Both),[36,13,15])
+  assert.deepEqual(record(aim.Minus),[45,4,15])
+  assert.deepEqual(record(aim.Plus),[2,0,62])
+  assert.deepEqual(record(move.Both),[40,12,12])
+  assert.deepEqual(record(move.Fast),[45,3,16])
 })
