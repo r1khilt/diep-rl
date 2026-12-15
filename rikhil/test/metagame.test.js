@@ -1,11 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {rng} from '../sim/engine.js'
+import {read} from '../season6/common.js'
 import {digest} from '../season7/matched.js'
 import {plan} from '../season7/polar/bench.js'
 import {evaluate,minimax,doubleOracle,soften,symmetric} from '../season7/metagame/solve.js'
 import {panels,pool,expanded,bins} from '../season7/metagame/recipe.js'
-import {families,compare} from '../season7/metagame/fit.js'
+import {families,compare,train,testPolicy} from '../season7/metagame/fit.js'
 
 const near=(x,y,eps=1e-7)=>assert.ok(Math.abs(x-y)<eps,x+' vs '+y)
 test('Finite game certificates agree for mixed, dominated, tied and asymmetric policies',()=>{
@@ -82,4 +83,23 @@ test('Mixture estimates integrate policy randomness and keep both seats together
   for(const k of ['delta','lo','hi'])near(r[k],.1875)
   g.B[2].seat=1
   assert.throws(compareToB)
+})
+
+test('The frozen pilot game solves without retest data and the retest does not inherit its guarantee',()=>{
+  const fit=train('pilot',key=>{
+    assert.equal(key,'fit')
+    return read('season7/metagame/fit.json')
+  })
+  assert.deepEqual(fit,read('season7/metagame/pilot-policy.json'))
+  assert.equal(fit.jobs,1152)
+  assert.deepEqual(fit.strategies.Nash.map(v=>Math.round(22*v)),[0,0,5,0,0,4,13,0])
+  near(fit.training.Nash.lower,.5)
+  const repeat=testPolicy('pilot','repeat',fit)
+  assert.deepEqual(repeat,read('season7/metagame/pilot-repeat.json'))
+  assert.equal(repeat.jobs,1920)
+  assert.ok(repeat.scores.Nash.hi<0&&repeat.scores.Nash.lower<repeat.scores.Press.lower)
+  assert.equal(repeat.scores.Nash.worst,'Five')
+  assert.ok(repeat.scores.BestAverage.average>repeat.scores.Press.average)
+  fit.strategies.Nash.reverse()
+  assert.throws(()=>testPolicy('pilot','repeat',fit))
 })

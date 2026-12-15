@@ -20,6 +20,21 @@ For each evaluation start we simulate every candidate in both seats. The reporte
 
 The [policy-space response oracle paper](https://arxiv.org/abs/1711.00832) describes how training new best responses can extend this finite game.
 
+## Pilot results
+
+The [training game](fit.json) used 1,152 duels on three settings. Parhelion had the highest mean training score. The [equilibrium](pilot-policy.json) assigned 5/22 to Juno, 4/22 to Parhelion and 13/22 to Corona. The balanced objective selected the same distribution. The restricted game expanded from Press through Parhelion, Corona and Juno. Its final best-response gap was below 10⁻¹⁵.
+
+The [retest](repeat.json) used 1,920 new duels with the same eight opponents and three settings. Each pilot played 240 games. Each mixture averages the same physical games. The worst column uses thirty games per pilot against that opponent.
+
+| Strategy | Mean score | Worst opponent score | Mean change from Press with 95% interval |
+| --- | ---: | ---: | ---: |
+| Press | 53.33% | 43.33% | Reference |
+| Best average, Parhelion | 57.71% | 48.33% | +4.38 points [−0.63, 9.17] |
+| Uniform | 50.00% | 42.08% | −3.33 [−5.55, −1.15] |
+| Nash and Balanced | 46.74% | 40.23% | −6.59 [−10.08, −3.20] |
+
+The [frozen mixture](pilot-repeat.json) failed to improve either measure. Helios Five held it to 40.23%. The finite-game guarantee was sensitive to the payoff estimates from just three training starts per cell. The mixture remains useful as a fixed opponent for training new responses. Parhelion is the more promising choice on this roster. The interval for its mean advantage still includes zero.
+
 ## Reproduce in a clean checkout
 
 Run these commands from `rikhil/`. Only `fit.json` is available to the training function. The other four input files supply separate comparisons. The held-out timing and opponent panels are development studies, independent of any closed benchmark.
