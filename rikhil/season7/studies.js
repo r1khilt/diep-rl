@@ -1,3 +1,5 @@
+import {panels as kepler} from './kepler/recipe.js'
+import {panels as phaseStudy} from './kepler/phase.js'
 import {comparison as coveStudy} from './cove/comparison.js'
 import {comparison as seleneStudy} from './selene/comparison.js'
 import {panels as lumen} from './lumen/recipe.js'
@@ -150,6 +152,18 @@ export function buildStudies(){
     const spec=panels[k],games=check(spec,read(path(family,k)))
     add(id,title,family,k,after,base,note,compact(spec,games))
   }
+  polar('keplerrecheck','Kepler · 36 altered opponents','kepler','recheck',kepler,'Kepler','Lumen',
+    'Three new variants per class, five delayed feeds and two starts per cell. Neither the forecast fit nor the diagnostic collection used these opponent checkpoints. Conservative downweights uncertain predictions.')
+  polar('keplerbroader','Solis · 48 fixed classes','kepler','broader',phaseStudy,'Solis','Lumen',
+    'Three longer even delays. Solis retains Lumen and adds Mixed at inferred even offsets of 6 through 12. Shield reduces the correction when the forecast predicts higher lateral error.')
+  polar('kepleroptical','Kepler · longer even delays','kepler','optical',phaseStudy,'Extended','Lumen',
+    'Ten development opponents on three long even delays. Mixed adds regular training to the attention and memory forecast. Extended also overrides the earlier narrow correction. Compare with ordinary delivery separately.')
+  polar('keplerroutine','Kepler · ordinary two-tick delivery','kepler','routine',phaseStudy,'Lunar','Lumen',
+    'A negative control on the same ten opponents with fresh starts. Extending the original timing rule to short offsets can harm performance. This panel motivated the restricted Solis candidate.')
+  polar('keplerscreen','Kepler · attention and memory','kepler','screen',kepler,'Kepler','Lumen',
+    'Five forecast models trained on the same 2,880 games. All use camera history. Only Memory and Kepler use a GRU. Flat sees no object tokens. Pool uses a uniform average. Compare against Lumen or the linear control Straight.')
+  polar('keplerblend','Kepler · estimating forecast error','kepler','blend',kepler,'Conservative','Lumen',
+    'A development screen on eight other classes. Conservative reduces the weight on the learned forecast when it predicts greater error. Partial uses a constant blend. Whole widens the correction to narrow silhouettes.')
   for(const [k,title] of [['preview','48 evolving pilots'],['broader','48 fixed classes']])
     polar('lumen'+k,'Lumen · '+title,'lumen',k,lumen,'Lumen','Auriga',
       'Four delayed two-tick settings. Each opponent gets two starts per setting and both seats. The interval here resamples starts within each cell. See the Lumen notes for the wider interval from resampling entire opponents.')

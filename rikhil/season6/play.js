@@ -1,3 +1,4 @@
+import {playable,names as newPilots} from '../season7/kepler/playable.js'
 import {deploy,names} from '../season7/lumen/playable.js'
 import {duel} from './duel.js'
 import {stress} from '../season7/transfer/stress.js'
@@ -28,6 +29,7 @@ for(const id of ['Halo','Plover','Cirrus']){
   }
 }
 for(const id of new Set([player,opponent])){
+  if(newPilots.includes(id)){weights[id]=playable(id,read);continue}
   if(names.includes(id)){weights[id]=deploy(id,read);continue}
   if(!['Exact','Monsoon','Lagoon','Strand','One','Two'].includes(id))continue
   const v=read('models/vortex.json')

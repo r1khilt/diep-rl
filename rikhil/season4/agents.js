@@ -1,3 +1,5 @@
+import { createTernionAgent } from '../season7/ternion/playable.js'
+import { createKepler } from '../season7/kepler/index.js'
 import { createSeleneAgent } from '../season7/selene/index.js'
 import { createLumen } from '../season7/lumen/index.js'
 import { createAuriga } from '../season7/auriga/index.js'
@@ -111,6 +113,8 @@ import { createCaptain } from '../season5/captain.js'
 
 // `random` is only passed while training, to sample and record a Commander.
 export function createAgent(weights, side, random) {
+  if (weights.ternion) return createTernionAgent(weights, side, createAgent)
+  if (weights.kepler) return createKepler(weights, side, createAgent)
   if (weights.selene) return createSeleneAgent(weights, side, createAgent)
   if (weights.lumen) return createLumen(weights, side, createAgent)
   if (weights.auriga) return createAuriga(weights, side, createAgent)

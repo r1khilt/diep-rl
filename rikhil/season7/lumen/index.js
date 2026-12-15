@@ -9,19 +9,22 @@ import {z} from '../builds.js'
 import strict from '../kittiwake/strict.json' with {type:'json'}
 
 const valid=b=>b?.tank===42&&b?.stats?.join()==='0,7,7,7,5,4,3,0'
-const fields=['lead','shift','stable','hidden','from','until','mirror','narrow','motion','warm','kind','stay','decay']
+const fields=['lead','shift','stable','hidden','from','until','mirror','narrow','motion','warm','kind','stay','decay','parity']
 export const make=(pilot,params={})=>({build:pilot.build,pilot,lumen:params})
-export function createLumen({build,pilot,lumen:p},side,create){
-  if(!valid(build)||!valid(pilot?.build)||pilot.lumen||!Number.isFinite(side)||side<=0||
+export function createLumen({build,pilot,lumen:p},side,create,external){
+  // A separate learned correction may cover even offsets over the original
+  // odd-only deployment. A repeated or overlapping Lumen stage is invalid.
+  const separate=external&&p?.parity==='even'&&(pilot?.lumen?.parity??'odd')==='odd'
+  if(!valid(build)||!valid(pilot?.build)||pilot.lumen&&!separate||!Number.isFinite(side)||side<=0||
     !p||typeof p!=='object'||Array.isArray(p)||Object.keys(p).some(k=>!fields.includes(k))||
     ('motion' in p&&(!p.motion||typeof p.motion!=='object'||Array.isArray(p.motion))))throw Error('Invalid Lumen configuration')
   const {stable=6,lead=.4,shift=true,hidden=18,from=3,until=11,warm=36,
-    mirror=true,narrow=false,kind='all',stay=.13,decay=.68}=p
+    mirror=true,narrow=false,kind='all',stay=.13,decay=.68,parity='odd'}=p
   if(![stable,hidden,from,until,warm].every(Number.isSafeInteger)||stable<1||hidden<0||warm<0||
     from<3||until>15||until<from||![lead,stay,decay].every(v=>Number.isFinite(v)&&v>=0&&v<=2)||
-    decay>1||![mirror,narrow,shift].every(v=>typeof v==='boolean')||
+    !['odd','even','all'].includes(parity)||decay>1||![mirror,narrow,shift].every(v=>typeof v==='boolean')||
     !['all','mirror','other','simple'].includes(kind))throw Error('Invalid Lumen rule')
-  const motion=p.motion&&forecast({...p.motion,choice:'exact',from,shift},side)
+  const motion=external??(p.motion&&forecast({...p.motion,choice:'exact',from,shift},side))
   const base=create(pilot,side),timer=clock(),edge=side*z/2,peer=fan(),small=detectNarrow()
   const rule={...strict.routes.sampled,lead,stay}
   const weights=new Float64Array(15)
@@ -48,7 +51,7 @@ export function createLumen({build,pilot,lumen:p},side,create){
     consistent=offset===prior?consistent+1:1
     prior=offset
     if(!s.half||!a.fire||s.t<warm||!target||s.t-target.t>hidden||s.c.points<4||consistent<stable||
-        !(offset%2)||offset<from||offset>until||blocked||!mirror&&mirrorSeen||!narrow&&typical||
+        (parity!=='all'&&offset%2!==+(parity==='odd'))||offset<from||offset>until||blocked||!mirror&&mirrorSeen||!narrow&&typical||
         kind==='mirror'&&!mirrorSeen||kind==='other'&&mirrorSeen)return finish(a)
     stats.eligible++
     stats.offset=offset

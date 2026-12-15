@@ -232,6 +232,8 @@ export function status(){
   archived('spindrift',read('season7/spindrift/audit.json'))
   for(const [k,q] of Object.entries(undertowLedger()))archived('undertow2-'+k,q)
   for(const [k,q] of Object.entries(seleneLedger()))archived('selene-'+k,q)
+  for(const k of ['learn','regular','tune'])
+    archived('kepler-traces-'+k,read('season7/kepler/'+k+'-traces.json'))
   archived('cove',read('season7/cove/ledger.json'))
   archived('lagoon',read('season7/lagoon/ledger.json'))
   for(const [id,q] of Object.entries(read('season7/monsoon/manifest.json')))archived('monsoon-camera-'+id,q)
@@ -304,6 +306,7 @@ export function status(){
     tern:['control','ordinary','field','lines','timing','opener','turning','transfer','wide','downlink'],
     monsoon:['first','transfer','outside','control','replay','matched','repeat'],
     strand:['first','standard','varied','half',...['vortex','strand','lagoon','halo','haven2'].map(k=>'challenge-'+k),...['vortex','haven2','one','two','lagoon','strand','halo','plover'].map(k=>'roster-'+k)],
+    kepler:['screen','blend','optical','routine','recheck','broader'],
     lumen:['first','adjust','peers','preview','broader'],
     auriga:['start','target','counter',...['vortex','auriga','simple','strand','haven2','halo'].map(k=>'field-'+k)],
     swash:['initial','check'],

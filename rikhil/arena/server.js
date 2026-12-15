@@ -17,6 +17,7 @@ import { delayedPilot } from '../season7/tern/index.js'
 import { cirrus } from '../season7/plover/playable.js'
 import { exact, monsoon } from '../season7/monsoon/playable.js'
 import { lagoon, slower } from '../season7/strand/playable.js'
+import { playable } from '../season7/kepler/playable.js'
 import { deploy } from '../season7/lumen/playable.js'
 import { cameraLink } from './link.js'
 import { dannyExports, dannyPlugin } from '../versus/headless.js'
@@ -66,6 +67,10 @@ const bots = [
   ['haven2', 'Haven 2', load('models/haven2.json'), 'Series 07 · Spread Shot with adaptive aim and movement from camera history'],
   ['lumen', 'Lumen', () => deploy('Lumen',readModel), 'Series 07 · combined Spread Shot controller on the normal camera'],
   ['lumen5', 'Lumen 5', () => deploy('Lumen',readModel), 'Series 07 · Lumen with a two-tick camera and five ticks of bot input delay', { stride: 2, inputTicks: 5 }],
+  ['kepler5', 'Kepler 5', () => playable('Kepler',readModel), 'Series 07 · learned motion with object attention and memory, two-tick camera and five ticks of bot input delay', { stride: 2, inputTicks: 5 }],
+  ['layer5', 'Layer 5', () => playable('Layer',readModel), 'Series 07 · Selene over Lumen for Spread Shot mirrors, two-tick camera and five ticks of bot input delay', { stride: 2, inputTicks: 5 }],
+  ['lunar8', 'Lunar 8', () => playable('Lunar',readModel), 'Series 07 · broader release timing, two-tick camera and eight ticks of bot input delay', { stride: 2, inputTicks: 8 }],
+  ['lumen8', 'Lumen 8', () => deploy('Lumen',readModel), 'Series 07 · comparison for Lunar 8 on the same delayed camera', { stride: 2, inputTicks: 8 }],
   ['auriga5', 'Auriga 5', () => deploy('Auriga',readModel), 'Series 07 · comparison for Lumen 5 on the same delayed camera', { stride: 2, inputTicks: 5 }],
   ['auriga', 'Auriga', () => deploy('Auriga',readModel), 'Series 07 · Vortex with tracking, timing, Gunner Trapper and mirror responses'],
   ['simple', 'Simple', () => deploy('Simple',readModel), 'Series 07 · linear forecast and position correction with the original two-tick mirror choice'],

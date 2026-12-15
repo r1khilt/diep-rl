@@ -9,7 +9,8 @@ import {fileURLToPath} from 'node:url'
 for(const [id,name,human='Penta Shot'] of [['rapid5','Rapid 5'],['arc','Arc'],['dual5','Dual 5','Spread Shot'],
   ['vortex','Vortex'],['petrel','Petrel'],['cirrus','Cirrus'],['monsoon','Monsoon'],['exact','Exact'],
   ['lagoon','Lagoon'],['one','One'],['auriga','Auriga'],['auriga5','Auriga 5'],
-  ['simple','Simple'],['lumen','Lumen'],['lumen5','Lumen 5'],['strand','Strand']])
+  ['simple','Simple'],['lumen','Lumen'],['lumen5','Lumen 5'],['strand','Strand'],
+  ['kepler5','Kepler 5'],['layer5','Layer 5'],['lunar8','Lunar 8'],['lumen8','Lumen 8']])
 test(name+' boots a level-45 round and sends camera updates in its own lobby',{timeout:45000},async()=>{
   const cwd=fileURLToPath(new URL('../',import.meta.url))
   const src=readFileSync(new URL('../diepcustom/src/config.ts',import.meta.url),'utf8')
