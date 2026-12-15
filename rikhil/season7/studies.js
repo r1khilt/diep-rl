@@ -97,6 +97,15 @@ export function buildStudies(){
       'One alternate pilot per class across all 14 settings. Five starts per cell, both seats. The four settings with a regular two-tick camera are controls.',
       compact(spec,games))
   }
+  for(const mode of ['native','settled']){
+    const {spec,games}=transport('crossed',mode)
+    const label=mode==='native'?'sibling replication':'settled replication'
+    add('crossed'+mode,'Rapid 5 · '+label,'sundial','crossed-'+mode,'Rapid5','Haven2',
+      'A second panel with 26 opponents and 18 fresh starts per opponent. This table counts each pilot equally. The report also gives each class equal weight. The two camera modes share starts.',
+      compact(spec,games))
+  }
+  polar('sunrematch','Sundial · five Spread Shot opponents','sundial','rematch',sundial,'Sundial','Haven2',
+    'All five rivals share the same equipped build and many components. Sixteen fresh starts in each of 14 settings, in both seats. Includes each player against itself.')
   for(const [mode,label,note] of [
     ['native','sibling simulator','Native two-tick delivery is the primary transfer check.'],
     ['settled','settled camera','This diagnostic changes camera settlement on the same starting positions.']

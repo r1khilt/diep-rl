@@ -62,3 +62,27 @@ test('Matched timing streams and off-class intervention counts remain explicit',
   assert.equal(Haven2.length,3696)
   assert.ok(Sundial.every((r,i)=>r.result===Haven2[i].result))
 })
+
+test('Larger sibling comparison distinguishes opponent and class averages',()=>{
+  for(const mode of ['native','settled']){
+    const {spec,games}=unpack('crossed',mode)
+    assert.equal(Object.keys(spec.bench).length,26)
+    assert.equal(new Set(games.Haven2.map(g=>g.tank)).size,14)
+    const {Rapid5:q}=summary('crossed',mode)
+    assert.equal(q.starts,468)
+    assert.equal(q.base.w,798)
+    assert.equal(q.after.w,mode==='native'?804:801)
+    assert.equal(q.after.d,8)
+    assert.ok(q.delta.lo<0&&q.delta.hi>0)
+    assert.notEqual((q.after.w+q.after.d/2)/936,q.after.mean)
+    for(const name of ids){
+      const r=games[name].filter(g=>g.enemy==='PentaShotV1')
+      assert.equal(r.filter(g=>g.result<0).length,name==='Haven2'?0:10)
+    }
+  }
+  const data=read('season7/sundial/rematch.json')
+  const {Sundial,Haven2}=check(tactics.rematch,data)
+  assert.equal(Sundial.length,2240)
+  assert.equal(Sundial.filter(q=>q.result>0).length,891)
+  assert.equal(Haven2.filter(q=>q.result>0).length,854)
+})

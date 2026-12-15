@@ -85,3 +85,27 @@ On the native feed Rapid 5 converted 21 losses into wins and nine wins into loss
 On 24 matched streams with 6,040 delivered frames, the median CPU time per frame over five passes was 87.50 microseconds for Haven 2, 98.64 for Rapid 5 and 95.49 for Rapid 7. Rapid 5's 95th percentile wall time was 277 microseconds. Training, physics, startup and transmission are excluded.
 
 The separate [isolation check](isolation.json) compared Sundial and Haven 2 against 44 classes outside the four intended interventions. All 3,696 paired outcomes matched. Two wins finished earlier, against Triplet and Sprayer. This result applies only to Sundial's changes.
+
+## Replication on fresh layouts and opponents
+
+The first sibling result overestimated the size of the advantage on a larger set. The second comparison used 18 new starts with both seats per opponent, two new pilots for each of the 12 mutated classes, plus the existing School and Haven 2 references. Each camera check has 936 games per controller. The primary comparison gives each of the 14 classes equal weight. The [dashboard](http://127.0.0.1:8765/studies.html?study=crossednative) instead weights the 26 opponents equally, so each of the twelve classes with two pilots contributes twice the weight of each remaining class.
+
+| Feed | Bot | Wins / losses / draws | By class | Paired difference by class in points | By opponent |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Native | Haven 2 | 798 / 138 / 0 | 82.84% | Reference | 85.26% |
+| Native | Rapid 5 | 804 / 124 / 8 | 83.53% | +0.69 [−1.59, +3.08] | 86.32% |
+| Native | Rapid 7 | 795 / 141 / 0 | 82.64% | −0.20 [−1.29, +0.89] | 84.94% |
+| Settled | Haven 2 | 798 / 138 / 0 | 82.84% | Reference | 85.26% |
+| Settled | Rapid 5 | 801 / 127 / 8 | 82.94% | +0.10 [−2.43, +2.68] | 86.00% |
+| Settled | Rapid 7 | 795 / 141 / 0 | 82.64% | −0.20 [−1.29, +0.89] | 84.94% |
+
+Rapid 5 gained six wins against one Penta Shot and lost ten against the other on the native feed. Rapid 7 lost ten games against the same opponent. Across all rivals the opponent-weighted gain for Rapid 5 was 1.07 points [−1.01, +3.15]. The interval and variation across opponents favor keeping Haven 2 as the default while testing which tactical decisions account for those reversals.
+
+In the separate [primary-simulator mirror rematch](http://127.0.0.1:8765/studies.html?study=sunrematch), Sundial scored 50.76% (891/857/492) against Haven 2's 49.58% (854/873/513). The gain was 1.18 points [+0.31, +2.03] over 2,240 games each. This panel has only five closely related Spread Shot opponents and includes self-play. Each represents a different combination of the same mechanisms.
+
+```sh
+node season7/sundial/away.js run crossed Haven2 Rapid5 Rapid7
+node season7/sundial/transport.js crossed
+node season7/sundial/recipe.js run rematch
+node --test --test-concurrency=1 test/rapid.test.js test/studies.test.js
+```

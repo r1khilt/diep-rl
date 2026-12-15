@@ -3,6 +3,7 @@ import {existsSync} from 'node:fs'
 import {read,save,file} from '../season6/common.js'
 import {types} from './builds.js'
 import {inspect as inspectWild} from './wild/checkpoint.js'
+import {ledger as reefLedger} from './harbor/reef/ledger.js'
 import {ledger as rudderLedger} from './rudder/archive.js'
 export const get=name=>existsSync(file('runs/s7/'+name+'.json'))?read('runs/s7/'+name+'.json'):null
 export function report(){
@@ -222,6 +223,7 @@ export function status(){
   // Weir includes timing traces in its separate research ledger.
   for(const [key,usage] of Object.entries(read('season7/weir/ledger.json').ledger))
     if(!/streams$/i.test(key))archived('weir-'+key,usage)
+  archived('reef-local',reefLedger().total)
   archived('eddy-local',read('season7/eddy/audit.json'))
   archived('yawl-local',read('season7/yawl/audit.json'))
   archived('auk-local',read('season7/auk/audit.json').total)
@@ -244,7 +246,8 @@ export function status(){
     tandem:['dev','transfer'],
     auk:['volley-screen','volley-hard','volley-fixed','volley-other'],
     sundial:['short','speed','isolation','demo-haven2','demo-rapid5','demo-rapid7',
-      'sibling-haven2','sibling-rapid5','sibling-rapid7'],
+      'sibling-haven2','sibling-rapid5','sibling-rapid7','rematch',
+      'crossed-haven2','crossed-rapid5','crossed-rapid7'],
     yawl:['repeat','field'],
     // Expectile fits reuse Gust, Knot and Trim collection games.
     expectile:['trim-first','train-first','knot-first'],

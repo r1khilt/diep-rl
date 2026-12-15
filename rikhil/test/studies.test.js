@@ -20,7 +20,7 @@ test('Comparison page reconstructs exactly from the committed game records',()=>
   const all=new Set()
   // The two sibling camera protocols deliberately replay the same layouts.
   // Check every shared seed and seat count against its native counterpart.
-  const replays={rapidsettled:'rapidnative'}
+  const replays={rapidsettled:'rapidnative',crossedsettled:'crossednative'}
   for(const [id,s] of Object.entries(studies)){
     assert.ok(s.n>=2)
     if(Object.hasOwn(replays,id)){
