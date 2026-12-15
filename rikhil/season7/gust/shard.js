@@ -18,7 +18,12 @@ export function schedule(c){
   assert.ok(ids.length&&conditions.length&&new Set(conditions).size===conditions.length)
   assert.equal(new Set(Object.values(bench).map(digest)).size,ids.length)
   const end=seed+n*ids.length*conditions.length
-  if(c.adapter==='trim'){
+  if(c.adapter==='knot'){
+    assert.ok(seed>=1970100000&&end<=1975000000)
+    assert.equal(c.pilot.build.tank,42)
+    assert.ok(!c.pilot.knot&&c.stride===112&&c.exploreAnchor)
+    for(const w of Object.values(bench))assert.equal(w.build.tank,42)
+  }else if(c.adapter==='trim'){
     assert.ok(seed>=1781000000&&end<=1786000000)
     assert.equal(c.pilot.build.tank,42)
     assert.equal(c.stride,96)
@@ -138,13 +143,26 @@ export async function run(c,path,stopAfter=Infinity){
   verify(c,result,stopAfter<jobs.length)
   return result
 }
+// Bundle common pilots once when a plan contains several Knot shards.
+export function expandKnot(wire,roster){
+  const {hash,slot,...params}=wire
+  assert.ok(params.adapter==='knot'&&params.pilot===null&&params.bench===null)
+  assert.ok(Number.isInteger(slot)&&slot>=0&&slot<roster.pilots.length)
+  const c={...params,pilot:roster.pilots[slot],bench:roster.bench}
+  assert.equal(hash,digest(c))
+  return c
+}
 if(import.meta.main&&isMainThread){
   const [tag,src]=process.argv.slice(2)
-  assert.match(tag,/^gust-(?:[a-z]+-[0-9]+|test-(?:pilot|train|league|trim|trimlarge)-[a-z0-9]+)$/)
+  assert.match(tag,/^gust-(?:[a-z]+-[0-9]+|test-(?:pilot|train|league|trim|trimlarge|knot|knotlarge|knotwide)-[a-z0-9]+)$/)
   assert.equal(src,'runs/s7/'+tag+'-in.json')
   const cfg=read(src),dest='runs/s7/'+tag+'.json'
   if(tag.startsWith('gust-test-')){
     const {evaluate}=await import('./evaluate.js')
     await evaluate(cfg,dest)
+  }else if(cfg.adapter==='knot'&&cfg.pilot===null){
+    assert.match(cfg.stage,/^knot(?:check|large|wide)?$/)
+    assert.equal(tag,'gust-'+cfg.stage+'-'+cfg.part)
+    await run(expandKnot(cfg,read('runs/s7/gust-'+cfg.stage+'-roster.json')),dest)
   }else await run(cfg,dest)
 }

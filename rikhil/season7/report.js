@@ -199,6 +199,9 @@ export function status(){
   archived('tiller-screen',read('season7/tiller/screen.json').usage)
   for(const stage of ['pilot','scale','repeat'])archived('tiller-'+stage,read('season7/tiller/'+stage+'.json').total)
   // All Gust estimators and architecture controls reuse the same collection.
+  // The three short Knot perception probes have no match outcome and
+  // stay outside this total. Count actual training and evaluation games.
+  archived('knot-collection',read('season7/knot/knot-both.json').manifest.counts)
   archived('luff-pilot',read('season7/luff/pilot.json').manifest.counts)
   archived('tandem-pilot',read('season7/tandem/pilot-both.json').manifest.counts)
   archived('trim-collection',read('season7/trim/trim-both.json').manifest.counts)
@@ -233,6 +236,7 @@ export function status(){
     gust:['eval-pilot-pilot','eval-train-dev','eval-train-verify','eval-train-shift','eval-train-other','eval-train-anatomy','probe','fresh','alt','controls','mirrors'],
     tiller:['transfer'],
     tandem:['dev','transfer'],
+    knot:['fixture','knot-dev'],
     luff:['fixture','dev','transfer'],
     trim:['trim-dev','trim-transfer'],
     ballast:['smoke','screen','scout','crossover','transfer','scoutelite','rematchelite','fender','fade'],

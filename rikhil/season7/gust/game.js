@@ -7,6 +7,7 @@ import {receiver,profile} from '../transfer/stress.js'
 import {attach} from '../throughput/view.js'
 import {modes} from '../polar/bench.js'
 import {createGust,actions} from './index.js'
+import {createKnot} from '../knot/index.js'
 import {createTrim} from '../trim/index.js'
 
 const types={
@@ -61,7 +62,9 @@ export function play(spec,task,{replica=0,policy,view='stock',record=false}={}){
   }
   const optionsForActor=policy??{stride,constant:0},base=createAgent(pilot,p.side)
   const sampler=record?recorder:undefined
-  const main=spec.adapter==='trim'
+  const main=spec.adapter==='knot'
+    ?createKnot(optionsForActor,p.side,base,pilot.build.stats,sampler)
+    :spec.adapter==='trim'
     ?createTrim(optionsForActor,p.side,base,pilot.build.stats[4],sampler)
     :createGust(optionsForActor,p.side,base,sampler)
   const actors=ordered([main,createAgent(foe,p.side)])

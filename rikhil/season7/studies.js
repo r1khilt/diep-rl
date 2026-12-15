@@ -8,6 +8,7 @@ import {combined as haven} from './sirocco/release.js'
 import {panels as sirocco} from './sirocco/recipe.js'
 import {panels as cadence} from './sirocco/cadence.js'
 import {panels as extension} from './sirocco/extension.js'
+import {setup as knot,path as knotPath} from './knot/study.js'
 import {dataset as luff} from './luff/evaluate.js'
 import {dataset as tandem,score as replayTandem} from './tandem/evaluate.js'
 import {panels as wind} from './windrose/recipe.js'
@@ -86,6 +87,12 @@ export function buildStudies(){
     add('haven2','Haven 2 · alternate roster','sirocco','alternate+steady','Haven2','Windrose',
       'One alternate pilot per class across all 14 settings. Five starts per cell, both seats. The four settings with a regular two-tick camera are controls.',
       compact(spec,games))
+  }
+  {
+    const spec=knot('knot','dev'),rows=checkGust(spec,read(knotPath('knot','dev')))
+    add('knotdev','Knot · measuring the other build','knot','dev','DoubleQ','Blind',
+      'Two copies of the same model at speed 5. DoubleQ estimates the opposing speed from visible motion. Blind assumes level 5 for both the network and the movement forecast. Pilot keeps the original commands.',
+      compact(spec,rows))
   }
   for(const [stage,label,description] of [
     ['fresh','fresh starts','Four familiar Spread Shot pilots and three Factory controllers across twelve settings.'],
