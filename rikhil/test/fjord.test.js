@@ -12,6 +12,7 @@ import {enumerate,paths} from '../season7/fjord/tree.js'
 import {summary,packet} from '../season7/fjord/data.js'
 import {verify as verifyNet,controllers,path,variants} from '../season7/fjord/archive.js'
 import {select,bestPair} from '../season7/fjord/evaluate.js'
+import {sheets,restore} from '../season7/fjord/portable.js'
 
 test('All Fjord decisions see their own causal inputs on both seats',()=>{
   const c=config('smoke'),data=packet('smoke')
@@ -138,5 +139,59 @@ test('All 33 rules share 96 openings and the dashboard retains both seats',async
   for(const x of [...Object.values(cost.choice.results),...Object.values(cost.main.results)]){
     assert.equal(x.medianCPU,x.cpu.toSorted((a,b)=>a-b)[2])
     assert.ok(x.p99>=x.p95&&x.p95>=x.medianWall&&x.medianWall>0)
+  }
+})
+
+test('Scaled Fjord fits share all 16 shards and recover their PyTorch outputs',()=>{
+  const pilot=read(path('train','both'))
+  assert.equal(pilot.manifest.shards.length,16)
+  assert.deepEqual(pilot.manifest.counts,{jobs:57556,ticks:76095482,decisions:6396,openings:6400,
+    late:19182,changed:2530,lateChanged:3607})
+  assert.deepEqual(bestPair(pilot),[0,0])
+  for(const id of variants){
+    const p=read(path('train',id))
+    assert.deepEqual(p.manifest,pilot.manifest)
+    const out=verifyNet('train',id,p)
+    assert.equal(out.probes,80)
+    assert.ok(out.error<.000001)
+  }
+  const cost=read('season7/fjord/train-cost.json')
+  assert.equal(cost.choice.n,382)
+  assert.equal(cost.main.frames,7200)
+  assert.deepEqual(Object.keys(cost.choice.results),variants)
+  for(const q of [...Object.values(cost.choice.results),...Object.values(cost.main.results)])
+    assert.ok(q.p99>=q.p95&&q.p95>=q.medianWall&&q.medianCPU>0)
+})
+
+test('Scaled Fjord counts actual continuations once and reproduces changed decisions from both seats',()=>{
+  const expected={check:17264,hold:17268,adapt:15000}
+  for(const key of sheets){
+    const {spec,games,usage,picked,step}=restore(key)
+    assert.equal(usage.jobs,expected[key])
+    assert.equal(picked,'Rapid5')
+    assert.equal(step,Object.keys(spec.bench).length*spec.conditions.length)
+    assert.equal(Object.keys(games).length,33)
+    assert.equal(games.Fitted.length,step*spec.n*2)
+    for(const id of ['Fitted','Joint']){
+      const rows=games[id]
+      const n=rows.findIndex((g,i)=>g.result!==games.Rapid5[i].result)
+      assert.ok(n>=0)
+      for(const i of [n&~1,n|1]){
+        const r=rows[i]
+        assert.equal(r.seat,i%2)
+        assert.deepEqual(match(spec,r,id).slice(0,2),[r.result,r.ticks])
+      }
+    }
+  }
+})
+
+test('Portable Fjord results reject corrupt identities, costs, leaf indices and branch sizes',()=>{
+  const sheet=read('season7/fjord/check-sheet.json')
+  for(const edit of [p=>p.usage.jobs++,p=>p.leaves[0][1].pop(),p=>p.hash='',
+    p=>p.selection.Commit=p.selection.Commit.slice(1),p=>p.shards[1]=p.shards[0],
+    p=>p.selection.Rapid5='1'+p.selection.Rapid5.slice(1)]){
+    const changed=structuredClone(sheet)
+    edit(changed)
+    assert.throws(()=>restore('check',changed))
   }
 })

@@ -7,6 +7,10 @@ import {panels as briar} from './briar/recipe.js'
 import {panels as zenith} from './zenith/recipe.js'
 import {panels as cinder} from './cinder/recipe.js'
 import {panels as rollout} from './rollout/recipe.js'
+import {panels as cassini} from './cassini/recipe.js'
+import {panels as juno} from './juno/recipe.js'
+import {combine as junoAway} from './juno/away.js'
+import {restore as fjordSheet} from './fjord/portable.js'
 import {panels as helios} from './helios/recipe.js'
 import {combine as heliosAway} from './helios/away.js'
 import {panels as aster} from './aster/recipe.js'
@@ -174,6 +178,36 @@ export function buildStudies(){
     const spec=panels[k],games=check(spec,read(path(family,k)))
     add(id,title,family,k,after,base,note,compact(spec,games))
   }
+  for(const mode of ['native','settled']){
+    const {spec,games}=junoAway('trial',mode,['HeliosPress','Juno','JunoLate','JunoLinear','JunoHidden'])
+    add('junotrial'+mode,'Juno · ten Trapper pilots in the sibling simulator · '+mode,'juno','trial','JunoLate','HeliosPress',
+      'Five evolving Auto Trappers and five fixed classes. The two camera conventions use identical layouts, with four starts per pilot and both seats.',compact(spec,games))
+  }
+  for(const [k,title,after,note] of [
+    ['evolved','48 evolving lines','Juno','One setting gives both pilots ordinary feedback. The other delays and drops frames for the candidate alone.'],
+    ['sight','16 new Gunner Trapper pilots','JunoLinear','Four camera settings. Hidden changes aim only when the target is invisible. Linear uses the same base pilot with a constant-velocity forecast.'],
+    ['heavy','five evolving Auto Trappers','JunoLate','Five camera settings, three layouts and both seats per cell. Late can close the distance after tick 600.'],
+    ['components','five stock Trapper classes','Juno','Compare Traps and Aim separately with the combination. Gunner Trapper is the only class here that can trigger the adaptive aim override.']
+  ])polar('juno'+k,'Juno · '+title,'juno',k,juno,after,'HeliosPress',note)
+  for(const [k,title] of [['check','eight training rivals on new starts'],['hold','eight different rivals'],['adapt','14 evolving rivals']]){
+    const {spec,games,step}=fjordSheet(k)
+    add('fjord'+k,'Fjord · '+title,'fjord',k,'Fitted','Rapid5',
+      'All 33 rules select measured continuations from the same game trees. Unprefixed learned policies use attention and GRU memory. Careful requires a larger predicted gain before changing movement. Count each simulated branch once.',compact(spec,games,step))
+  }
+  for(const [k,title,after,base,note] of [
+    ['confirm','irregular feedback on nine other mirrors','GapsOuter','HeliosPress','Three delays affect the candidate alone. Burst affects both sides. Compare with Strand to check whether the gain over Press holds against an earlier pilot.'],
+    ['uneven','interrupted camera pilot','GapsOuter','HeliosPress','Five evolving mirrors, three settings. GapsOuter plans a wider separation than Gaps.'],
+    ['repeat','eight ticks of one-sided delay','Cassini','HeliosPress','Nine evolving mirrors outside the initial screen. The opponent gets full-rate feedback. Control removes the Press response.'],
+    ['first','two one-sided delays','Cassini','HeliosPress','Movement search with different target distances on five evolving mirror pilots.'],
+    ['paired','delays for both sides','Cassini','HeliosPress','Five mirrors. Raw disables learned input corrections. Simple restricts the search to constant movement.'],
+    ['control','regular delivery control','Cassini','Plain','All four arms share the same base pilot. No movement change is expected on these short delays.']
+  ])polar('cassini'+k,'Cassini · '+title,'cassini',k,cassini,after,base,note)
+  polar('kepleranchor','Kepler · 17 offsets across 48 classes','kepler','anchor',phaseStudy,'Extended','Solis',
+    'Each arm plays 6,528 games. Extended changes timing on more feeds than Solis. Both use a recurrent motion forecast.')
+  polar('keplerhold','Kepler · even offsets on 48 evolving pilots','kepler','hold',phaseStudy,'Shield','Solis',
+    'Seven settings and four starts in both seats per opponent. Shield weights the correction by forecast uncertainty.')
+  polar('vegatiming','Vega · seven even offsets on 48 classes','vega','timing',vega,'Vega','Shield',
+    'Both seats of five layouts per setting. Compare the two Strand arms separately to examine how the base pilot changes the effect.')
   for(const [k,title,after,base,note] of [
     ['shift','ten mutations of evolving Auto Trappers','Greedy','Range','The two source pilots were excluded from fitting. Range is a fixed action.'],
     ['repeat','six settings on fresh starts','Flat','Range','The same two opponents from the pilot return. Two settings restrict only the candidate.'],

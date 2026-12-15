@@ -34,12 +34,34 @@ The pilot trained on 864 games and 729,550 ticks. Only 22 of 96 openings gave di
 
 On [7,200 common frames](pilot-cost.json) the median CPU time over five passes was 109.76 microseconds per frame for Rapid 5 and 112.51 for Fitted. The separate timing of 382 decision histories took 179.24 microseconds per choice for the complete model, 35.58 for the scalar model, 190.01 for attention alone and 78.98 for the GRU alone. These measurements depend on the machine and workload.
 
+## Larger experiment
+
+Sixteen training shards covered 6,400 openings. The 57,556 physical games used 76,095,482 ticks. Four openings ended before the first decision. Of the rest, 2,530 had different outcomes depending on the chosen branch. A later change alone mattered in 3,607 of 19,182 eligible continuations. The training-selected fixed pair kept Rapid 5 at both decisions.
+
+The table gives scores with half credit for draws. Each column uses the same exact game trees for 33 rules. The first column repeats the training opponents on new layouts, the second uses eight different pilots, and the third uses 14 evolving Spread Shot opponents. Each layout is played from both seats.
+
+| Policy | New starts, 1,920 games per policy | Other rivals, 1,920 | Evolving, 1,680 |
+| --- | ---: | ---: | ---: |
+| Rapid 5 | 50.36% | 48.85% | 87.77% |
+| Commit | 50.23% | 48.49% | 83.87% |
+| Late | 50.03% | 48.91% | 84.73% |
+| Fitted | 49.79% | 48.15% | 83.39% |
+| Careful | 50.39% | 48.88% | 87.83% |
+| Joint | 49.77% | 49.27% | 83.63% |
+
+Careful adds 0.08 to the score for retaining the current movement. Against the evolving opponents it drew two games Rapid 5 would otherwise have lost, for a net gain of one point. Fitted had 142 fewer wins than Rapid 5. None of the learned policies earned a clear overall promotion. Full-rate mirrors still produced many draws.
+
+The [new-start](check-sheet.json), [other-rival](hold-sheet.json) and [evolving](adapt-sheet.json) sheets store the 49,532 simulated continuations once. Each policy's digit at position *i* selects its measured outcome for opening *i*. The accompanying mask records which decisions occurred. The exporter validates the full observation histories before discarding them and checks that every selected score reconstructs. Four portable models passed 320 Python-to-JavaScript checks with worst absolute error below 0.0000001.
+
+The [scaled CPU measurement](train-cost.json) used the same 7,200 frames and 382 decision histories as the pilot. Median CPU time was 109.16 µs per frame for Rapid 5 and 112.18 for Fitted. Per choice, the scalar network took 34.87 µs, attention 167.15, GRU 79.51 and the combination 204.29.
+
 ## Reproduce
 
 From the project directory, run the first two commands to inspect the checked-in pilot. Regeneration needs the simulator, NumPy, PyTorch and a fresh local output directory.
 
 ```sh
 node season7/fjord/evaluate.js dev
+node season7/fjord/portable.js report check hold adapt
 node --test test/fjord.test.js
 export S4_MAX_WORKERS=1 S4_WORKERS=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 python3 -B season7/fjord/test_fit.py
@@ -55,4 +77,12 @@ done
 node season7/fjord/cost.js pilot
 ```
 
-For the larger experiment, run `node season7/fjord/recipe.js run train 0 16` and use train in the data, fit and export commands. The check, hold and adapt schedules have four shards each. They use fresh starts, different opponents and training-league opponents respectively. The training-league roster is derived only from training checkpoints. It does not use the population assessment or the separate final.
+For the larger experiment, run `node season7/fjord/recipe.js run train 0 16` and use train in the data, fit and export commands. The training-league roster comes only from training checkpoints. Run the following in a clean output directory to repeat all three evaluation panels.
+
+```sh
+for stage in check hold adapt; do
+  node season7/fjord/recipe.js run "$stage" 0 4
+done
+node season7/fjord/portable.js export check hold adapt
+node season7/fjord/cost.js train
+```

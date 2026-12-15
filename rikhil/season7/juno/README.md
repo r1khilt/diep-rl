@@ -28,6 +28,12 @@ The two-by-two comparison suggests that most of the change on this panel comes f
 
 Juno Late converted 15 of Press's 24 draws to wins and one to a loss. Two Press losses became wins. Two wins became losses and two became draws. Its gain of four percentage points has a 95% bootstrap interval from 1.00 to 7.00 over paired starts and from −0.33 to 9.00 over opponents. Five evolving pilots are too few to establish a general advantage. Juno kept all 123 Press wins as wins or draws.
 
+## Broader and second simulator checks
+
+Across 48 evolving opponents, with one ordinary and one candidate-only delay setting, Juno won 253, drew 89 and lost 42. Its 77.47% score was 0.26 points above Press, with a 95% paired interval from −0.52 to 0.91 points. Strand scored 74.61%. This small difference between Juno and Press does not resolve which is stronger overall.
+
+In the [sibling simulator](../plover/CIRRUS.md#second-simulator), five evolving Auto Trappers and five representative Trapper classes each played four layouts in both seats. On the native camera, Juno Late won 79 and drew one while Press won 75, drew three and lost two. Their scores were 99.38% and 95.63%. Juno scored 98.13%, Linear 96.88% and Hidden 97.50%. The settled camera produced the same aggregate scores on the same starts. Six of the ten opponents were Auto Trappers, so treat this result as matchup-specific.
+
 ## Gunner Trapper and local play
 
 Against 16 generated Gunner Trapper pilots on four settings, Press won 230, drew nine and lost 17 for 91.60%. Juno won 240, drew 15 and lost one for 96.68%. A linear forecast won 248, drew seven and lost one for 98.24%. The hidden-target correction won 245, drew 11 and lost none for 97.85%. The latter two differ by a single point across 256 games each. [Inspect the results](sight.json).
@@ -45,10 +51,11 @@ Run `npm run arena` from `rikhil/` and choose a matchup.
 
 ## Reproduction
 
-From `rikhil/`, use Node 26.5 and the checked-in models. Run these commands to verify the three panels and play a short simulated mirror.
+From `rikhil/`, use Node 26.5 and the checked-in models. Run these commands to verify the panels and play a short simulated mirror.
 
 ```sh
-node season7/juno/recipe.js report components heavy sight
+node season7/juno/recipe.js report components heavy sight evolved
+node season7/juno/away.js report trial HeliosPress Juno JunoLate JunoLinear JunoHidden
 node season6/play.js 2009602300 HeliosPress arena 0 15 Juno
 node --test --test-concurrency=1 test/juno.test.js
 ```

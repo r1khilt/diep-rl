@@ -8,6 +8,7 @@ import {streams} from '../season7/polar/cost.js'
 import {focus} from '../season7/zenith/recipe.js'
 import {names,playable} from '../season7/juno/playable.js'
 import {panels,lineup} from '../season7/juno/recipe.js'
+import {combine,path} from '../season7/juno/away.js'
 
 test('Juno deploys a fixed build and the same learned pilot across schedules',()=>{
   assert.throws(()=>playable('__proto__',read))
@@ -54,7 +55,7 @@ test('Both seats of changed Juno games reproduce and draw conversions balance ex
     else assert.equal(rows.Juno.filter(q=>q.result>0).length,114)
   }
 })
-test('Juno Linear and Hidden replay the changed sight games and share the timing workload',()=>{
+test('Juno Linear and Hidden replay changed outcomes and the timing archive covers every stream',()=>{
   const spec=panels.sight,packet=read('season7/juno/sight.json'),rows=check(spec,packet)
   for(const name of ['JunoLinear','JunoHidden']){
     const i=rows[name].findIndex((g,j)=>g.result!==rows.HeliosPress[j].result)
@@ -67,4 +68,22 @@ test('Juno Linear and Hidden replay the changed sight games and share the timing
   assert.equal(q.frames,13033)
   assert.equal(q.streams.reduce((a,s)=>a+s.n,0),q.frames)
   for(const r of Object.values(q.results))assert.ok(r.cpu.length===5&&r.cpu.every(x=>x>0)&&r.p99>=r.p95)
+})
+test('The sibling simulator pairs both seats and rejects inconsistent starting layouts',()=>{
+  const keys=['HeliosPress','Juno','JunoLate','JunoLinear','JunoHidden']
+  for(const mode of ['native','settled']){
+    const {games}=combine('trial',mode,keys)
+    assert.equal(games.JunoLate.length,80)
+    assert.equal(games.JunoLate.filter(g=>g.result>0).length,79)
+    assert.equal(games.JunoLate.filter(g=>g.result<0).length,0)
+    for(const k of keys)for(let i=0;i<80;i+=2){
+      assert.equal(games[k][i].seed,games[k][i+1].seed)
+      assert.deepEqual(games[k].slice(i,i+2).map(q=>q.seat),[0,1])
+    }
+  }
+  assert.throws(()=>combine('trial','settled',keys,k=>{
+    const q=read(path('trial',k))
+    if(k==='JunoLate')q.records[k][0][3]='0123456789abcdef'
+    return q
+  }))
 })

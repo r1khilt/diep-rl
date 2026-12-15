@@ -246,6 +246,10 @@ export function status(){
   archived('quasar-collection-small',read('season7/quasar/quasarsmall-fit.json').manifest.counts)
   archived('briar-collection-small',read('season7/briar/briarpilot-fit.json').manifest.counts)
   archived('rollout-collection-pilot',read('season7/rollout/rollpilot-fit.json').manifest.counts)
+  // Fjord's four encoders train on the same trees. Each of the 33
+  // evaluation rules selects one of the same physical continuations.
+  archived('fjord-collection-train',read('season7/fjord/train-both.json').manifest.counts)
+  for(const k of ['check','hold','adapt'])archived('fjord-sheet-'+k,read('season7/fjord/'+k+'-sheet.json').usage)
   // Corona's ledger includes the paired panels and the additional Estrel arm.
   archived('corona',coronaLedger())
   archived('ray',rayLedger())
@@ -331,6 +335,9 @@ export function status(){
     quasar:['tactics','pilot','close','repeat','direct'],
     briar:['actions','first','varied','compare','widecheck','safety'],
     rollout:['pilot','single','shift','repeat','switch','broader'],
+    juno:['components','heavy','sight','evolved',
+      ...['heliospress','juno','junolate','junolinear','junohidden'].map(k=>'trial-'+k)],
+    cassini:['first','paired','control','uneven','repeat','confirm'],
     cinder:['pilot','regular','change','shift','typical'],
     zenith:['probe','newlines','branches','leading','automatic','reactions','timing'],
     helios:['aim','cadence','five','pair','other','watch','preview',
@@ -338,12 +345,12 @@ export function status(){
       ...['strand','heliospress','heliosmonte','heliosfive'].flatMap(k=>['field-'+k,'league-'+k])],
     aster:['first','both','edge','pair','map','neutral','wall'],
     selene:['largerivals','largefield','largewings','largeduel','largeguard'],
-    vega:['first','choice','speed','peers','joint','broad'],
+    vega:['first','choice','speed','peers','joint','broad','timing'],
     lyra:['trial','matched','other'],
     undertow2:['pursuit','spacing','pressure'],
     strand:['factory','transfer','mirrors','other','first','standard','varied','half','general',...['vortex','strand','lagoon','halo','haven2'].map(k=>'challenge-'+k),...['vortex','haven2','one','two','lagoon','strand','halo','plover'].map(k=>'roster-'+k)],
     kepler:['screen','blend','optical','routine','recheck','broader','unsampled','foreign','matches','others','delay','clean',
-      'field','lines','older','olderleague','regular','rivals','timing','standard'],
+      'field','lines','older','olderleague','regular','rivals','timing','standard','anchor','hold'],
     lumen:['compare','field','first','adjust','peers','preview','broader','rivals','controls','transfer','mirrors'],
     auriga:['start','target','counter','regular','gaps','half','offsets','changes','league','gunner','slow',...['vortex','auriga','simple','strand','haven2','halo'].flatMap(k=>['field-'+k,'rivals-'+k])],
     swash:['initial','check','change','durable','mobile','deployed'],

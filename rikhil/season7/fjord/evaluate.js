@@ -43,12 +43,12 @@ export function collect(stage,load=packet){
   data.sort(([a],[b])=>a.seed-b.seed||a.seat-b.seat)
   return {c,data,usage}
 }
-export function compare(stage,variants=allVariants,load=packet){
+export function entrants(stage,variants=allVariants){
   const train=stage==='dev'?'pilot':'train'
   assert.ok(['dev','check','hold','adapt'].includes(stage))
-  const {c,data,usage}=collect(stage,load)
+  const c=config(stage)
   const {conditions,n,seed,bench,limit}=c
-  const groups={},players={},games={},orders={},hist={}
+  const groups={},players={}
   const p=read(path(train,'both'))
   const pair=bestPair(p)
   for(const v of variants){
@@ -60,13 +60,21 @@ export function compare(stage,variants=allVariants,load=packet){
       const id=(v==='both'?'':v.toUpperCase())+k
       groups[id]=x
       players[id]=k==='Rapid5'?c.pilot:route(c.pilot,x)
-      games[id]=[]
-      hist[id]={early:[0,0,0],late:[0,0,0],switches:0}
-      orders[id]=[]
     }
   }
   const picked=Object.keys(groups).find(k=>groups[k].fixed?.join()===pair.join())
   assert.ok(picked)
+  return {spec:{players,conditions,n,seed,bench,limit},groups,picked}
+}
+export function compare(stage,variants=allVariants,load=packet){
+  const {data,usage}=collect(stage,load)
+  const {spec,groups,picked}=entrants(stage,variants)
+  const games={},orders={},hist={}
+  for(const id of Object.keys(groups)){
+    games[id]=[]
+    hist[id]={early:[0,0,0],late:[0,0,0],switches:0}
+    orders[id]=[]
+  }
   for(const [task,r] of data)for(const [id,rule] of Object.entries(groups)){
     const {i,a,b}=select(rule,r)
     const [result,ticks,hp]=r.rows[i]
@@ -86,7 +94,7 @@ export function compare(stage,variants=allVariants,load=packet){
     games[id]=sorted.map(i=>games[id][i])
     orders[id]=sorted.map(i=>orders[id][i])
   }
-  return {spec:{players,conditions,n,seed,bench,limit},games,hist,picked,usage,orders,step:byCell.size}
+  return {spec,games,hist,picked,usage,orders,step:byCell.size}
 }
 if(import.meta.main)for(const stage of process.argv.slice(2)){
   const {spec,games,hist,picked,usage}=compare(stage)
