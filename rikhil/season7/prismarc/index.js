@@ -24,17 +24,21 @@ export function fan(){
 }
 export function createPrismArc(p,side,base,create){
  const watch=fan(),prefix=[]
- let last,action,expert,first,irregular=false
+ let last,action,expert,first,irregular=false,half=true
  const stats={at:null,id:null}
  const act=f=>{
    if(!f?.alive)return {}
    if(f.tick===last)return action
    if(expert){last=f.tick;return action=expert(f)}
-   if(last!==undefined&&last+1!==f.tick)irregular=true
+   if(last!==undefined){
+     if(last+1!==f.tick)irregular=true
+     if(last+2!==f.tick)half=false
+   }
    last=f.tick
    const t=last-(first??=last)
    if(stats.id===null&&watch(f)&&t>=24){
-     const id=p.fixed??p.rules[irregular?'gaps':'regular']
+     const key=irregular?(half&&p.rules.half?'half':'gaps'):'regular'
+     const id=p.fixed??p.rules[key]
      stats.at=t;stats.id=id
      if(id!=='Keep'){
        const w=p.experts[id]

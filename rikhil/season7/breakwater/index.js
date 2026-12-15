@@ -4,6 +4,7 @@ import {z,accel} from '../builds.js'
 import {rhythm,group} from './fan.js'
 import {field} from './field.js'
 import {paths,move,fire} from './plan.js'
+import {residual} from '../gyre/policy.js'
 
 export const defaults={warm:48,future:10,incoming:.85,own:.7,lead:.35,bias:.3,rate:.56,
  floor:.1,margin:23,inertia:1.2,avoid:3,drift:.75,width:35,protect:.35,block:.8,tie:.035,
@@ -36,7 +37,12 @@ export function createBreakwater({build,breakwater},side,pilot){
    const near=paths(s,rows.foes,false,p,speed,edge)
    const far=paths(s,rows.allies,true,p,speed,edge)
    const aimed=fire(s,base,rows,far,p,speed,edge,near)
-   action=move(s,aimed,near,far,p,edge)
+   let motion=p
+   if(p.gyre){
+     const v=residual(p.gyre,s,near.pressure,far.pressure,f.healthFraction,edge)
+     motion={...p,gap:p.gap+v.gap,danger:p.danger*v.avoid,hold:p.hold+v.trust,lateral:v.lateral}
+   }
+   action=move(s,aimed,near,far,motion,edge)
    bank.remember(s,action)
    if(p.collect)sample={locked:timing.locked,phase:timing.phase,changed:aimed!==base,near:near.pressure,far:far.pressure}
    return action

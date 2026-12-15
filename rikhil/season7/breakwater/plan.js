@@ -125,7 +125,7 @@ export function move(s,a,near,far,p,edge){
  if(!p.move)return a
  const {x,y,nx,ny,vx,vy,d,t}=s
  const forward=clip((d-p.gap)/130)*p.drive+p.attack*clip(far.pressure-near.pressure)
- const slide=(Math.floor(t/p.turn)%2?1:-1)*p.slide+.4*clip((ny*x-nx*y)/400)
+ const slide=(Math.floor(t/p.turn)%2?1:-1)*p.slide+.4*clip((ny*x-nx*y)/400)+(p.lateral??0)
  const mx=nx*forward-ny*slide+.1*vx+p.hold*a.dx-.45*(x/edge)**3
  const my=ny*forward+nx*slide+.1*vy+p.hold*a.dy-.45*(y/edge)**3
  let value=-Infinity,best

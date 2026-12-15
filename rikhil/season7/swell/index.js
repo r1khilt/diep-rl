@@ -5,6 +5,7 @@ import {defaults as ripple,corridor} from '../ripple/index.js'
 import {forecast} from '../ripple/lanes.js'
 import {timing} from './clock.js'
 import {tracks} from './track.js'
+import {residual} from '../gyre/policy.js'
 
 export const defaults={...ripple,aim:0,lead:.35,stack:1.08,extra:0,own:1,fresh:true,queue:1}
 const clamp=(v,r=1)=>Math.max(-r,Math.min(r,v))
@@ -40,7 +41,7 @@ export function createSwell({build,swell,ripple:parent},side,pilot){
     if(f.healthFraction<health)damage=t
     health=f.healthFraction
     if(!s||!seen||!when)return finish(base)
-    const p=when.kind==='stable'?stable:jitter
+    let p=when.kind==='stable'?stable:jitter
     if(p.skip||t<p.warm)return finish(base)
     const a=steer(base,s,when,p,edge)
     const dt=t-previous
@@ -55,11 +56,15 @@ export function createSwell({build,swell,ripple:parent},side,pilot){
     const k=p.queue*(1-.9**Math.max(0,when.delay-2)),m=Math.hypot(action.dx,action.dy)||1
     const state={...s,ux:ux+k*(speed*action.dx/m-ux),uy:uy+k*(speed*action.dy/m-uy)}
     const {risk,pressure,threat,next}=corridor(state,field,p,speed)
+    if(p.gyre){
+      const v=residual(p.gyre,s,threat,pressure,f.healthFraction,edge)
+      p={...p,gap:p.gap+v.gap,danger:p.danger*v.avoid,hold:p.hold+v.trust,lateral:v.lateral}
+    }
     if(next>7&&pressure-threat>p.need&&health>.5&&t-damage>36)open=t
     const burst=t-open<p.linger&&next>4&&t-damage>10?p.burst:0
     const spin=Math.floor(t/p.turn)%2?1:-1
     const forward=burst+p.drive*clamp((d-p.gap)/135)-(t-damage<20 ? .5 : 0)-p.guard*clamp(threat-pressure)
-    const slide=p.orbit*spin+.4*clamp((ny*x-nx*y)/400)
+    const slide=p.orbit*spin+.4*clamp((ny*x-nx*y)/400)+(p.lateral??0)
     const mx=nx*forward-ny*slide+p.follow*vx+p.hold*a.dx-.45*(x/edge)**3
     const my=ny*forward+nx*slide+p.follow*vy+p.hold*a.dy-.45*(y/edge)**3
     let best=-Infinity,pick

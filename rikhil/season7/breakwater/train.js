@@ -10,7 +10,22 @@ import {transitions} from '../duelist/diagnose.js'
 import {defaults} from './index.js'
 
 const [name='breakwater-pilot',path='runs/s7/'+name+'-in.json']=process.argv.slice(2)
-const c=read(path),{family,seed,starts,recheck,keep,candidates,generations,initial,rivals,test,limit}=c
+const c=read(path)
+if(c.family==='gyre'){
+  if(!/^breakwater-gyre-(?:smoke|pilot|train|scale)-[0-9]+$/.test(name)||path!=='runs/s7/'+name+'-in.json')
+    throw Error('Invalid Gyre search name')
+  const {search}=await import('../gyre/league.js')
+  if(c.bench===null){
+    const {digest}=await import('../matched.js')
+    c.bench=read('runs/s7/gyre-league.json')
+    if(digest(c.bench)!==c.rosterHash)throw Error('Changed Gyre opponents')
+    delete c.rosterHash
+  }
+  await search(c,'runs/s7/'+name+'.json')
+}else await original()
+
+async function original(){
+const {family,seed,starts,recheck,keep,candidates,generations,initial,rivals,test,limit}=c
 const hold=seed+50000,holdEnd=hold+test*c.panel.length
 if(!/^breakwater-[\w.-]+$/.test(name)||![seed,starts,recheck,keep,candidates,generations,test,limit].every(n=>n>0&&Number.isInteger(n))||
  seed%100000||seed<1021000000||seed>=1029000000||generations*(starts+recheck)>50000||holdEnd>seed+100000||
@@ -107,3 +122,4 @@ await withPool(async(play,usage)=>{
    savePoint(id==='Trained'?'complete':'evaluation',{tasks,n:test,records,reports})
  }
 },Number(process.env.S4_MAX_WORKERS||2))
+}

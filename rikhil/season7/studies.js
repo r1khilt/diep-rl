@@ -15,6 +15,7 @@ import {archive,audit,path as gustPath} from './gust/archive.js'
 import {panel as gustPanel} from './gust/panel.js'
 import {verify as checkGust} from './gust/evaluate.js'
 import {fields} from './gust/field.js'
+import {spec as gyre} from './gyre/selection.js'
 
 const path=(family,k)=>'season7/'+family+'/'+k+'.json'
 export function compact(spec,games){
@@ -75,6 +76,13 @@ export function buildStudies(){
     add('tiller'+k,'Tiller · '+count+' training games','tiller',k,'Group','PPO',
       'Group uses a leave-one-out baseline. PPO learns a value function. Both trained for '+count+
       ' games against six Factory rivals. Pilot is frozen Sextant GRU.',compact(spec,games))
+  }
+  for(const k of ['pilot','gaptest']){
+    const first=k==='pilot'
+    polar('gyre'+k,'Gyre · '+(first?'Spread Shot self-play':'irregular frames'),'gyre',k,{[k]:gyre(k)},
+      first?'Dynamic0':'Fixed','Windrose',first?
+        'Compare fixed settings, an evolved movement network and the same controller with the network removed.':
+        'Recheck of the most promising subgroup, using fresh starts against five training opponents.')
   }
   polar('align','Align · 48 classes','gust','fresh',fields,'Align','Windrose',
     'A timing correction is available on irregular feeds. The other nine settings are negative controls.')
