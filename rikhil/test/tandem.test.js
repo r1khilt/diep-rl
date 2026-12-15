@@ -137,3 +137,29 @@ test('The small mirror selector gives up points against five unseen pilots',()=>
     assert.deepEqual(match(live,g,'Paired').slice(0,2),[g.result,g.ticks])
   }
 })
+
+test('Scaled Tandem compares 24 fits on identical openings and retains exact online choices',async()=>{
+  const {compare,variants}=await import('../season7/tandem/compare.js')
+  const {spec,games,counts}=compare('transfer')
+  assert.equal(counts.jobs,4400)
+  assert.equal(games.BothPaired.length,400)
+  const subset=read('dashboard/studies.json').tandemtransfer
+  const totals=[]
+  for(const [v,k] of Object.entries(variants)){
+    const fit=read(path('train',v))
+    const {counts,parity}=verifyArchive('train',fit,v)
+    assert.deepEqual([counts.jobs,counts.ticks,counts.records,counts.active],[157576,118216001,14336,14324])
+    assert.equal(parity.decisions,parity.probes*3)
+    assert.ok(parity.worst<1e-6)
+    const id=k+'Paired',rows=games[id]
+    const points=rows.reduce((total,g)=>total+(g.result+1)/2,0)
+    totals.push(points)
+    const score=browser(subset,id,'Pilot')
+    assert.equal(score.starts,200)
+    assert.ok(Math.abs(score.av-points/rows.length)<1e-10)
+    const task=rows.find(g=>g.code>0)
+    assert.ok(task)
+    assert.deepEqual(match(replaySpec(spec,id),task,id).slice(0,2),[task.result,task.ticks])
+  }
+  assert.deepEqual(totals,[273,273,273.5,272])
+})

@@ -40,7 +40,7 @@ export function sequence(){
 
 // Same geometry, contacts, offsets and tie preference as Intercept. Only
 // the distribution passed to the contact integral can vary across angles.
-export function plan(s,geo,policy,foes,params){
+export function plan(s,geo,policy,foes,params,arc=travel){
   const {h,g,r,line,base}=geo
   const strength=g?.6:1,radius=g?10:14
   const paid=new Float64Array(foes.length)
@@ -50,7 +50,7 @@ export function plan(s,geo,policy,foes,params){
     let left=strength,save=0
     paid.fill(0)
     for(let k=2;k<=Math.min(h,H)&&left>0;k++){
-      const d=muzzle[g]+travel[k-2]
+      const d=muzzle[g]+arc[k-2]
       if(d>r-25)break
       const px=s.ux+u*d,py=s.uy+v*d
       for(let i=0;i<foes.length;i++){
@@ -81,7 +81,7 @@ export function createOrbitals({build,breakwater,intercept,orbitals:p},side,base
     throw Error('Expected frozen Intercept')
   if(!p.record&&!p.model)throw Error('Missing Orbitals network')
   const net=p.model?compile(p.model):null,prior=original(intercept.net)
-  const edge=side*z/2,read=camera(side),clock=calibrator(),bank=field(),pulse=rhythm(),seq=sequence()
+  const edge=side*z/2,read=camera(side),clock=calibrator(),bank=field(breakwater.refraction),pulse=rhythm(),seq=sequence()
   const params={...defaults,...breakwater,tie:intercept.tie??.025}
   const random=p.record&&p.explore!==undefined?rng(p.explore):null
   const log=p.record?recorder():null
@@ -106,7 +106,7 @@ export function createOrbitals({build,breakwater,intercept,orbitals:p},side,base
     const rows=bank.project(f,s,timing,params,!active)
     if(!active)return action=a
     stats.active++
-    const geo=geometry(s,g,a)
+    const geo=geometry(s,g,a,rows.arc)
     const near=paths(s,rows.foes,false,params,speed,edge)
     const core=encode(s,history,geo,edge,rows)
     const x=core.concat(seq.observe(s,geo,lock,near.pressure))
@@ -114,7 +114,7 @@ export function createOrbitals({build,breakwater,intercept,orbitals:p},side,base
     if(net){
       const forecast=net(x,prior(core))
       const marginal=p.blind?forecast(0):null
-      angle=plan(s,geo,marginal?()=>marginal:forecast,rows.foes,params)
+      angle=plan(s,geo,marginal?()=>marginal:forecast,rows.foes,params,rows.arc)
     }
     const intended=treatment(geo,angle)
     const draw=random?Math.floor(random()*8):0

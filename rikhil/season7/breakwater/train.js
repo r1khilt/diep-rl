@@ -11,7 +11,13 @@ import {defaults} from './index.js'
 
 const [name='breakwater-pilot',path='runs/s7/'+name+'-in.json']=process.argv.slice(2)
 const c=read(path)
-if(c.family==='veer'){
+if(c.family==='fjord'){
+  if(!/^breakwater-fjord-(?:smoke|pilot|dev|train|check|hold|adapt)-[0-9]+$/.test(name)||
+    name!=='breakwater-fjord-'+c.stage+'-'+c.part||path!=='runs/s7/'+name+'-in.json')
+    throw Error('Invalid Fjord collection')
+  const {hydrate,run}=await import('../tandem/collect.js')
+  await run(hydrate(c,read('runs/s7/fjord-'+c.stage+'-roster.json')),'runs/s7/'+name+'.json')
+}else if(c.family==='veer'){
   if(!/^breakwater-veer-(?:smoke|pilot|train|scale)-[0-9]+$/.test(name)||path!=='runs/s7/'+name+'-in.json')
     throw Error('Invalid Veer search name')
   const {search}=await import('../veer/search.js')

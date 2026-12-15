@@ -6,6 +6,7 @@ import {field} from './field.js'
 import {paths,move,fire} from './plan.js'
 import {residual} from '../gyre/policy.js'
 import {policy as veer} from '../veer/policy.js'
+import {createFjord} from '../fjord/index.js'
 
 export const defaults={warm:48,future:10,incoming:.85,own:.7,lead:.35,bias:.3,rate:.56,
  floor:.1,margin:23,inertia:1.2,avoid:3,drift:.75,width:35,protect:.35,block:.8,tie:.035,
@@ -15,7 +16,8 @@ export function createBreakwater({build,breakwater},side,pilot){
  const p={...defaults,...breakwater},edge=side*z/2,speed=10*accel(build.stats[0])
  if(!Number.isInteger(p.future)||p.future<0||p.future>16)throw Error('Invalid projection horizon')
  const adapt=p.veer?veer(p.veer):null
- const watch=observe(edge),confirm=recognize(),clock=rhythm(),bank=field()
+ const route=p.fjord?createFjord(p.fjord):null
+ const watch=observe(edge),confirm=recognize(),clock=rhythm(),bank=field(p.refraction)
  let first,last,action,sample,previous,ax=0,ay=0
  const act=f=>{
    if(!f?.alive)return pilot(f)
@@ -23,6 +25,7 @@ export function createBreakwater({build,breakwater},side,pilot){
    last=f.tick
    const base=pilot(f),t=f.tick-(first??=f.tick),s=watch(f,t,base),seen=confirm(f,t)
    adapt?.see(f)
+   route?.see(f)
    if(!s||!seen||s.lag)return action=base
    const timing=clock(f,s)
    // Compare recent rival acceleration with the expected drag on its body.
@@ -46,6 +49,7 @@ export function createBreakwater({build,breakwater},side,pilot){
      motion={...p,gap:p.gap+v.gap,danger:p.danger*v.avoid,hold:p.hold+v.trust,lateral:v.lateral}
    }
    if(adapt)motion=adapt.adjust(motion,s,near.pressure,far.pressure,edge)
+   if(route)motion=route.adjust(motion,f,s,aimed,rows,near,far,edge)
    action=move(s,aimed,near,far,motion,edge)
    bank.remember(s,action)
    if(p.collect)sample={locked:timing.locked,phase:timing.phase,changed:aimed!==base,near:near.pressure,far:far.pressure}

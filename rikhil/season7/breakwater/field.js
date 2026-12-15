@@ -1,9 +1,12 @@
 import {coast,group,H,cruise,muzzle,travel,rad} from './fan.js'
 import {resolve,track} from '../ripple/lanes.js'
+import {calibrate} from '../refraction/index.js'
 
 // One reusable projection per visible or predicted round. The fields are
 // relative to the current camera. Horizons are measured in camera ticks.
-export function field(){
+export function field(config){
+ const calibration=config?calibrate(config):null,home=calibration?.home
+ let rival
  const slots=[],allies=[],foes=[]
  let count=0,old=[],last,ox,oy,command
  function allocate(ally,r,start,strength,q){
@@ -18,8 +21,9 @@ export function field(){
  }
  function virtual(ally,g,start,x,y,angle,strength){
    const q=allocate(ally,g?10:14,start,strength,null),u=Math.cos(angle),v=Math.sin(angle)
+   const arc=(ally?home:rival)?.arc??travel
    for(let h=start;h<=H;h++){
-     const distance=muzzle[g]+travel[h-start]
+     const distance=muzzle[g]+arc[h-start]
      q.x[h]=x+u*distance;q.y[h]=y+v*distance
    }
  }
@@ -27,6 +31,7 @@ export function field(){
    const same=last===s.t-1
    old=track(f,same?old:[])
    for(const q of old){
+     const curve=q.ally?home:rival
      let u=q.u,v=q.v,m=Math.hypot(u,v)
      if(m<6){
        if(!same||!rhythm.prior)continue
@@ -34,12 +39,12 @@ export function field(){
        const a=q.x-(q.ally?ox:rhythm.prior.x),b=q.y-(q.ally?oy:rhythm.prior.y)
        const d=Math.hypot(a,b)
        if(d<39||d>71)continue
-       m=cruise+29.5*cruise/41/.9;u=a*m/d;v=b*m/d
+       m=curve?.initial??(cruise+29.5*cruise/41/.9);u=a*m/d;v=b*m/d
      }
      const tx=q.ax-(q.ally?s.rx:0),ty=q.ay-(q.ally?s.ry:0)
      const dot=tx*u+ty*v,cross=tx*v-ty*u
      if(dot>0&&tx*tx+ty*ty>120**2||Math.abs(cross)>m*225)continue
-     const k=cruise/m,b=allocate(q.ally,q.r,0,1,q)
+     const k=(curve?.cruise??cruise)/m,b=allocate(q.ally,q.r,0,1,q)
      for(let h=0;h<=H;h++){
        const step=coast[h]+k*(h-coast[h])
        b.x[h]=q.ax+u*step;b.y[h]=q.ay+v*step
@@ -69,6 +74,7 @@ export function field(){
  }
  function project(f,s,clock,p,trackOnly=false){
    allies.length=foes.length=count=0
+   if(calibration)rival=calibration.see(f)
    visible(f,s,clock)
    if(!trackOnly){emit(s,clock,p,false);emit(s,clock,p,true)}
    const end=trackOnly?0:H
@@ -92,7 +98,7 @@ export function field(){
        if(!h&&q.source)q.source.carry=q.left
      }
    }
-   return {allies,foes}
+   return home?{allies,foes,arc:home.arc}:{allies,foes}
  }
  const remember=(s,a)=>command={x:s.x+960*a.aimX,y:s.y+540*a.aimY}
  return {project,remember}

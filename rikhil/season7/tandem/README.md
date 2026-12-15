@@ -68,3 +68,34 @@ The larger recipe uses eight training opponents, all fourteen settings, 64 start
 On the [transfer panel](http://127.0.0.1:8765/studies.html?study=tandemtransfer) the frozen pilot won 250 games, lost 98 and drew 52 for a 69.00% score. Paired won 232, lost 126 and drew 42 for 63.25%. The change was −5.75 percentage points [−8.25, −3.25]. Raw scored 66.13%, Centered 64.13%, Margin 65.50% and Conservative 65.13%. None improved on the pilot.
 
 This comparison used five previously unseen policies, eight settings, five starts per cell and both seats. The simulator measured 4,400 continuations for 400 decisions over 2,367,889 ticks. Paired chose Outside on 113 decisions even though always choosing it scored 50.75%. The hindsight bound was 89.88%. Every arm was limited to 1,200 ticks. Use `node season7/tandem/evaluate.js report transfer` for the archived choices. To recreate the panel in a fresh results directory run `node season7/tandem/recipe.js run transfer` and `node season7/tandem/evaluate.js save transfer`.
+
+## Increasing training to 157,576 games
+
+The [larger selector](http://127.0.0.1:8765/studies.html?study=tandemtransfer) closed most of the gap to Windrose on the five unfamiliar opponents. It still loses three points of game credit across 400 games. Each architecture had two initializations and three objectives. All 24 fits shared 14,336 openings against eight opponents across fourteen settings, 118,216,001 simulated ticks in total. A decision was available in 14,324 openings. In 12,759 of those, at least two choices produced different outcomes.
+
+| Paired objective | Four familiar opponents | Five other opponents | Change vs Windrose in points on the five, 95% interval | Switches on the five |
+| --- | ---: | ---: | ---: | ---: |
+| Windrose | 56.64% | 69.00% | Reference | 0 |
+| Scalar features | 56.64% | 68.25% | −0.75 [−1.75, +0.13] | 174 |
+| Entity attention | 57.03% | 68.38% | −0.63 [−1.50, 0.00] | 183 |
+| GRU | 56.84% | 68.00% | −1.00 [−2.00, −0.13] | 118 |
+| Entity attention and GRU | 55.86% | 68.25% | −0.75 [−1.63, 0.00] | 125 |
+
+These are the same two panels used to inspect the small pilot. The 63.25% pilot score and the new 68.25% score are directly comparable. Both panels are development evidence. Varying the estimator and margin creates multiple comparisons. The scalar model with a margin changed four decisions and scored 69.13%, a half point above Windrose in 400 games. That result is too small to support switching players.
+
+On [5,406 replayed frames](train-cost.json) the trained attention and GRU pair used 220.87 microseconds of CPU time per frame versus 205.38 for Windrose, taking the median of five passes. A prediction on one history used 488.66 microseconds. The four exports passed 384 numerical checks and 1,152 decision checks with a maximum absolute error below 0.00000024.
+
+The first two commands summarize the portable exports. Refitting requires the raw training games and the Python dependencies above. Each command runs from the project directory. For a clean rerun keep the generated files under runs/s7 separate from the originals.
+
+```sh
+node season7/tandem/compare.js dev
+node season7/tandem/compare.js transfer
+export S4_MAX_WORKERS=1 S4_WORKERS=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+node season7/tandem/recipe.js run train 0 16
+node season7/tandem/data.js train
+for variant in both mlp attention gru; do
+  python3 -B season7/tandem/fit.py train --variant "$variant" --count 2
+  node season7/tandem/archive.js export train "$variant" 2
+done
+node season7/tandem/cost.js train
+```

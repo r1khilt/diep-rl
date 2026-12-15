@@ -207,6 +207,12 @@ export function status(){
   // Every Relay architecture and loss reuses the very same stopping paths.
   archived('relay-pilot',read('season7/relay/pilot-both.json').manifest.counts)
   archived('luff-pilot',read('season7/luff/pilot.json').manifest.counts)
+  // These fits read the same saved trajectories. Count all 24 together once.
+  archived('tandem-train',read('season7/tandem/train-both.json').manifest.counts)
+  const spindle=read('season7/spindle/report.json')
+  archived('spindle',{jobs:spindle.duels,ticks:spindle.ticks})
+  const probe=read('season7/spindle/probe.json').rows
+  archived('spindle-probe',{jobs:probe.length,ticks:probe.reduce((s,[,g])=>s+g[1],0)})
   archived('tandem-pilot',read('season7/tandem/pilot-both.json').manifest.counts)
   archived('trim-collection',read('season7/trim/trim-both.json').manifest.counts)
   for(const stage of ['pilot','train'])archived('gust-collection-'+stage,read('season7/gust/'+stage+'-both.json').manifest.counts)
@@ -254,6 +260,8 @@ export function status(){
     school:['rematch','trained','players','held','breadth','wide'],
     relay:['smoke','dev-0','risk-0'],
     tandem:['dev','transfer'],
+    refraction:['first','second'],
+    fjord:['smoke','pilot','dev'],
     auk:['volley-screen','volley-hard','volley-fixed','volley-other'],
     estuary:['first'],
     sundial:['regular','uneven','two','short','speed','isolation','demo-haven2','demo-rapid5','demo-rapid7',

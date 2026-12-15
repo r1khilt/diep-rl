@@ -58,8 +58,9 @@ export function fire(s,a,field,map,p,speed,edge,near){
  const tilt=(t%16>=8?1:-1)*g*rad
  const original=Math.atan2(a.aimY*540,a.aimX*960)
  const power=g ? .6 : 1,r=g?10:14
+ const arc=field.arc??travel
  let h=2
- while(h<H&&muzzle[g]+travel[h-2]<d)h++
+ while(h<H&&muzzle[g]+arc[h-2]<d)h++
  const mid=Math.atan2(ry+vy*coast[h]-uy,rx+vx*coast[h]-ux)
  const tx=new Float64Array(9),ty=new Float64Array(9)
  for(let k=0;k<9;k++){
@@ -76,7 +77,7 @@ export function fire(s,a,field,map,p,speed,edge,near){
    if(q.threat<.1)continue
    let closest=r+q.r,angle
    for(let z=Math.max(2,q.start);z<=h;z++){
-     const distance=muzzle[g]+travel[z-2]
+     const distance=muzzle[g]+arc[z-2]
      const x=q.x[z]-ux,y=q.y[z]-uy,miss=Math.abs(Math.hypot(x,y)-distance)
      if(miss<closest&&q.bank[z]>0){closest=miss;angle=Math.atan2(y,x)}
    }
@@ -94,7 +95,7 @@ export function fire(s,a,field,map,p,speed,edge,near){
      if(!block||cx*tx[k]+cy*ty[k]>0)hit+=map.scores[k]*Math.exp(-.5*miss*miss/(p.width*p.width))
    }
    for(let z=2;z<=Math.min(h,H)&&left>0;z++){
-     const distance=muzzle[g]+travel[z-2]
+     const distance=muzzle[g]+arc[z-2]
      if(distance>d-25)break
      const ax=ux+distance*cx,ay=uy+distance*cy
      for(let k=0;k<field.foes.length;k++){

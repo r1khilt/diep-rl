@@ -12,6 +12,10 @@ import {unpack as transport} from './sundial/transport.js'
 import {combine as rapidField} from './sundial/field.js'
 import {panels as pressure} from './sundial/pressure.js'
 import {panel as tidepool} from './tidepool/compare.js'
+import {compare as fjord} from './fjord/evaluate.js'
+import {compare as spindle} from './spindle/compare.js'
+import {compare as largeTandem} from './tandem/compare.js'
+import {panels as optics} from './refraction/recipe.js'
 import {compare as spoke} from './spoke/compare.js'
 import {compare as eddy} from './eddy/compare.js'
 import {panels as sundial} from './sundial/recipe.js'
@@ -116,6 +120,21 @@ export function buildStudies(){
   }
   polar('rapidfactories','Rapid 5 · six Factory opponents','sundial','factories',pressure,'Rapid5','Haven2',
     'Five opponents come from the training league after epoch two. The sixth is School. Five changes only the stat allocation of Haven2. Every setting uses both seats on 16 fresh layouts.')
+  {
+    const {spec,games,step}=fjord('dev')
+    add('fjorddev','Fjord · two decisions per mirror','fjord','dev','Fitted','Rapid5',
+      'A small pilot on new starts facing four training rivals. Fitted learns the later choice first. Joint optimizes both decisions together. Commit chooses once. Unprefixed fits combine entity attention with a GRU. Each score comes from a measured continuation.',
+      compact(spec,games,step))
+  }
+  for(const [k,title] of [['opening','three stock openings'],['repeat','original rival'],['novel','five mutations'],['control','eight other classes']]){
+    const {spec,games,step}=spindle(k)
+    add('spindle'+k,'Spindle · '+title,'spindle',k,'Spindle','Rapid5',
+      'An Auto Gunner specialist changes movement when the camera shows a distinctive pattern. Separate starts for each panel. Matches include both seats in 14 settings.',
+      compact(spec,games,step))
+  }
+  for(const [k,base] of [['first','Rapid 5'],['second','Stout']])
+    polar('refraction'+k,'Refraction · '+base+' pilot','refraction',k,optics,'Both','Pilot',
+      'Small development screen. Own and Rival update separate travel estimates. Both updates the two estimates together. NoCarry switches off the first-step correction. The pilot keeps its original estimates.')
   for(const k of ['radial','rapid']){
     const {spec,games,step,base}=spoke(k)
     add('spoke'+k,'Spoke · '+base+' vs Octo Tank','spoke',k,'Spoke',base,
@@ -275,13 +294,19 @@ export function buildStudies(){
       'The original recurrent controller lost ground on new opponents. Careful is the more selective regression forest. All arms share 640 starts and both seats.',
       compact(spec,rows,step))
   }
-  for(const k of ['dev','transfer']){
+  {
+    const {spec,games,step}=largeTandem('transfer')
+    add('tandemtransfer','Tandem · five other mirror opponents','tandem','transfer','BothPaired','Pilot',
+      'Each rule chooses from eleven measured continuations. Unprefixed rules use the small pilot fit. Both combines attention with a GRU after 157,576 games. Scalar, Objects and Memory remove both components, the GRU or attention, respectively. Pilot keeps Windrose in control.',
+      compact(spec,games,step))
+  }
+  {
+    const k='dev'
     const spec=tandem(k),p=read(path('tandem',k))
     const {rows}=replayTandem(spec,p)
     const step=Object.keys(spec.bench).length*spec.conditions.length
-    add('tandem'+k,'Tandem · '+(k==='dev'?'eleven continuations':'five new rivals'),'tandem',k,'Paired','Pilot',
-      k==='dev'?'Each of 256 decisions has eleven measured outcomes. Learned policies receive only the delivered history up to that decision. These are new starts against four training rivals.':
-      'The pilot network chooses one of eleven tactics against five unfamiliar Spread Shot policies. It sees only the history delivered before its choice.',
+    add('tandemdev','Tandem · eleven continuations','tandem',k,'Paired','Pilot',
+      'Each of 256 decisions has eleven measured outcomes. Learned policies receive only the delivered history up to that decision. These are new starts against four training rivals.',
       compact(spec,rows,step))
   }
   polar('havengeneral','Haven 2 · 48 classes','sirocco','general',sirocco,'Haven2','Windrose',

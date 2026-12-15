@@ -14,6 +14,7 @@ import {digest} from '../matched.js'
 import {group as allActions} from './game.js'
 import {group as stopping} from '../relay/game.js'
 import {validate as validateStopping} from '../relay/check.js'
+import {validate as validateTree} from '../fjord/tree.js'
 import {window,names} from './index.js'
 import {names as late} from '../luff/index.js'
 
@@ -27,7 +28,7 @@ export function hydrate(q,{pilot,router,bench}){
 }
 export function schedule(c){
   const {family,pilot,router,part,parts,n,bench,seed,conditions,limit}=c
-  assert.ok(['tandem','luff','relay'].includes(family))
+  assert.ok(['tandem','luff','relay','fjord'].includes(family))
   assert.ok([part,parts,n,seed,limit].every(Number.isSafeInteger))
   assert.ok(part>=0&&part<parts&&parts>0&&parts<=64&&n>0&&n<=256&&n%parts===0)
   assert.ok(limit>=200&&limit<=1500)
@@ -35,7 +36,14 @@ export function schedule(c){
   assert.ok(keys.length&&conditions.length&&new Set(conditions).size===conditions.length)
   const end=seed+keys.length*n*conditions.length
   assert.equal(new Set(Object.values(bench).map(digest)).size,keys.length)
-  if(family==='relay'){
+  if(family==='fjord'){
+    assert.ok(seed>=2120000000&&end<=2129000000)
+    assert.deepEqual(pilot.build,build(42,[0,7,7,7,5,4,3,0]))
+    assert.equal(router.times.length,2)
+    assert.ok(router.times[1]<limit&&router.times[0]>=48&&router.moves.length===2)
+    assert.ok(conditions.every(k=>['center','open','arena','physics','clean'].includes(k)))
+    for(const w of Object.values(bench))assert.deepEqual(w.build,build(42,w.build.stats))
+  }else if(family==='relay'){
     assert.ok(seed>=2060000000&&end<=2067000000)
     assert.deepEqual(pilot.build,build(42,pilot.build.stats))
     assert.ok([5,7].includes(pilot.build.stats[4])&&!pilot.trim&&!pilot.relay)
@@ -73,7 +81,10 @@ export function verify(c,p,partial=false){
   const counts={jobs:0,ticks:0,active:0,informative:0,unique:0,frames:0}
   for(const [i,{seed,seat,at,rows,history}] of p.records.entries()){
     assert.deepEqual([seed,seat],[tasks[i].seed,tasks[i].seat])
-    if(c.family==='relay'){
+    if(c.family==='fjord'){
+      assert.equal(at,null)
+      validateTree(rows,history,c)
+    }else if(c.family==='relay'){
       assert.equal(at,null)
       validateStopping(rows,history,c)
     }else{

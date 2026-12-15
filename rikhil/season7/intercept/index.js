@@ -15,10 +15,10 @@ const coast=Array.from({length:horizon+1},(_,h)=>9*(1-.9**h))
 const travel=coast.map((c,h)=>cruise*h+c*29.5*z/.9)
 const coastOnly=Float64Array.from({length:bins},(_,i)=>Number(i===mid))
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a))
-export function geometry(s,g,a){
+export function geometry(s,g,a,arc=travel){
   const {rx,ry,ux,uy,vx,vy,d,nx,ny}=s
   let h=2
-  while(h<horizon&&muzzle[g]+travel[h-2]<d+(vx*nx+vy*ny)*coast[h]-nx*ux-ny*uy)h++
+  while(h<horizon&&muzzle[g]+arc[h-2]<d+(vx*nx+vy*ny)*coast[h]-nx*ux-ny*uy)h++
   const x=rx+vx*coast[h]-ux,y=ry+vy*coast[h]-uy
   const line=Math.atan2(y,x),original=Math.atan2(a.aimY*540,a.aimX*960)
   const tilt=(wrap(original-line)<0?-1:1)*g*rad
@@ -80,7 +80,7 @@ export function utility(geo,p,angle){
   return score
 }
 
-export function choose(s,geo,p,foes,params){
+export function choose(s,geo,p,foes,params,arc=travel){
   const {h,g,r,line,base}=geo
   const strength=g?.6:1,radius=g?10:14
   const paid=new Float64Array(foes.length)
@@ -90,7 +90,7 @@ export function choose(s,geo,p,foes,params){
     let left=strength,save=0
     paid.fill(0)
     for(let k=2;k<=Math.min(h,H)&&left>0;k++){
-      const d=muzzle[g]+travel[k-2]
+      const d=muzzle[g]+arc[k-2]
       if(d>r-25)break
       const px=s.ux+u*d,py=s.uy+v*d
       for(let i=0;i<foes.length;i++){
@@ -141,7 +141,7 @@ export function createIntercept({build,breakwater,intercept:p},side,base){
     throw Error('Expected SafeStill')
   if(!['record','coast','learned'].includes(p.mode))throw Error('Invalid Intercept mode')
   const net=p.mode==='learned'?compile(p.net):null
-  const track=camera(side),clock=calibrator(),bank=field(),pulse=rhythm(),edge=side*z/2
+  const track=camera(side),clock=calibrator(),bank=field(breakwater.refraction),pulse=rhythm(),edge=side*z/2
   const params={...defaults,...breakwater,tie:p.tie??.025}
   const logger=p.mode==='record'?recorder():null
   const stats={frames:0,active:0,changed:0,shift:0,adjusted:0}
@@ -164,7 +164,7 @@ export function createIntercept({build,breakwater,intercept:p},side,base){
     const active=g>=0&&a.fire&&t>=64&&s.d>=145&&s.d<=900&&lock.points>=4&&!lock.jitter&&!lock.half
     const rows=bank.project(f,s,timing,params,!active)
     if(!active)return action=a
-    const geo=geometry(s,g,a)
+    const geo=geometry(s,g,a,rows.arc)
     stats.active++
     if(lock.period!==16)stats.adjusted++
     if(logger){
@@ -173,7 +173,7 @@ export function createIntercept({build,breakwater,intercept:p},side,base){
     }
     const probs=net?net(encode(s,history,geo,edge,rows)):coastOnly
     paths(s,rows.foes,false,params,speed,edge)
-    const angle=choose(s,geo,probs,rows.foes,params)
+    const angle=choose(s,geo,probs,rows.foes,params,rows.arc)
     if(angle===geo.base)return action=a
     stats.changed++
     stats.shift+=Math.abs(wrap(angle-geo.base))

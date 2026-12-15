@@ -7,6 +7,8 @@ import {modes} from '../polar/bench.js'
 import {profile,receiver} from '../transfer/stress.js'
 import {createTandem,names} from './index.js'
 import {createLuff} from '../luff/index.js'
+import {route} from '../fjord/index.js'
+import {enumerate} from '../fjord/tree.js'
 
 let make
 export function play(c,task,code,view='silent'){
@@ -23,14 +25,19 @@ export function play(c,task,code,view='silent'){
   let frames=sim.observe(),state=sim.audit(),ticks=0
   const initial=order(state.map(g=>g.health))
   let history=[],at=null
-  const capture=(xs,t)=>{
+  const capture=(xs,t,stage)=>{
+    if(c.family==='fjord'){
+      assert.equal(history.length,stage)
+      history.push([t,xs.map(x=>Buffer.from(x.buffer,x.byteOffset,x.byteLength).toString('base64'))])
+      return code[stage]
+    }
     assert.equal(at,null)
     at=t
     history=xs.map(x=>Buffer.from(x.buffer).toString('base64'))
     return code
   }
-  const base=createAgent(pilot,p.side)
-  const main=c.family==='luff'?createLuff(c.router,p.side,base,pilot.build.stats[4],capture):
+  const base=createAgent(c.family==='fjord'?route(pilot,c.router,capture):pilot,p.side)
+  const main=c.family==='fjord'?base:c.family==='luff'?createLuff(c.router,p.side,base,pilot.build.stats[4],capture):
     createTandem(c.router,p.side,base,createAgent,capture)
   const actors=order([main,createAgent(rival,p.side)])
   const peers=mode.transport&&actors.map((a,i)=>receiver(a,seed,i,mode.transport))
@@ -44,6 +51,7 @@ export function play(c,task,code,view='silent'){
 }
 export function group(c,task,view){
   const {seed,seat}=task
+  if(c.family==='fjord')return {seed,seat,at:null,...enumerate(codes=>play(c,task,codes,view))}
   const {history,at,row}=play(c,task,0,view)
   const rows=[row]
   // Without a choice every potential continuation equals the original game.
