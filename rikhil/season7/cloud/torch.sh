@@ -1,6 +1,6 @@
 # Run only on the temporary CPU worker for a PyTorch training job.
 set -eu
-cd /tmp/work
+cd /var/tmp/work
 case "$(uname -m)" in
   x86_64) arch=x86_64 ;;
   aarch64) arch=aarch64 ;;

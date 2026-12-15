@@ -31,9 +31,9 @@ slots=threading.BoundedSemaphore(4)
 context=ssl.create_default_context(cafile="/etc/ssl/cert.pem" if os.path.isfile("/etc/ssl/cert.pem") else None)
 
 
-def api(path='',method='GET',payload=None):
+def api(path='',method='GET',payload=None,*,request_id=None):
     headers={'Authorization':'Bearer '+key,'Content-Type':'application/json'}
-    if method=='POST':headers['Idempotency-Key']=str(uuid.uuid4())
+    if method=='POST':headers['Idempotency-Key']=str(uuid.UUID(request_id) if request_id else uuid.uuid4())
     tries=5
     for attempt in range(tries):
         if attempt:time.sleep((2**(attempt-1))*random.uniform(1,1.8))

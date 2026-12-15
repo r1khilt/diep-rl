@@ -3,7 +3,10 @@ import json
 import tempfile
 from pathlib import Path
 import unittest
-from budget import history, reservation, check_limit, hourly
+from unittest.mock import patch
+import os
+from budget import history, reservation, check_limit, hourly, fits
+import launch
 from status import counters
 import uuid
 from recover import selected,trainer,persist,executions
@@ -18,6 +21,10 @@ class Limits(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.root=Path(self.temp.name)
 
+    def use_root(self):
+        self.addCleanup(os.chdir,Path.cwd())
+        os.chdir(self.root)
+
     def test_charge_open_and_closed_machines(self):
         rows=[dict(tag='a',created='/first',at=1,cpu=4,gib=4),
               dict(tag='b',created='/second',at=40,cpu=4,gib=4),
@@ -28,6 +35,59 @@ class Limits(unittest.TestCase):
         self.assertAlmostEqual(price,.36+hourly(4,4))
         with self.assertRaises(ValueError):
             with reservation(self.root,spec('c')):self.fail()
+
+    def test_fleet_checks_all_resources_and_existing_vms(self):
+        row=dict(cpu=14,gib=8)
+        self.assertTrue(fits([row]*8,14,8))
+        self.assertFalse(fits([row]*9,14,8))
+        self.assertFalse(fits([dict(cpu=1,gib=1,disk=1)]*10,1,1,1))
+        self.assertFalse(fits([dict(cpu=16,gib=4)]*8,6,4))
+        self.assertFalse(fits([dict(cpu=4,gib=15)]*5,4,4))
+        self.assertFalse(fits([dict(cpu=4,gib=4,disk=18)]*2,4,4))
+        self.assertTrue(fits([dict(cpu=14,gib=8)]*8,16,12))
+
+    def test_ambiguous_allocation_blocks_new_creates_and_preserves_key(self):
+        class Failure(Exception):pass
+        args=(dict(name='trial'),14,8,dict(pack='cloud-test'))
+        self.use_root()
+        with patch.object(launch,'ApiError',Failure,create=True),patch.object(
+            launch,'api',side_effect=Failure(503),create=True) as api:
+            with self.assertRaises(Failure):launch.request_machine(*args)
+            pending=json.loads(Path('pending-machine.json').read_text())
+            self.assertEqual(api.call_args.kwargs['request_id'],pending['request_id'])
+            with self.assertRaises(RuntimeError):launch.request_machine(*args)
+            api.assert_called_once()
+
+    def test_failure_after_training_begins_does_not_delete_unsaved_output(self):
+        mid=str(uuid.uuid4())
+        item=dict(name='trial',args='1')
+        spec=dict(cpu=14,gib=8,pack='cloud-test')
+        response=dict(machine_id=mid,status=dict(phase='running'),vcpu=14,memory_mib=8192)
+        self.use_root()
+        with patch.object(launch,'api',return_value=response,create=True),patch.object(
+            launch,'execute',side_effect=['ready',RuntimeError('lost poll')]),patch.object(
+            launch,'recover',return_value=False) as recovery,patch.object(launch,'wait_destroy') as destroy:
+            self.assertFalse(launch.machine(item,spec,''))
+            active,removed,_=history(self.root)
+            self.assertEqual(removed,0)
+            self.assertEqual(active[0]['work'],'/var/tmp/work')
+            self.assertEqual(active[0]['created'],'/'+mid)
+            self.assertFalse(Path('pending-machine.json').exists())
+            recovery.assert_called_once_with(active[0])
+            destroy.assert_not_called()
+
+    def test_new_ledger_controls_next_allocation_and_stop(self):
+        self.use_root()
+        args=(dict(name='trial'),14,8,dict(pack='cloud-test'))
+        with patch.object(launch,'api',create=True) as api:
+            Path('STOP').touch()
+            self.assertIsNone(launch.request_machine(*args))
+            Path('STOP').unlink()
+            existing=[dict(at=1,tag=str(i),created='/'+str(uuid.uuid4()),cpu=14,gib=8) for i in range(9)]
+            Path('costs.jsonl').write_text(''.join(json.dumps(r)+'\n' for r in existing))
+            self.assertIsNone(launch.request_machine(*args))
+            api.assert_not_called()
+            self.assertFalse(Path('pending-machine.json').exists())
 
     def test_reservations_cover_other_sessions_and_release_on_failure(self):
         with self.assertRaises(RuntimeError):
@@ -80,6 +140,8 @@ class Limits(unittest.TestCase):
         item=dict(machine_id=mid,execution_id='abc',
                   command=['sh','-c','cd /tmp/work && S4_DEDICATED=1 ./node season7/cross.js wave-9 input.json'])
         self.assertEqual(trainer(row,[item]),item)
+        durable=dict(item,command=['sh','-c',item['command'][2].replace('/tmp/work','/var/tmp/work')])
+        self.assertEqual(trainer(row,[durable]),durable)
         for items in [[item,item],[],[dict(item,machine_id='other')],
                       [dict(item,command=['sh','-c',item['command'][2].replace('wave-9','wave-90')])]]:
             with self.assertRaises(ValueError):trainer(row,items)

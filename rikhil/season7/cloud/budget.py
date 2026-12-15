@@ -7,6 +7,27 @@ from pathlib import Path
 import time
 import uuid
 
+# Bound the entire project, including old launchers and sleeping workers.
+# 20 slots were observed. Use half of a smaller observed allocation for the
+# other resources until the account's actual limits are known.
+MAX_MACHINES=10
+MAX_VCPUS=133
+MAX_RAM=76
+MAX_DISK=38
+
+def fits(rows,cpu,gib,disk=4):
+    return (len(rows)<MAX_MACHINES
+            and sum(r['cpu'] for r in rows)+cpu<=MAX_VCPUS
+            and sum(r['gib'] for r in rows)+gib<=MAX_RAM
+            and sum(r.get('disk',4) for r in rows)+disk<=MAX_DISK)
+
+@contextmanager
+def fleet_gate(root):
+    """Serialize check, allocation, and creation record across local launchers."""
+    with (root/'fleet.lock').open('a') as gate:
+        fcntl.flock(gate,fcntl.LOCK_EX)
+        yield
+
 # USD/hour used for planning. Recheck provider rates before a new experiment.
 def hourly(cores,gib):
     return .04536*cores+.01458*gib+.001

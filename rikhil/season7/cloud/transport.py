@@ -42,7 +42,7 @@ def execute(path,command,stdin,timeout,name):
     began=time.monotonic()
     while r['status'] in ('queued','running','wake_in_progress') and time.monotonic()-began<timeout+15:
         time.sleep(1 if time.monotonic()-began<8 or timeout<60 else 16)
-        if Path('STOP').exists() and timeout>60:raise RuntimeError('stopped')
+        # STOP prevents new work. Never interrupt an in-flight trainer here.
         r=api(ep)
     output=api(ep+'/output')
     if r.get('exit_code')!=0:
@@ -50,11 +50,12 @@ def execute(path,command,stdin,timeout,name):
         raise RuntimeError('nonzero exit')
     if output.get('stdout_truncated') and timeout<=60:raise RuntimeError('truncated output')
     return output.get('stdout','')
-def collect(path,name):
+def collect(path,name,work='/var/tmp/work'):
     from api import ApiError
     if not re.fullmatch('[a-z0-9][a-z0-9_-]{0,89}',name):raise ValueError('Invalid output name')
-    remote='/tmp/'+name+'.b64'
-    meta=execute(path,'cd /tmp/work && gzip -cn runs/s7/'+name+'.json | base64 -w0 >'+remote+
+    if work not in ('/tmp/work','/var/tmp/work'):raise ValueError('Unexpected worker directory')
+    remote=work+'/'+name+'.b64'
+    meta=execute(path,'cd '+work+' && gzip -cn runs/s7/'+name+'.json | base64 -w0 >'+remote+
                  ' && wc -c <'+remote+' && sha256sum '+remote,'',30,name).split()
     size=int(meta[0])
     if not 1<=size<=64000000 or not re.fullmatch('[a-f0-9]{64}',meta[1]):raise ValueError('Unexpected result metadata')
@@ -68,7 +69,7 @@ def collect(path,name):
         if chunk.is_file() and chunk.stat().st_size==expected:return chunk.read_text()
         for attempt in range(3):
             try:
-                part=execute(path,'dd if=/tmp/'+name+'.b64 bs=44000 count=1 skip='+str(i//44000)+' 2>/dev/null','',30,name)
+                part=execute(path,'dd if='+remote+' bs=44000 count=1 skip='+str(i//44000)+' 2>/dev/null','',30,name)
                 if len(part)==expected:
                     tmp=chunk.with_suffix('.part')
                     tmp.write_text(part)

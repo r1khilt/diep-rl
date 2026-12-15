@@ -1,10 +1,10 @@
 """Bounded, disposable CPU workers for a single offline training batch."""
-import base64, concurrent.futures as futures, gzip, io, json, os, re, sys, tarfile, threading, time
+import base64, concurrent.futures as futures, gzip, io, json, os, re, sys, tarfile, threading, time, uuid
 from pathlib import Path
 from collections import deque
 from contextlib import ExitStack
-from recover import persist
-from budget import check_limit, hourly, reservation
+from recover import persist, recover
+from budget import check_limit, hourly, reservation, fleet_gate, fits, history, MAX_MACHINES
 
 from transport import collect,execute,ledger,log,wait_destroy
 
@@ -70,7 +70,7 @@ def prepare(filename):
     return spec,payload
 
 install="""set -eu
-cd /tmp
+cd /var/tmp
 mkdir work
 cd work
 base64 -d | tar xzf -
@@ -92,6 +92,33 @@ nproc
 # A full account returns 409. Only one thread attempts new allocations
 # at a time, so we can back off without building a storm of requests.
 alloc=threading.Lock()
+def request_machine(item,cores,gib,spec):
+    root=Path.cwd()
+    with fleet_gate(root):
+        pending=root/'pending-machine.json'
+        if pending.exists():raise RuntimeError('Reconcile pending-machine.json before allocating')
+        if (root/'STOP').exists() or not fits(history(root)[0],cores,gib):return None
+        name=item['name']
+        payload=dict(vcpu=cores,memory_mib=1024*gib,storage_gib=4,autosleep='120s')
+        request_id=str(uuid.uuid4())
+        entry=item.get('entry',spec.get('entry','search'))
+        meta=dict(cpu=cores,gib=gib,disk=4,pack=spec['pack'],entry=entry,work='/var/tmp/work')
+        with pending.open('x') as f:
+            json.dump(dict(tag=name,request_id=request_id,at=time.time(),payload=payload,meta=meta),f)
+            f.flush()
+            os.fsync(f.fileno())
+        try:
+            r=api('','POST',payload,request_id=request_id)
+        except ApiError as e:
+            if e.args[0] in (400,401,403,409,422,429):pending.unlink()
+            # A lost create reply may still represent a paid machine. Keep
+            # the idempotency key and block further allocations in that case.
+            raise
+        path='/'+str(uuid.UUID(r['machine_id']))
+        ledger(name,dict(created=path,**meta))
+        pending.unlink()
+        return r,cores,gib
+
 def allocate(item,vcpu,gib,spec):
     name=item['name']
     until=start+min(7200,spec.get('queue_seconds',3600))
@@ -100,8 +127,9 @@ def allocate(item,vcpu,gib,spec):
         while choices and time.monotonic()<until and not Path('STOP').exists():
             cores=choices[0]
             try:
-                r=api('','POST',{'vcpu':cores,'memory_mib':1024*gib,'storage_gib':4,'autosleep':'120s'})
-                return r,cores,gib
+                result=request_machine(item,cores,gib,spec)
+                if result:return result
+                time.sleep(6)
             except ApiError as e:
                 code=str(e)
                 if 'MACHINE_QUOTA_EXCEEDED' in code or e.args[0]==429:
@@ -113,6 +141,7 @@ def allocate(item,vcpu,gib,spec):
                     log(name,'allocation failed',code[:200])
                     return None
     return None
+
 def machine(item,spec,payload):
     name=item['name']
     args=item['args']
@@ -128,7 +157,6 @@ def machine(item,spec,payload):
     started=False
     try:
         log(name,'created',vcpu,'cores')
-        ledger(name,dict(created=path,cpu=vcpu,gib=gib,pack=spec['pack'],entry=entry))
         for _ in range(145):
             if Path('STOP').exists():raise RuntimeError('stopped')
             detail=api(path)
@@ -136,6 +164,8 @@ def machine(item,spec,payload):
             time.sleep(1)
         else:raise RuntimeError('startup timeout')
         actual=api(path)
+        if (actual['vcpu'],actual['memory_mib'],actual.get('storage_gib',4))!=(vcpu,1024*gib,4):
+            raise ValueError('Unexpected worker size')
         vcpu=int(actual['vcpu'])
         gib=actual['memory_mib']/1024
         api(path+'/autoresizing','PATCH',{'cpu':'off','memory':'off'})
@@ -144,17 +174,17 @@ def machine(item,spec,payload):
             if e.args[0] not in (400,413,422):raise
             log(name,'splitting input',e.args[0])
             for off in range(0,len(payload),500000):
-                execute(path,'cat >> /tmp/offline.b64',payload[off:off+500000],15,name)
-            out=execute(path,install.replace('base64 -d |','base64 -d /tmp/offline.b64 |'),'',100,name)
+                execute(path,'cat >> /var/tmp/offline.b64',payload[off:off+500000],15,name)
+            out=execute(path,install.replace('base64 -d |','base64 -d /var/tmp/offline.b64 |'),'',100,name)
         log(name,'ready',out.strip().replace('\n',' '))
         timeout=min(4500,spec.get('timeout',900))
         if entry=='memory/train':
             setup=(Path(__file__).resolve().parent/'torch.sh').read_text()
             log(name,'training environment',execute(path,setup,'',270,name).strip()[-200:])
-            command='cd /tmp/work && PATH=/tmp/work:$PATH S4_DEDICATED=1 .env/bin/python -B season7/memory/train.py %s %s --workers %d --threads 2 --seconds %d'%(name,args,vcpu,max(10,timeout-70))
+            command='cd /var/tmp/work && PATH=/var/tmp/work:$PATH S4_DEDICATED=1 .env/bin/python -B season7/memory/train.py %s %s --workers %d --threads 2 --seconds %d'%(name,args,vcpu,max(10,timeout-70))
         else:
             prefix='S7_SECONDS=%d '%max(10,timeout-280) if entry=='venture/train' else ''
-            command='cd /tmp/work && %sS4_DEDICATED=1 S4_MAX_WORKERS=%d ./node season7/%s.js %s %s'%(prefix,vcpu,entry,name,args)
+            command='cd /var/tmp/work && %sS4_DEDICATED=1 S4_MAX_WORKERS=%d ./node season7/%s.js %s %s'%(prefix,vcpu,entry,name,args)
         started=True
         out=execute(path,command,'',timeout,name)
         log(name,'end',out.strip().splitlines()[-1][:360] if out.strip() else 'ok')
@@ -164,22 +194,27 @@ def machine(item,spec,payload):
         log(name,'saved',target.name,usage['jobs'],usage['ticks'])
     except Exception as e:
         log(name,'error',type(e).__name__,str(e)[:240])
-        try:
-            if not started:raise RuntimeError('training did not start')
-            raw=gzip.decompress(base64.b64decode(collect(path,name)))
-            _,target,usage=persist(Path.cwd(),name,raw,False)
-            log(name,'saved checkpoint',target.name,usage['jobs'],usage['ticks'])
-        except Exception as failure:log(name,'no checkpoint',type(failure).__name__)
-    finally:
-        gone=wait_destroy(path,name)
-        elapsed=time.monotonic()-began
-        estimate=hourly(vcpu,gib)*(elapsed+1)/3600
-        log(name,'confirmed deleted' if gone else 'CHECK CLEANUP in costs.jsonl','$%.5f'%estimate)
-        if gone:
-            ledger(name,dict(removed=path,elapsed=elapsed,estimate=estimate,completed=success))
-        else:
-            # history() accrues the full open interval until a confirmed deletion.
-            ledger(name,dict(cleanup_pending=path,elapsed=elapsed,completed=success))
+        if started:
+            # A failed poll does not tell us that the trainer has stopped.
+            # Reconnect to the matching execution, wait and verify its output.
+            # If any check fails, leave the VM and its ledger entry intact.
+            rows=history(Path.cwd())[0]
+            row,=[r for r in rows if r['created']==path and r['tag']==name]
+            if recover(row):
+                return Path(name+'.json').is_file()
+            log(name,'recovery pending; keep VM until verified')
+            return False
+    # We reach deletion only before a trainer starts or after persist()
+    # has read back the complete local file. All other paths return above.
+    gone=wait_destroy(path,name)
+    elapsed=time.monotonic()-began
+    estimate=hourly(vcpu,gib)*(elapsed+1)/3600
+    log(name,'confirmed deleted' if gone else 'CHECK CLEANUP in costs.jsonl','$%.5f'%estimate)
+    if gone:
+        ledger(name,dict(removed=path,elapsed=elapsed,estimate=estimate,completed=success))
+    else:
+        # history() accrues the full open interval until a confirmed deletion.
+        ledger(name,dict(cleanup_pending=path,elapsed=elapsed,completed=success))
     return success and gone
 def dispatch(plans,worker=machine):
     # Round-robin across plans while respecting each individual concurrency cap.
@@ -187,16 +222,16 @@ def dispatch(plans,worker=machine):
     active=[0]*len(plans)
     pending={}
     done=[]
-    with futures.ThreadPoolExecutor(max_workers=20) as pool:
+    with futures.ThreadPoolExecutor(max_workers=MAX_MACHINES) as pool:
         while any(queues) or pending:
-            while len(pending)<20:
+            while len(pending)<MAX_MACHINES:
                 before=len(pending)
                 for i,(spec,package) in enumerate(plans):
                     if not queues[i] or active[i]>=spec.get('parallel',8):continue
                     item=queues[i].popleft()
                     pending[pool.submit(worker,item,spec,package)]=i
                     active[i]+=1
-                    if len(pending)>=20:break
+                    if len(pending)>=MAX_MACHINES:break
                 if len(pending)==before:break
             if not pending:break
             completed,_=futures.wait(pending,return_when=futures.FIRST_COMPLETED)

@@ -43,7 +43,7 @@ def trainer(row,items):
         if row['created']!='/'+item['machine_id']:raise ValueError('Wrong machine')
         command=item['command']
         if not isinstance(command,list) or len(command)!=3 or command[:2]!=['sh','-c']:continue
-        if not command[2].startswith('cd /tmp/work && '):continue
+        if not command[2].startswith(('cd /tmp/work && ','cd /var/tmp/work && ')):continue
         token=r'\bseason7/[a-z0-9_/-]+[.](?:js|py) '+re.escape(row['tag'])+r'(?: |$)'
         if re.search(token,command[2]) and 'S4_DEDICATED=1' in command[2]:
             if not re.fullmatch('[a-zA-Z0-9_-]{1,160}',item['execution_id']):raise ValueError('Invalid execution')
@@ -121,7 +121,7 @@ def recover(row):
                 state=api(path+'/executions/'+state['execution_id'])
             success=state['status']=='succeeded' and state.get('exit_code')==0
             log(name,'retrieving',state['status'])
-            raw=gzip.decompress(base64.b64decode(collect(path,name),validate=True))
+            raw=gzip.decompress(base64.b64decode(collect(path,name,work=row.get('work','/tmp/work')),validate=True))
             complete,out,usage=persist(ROOT,name,raw,success)
             log(name,'saved',out.name,usage['jobs'],usage['ticks'])
             if wait_destroy(path,name):return finish(complete)

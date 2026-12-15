@@ -63,7 +63,7 @@ A recurrent job uses entry `memory/train` with arguments such as `both --config 
 - The estimate in [budget.py](budget.py) uses $0.04536 per vCPU-hour, $0.01458 per GiB-hour, and $0.001 per machine-hour. Confirm provider pricing before relying on it. The planner adds ten minutes per job beyond the timeout. Retries, delays, account-wide usage and provider rounding can differ from this estimate. The provider invoice is authoritative.
 - A local reservation holds the projected total and names across simultaneous launches in the same working directory. Completed expenses and running machines also count conservatively. The code rejects projected batches over $250 and project limits over $5,000. These numbers are safety limits for this experiment. The launcher cannot enforce a billing cap on the account. Use your own smaller plan limits.
 - The launcher backs off when the account is full. Queue time is measured from the beginning of the plan. Jobs still waiting at expiry remain unstarted. Each allocated VM uses a two-minute autosleep setting and explicit deletion in the worker's cleanup path. The client checks the destroyed status or an HTTP 404 or 410.
-- Use `python3 -B season7/cloud/status.py --interactive` for fresh progress checks. Only VMs recorded by this project are queried. A local `runs/s7/STOP` file asks launchers to stop allocating and to clean up on their next poll. Keep the launching process alive through deletion.
+- Use `python3 -B season7/cloud/status.py --interactive` for fresh progress checks. Only VMs recorded by this project are queried. A local `runs/s7/STOP` file prevents new allocations. Running trainers finish before their results are retrieved. Keep the launching process alive through deletion.
 - After an interruption, inspect the ignored `costs.jsonl` and `reservations/` in `runs/s7/`. Confirm the recorded machines have been removed before clearing any stale reservation. A zero open count covers only recorded allocations. A lost network response can require checking the provider's console. Never delete unrelated machines.
 
 Machine identifiers, raw job logs, disposable packages, reservations and unselected model files stay under the ignored `runs/` directory.
@@ -106,6 +106,44 @@ before a result can enter a comparison.
 The launcher can accept several plans in one invocation with a single
 hidden prompt. Test them together with a trailing `--check`. It checks all
 packages before allocation, rejects repeated names, applies the combined
-cost ceiling, and schedules up to 20 workers across all plans. Transfers
+cost ceiling, and schedules at most ten workers across all plans, subject to the lower resource limits below. Transfers
 share four simultaneous API requests per process. Separate launcher
 processes still share the local reservation ledger.
+
+
+## Shared account limits and recovery
+
+This checkout caps its own machines across concurrent launches. One file lock
+covers the local ledger check, create request and recorded allocation. Sleeping
+workers count until deletion is confirmed. A four-GiB disk is included for
+each older record that predates disk logging.
+
+| Resource | Project maximum |
+| --- | ---: |
+| Machines | 10 |
+| vCPUs | 133 |
+| RAM | 76 GiB |
+| Storage | 38 GiB |
+
+The slot ceiling uses half the observed 20 slots. The other values round
+down half of an observed allocation of 267 vCPUs, 152 GiB RAM and 76 GiB
+storage. These are conservative local limits. Provider quotas can change
+and separate clones do not share the lock. With 14 vCPUs, eight GiB of
+memory and four GiB of storage per machine, at most nine run concurrently.
+No other project's machine is eligible for cleanup.
+
+A lost create reply leaves `runs/s7/pending-machine.json` with the intended
+resources and idempotency key. New allocations stop until the operator
+reconciles that request against provider records. Never assume that a server
+error means no allocation occurred. Keep the ledger, pending request and
+transfer cache private.
+
+New trainers use `/var/tmp/work` to keep their checkpoints across automatic
+sleep. Recovery recognizes the original `/tmp/work` as well. After a poll
+or transfer failure, the launcher finds the matching training execution
+and waits for a terminal state. Once training has started, the machine is
+released only after a verified local save. If recovery fails, inspect
+`costs.jsonl` and use the explicit recovery command above. Interrupted
+snapshots may contain fewer games than requested and require the experiment's
+own validation before comparison. A cached chunk is reused only under its
+expected digest and the final transfer is checked end to end.
