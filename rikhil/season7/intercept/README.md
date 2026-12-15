@@ -105,7 +105,7 @@ node season7/intercept/challenge.js intercept-challenge-report runs/s7/intercept
 ```
 
 
-The variant selected epoch 17 and a temperature of 1.10. On the reused forecast split its negative log likelihood improved slightly from 2.333 to 2.326 and its Brier score went from 0.8895 to 0.8888. Its top-class calibration error rose from 1.99% to 2.78% and geometric overlap slipped from 65.36% to 65.07%. These mixed diagnostics give no reason to replace the original pilot. The four-way comparison packet was prepared but those games are outside the local pilot. The [additional report](additional.json) retains linear returns and variant diagnostics. Rebuild it after the pilot, linear comparison and variant fit with `node season7/intercept/extra.js`.
+The variant selected epoch 17 and a temperature of 1.10. On the reused forecast split its negative log likelihood improved slightly from 2.333 to 2.326 and its Brier score went from 0.8895 to 0.8888. Its top-class calibration error rose from 1.99% to 2.78% and geometric overlap slipped from 65.36% to 65.07%. These mixed diagnostics give no reason to replace the original pilot. The [four-way follow-up](../focus/README.md) subsequently found a 0.05 point difference over 1,024 games per actor. The [additional report](additional.json) retains linear returns and variant diagnostics. Rebuild it after the pilot, linear comparison and variant fit with `node season7/intercept/extra.js`.
 
 ## Independent repeat on 1,024 fresh starts
 

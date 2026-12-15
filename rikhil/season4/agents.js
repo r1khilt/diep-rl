@@ -1,3 +1,5 @@
+import { createBastion } from '../season7/bastion/index.js'
+import { createVenture } from '../season7/venture/index.js'
 import { createSquint } from '../season7/squint/index.js'
 import { createOrbitals } from '../season7/orbitals/index.js'
 import { createCorral } from '../season7/corral/index.js'
@@ -60,6 +62,10 @@ import { createCaptain } from '../season5/captain.js'
 // `random` is only passed while training, to sample and record a Commander.
 export function createAgent(weights, side, random) {
   // Rollout workers pull options from the outermost policy.
+  if (weights.bastion) {
+    const {bastion,...base}=weights
+    return createBastion(weights,side,createAgent(base,side))
+  }
   if (weights.squint) {
     const {squint,...base}=weights
     return createSquint(weights,side,createAgent(base,side))
@@ -83,6 +89,10 @@ export function createAgent(weights, side, random) {
   if (weights.orbitals) {
     const {orbitals,...base}=weights
     return createOrbitals(weights,side,createAgent(base,side))
+  }
+  if (weights.venture) {
+    const {venture,...base}=weights
+    return createVenture(weights,side,createAgent(base,side))
   }
   if (weights.intercept) {
     const {intercept,...base}=weights

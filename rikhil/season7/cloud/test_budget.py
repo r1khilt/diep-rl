@@ -51,5 +51,10 @@ class Limits(unittest.TestCase):
                      'Contrast progress {"jobs":123,"ticks":560}','9 123 560']:
             self.assertEqual(counters('first\n'+line+'\ntruncated', 'q'),(123,560))
         self.assertEqual(counters('invalid','q'),(0,0))
+        for name in ('contact-s03','intercept-challenge','intercept-s12','squint-full-1','lens-full-4'):
+            self.assertEqual(counters(name+' 12 999 4500 4',name),(12,999))
+        self.assertEqual(counters('0 0.5 0.45 55 123 456 128 5000 88\ndone 1 1','venture-full00'),(128,5000))
+        self.assertEqual(counters('128 5000 9000','venture-check00'),(128,5000))
+        self.assertEqual(counters('7 3 128 5000 1 10 1 0','wild7-fleet-7'),(128,5000))
 
 if __name__=='__main__':unittest.main()

@@ -24,7 +24,8 @@ entries={'search','polish','train','cross','bracket','flock/train','striker/trai
     'student/train','citadel/train','vtrace/train','crush/train','sight/train','memory/control','memory/train','exploiters/train','exploiters/special','phase/search','duelist/train','formation/train','typhoon/train','ripple/train','distill/shard','harbor/cloud','quay/cloud','parallax/shard','veto/train','regret/train','wild/train','transfer/stress-run',
     'contrast/shard','quay/balanced','undertow/train','final/run','regret/evaluate','duelist/evaluate','parallax/evaluate','contrast/evaluate',
     'cohort/train','current/train','current/evaluate','breakwater/train','throughput/cloud','intercept/shard','intercept/evaluate',
-    'contact/shard','contact/evaluate','drift/train','response/evaluate','orbitals/shard','orbitals/evaluate','squint/shard'}
+    'contact/shard','contact/evaluate','drift/train','response/evaluate','orbitals/shard','orbitals/evaluate','squint/shard',
+    'venture/train','venture/evaluate'}
 for item in spec['jobs']:
     if set(item)-{'name','args','entry'}:raise ValueError('Unknown job key')
     name=item['name']
@@ -200,7 +201,8 @@ def machine(item):
             log(name,'training environment',execute(path,setup,'',270,name).strip()[-200:])
             command='cd /tmp/work && PATH=/tmp/work:$PATH S4_DEDICATED=1 .env/bin/python -B season7/memory/train.py %s %s --workers %d --threads 2 --seconds %d'%(name,args,vcpu,max(10,timeout-70))
         else:
-            command='cd /tmp/work && S4_DEDICATED=1 S4_MAX_WORKERS=%d ./node season7/%s.js %s %s'%(vcpu,entry,name,args)
+            prefix='S7_SECONDS=%d '%max(10,timeout-280) if entry=='venture/train' else ''
+            command='cd /tmp/work && %sS4_DEDICATED=1 S4_MAX_WORKERS=%d ./node season7/%s.js %s %s'%(prefix,vcpu,entry,name,args)
         started=True
         out=execute(path,command,'',timeout,name)
         log(name,'end',out.strip().splitlines()[-1][:360] if out.strip() else 'ok')

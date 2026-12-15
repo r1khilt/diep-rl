@@ -94,6 +94,7 @@ export function status(){
     pincer:['survey','strip','choice','train','launch','aligned','arm','confirm'],
     fanselect:['start','fixed','train','paired','second','target','blend','confirm'],
     squint:['screen','controls','confirmation','challenge'],
+    bastion:['base','probe','check','range','select','confirm','ablate'],
     corral:['base','clock','confirm','contact','follow','late','maple','probe','search','wide'],
     response:['pilot']
   })){
@@ -105,6 +106,10 @@ export function status(){
     }
   }
   const orbitals=read('season7/orbitals/pilot.json')
+  const venture=read('season7/venture/pilot.json')
+  for(const phase of ['training','confirmation'])runs.push({id:'venture-'+phase,...venture[phase].usage})
+  const negative=Object.values(read('season7/bastion/negative.json').summary)
+  runs.push({id:'bastion-negative',jobs:negative.reduce((s,q)=>s+q.games,0),ticks:negative.reduce((s,q)=>s+q.ticks,0)})
   for(const wave of ['one','two']){
     const {n,ticks}=orbitals[wave].usage
     runs.push({id:'orbitals-'+wave,jobs:n*2,ticks})

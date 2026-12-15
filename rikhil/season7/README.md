@@ -106,8 +106,10 @@ npm run duel -- 63501002 Formation arena 0 60 Sail
 
 ## Development league and timing
 
-The [challengers panel](clash/README.md) compares Tidal, Ribbon and Helm
-on the same 4,000 games per entrant. [Tempest](resync/README.md) adds a
+The [challengers panel](clash/README.md) compares 19 policies over
+the same 4,000 games per entrant. [Aurora and Northstar](north/README.md)
+combine Intercept's trained motion forecast with a [delay estimator](drift/README.md).
+Reproduce a local match with `npm run duel -- 632000000 Helm standard 0 60 Aurora`. [Tempest](resync/README.md) adds a
 Skimmer correction under fixed delay. [Squall](squall/README.md) combines
 that response with [Lee](lee/README.md). [Current](current/README.md)
 uses mirrored perturbations to train a recurrent controller on top of
@@ -143,3 +145,12 @@ paired final scores. [Meridian](meridian/README.md) combines the learned
 forecast with adaptive launch timing. [Cohort](cohort/README.md) evolves
 48 training lineages against previous rivals and frozen specialists.
 Its training data stays separate from the verification study.
+
+
+## Follow-up studies
+
+- [Flux](flux/README.md) includes published PPO and Double Q weights and all 24,192 paired evaluation records. [The dashboard](http://127.0.0.1:8765/series7.html#memory) filters by simulator, opponent group and baseline.
+- [Orbitals](orbitals/README.md) studies how current aim changes an opponent's future movement. [Squint](squint/README.md) learns from delayed cameras. [Response](response/README.md) estimates the value of switching tactics.
+- [Pincer](pincer/README.md), [FanSelect](fanselect/README.md) and [Corral](corral/README.md) test Factory, Penta Shot and Overlord alternatives.
+- [Breadth](breadth/README.md) audits 36,480 paired games per controller across 48 classes. Six targeted classes accounted for nearly all the improvement from Rook to Kestrel.
+- [Bastion](bastion/README.md) handles Factory opponents with a delayed camera. [Venture](venture/README.md) trains movement corrections on terminal duel outcomes. [Paired follow-ups](focus/README.md) cover the larger Squint network, Contact and robust Intercept.

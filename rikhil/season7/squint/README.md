@@ -214,3 +214,5 @@ them in a single workspace for the fit, preserving their names.
 ```sh
 S4_MAX_WORKERS=14 PYTHON=python3 bash season7/squint/scale.sh
 ```
+
+See the [8,192-game scaled fit](../focus/README.md) for the larger network, paired outcomes and burst-loss regression.
