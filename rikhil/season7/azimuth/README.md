@@ -14,6 +14,8 @@ The [direct schedule](direct.json) contains 192 games. Half are self-play contro
 
 The combined score is 92.71%. Each controller's self-play score was 50%, as expected from paired seats. The dashboard also shows a panel average including those self-play games. Use the competitive rows above for the direct matchup.
 
+The [shorter rematch](challenge.json) gives each pilot 320 new games against Press, using five full-rate settings and a 1,500-tick cap. Linear had 123 wins, 182 draws and 15 losses for 66.88%. Learned Azimuth had 124 wins, 186 draws and ten losses for 67.81%. Guard had one win, 310 draws and nine losses. Every draw in this rematch was a timeout. The longer direct study used Linear, different starts and three settings, so the two studies do not isolate the effect of game length.
+
 ## Different opponents
 
 In [480 games](first.json) on arena and clean settings, five candidates each faced eight mirror opponents, including themselves where applicable. The fitted Azimuth had 32 wins, 45 draws and 19 losses for 56.77%. Linear scored 52.08%, Guard 51.04%, Helios Five 48.96% and Helios Press 46.88%. The fitted model gained 9.90 percentage points against the common schedule relative to Press, with a 95% paired-start interval of 4.69 to 15.10.
@@ -36,7 +38,7 @@ The first gap in delivered ticks permanently disables [Azimuth's optional motion
 Run `npm run arena` from `rikhil/`. Play the [speed-two build against Linear](http://127.0.0.1:8090/play/azimuthlinear/), [the same speed-seven build](http://127.0.0.1:8090/play/azimuthmirror/) or [the learned alternative](http://127.0.0.1:8090/play/azimuth/). The rooms use the unmodified frozen builds with full-rate controls.
 
 ```sh
-node season7/azimuth/recipe.js report direct evolved first
+node season7/azimuth/recipe.js report direct evolved first challenge
 node season6/play.js 2007252000 HeliosPress arena 0 120 AzimuthLinear
 node season7/azimuth/away.js report trial HeliosPress Linear Azimuth
 node season7/azimuth/away.js report mirror HeliosPress Linear Azimuth

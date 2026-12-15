@@ -245,6 +245,8 @@ export function status(){
   // All six tactics fits share this collection. Exclude the smoke test.
   archived('quasar-collection-small',read('season7/quasar/quasarsmall-fit.json').manifest.counts)
   archived('briar-collection-small',read('season7/briar/briarpilot-fit.json').manifest.counts)
+  archived('briar-collection-main',read('season7/briar/briar-fit.json').manifest.counts)
+  archived('vesper-collection-pilot',read('season7/vesper/vesperpilot-fit.json').manifest.counts)
   archived('rollout-collection-pilot',read('season7/rollout/rollpilot-fit.json').manifest.counts)
   archived('eclipse-collection-pilot',read('season7/eclipse/eclipsepilot-fit.json').manifest.counts)
   const azi=read('season7/meridian/azimuth/ledger.json')
@@ -335,12 +337,15 @@ export function status(){
     ternion:['room'],
     orion:['first','fixed','lead','dropped','test'],
     pulsar:['early','cover','other','harder','old','confirm'],
-    quasar:['tactics','pilot','close','repeat','direct'],
-    briar:['actions','first','varied','compare','widecheck','safety'],
+    quasar:['tactics','pilot','close','repeat','direct','unseen'],
+    briar:['actions','first','varied','compare','widecheck','safety','mainscan'],
+    vesper:['first','fixed','other'],
+    parhelion:['first',...['aim','both','linear','move','press'].map(k=>'test-'+k)],
     rollout:['pilot','single','shift','repeat','switch','broader'],
-    azimuth:['first','evolved','direct'],
+    azimuth:['first','evolved','direct','challenge',
+      ...['heliospress','linear','azimuth'].flatMap(k=>['trial-'+k,'mirror-'+k])],
     eclipse:['fixed','first','actions','regular','other','shift','safe'],
-    juno:['components','heavy','sight','evolved','late',
+    juno:['components','heavy','sight','evolved','late','duel','traps','steady','gunner',
       ...['heliospress','juno','junolate'].map(k=>'replay-'+k),
       ...['heliospress','juno','junolate','junolinear','junohidden'].map(k=>'trial-'+k)],
     cassini:['first','paired','control','uneven','repeat','confirm'],
@@ -351,7 +356,7 @@ export function status(){
       ...['strand','heliospress','heliosmonte','heliosfive'].flatMap(k=>['field-'+k,'league-'+k,'duel-'+k])],
     aster:['first','both','edge','pair','map','neutral','wall'],
     selene:['largerivals','largefield','largewings','largeduel','largeguard'],
-    vega:['first','choice','speed','peers','joint','broad','timing','evolve','late'],
+    vega:['first','choice','speed','peers','joint','broad','timing','evolve','late','change','ordinary','gaps'],
     lyra:['trial','matched','other','repeat','check','unseen'],
     undertow2:['pursuit','spacing','pressure'],
     strand:['factory','transfer','mirrors','other','first','standard','varied','half','general',...['vortex','strand','lagoon','halo','haven2'].map(k=>'challenge-'+k),...['vortex','haven2','one','two','lagoon','strand','halo','plover'].map(k=>'roster-'+k)],

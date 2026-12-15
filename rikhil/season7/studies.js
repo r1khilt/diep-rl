@@ -9,6 +9,10 @@ import {panels as cinder} from './cinder/recipe.js'
 import {panels as rollout} from './rollout/recipe.js'
 import {panels as eclipse} from './eclipse/recipe.js'
 import {panels as azimuth} from './azimuth/recipe.js'
+import {combine as azimuthAway} from './azimuth/away.js'
+import {panels as parhelion} from './parhelion/recipe.js'
+import {combine as parhelionAway} from './parhelion/away.js'
+import {panels as vesper} from './vesper/recipe.js'
 import {panels as cassini} from './cassini/recipe.js'
 import {panels as juno} from './juno/recipe.js'
 import {combine as junoAway} from './juno/away.js'
@@ -180,6 +184,40 @@ export function buildStudies(){
     const spec=panels[k],games=check(spec,read(path(family,k)))
     add(id,title,family,k,after,base,note,compact(spec,games))
   }
+  polar('parhelionfirst','Parhelion · restoring mirror corrections on alternate frames','parhelion','first',parhelion,'Both','Linear',
+    'Both applies movement and aim corrections. Compare Aim and Move separately against the original speed-seven pilot. Press uses a speed-two build.')
+  for(const mode of ['native','settled']){
+    const p=parhelionAway('test',mode,['Linear','Both','Press','Move','Aim'])
+    add('parheliontest'+mode,'Parhelion · sibling mirror screen · '+mode,'parhelion','test','Both','Linear',
+      'Two starts for each of eight opponents, with each seat played. The two camera initializations share starts.',compact(p.spec,p.games))
+    for(const [k,title] of [['trial','eight mirror peers'],['mirror','14 evolving mirrors']]){
+      const a=azimuthAway(k,mode,['HeliosPress','Linear','Azimuth'])
+      add('azimuth'+k+mode,'Azimuth · '+title+' in the sibling simulator · '+mode,'azimuth',k,'Linear','HeliosPress',
+        'With alternate frames both speed-seven variants disable motion correction. Each start is replayed on the other camera.',compact(a.spec,a.games))
+    }
+  }
+  polar('azimuthchallenge','Azimuth · shorter direct games against Press','azimuth','challenge',azimuth,'Azimuth','Linear',
+    'Each pilot plays both seats of 160 starts across five full-rate settings. This panel ends at 1,500 ticks. It uses different starts and layouts from the longer direct panel.')
+  for(const [k,title,after,note] of [
+    ['first','two additional Auto Trappers','Vesper','A late decision forest learned from 44 eligible groups. Compare Camera for a simple timing rule.'],
+    ['fixed','timing, health and spacing rules','Risk','Eight fixed choices on the same two rivals with fresh starts. All strategies use the same Juno Linear pilot.'],
+    ['other','twelve new Auto Trapper variants','Vesper','Each rival descends from one of two lines excluded from training. The schedule mixes regular, burst and candidate-only loss.']
+  ])polar('vesper'+k,'Vesper · '+title,'vesper',k,vesper,after,'Linear',note)
+  polar('briarmainscan','Briar · ranking after 19,200 training games','briar','mainscan',briar,'Rank','Strand',
+    'Three initializations per architecture. Each model sees eight Trapper variants and three conditions. Compare Rank with MemoryRank, PlainRank, Range and Track for simpler controls.')
+  for(const [k,title,after,note] of [
+    ['duel','five evolving Auto Trappers','Juno','Each strategy plays 2,640 games across 22 settings. Compare Late and Juno for the trade between wins and losses.'],
+    ['traps','24 Trapper variants','Juno','Four classes, six variants per class and nine camera and arena combinations.'],
+    ['steady','full-rate Gunner Trappers','JunoLinear','Sixteen variants on five ordinary camera settings. JunoFull applies its forecast on full-rate frames.'],
+    ['gunner','delayed Gunner Trappers','JunoLinear','Sixteen variants and seventeen timing conditions, including delay applied only to the candidate.']
+  ])polar('juno'+k,'Juno · '+title,'juno',k,juno,after,'HeliosPress',note)
+  polar('quasarunseen','Quasar · twelve mirror opponents and four timing shifts','quasar','unseen',quasar,'Double','Press',
+    'The opponents were excluded from training. Compare the recurrent value estimate to fixed pressure, Monte Carlo and Strand across identical starts.')
+  polar('vegachange','Vega · changing the forecast gate','vega','change',vega,'VegaWide','VegaStrand',
+    'Forty variants on 15 timing settings. Compare the use of the forecast on a wider range of opponents and release times.')
+  for(const [k,title] of [['ordinary','full rate'],['gaps','irregular timing']])
+    polar('vega'+k,'Vega · 48 evolving rivals at '+title,'vega',k,vega,'VegaStrand','Vega',
+      'Five builds face eight paired starts per opponent and condition. Compare scores, draws and losses together.')
   for(const k of ['first','evolved','direct']){
     const [title,desc]={
       first:['eight strong mirror pilots','Both seats of three layouts per rival on arena and clean. The five players include speed-two, speed-five and speed-seven builds.'],

@@ -2,6 +2,21 @@
 
 Juno combines [Helios Press](../helios/), the [Rollout](../rollout/) trap response and [Cinder Learn](../cinder/). It keeps a single legal speed-two Spread Shot build. Each component reads the same delivered camera. No layer sees an opponent name, feed label, simulator state or match limit.
 
+## Larger comparisons
+
+Each schedule plays both seats. Scores count a win as one and a draw as half. The Gunner Trapper and Auto Trapper schedules test different skills. All four comparisons use a 1,500-tick limit.
+
+| Opponents and settings | Games per player | Press | Juno | Other result |
+| --- | ---: | ---: | ---: | --- |
+| [Five evolving Auto Trappers, 22 settings](duel.json) | 2,640 | 95.42% | 95.95% | Late scored 95.44% |
+| [24 Trapper variants, nine settings](traps.json) | 2,592 | 94.33% | 97.99% | Track scored 98.01% |
+| [16 Gunner Trappers, 17 timing shifts](gunner.json) | 5,440 | 95.09% | 98.60% | Linear scored 98.60% |
+| [16 Gunner Trappers, full rate](steady.json) | 2,880 | 99.36% | 99.36% | Full scored 99.32% |
+
+Against the five evolving Auto Trappers, Juno had 2,443 wins, 180 draws and 17 losses. Late had 2,484 wins, 71 draws and 85 losses. The extra wins came with a substantially higher loss rate. Against Gunner Trappers with timing shifts, Linear lost 36 games, Juno lost 44 and Press lost 224. This leaves little evidence that the extra forecast complexity improves on Linear for that group.
+
+Run `node season7/juno/recipe.js report duel traps gunner steady` to see the full comparisons and intervals.
+
 The base pilot uses a shared camera encoder. The trap response checks for triangular traps. Balance can replace the ordinary move with Range after observing both the trap and a circular shot at full frame rate. The Late variant waits until tick 600 before closing. Cinder Learn independently adjusts aim after recognizing a Gunner Trapper on a stream with gaps.
 
 ## First comparisons
