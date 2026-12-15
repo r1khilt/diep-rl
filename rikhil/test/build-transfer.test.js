@@ -36,3 +36,14 @@ test('Ungated Trim isolates steering at each of three build speeds',()=>{
     assert.ok(k===4?delta.lo>0:k===5?delta.lo<0&&delta.hi>0:delta.hi<0)
   }
 })
+
+test('Rapid corrections have different tradeoffs at the two speeds on mutated opponents',()=>{
+  const c=rapid.intense,q=read('season7/sundial/intense.json')
+  const {Rapid5,Five,Rapid7,Variable}=check(c,q)
+  assert.equal(q.usage.jobs,26880)
+  assert.equal(new Set(Five.map(r=>r.tank)).size,16)
+  const slow=table(Rapid5,Five,c.seed,false),fast=table(Rapid7,Variable,c.seed,false)
+  assert.deepEqual(slow.grid,[[237,0,39],[18,95,121],[45,3,6162]])
+  assert.ok(slow.delta.lo>0&&fast.delta.lo<0&&fast.delta.hi>0)
+  for(const r of [slow,fast])assert.ok(r.after.l>r.base.l&&r.after.d<r.base.d)
+})

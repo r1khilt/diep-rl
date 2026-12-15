@@ -11,6 +11,7 @@ import {panels as extension} from './sirocco/extension.js'
 import {unpack as transport} from './sundial/transport.js'
 import {combine as rapidField} from './sundial/field.js'
 import {panels as rapid} from './sundial/rapid.js'
+import {compare as estuary} from './estuary/compare.js'
 import {panels as pressure} from './sundial/pressure.js'
 import {panel as tidepool} from './tidepool/compare.js'
 import {compare as fjord} from './fjord/evaluate.js'
@@ -121,6 +122,17 @@ export function buildStudies(){
   }
   polar('rapidchanged','Rapid 5 · alternate pilots in 48 classes','sundial','changed',rapid,'Rapid5','Haven2',
     'A second 48-class roster uses opening 1 in 46 classes, Haven 2 as Spread Shot and School as Factory. Each player sees both seats of seven starts per rival and setting. These are development opponents.')
+  polar('rapidintense','Rapid 5 · 48 changed opponents','sundial','intense',rapid,'Rapid5','Five',
+    'Three mutations per class across 16 selected classes. Compare Rapid5 to Five and Rapid7 to Variable to isolate steering at each speed. Both seats of five new starts in every setting.')
+  for(const [k,title,note] of [
+    ['peers','four references','The same four reference opponents seen during league fitting, now on fresh starts and eight different settings. This includes self-play for the references.'],
+    ['variants','thirteen new opponents','Twelve other cohort pilots and Osprey. The two Estuary evaluation panels are reported individually here. The separate combined estimate weights each panel equally.'],
+    ['factory','six Factory opponents','Plain, Lead and Armor have the same speed-three build. All three produced identical terminal records. These games test whether the new build explains the gain.'],
+    ['league','training matrix','The nine actors used for mixture selection. This is the training panel. Every line on this chart is a complete player, and the mixtures are evaluated separately.']
+  ]){
+    const {spec,games}=estuary(k)
+    add('estuary'+k,'Estuary · '+title,'estuary',k,'Armor','Rapid5',note,compact(spec,games))
+  }
   {
     const {spec,games}=haven()
     add('haven2','Haven 2 · alternate roster','sirocco','alternate+steady','Haven2','Windrose',

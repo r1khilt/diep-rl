@@ -163,6 +163,17 @@ The [alternate roster](http://127.0.0.1:8765/studies.html?study=rapidchanged) pl
 
 Rapid 5 converted 205 losses to wins but also reversed 131 Haven 2 wins. Rapid 7 lost 13 more games than Haven 2 despite the score increase. Run `S4_MAX_WORKERS=2 node season7/sundial/rapid.js run changed` from a clean results directory and verify with `node --test test/build-transfer.test.js`.
 
+## Mutations of sixteen classes
+
+The [steering trial](http://127.0.0.1:8765/studies.html?study=rapidintense) used three mutations per class, five new layouts per setting and both seats. All four players faced all 6,720 games including every delivery profile. Intervals resample paired starts within each opponent and setting.
+
+| Build | Reference W / L / D | With Rapid W / L / D | Reference score | Rapid score | Change in points with 95% interval |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Five | 6,210 / 276 / 234 | 6,322 / 300 / 98 | 94.15% | 94.81% | +0.65 [0.39, 0.95] |
+| Seven | 6,256 / 379 / 85 | 6,284 / 402 / 34 | 93.73% | 93.76% | +0.04 [−0.19, 0.27] |
+
+Both corrections traded draws for more wins and more losses. At speed five, 121 draws turned into wins and 18 turned into losses. The extra wins outweighed the losses when a draw is worth half a win. Reproduce with `S4_MAX_WORKERS=2 node season7/sundial/rapid.js run intense` in a clean results directory.
+
 ## Separating Penta Shot builds and steering
 
 The [primary simulator follow-up](http://127.0.0.1:8765/studies.html?study=rapidexchange) crossed two Penta Shot builds with the two policies from the sibling replication. Each of the four pairings faced five players on 10 fresh starts in both seats under four camera settings. These are targeted diagnostics after observing a reversal. The effects are conditional on these two opponents.
