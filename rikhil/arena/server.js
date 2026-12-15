@@ -60,6 +60,7 @@ const bots = [
   ['orrery', 'Orrery', load('models/orrery.json'), 'Series 07 · Sextant GRU with pattern checks and two learned responses'],
   ['sextant', 'Sextant', load('models/sextant.json'), 'Series 07 · picks a tactic from visible motion and shot patterns'],
   ['sextantgru', 'Sextant GRU', load('models/sextantgru.json'), 'Series 07 · attention and recurrent memory choose the tactic'],
+  ['school', 'School', load('season7/school/local.json'), 'Series 07 · Factory predicting how opponents pursue its formation'],
   ['kitehawk', 'Kitehawk', load('season7/kitehawk/local.json'), 'Series 07 · Factory with a wide flank against Spread Shot'],
   ['osprey', 'Osprey', load('season7/osprey/local.json'), 'Series 07 · Factory with formation control and an opening switch'],
   ['outlier', 'Outlier', load('season7/outlier/local.json'), 'Series 07 · Auto Gunner counter to earlier Spread Shot players'],

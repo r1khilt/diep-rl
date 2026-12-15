@@ -7,7 +7,7 @@ import {file,read,save} from '../../season6/common.js'
 import {plan,run,check} from './bench.js'
 import {digest} from '../matched.js'
 export function recipe(group,panels,key,id){
-  assert.ok(['halyard','windrose','zephyr','gust','compass','gyre','ballast','tiller','sirocco'].includes(group))
+  assert.ok(['halyard','windrose','zephyr','gust','compass','gyre','ballast','tiller','sirocco','school'].includes(group))
   assert.match(key,/^[a-z]+$/)
   assert.ok(Object.hasOwn(panels,key))
   assert.ok(Number.isSafeInteger(id)&&id>=10&&id<=999)

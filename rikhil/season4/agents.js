@@ -4,6 +4,7 @@ import { createRudder } from '../season7/rudder/index.js'
 import { makeTiller } from '../season7/tiller/index.js'
 import { createTrim } from '../season7/trim/index.js'
 import { createBallast } from '../season7/ballast/index.js'
+import { createSchool } from '../season7/school/index.js'
 import { createKitehawk } from '../season7/kitehawk/index.js'
 import { createOsprey } from '../season7/osprey/index.js'
 import { createGust } from '../season7/gust/index.js'
@@ -97,6 +98,7 @@ export function createAgent(weights, side, random) {
     return createTrim(trim,side,createAgent(pilot,side),weights.build.stats[4])
   }
   if (weights.ballast) return createBallast(weights, side, createAgent)
+  if (weights.school) return createSchool(weights, side)
   if (weights.kitehawk) return createKitehawk(weights, side)
   if (weights.osprey) return createOsprey(weights, side)
   // Rollout workers pull options from the outermost policy.

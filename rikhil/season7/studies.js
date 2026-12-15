@@ -10,6 +10,7 @@ import {panels as extension} from './sirocco/extension.js'
 import {dataset as tandem,score as replayTandem} from './tandem/evaluate.js'
 import {panels as wind} from './windrose/recipe.js'
 import {panels as depth} from './halyard/recipe.js'
+import {compare as school} from './school/compare.js'
 import {panels as kite} from './kitehawk/transfer.js'
 import {panels as forecast} from './zephyr/recipe.js'
 import {load,competitors} from './tiller/archive.js'
@@ -81,6 +82,15 @@ export function buildStudies(){
     add('haven2','Haven 2 · alternate roster','sirocco','alternate+steady','Haven2','Windrose',
       'One alternate pilot per class across all 14 settings. Five starts per cell, both seats. The four settings with a regular two-tick camera are controls.',
       compact(spec,games))
+  }
+  for(const [stage,label,description] of [
+    ['fresh','fresh starts','Four familiar Spread Shot pilots and three Factory controllers across twelve settings.'],
+    ['altered','six new builds','Six different Spread Shot builds and controllers, all absent from the fit.'],
+    ['ablate','pursuit ablation','Coast removes the pursuit term while retaining the other fitted parameters.']
+  ]){
+    const {spec,games,step}=school(stage)
+    add('school'+stage,'School · '+label,'school',stage,'School',stage==='ablate'?'Coast':'Kitehawk',
+      description,compact(spec,games,step))
   }
   for(const k of ['dev','transfer']){
     const spec=tandem(k),p=read(path('tandem',k))

@@ -1,0 +1,91 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {read} from '../season6/common.js'
+import {digest} from '../season7/matched.js'
+import {createSchool} from '../season7/school/index.js'
+import {stages,train,schedule,Kitehawk} from '../season7/school/run.js'
+import {policy} from '../season7/school/fit.js'
+import {design,altered} from '../season7/school/evaluate.js'
+import {summarize,unpack,paired} from '../season7/school/report.js'
+import {game} from '../season7/school/game.js'
+const get=key=>read('season7/school/'+key+'.json')
+
+test('School pursuit weights bind the screened arm and retain Kitehawk movement',()=>{
+  const model=get('pursuit')
+  assert.deepEqual(model,stages.aim[3][4])
+  assert.deepEqual(model.build,Kitehawk.build)
+  assert.deepEqual(model.school.pilot,Kitehawk.kitehawk)
+  assert.throws(()=>createSchool({...model,build:train.Windrose.build},3000))
+  const act=createSchool(model,3000)
+  assert.deepEqual(act({alive:false}),{})
+  const f={alive:true,tick:0,gridX:0,gridY:0,entities:[]}
+  const command=act(f)
+  assert.equal(command,act(f))
+})
+test('School uses separate starts, levels and frozen participants',()=>{
+  const hash=new Set([...Object.values(train),...Object.values(altered)].map(digest))
+  assert.equal(hash.size,10)
+  const seen=new Set()
+  function add(tasks){
+    for(let i=0;i<tasks.length;i+=2){
+      const a=tasks[i],b=tasks[i+1]
+      assert.equal(a.seat,0)
+      assert.deepEqual({...a,seat:1},b)
+      assert.ok(!seen.has(a.seed)&&a.seed>=1911000000&&a.seed<1918000000)
+      seen.add(a.seed)
+    }
+  }
+  for(const k of ['gear','aim','orbit','fresh','altered','ablate'])add(design(k).tasks)
+  for(let i=0;i<10;i++)add(schedule(1911310000+1000*i,1,train))
+  add(schedule(1912000000,7,train))
+  const report=get('report')
+  const choices=[Kitehawk,get('pursuit'),policy(report.fit.means[4]),policy(report.fit.means[9])]
+  assert.deepEqual(choices.map(digest),report.select.arms)
+  const scores=report.select.points
+  assert.deepEqual(get('local'),choices[scores.indexOf(Math.max(...scores.slice(1)),1)])
+})
+test('School bootstrap keeps both seats of a layout together',()=>{
+  const rows=[0,1,2,3].map(j=>[{enemy:'A',mode:'open',seed:1911000000+(j>>1),seat:j%2},
+    [[0,10],[j%2?1:-1,30]]])
+  assert.deepEqual(paired(rows).ci95,[0,0])
+  rows[1][0].seed++
+  assert.throws(()=>paired(rows))
+})
+test('School ledger, validation scores and intervals reconstruct from packed rows',()=>{
+  const evidence=get('evidence'),report=get('report')
+  for(const stage of ['fresh','altered','ablate']){
+    const data=unpack(stage,evidence[stage])
+    assert.deepEqual(summarize(stage,data),report[stage])
+  }
+  for(const metric of ['ticks','trials']){
+    const total=Object.entries(report).reduce((a,[k,v])=>a+(k==='total'?0:v[metric]),0)
+    assert.equal(total,report.total[metric])
+  }
+})
+test('School reproduces both seats of a changed fresh layout',()=>{
+  const {rows,arms}=unpack('fresh',get('evidence').fresh)
+  const i=rows.findIndex(([,g])=>g[0][0]!==g[1][0])
+  assert.ok(i>=0)
+  for(const [task,games] of rows.slice(i-i%2,i-i%2+2)){
+    assert.deepEqual(arms.map(p=>game(p,train[task.enemy],task)),games)
+  }
+})
+
+import {score as viewer} from '../dashboard/study-score.js'
+import {compare} from '../season7/school/compare.js'
+import {match} from '../season7/polar/bench.js'
+test('The Factory roster plays through the public registry on the original paired layouts',()=>{
+  const report=get('report'),studies=read('dashboard/studies.json')
+  for(const stage of ['fresh','altered','ablate']){
+    const {spec,games}=compare(stage),s=studies['school'+stage]
+    const scores=viewer(s,'School',s.base),ref=report[stage].paired
+    assert.ok(Math.abs(scores.delta-ref.delta)<.000006)
+    assert.deepEqual(scores.after,ref.wdl[1].toReversed())
+    assert.equal(scores.starts*2,ref.n)
+    assert.ok(s.cells.every(c=>c.step===96))
+    const seeds=s.cells.flatMap(c=>Array.from({length:s.n},(_,i)=>c.seed+i*c.step))
+    assert.deepEqual(seeds,games.School.filter(r=>!r.seat).map(r=>r.seed))
+    for(const q of games.School.slice(0,2))
+      assert.deepEqual(match(spec,q,'School').slice(0,2),[q.result,q.ticks])
+  }
+})
