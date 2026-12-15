@@ -1,12 +1,12 @@
 // Pool all available class champions. Stage one compares the entire
 // archive on common starts. Freeze the challenger before the holdout.
-import {read,save} from '../../season6/common.js'
+import {save} from '../../season6/common.js'
 import {withPool} from '../../season4/pool.js'
 import {summarize} from '../league.js'
 import {interval} from '../stats.js'
 import {rivals,familyOf} from './field.js'
 import {compare} from './matches.js'
-import {config} from './shards.js'
+import {loadShard} from './checkpoint.js'
 import {build} from '../builds.js'
 
 const [name='wild7-merge',prefix='wild7-fleet',ids='0,1,2,3,4,5,6',scale='full',run='0']=process.argv.slice(2)
@@ -21,10 +21,9 @@ if(![prefix,name].every(x=>/^wild7[\w.-]*$/.test(x))||!Object.hasOwn(scales,scal
   new Set(shards).size!==shards.length||!Number.isInteger(+run)||+run<0||+run>99)throw Error('Invalid Wild merge')
 const c=scales[scale],indexed=new Map(),sources=[]
 for(const id of shards){
-  const data=read('runs/s7/'+prefix+'-'+id+'.json')
-  const layout=config(id,data.scale)
-  if(data.seed!==layout.seed||data.shard!==id||data.family!==layout.family||!data.history.length)throw Error('Shard mismatch '+id)
-  sources.push({id,family:data.family,rounds:data.history.length,usage:data.usage,done:data.done,scale:data.scale})
+  const {data,partial}=loadShard(prefix+'-'+id,id)
+  sources.push({id,family:data.family,rounds:data.history.length,usage:data.usage,done:data.done,scale:data.scale,
+    partial,forkAt:data.forkAt,parent:data.parent})
   for(const r of Object.values(data.leaders)){
     const w=r.policy
     build(w.build.tank,w.build.stats)

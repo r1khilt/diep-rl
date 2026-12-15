@@ -3,19 +3,23 @@
 import {existsSync} from 'node:fs'
 import {withPool} from '../../season4/pool.js'
 import {save} from '../../season6/common.js'
-import {rng} from '../../sim/engine.js'
 import {config,mutate,schedule} from './shards.js'
 import {compare,archive} from './matches.js'
+import {continuation,stream} from './checkpoint.js'
 
-const [name='wild7',id='0',scale='smoke']=process.argv.slice(2)
+const [name='wild7',id='0',scale='smoke',prefix]=process.argv.slice(2)
 if(!/^wild7[\w.-]*$/.test(name))throw Error('Invalid Wild run')
-const c=config(+id,scale),random=rng(c.seed)
+const c=config(+id,scale),{prior,parent}=continuation(c,name,prefix)
+const {random,state,forkAt}=stream(c,prior)
 const {family,seed,population,keep,generations,starts,deep,limit,check}=c
 const pick=a=>a[Math.floor(random()*a.length)]
-const started=Date.now(),history=[],bank=[],leaders={}
+const started=Date.now(),{history=[],bank=[],leaders={}}=prior??{}
 const stem=name.endsWith('-'+id)?name:name+'-'+id
 const file='runs/s7/'+stem+'.json'
-let cursor=seed,elite=[]
+let {cursor=seed,elite=[]}=prior??{}
+const stopAt=Number(process.env.S7_WILD_ROUNDS||generations)
+if(!Number.isInteger(stopAt)||stopAt<=history.length||stopAt>generations)throw Error('Invalid generation limit')
+if(prefix===file)throw Error('Keep the parent prefix separate')
 function fresh(n,deep){
   if(cursor+n>seed+100000)throw Error('Wild shard schedule exhausted')
   const games=schedule(cursor,n,random,deep)
@@ -23,7 +27,8 @@ function fresh(n,deep){
   return games
 }
 await withPool(async(play,usage)=>{
-  for(let g=0;g<generations;g++){
+  if(prior)for(const k of ['jobs','ticks','ms'])usage[k]=prior.usage[k]
+  for(let g=history.length;g<stopAt;g++){
     if(existsSync('runs/s7/STOP')||Date.now()-started>1000*c.seconds)break
     const group=g?elite.slice():c.starters.slice(0,population)
     while(group.length<population){
@@ -50,7 +55,8 @@ await withPool(async(play,usage)=>{
     history.push({tank:top.policy.build.tank,primary:top.primary,record:top.record,fitness:top.fitness})
     const best=Object.values(leaders).sort((a,b)=>b.fitness-a.fitness)[0].policy
     const done=g+1===generations
-    save(file,{name,shard:c.shard,seed,cursor,family,scale,generations,done,usage,history,leaders,elite,best,bank})
+    save(file,{name,shard:c.shard,seed,cursor,family,scale,generations,done,usage,history,leaders,elite,best,bank,
+      stream:state,forkAt,parent})
     console.log(family,g+1,usage.jobs,usage.ticks,top.policy.build.tank,top.primary.w,top.primary.l,top.primary.d)
   }
 },Number(process.env.S4_MAX_WORKERS||2))

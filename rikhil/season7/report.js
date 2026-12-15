@@ -2,6 +2,7 @@
 import {existsSync} from 'node:fs'
 import {read,save,file} from '../season6/common.js'
 import {types} from './builds.js'
+import {inspect as inspectWild} from './wild/checkpoint.js'
 export const get=name=>existsSync(file('runs/s7/'+name+'.json'))?read('runs/s7/'+name+'.json'):null
 export function report(){
   const screen=get('screen'),round=get('round')
@@ -93,9 +94,10 @@ export function status(){
   for(const id of jobs){
     // One ledger entry per experiment. A completed replacement supersedes
     // an earlier saved prefix, even if both are present on disk.
-    const r=get(id)??(id==='wild7-fleet-8'?get(id+'-partial'):null)
+    const wild=id.startsWith('wild7-fleet-')
+    const r=get(id)??(wild?get(id+'-partial'):null)
     if(!r)continue
-    if(id.startsWith('wild7-fleet-')&&r.name!==id)throw Error('Wrong Wild worker')
+    if(wild)inspectWild(r,id,Number(id.split('-').at(-1)),r.scale)
     if(id.startsWith('posterior-')&&!r.complete)continue
     if((id.startsWith('lodestar-')||id.startsWith('cascade-'))&&!r.done)continue
     if(id.startsWith('sonar-scale-')&&r.usage.jobs!==6144)continue
@@ -162,7 +164,8 @@ export function status(){
   archived('surge-fit',{jobs:256,ticks:surge.trainTicks})
   for(const arm of ['control','candidate'])archived('surge-'+arm,surge[arm])
   for(const [k,p] of Object.entries(read('season7/equinox/first.json')))archived('equinox-'+k,p.usage)
-  for(const tag of ['away','sidereal'])archived('equinox-'+tag,read('season7/equinox/'+tag+'.json').usage)
+  for(const tag of ['away','sidereal','general'])archived('equinox-'+tag,read('season7/equinox/'+tag+'.json').usage)
+  for(const tag of ['screen','training','verification'])archived('outlier-'+tag,read('season7/outlier/'+tag+'.json').usage)
   const orbitals=read('season7/orbitals/pilot.json')
   const venture=read('season7/venture/pilot.json')
   const {games:lensGames,ticks:lensTicks}=read('season7/lens/training.json').usage

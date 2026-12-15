@@ -4,15 +4,14 @@ import {withPool} from '../../season4/pool.js'
 import {read,save} from '../../season6/common.js'
 import {pairs,brief,summarize} from '../league.js'
 import {Kestrel,familyOf} from './field.js'
-import {config} from './shards.js'
+import {loadShard} from './checkpoint.js'
 
 const [name='wild7-replay',prefix='wild7-fleet',ids='0,1,2,3,4,5,6',file='-']=process.argv.slice(2)
 if(![name,prefix].every(q=>/^wild7[\w.-]*$/.test(q)))throw Error('Invalid replay name')
 const samples=new Map()
 for(const i of ids.split(',').map(Number)){
-  const data=read('runs/s7/'+prefix+'-'+i+'.json')
-  const {seed,family}=config(i,data.scale)
-  if(data.seed!==seed||data.shard!==i||data.family!==family)throw Error('Shard mismatch')
+  const {data}=loadShard(prefix+'-'+i,i)
+  const {seed,family}=data
   for(const q of data.bank){
     if(q.seed<seed||q.seed>=data.cursor||q.result!==1||q.enemy!=='Kestrel'||familyOf(q.policy.build.tank)!==family)
       throw Error('Invalid loss bank entry')

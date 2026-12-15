@@ -77,3 +77,29 @@ test('Loss bank keeps actual Kestrel losses and balances modes and classes',()=>
   assert.equal(new Set(bank.map(r=>r.condition+'/'+r.policy.build.tank)).size,3)
   assert.ok(bank.every(q=>q.result===1&&q.limit===1500))
 })
+
+test('Wild restores the mutation stream at a complete generation boundary',async()=>{
+  const {stream,inspect}=await import('../season7/wild/checkpoint.js')
+  const c=config(8,'large'),s=stream(c)
+  const archived=rng(c.seed)
+  for(let i=0;i<251;i++)assert.equal(s.random(),archived())
+  const resumed=stream(c,{stream:structuredClone(s.state)})
+  for(let i=0;i<100;i++)assert.equal(s.random(),resumed.random())
+  const policy=c.starters[0],tank=policy.build.tank
+  const q={name:'wild7-fleet-8',shard:8,seed:c.seed,scale:c.scale,family:c.family,generations:c.generations,
+    done:false,cursor:c.seed+c.starts+c.deep,bank:[],elite:Array(4).fill(policy),
+    history:[{tank,record:{games:72,w:35,l:10,d:27},fitness:.5}],leaders:{[tank]:{policy,fitness:.5}},
+    best:policy,usage:{jobs:2112,ticks:1031084,ms:12000}}
+  assert.equal(inspect(q,q.name,8,c.scale),q)
+  const fork=stream(c,q)
+  assert.equal(fork.forkAt,1)
+  assert.notEqual(fork.state.seed,c.seed)
+  assert.equal(fork.random(),stream(c,q).random())
+  const next=stream(c,{...q,stream:structuredClone(fork.state),forkAt:fork.forkAt})
+  assert.equal(next.random(),fork.random())
+  const verify=change=>inspect({...q,...change},q.name,8,c.scale)
+  for(const change of [{done:true},{name:'wild7-fleet-2'},{cursor:c.seed},{stream:{seed:c.seed,count:-1}},
+    {usage:{...q.usage,jobs:2111}},{elite:[]},{bank:[{seed:q.cursor,policy}]},{best:c.starters[1]}]){
+    assert.throws(()=>verify(change))
+  }
+})

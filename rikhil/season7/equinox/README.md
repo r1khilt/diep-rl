@@ -72,7 +72,12 @@ scored 96.93% (3,683 wins, 79 losses, 78 draws) against 96.18% for Equinox
 across 1,920 layouts and 7,680 games. The largest change came against Twin.
 Penta Shot dropped 0.78 points. The original CompassAim study found no clear
 gain in its [second simulator](../compassaim/SIBLING.md). Keep this candidate
-separate while checking wider deployment.
+separate from the main release. On the [wider 43-class check](general.json),
+Sidereal scored 89.06% (2,395–245–112) against Equinox at 88.88%
+(2,393–253–106). The gain of 0.18 points [−0.18, 0.55] across 1,376
+new layouts was inconclusive. Sidereal changed 42 outcomes across 2,752
+matched games. Both players together used 5,504 simulations. The largest
+class changes were gains against Booster and Triplet and a loss against Twin.
 
 ## Reproduce
 
@@ -102,4 +107,5 @@ node season7/equinox/away.js run
 node season7/equinox/cost.js
 node season7/equinox/publish.js
 node season7/equinox/sidereal.js run
+node season7/equinox/general.js run
 ```

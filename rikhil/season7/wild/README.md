@@ -228,3 +228,31 @@ above. Then run `node season7/wild/wave.js` to export the first wave
 from the recorded run. The checker pins the weights and verifies every
 test schedule, class build, score and paired difference. A rerun on
 different hardware may find different weights. Index 0 is now used.
+
+## Continue a saved population
+
+The merge accepts either the main results file or a `-partial.json`
+checkpoint. An ordinary file takes precedence. The loader verifies the
+class family, legal builds, generation count, exact number of games and
+the next unused layout. It labels incomplete sources in the merged
+archive. Combining the summaries of a prefix and its continuation would
+double count games. Count only the most advanced validated file for
+each shard.
+
+Each new generation checkpoint includes the seed and draw count of the
+mutation stream. A continuation with the same code and runtime restores
+that stream. For an older checkpoint that omitted this state, the trainer
+preserves the population, leaders, loss bank, layout cursor and counters
+but starts a new deterministic mutation stream. The `forkAt` field records
+the number of inherited generations. The new search can differ from an
+uninterrupted one. The `parent` field records the previous packet hash and
+its usage, which are already included in the new totals.
+
+Run from `rikhil/`. Keep the prefix in a separate file before continuing.
+
+```sh
+export S4_MAX_WORKERS=2
+S7_WILD_ROUNDS=2 node season7/wild/train.js wild7-demo-16 16 pilot
+cp runs/s7/wild7-demo-16.json runs/s7/wild7-demo-16-prefix.json
+node season7/wild/train.js wild7-demo-16 16 pilot runs/s7/wild7-demo-16-prefix.json
+```

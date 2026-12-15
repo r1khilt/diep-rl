@@ -116,3 +116,17 @@ test('new study ledger counts completed simulations once, excluding repeated mod
     assert.equal(runs.find(q=>q.id===id).jobs,jobs)
   }
 })
+
+test('Sidereal wider field keeps the original controls and does not establish a clear advantage',async()=>{
+  const {report,design}=await import('../season7/equinox/general.js')
+  const packet=read('season7/equinox/general.json')
+  const q=report(packet)
+  assert.equal(packet.usage.jobs,5504)
+  assert.deepEqual(design.bench,roster)
+  assert.equal(Object.keys(q.byClass).length,43)
+  assert.equal(q.all.changes,42)
+  assert.equal(q.all.delta.starts,1376)
+  assert.ok(q.all.delta.lo<0&&q.all.delta.hi>0)
+  assert.equal(q.all.candidate.w,2395)
+  assert.equal(q.all.control.w,2393)
+})
