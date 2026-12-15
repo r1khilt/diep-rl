@@ -70,7 +70,8 @@ export function generation(c,i,previous){
   const unique=new Set(genes.map(digest))
   for(let tries=0;genes.length<c.population&&tries<500;tries++){
     const a=pick(random()<.14?[base]:elite)
-    const g=mutate(a,pick(elite),random,c.dynamic,(.6+.95*random())*(1-.55*i/c.generations))
+    const g=mutate(a,pick(elite),random,c.dynamic,(.6+.95*random())*(1-.55*i/c.generations),
+      c.seed<1761000000)
     const id=digest(g)
     if(!unique.has(id)){
       assert.ok(valid(g))

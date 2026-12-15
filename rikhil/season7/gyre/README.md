@@ -42,3 +42,16 @@ node season7/gyre/selection.js run pilot gaptest
 ```
 
 The larger recipe uses three restarts of each variant, 30 generations, 22 proposals and six shortlisted policies. Run `node season7/gyre/recipe.js show train 0 18` to inspect all 319,680 planned games without launching. Replace `show` with `run` to train locally. The launcher also accepts a bounded subset of indices. Each complete generation can resume after interruption. The audit rebuilds the random draws, proposals, elite history, opponent sampling and match counts from the saved rows.
+
+## Replaying the larger runs
+
+The first six full-rate runs include 106,560 training games over 180 generations. The candidates enter a separate 12,000-game qualification panel against the training roster. Their within-generation scores are selection statistics. They cannot establish an improvement against new opponents.
+
+The first audit failed because the same JavaScript random draws gave slightly different values for sine and logarithm intermediates on two builds of Node 26.5. [The sampler](gaussian.js) implements the parts of fdlibm used for the Box–Muller transform. The smoke and pilot recipes reproduce the original fused arithmetic. The larger jobs use separate multiplication and addition. Each generation still has to match both its proposal digest and its selected state digest exactly. Only the sampler uses this arithmetic. Physics and policy inference still use ordinary JavaScript math.
+
+Verify the six saved populations and inspect the panel without running duels.
+
+```sh
+node --test --test-concurrency=1 test/gyre.test.js
+node season7/gyre/selection.js show trainregular
+```

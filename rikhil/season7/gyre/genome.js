@@ -4,6 +4,7 @@ import {defaults as clear} from '../breakwater/index.js'
 import {defaults as split} from '../swell/index.js'
 import {mirror} from '../drift/index.js'
 import {defaults as squint} from '../squint/aim.js'
+import {gaussian} from './gaussian.js'
 import {features,units,out} from './policy.js'
 export const families=['regular','half','gaps']
 const shared={gap:[140,570,65],drive:[.2,6,1],slide:[0,5,.8],turn:[8,142,24],
@@ -33,8 +34,8 @@ export function origin(pilot,kind){
   }
   return {kind,knobs}
 }
-export function mutate(old,donor,random,dynamic,scale=1){
-  const normal=()=>Math.sqrt(-2*Math.log(1-random()))*Math.cos(2*Math.PI*random())
+export function mutate(old,donor,random,dynamic,scale=1,pilot=false){
+  const normal=()=>gaussian(random,pilot)
   const {kind}=old,ranges=schema(kind),names=Object.keys(ranges),knobs={...old.knobs}
   const amount=1+Math.floor(random()*7)
   for(let i=0;i<amount;i++){
@@ -42,7 +43,8 @@ export function mutate(old,donor,random,dynamic,scale=1){
     const [lo,hi,step]=ranges[k]
     const value=random()<.14?donor.knobs[k]:knobs[k]+step*scale*normal()
     const clipped=Math.max(lo,Math.min(hi,value))
-    knobs[k]=rounded.has(k)?Math.round(clipped):clipped
+    // Canonicalize signed zero at its source so JSON round trips exactly.
+    knobs[k]=rounded.has(k)?Math.round(clipped)+0:clipped
   }
   const g={kind,knobs}
   if(dynamic){

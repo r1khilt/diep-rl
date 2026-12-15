@@ -166,3 +166,41 @@ test('The fixed and stripped controllers use the archived search champions and f
   }
   assert.equal(seen.size,610)
 })
+
+import {gaussian} from '../season7/gyre/gaussian.js'
+test('Gyre preserves both Box-Muller rounding conventions without platform math',()=>{
+  for(const [pilot,reference] of [
+    [true,'7e22e313fa89dbb79546e5c77440e8406ba8b1f6856f25b4b6a9757fdaff6442'],
+    [false,'eab80f6f360bc2398918b16792a50f12647b26dad985f5fc44e08ba24cf56689']
+  ]){
+    const r=rng(9997212)
+    assert.equal(digest(Array.from({length:8192},()=>gaussian(r,pilot))),reference)
+    for(const u of [0,2**-32,.5,1-2**-32])for(const v of [0,.125,.25,.5,.75,1-2**-32]){
+      const values=[u,v]
+      const actual=gaussian(()=>values.shift(),pilot)
+      assert.ok(Math.abs(actual-Math.sqrt(-2*Math.log(1-u))*Math.cos(2*Math.PI*v))<2e-15)
+      assert.equal(values.length,0)
+    }
+  }
+  assert.throws(()=>gaussian(()=>1),RangeError)
+})
+
+test('All six regular restarts regenerate the exact Linux proposals and selected states',()=>{
+  let jobs=0
+  for(const i of [0,1,6,7,12,13]){
+    const c=config('train',i),q=archive('train',i)
+    const state=audit(c,q)
+    assert.equal(c.kind,'regular')
+    assert.equal(q.history.length,30)
+    assert.equal(!!state.elite[0].net,c.dynamic)
+    jobs+=q.usage.jobs
+    const bad=structuredClone(q)
+    bad.history[4].signature=bad.history[3].signature
+    assert.throws(()=>audit(c,bad))
+  }
+  assert.equal(jobs,106560)
+  const c=spec('trainregular')
+  assert.equal(Object.keys(c.players).length,10)
+  assert.equal(plan(c).length,1200)
+  assert.equal(digest(c),'dc26fb73e5288193bb6dade3c876d48cc36d9d0b910b32f5dce86185d610c9f8')
+})
