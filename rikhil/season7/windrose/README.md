@@ -72,6 +72,20 @@ The burst condition accounted for 225 across all classes. The result
 on simpler alternate pilots shows how strongly the gain depends on
 the opposing tactics. See the [matched counts](../../dashboard/s7-windrose.json).
 
+### Mirrors and the scaled GRU
+
+In [3,024 games per policy](mirror.json) against nine Spread Shot
+opponents, Windrose won 1,663, lost 899 and drew 462. Its score of
+62.63% was 2.79 points above Orrery [1.93, 3.64]. The 52.38% score in the
+expanded test is against one particular opponent. The larger roster
+contains a mix of earlier and stronger policies.
+
+A [three-way comparison](mixed.json) across all 48 classes held the
+responses fixed and replaced only the tactical network. On the same
+10,752 games per policy, Renewal scored 92.80%, Windrose 92.69% and
+Orrery 90.36%. Renewal changed 94 outcomes relative to Windrose. Its
+advantage of 0.12 points [−0.04, 0.28] remains uncertain.
+
 ### Second simulator
 
 On [1,056 fresh starts](away.json) each bot faced 24 changed pilots
@@ -109,7 +123,7 @@ overwriting or confusing experiment outputs.
 npm run duel -- 1711310000 Hunter standard 0 60 Windrose
 node season7/windrose/recipe.js show
 S4_MAX_WORKERS=1 node season7/windrose/recipe.js run short
-node season7/windrose/report.js short full variants novel
+node season7/windrose/report.js short full variants novel mixed mirror
 node season7/windrose/away.js publish
 # Regenerate the transfer duels with the sibling simulator installed
 S4_MAX_WORKERS=1 node season7/windrose/away.js run

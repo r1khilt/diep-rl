@@ -258,3 +258,12 @@ tr.active td{background:#e2f8eb}td .bar{display:inline-block;min-width:58px}th{p
 #wrBody button:hover,#wrBody button:focus-visible,#wrBody button[aria-pressed=true]{outline:2px solid #122f31;outline-offset:-2px}
 @media(max-width:1060px){.wrLayout{grid-template-columns:minmax(0,1fr);gap:16px}.wrSummary{max-width:760px}#wrDetail{min-height:0}}
 @media(max-width:620px){#wrScroll{height:334px}#wrPair{font-size:15px}#windrose select{font-size:12px;padding:8px;max-width:100%}#wrScroll th{font-size:11px}}
+
+#depth>.row,#depth .links{gap:10px;flex-wrap:wrap}
+#depth .sx-grid>div{min-width:0}
+#depth .eq-lead{margin:16px 0}
+#hyInterval{display:block;margin-top:6px}
+#depth .selected-control td{font-weight:650;background:#edf3f4}
+#depth .sx-active td{font-weight:650;background:#e5f4e9}
+#hyTiming,#hyMethod{font-size:13px}
+@media(max-width:640px){#depth td,#depth th{font-size:12px;padding:8px 4px}#depth td:first-child{white-space:normal}#depth select{font-size:12px;max-width:100%}}

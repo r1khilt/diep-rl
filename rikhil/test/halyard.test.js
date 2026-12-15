@@ -81,3 +81,25 @@ test('The Halyard confirmation panels have independent starts and match inferenc
   for(const id of Object.keys(c.players))for(const i of [0,1,jobs.length-2,jobs.length-1])
     assert.deepEqual(match(c,jobs[i],id),raw.records[id][i])
 })
+
+import {data as study,comparison} from '../season7/halyard/report.js'
+test('Fresh transformer comparisons use whole matches with the same pilot and exposed histories',()=>{
+  const q=read('dashboard/s7-halyard.json'),ids=Object.keys(q.tests).filter(id=>id!=='development')
+  assert.deepEqual(q,study(ids))
+  const main=q.tests.main
+  assert.equal(main.games,4480)
+  assert.equal(main.rivals,28)
+  assert.equal(main.summary.GRU.w,4228)
+  assert.equal(main.summary.Depth.w,4225)
+  assert.equal(main.summary.GRU.changed,67)
+  assert.ok(main.summary.GRU.compared.lo<0&&main.summary.GRU.compared.hi>0)
+  for(const id of ids){
+    const c=panels[id],jobs=plan(c),raw=get(id)
+    const first=raw.records.GRU.findIndex((row,i)=>row[0]!==raw.records.Depth[i][0])
+    assert.ok(first>=0)
+    for(const i of [first,first^1])for(const key of ['GRU','Depth'])
+      assert.deepEqual(match(c,jobs[i],key),raw.records[key][i])
+    raw.records.Depth.pop()
+    assert.throws(()=>comparison(c,raw))
+  }
+})

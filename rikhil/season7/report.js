@@ -197,9 +197,10 @@ export function status(){
   for(const [name,stages] of Object.entries({
     orrery:['ablation','observe','offset','regression','stress','transfer','alternate','field','changed','mirror','away'],
     trellis:['screen','verify','controls','confirm'],
-    windrose:['smoke','short','full','variants','novel','away'],
+    windrose:['smoke','short','full','variants','novel','mixed','mirror','away'],
     arcade:['training','verification','rematch','challenge'],
-    halyard:['smoke'],
+    halyard:['smoke','main'],
+    capstan:['isolate','timing','scale','stress','cross','field'],
     leeward:['screen','pilot'],
     switchback:['training','verification'],
     mainsail:['screen','stats','online','confirm','retest']

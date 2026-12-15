@@ -104,3 +104,28 @@ the six other conditions. Repeat includes the original Orrery weights as a
 further baseline. The smoke panel checks deployment only. The panel command
 accepts run with a panel name for local execution, or pack with an unused
 plan number and panel name for [offline cloud packaging](../cloud/README.md).
+
+## Independent main panel
+
+On [17,920 new simulations](main.json) each selector played the same
+2,240 starts, both seats and 28 modified rivals in eight settings.
+This test measured complete duels with the offset guard enabled.
+The [interactive comparison](http://127.0.0.1:8765/series7.html#depth)
+separates it from the development scores.
+
+| Selector | Wins | Losses | Draws | Score | Depth minus selector, pp [95%] |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| GRU | 4,228 | 222 | 30 | 94.71% | −0.06 [−0.37, 0.25] |
+| Ordinary skips | 4,231 | 223 | 26 | 94.73% | −0.08 [−0.35, 0.18] |
+| Uniform mixing | 4,231 | 223 | 26 | 94.73% | −0.08 [−0.35, 0.18] |
+| Learned depth mixing | 4,225 | 224 | 31 | 94.65% | Reference |
+
+Depth mixing changed 67 outcomes relative to the GRU. The small advantage
+on development did not repeat. Keeping the GRU saves about 1.15 ms of
+CPU time on the single tactical decision. Resampling both seats together
+within each rival and setting measures uncertainty over starts only.
+
+```sh
+S4_MAX_WORKERS=1 node season7/halyard/recipe.js run main
+node season7/halyard/report.js main
+```

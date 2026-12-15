@@ -100,10 +100,29 @@
 <div class="eq-lead"><strong id="scaleLead"></strong><span id="scaleInterval"></span></div>
 <p id="scaleDifference"></p>
 <p id="scaleMatch" class="mono"></p>
-<p>The choice used these results. A fresh test is needed to measure the advantage on different starts. A draw earns half a point.</p>
+<p>The choice used these results. The <a href="#depth">next study</a> tests the GRU on different starts. A draw earns half a point.</p>
 </div><div>
 <table><thead><tr><th>Selector</th><th>Score</th><th>CPU, µs</th><th>p95, µs</th></tr></thead><tbody id="scaleRows"></tbody></table>
 <p id="scaleCost"></p>
+</div></div>
+</section>
+<section class="panel sub" id="depth">
+<div class="row">
+<div><small>Halyard &nbsp; / &nbsp; Eight sublayers</small><h2>Does learning which layers to reuse help?</h2></div>
+<div class="links"><select id="hyPanel" aria-label="Halyard test group"></select>
+<select id="hyControl" aria-label="Halyard comparison"></select></div></div>
+<div class="sx-grid">
+<div aria-live="polite">
+<p id="hyContext"></p>
+<div class="eq-lead"><strong id="hyLead"></strong><span id="hyInterval"></span></div>
+<p id="hyChanges"></p>
+<p id="hyMethod"></p>
+<p>The deeper model learns how much to use each earlier layer. The other transformer variants add the previous state or give every layer equal weight. All three see the same objects and recent motion.</p>
+</div>
+<div>
+<div class="wrap"><table><thead><tr><th>Selector</th><th>Score</th><th>W / L / D</th><th>CPU, µs</th></tr></thead><tbody id="hyBody"></tbody></table></div>
+<p id="hyTiming"></p>
+<a class="evidence" href="s7-halyard.json" download>↓ Download the comparison</a>
 </div></div>
 </section>
 <section class="panel sub" id="sextant">
@@ -282,4 +301,4 @@
 <p>Eight starts in both seats per build. These are early controller tests. Builds use the in-game display order, from regen to movement speed.</p><div id="trials" class="wrap"></div></section>
 <section class="panel sub"><small>Experiment log</small><h2>Simulation batches</h2><p>Counts include saved checkpoints only. The page refreshes the totals automatically.</p><div class="wrap" id="log"></div></section>
 <footer>25 ticks per second · 60-second opening tournament · Offline DiepCustom simulator · Live-game performance unverified</footer>
-</main><script type="module" src="s7.js"></script><script type="module" src="s7-cameras.js"></script><script type="module" src="s7-classes.js"></script><script type="module" src="s7-equinox.js"></script><script type="module" src="s7-sextant.js"></script><script type="module" src="s7-orrery.js"></script><script type="module" src="s7-scale.js"></script><script type="module" src="s7-windrose.js"></script></body></html>
+</main><script type="module" src="s7.js"></script><script type="module" src="s7-cameras.js"></script><script type="module" src="s7-classes.js"></script><script type="module" src="s7-equinox.js"></script><script type="module" src="s7-sextant.js"></script><script type="module" src="s7-orrery.js"></script><script type="module" src="s7-scale.js"></script><script type="module" src="s7-windrose.js"></script><script type="module" src="s7-halyard.js"></script></body></html>
