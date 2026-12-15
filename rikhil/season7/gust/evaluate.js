@@ -38,7 +38,10 @@ export function plan(spec){
     for(const enemy of names)for(let i=0;i<n;i++,next++)for(const seat of [0,1])
       jobs.push({seed:next,enemy,condition,seat,tank:bench[enemy].build.tank})
   }
-  if(spec.adapter==='knot'){
+  if(spec.adapter==='skiff'){
+    assert.ok(seed>=1985000000&&next<=1989000000)
+    assert.ok(spec.pilot.build.tank===42&&!spec.pilot.skiff&&stride===32)
+  }else if(spec.adapter==='knot'){
     assert.ok(seed>=1975000000&&next<=1979000000)
     assert.ok(spec.pilot.build.tank===42&&!spec.pilot.knot&&stride===112)
   }else if(spec.adapter==='trim'){

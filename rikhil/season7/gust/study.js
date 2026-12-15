@@ -42,9 +42,9 @@ export function report(c,q){
   return summary
 }
 export function pack(stage,id,n,cfg=spec(stage,id)){
-  assert.ok(['pilot','train','league','trim','trimlarge','knot','knotlarge','knotwide'].includes(stage))
+  assert.ok(['pilot','train','league','trim','trimlarge','knot','knotlarge','knotwide','skiff','skiffscale'].includes(stage))
   assert.match(id,/^[a-z0-9]+$/)
-  assert.equal(cfg.adapter,stage.startsWith('knot')?'knot':stage.startsWith('trim')?'trim':undefined)
+  assert.equal(cfg.adapter,stage.startsWith('skiff')?'skiff':stage.startsWith('knot')?'knot':stage.startsWith('trim')?'trim':undefined)
   const name='gust-test-'+stage+'-'+id
   const count=plan(cfg).length*Object.keys(cfg.players).length
   assert.ok(Number.isSafeInteger(n)&&n>=10&&n<=999&&count<=50000)

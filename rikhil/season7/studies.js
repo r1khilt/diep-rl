@@ -8,6 +8,8 @@ import {combined as haven} from './sirocco/release.js'
 import {panels as sirocco} from './sirocco/recipe.js'
 import {panels as cadence} from './sirocco/cadence.js'
 import {panels as extension} from './sirocco/extension.js'
+import {setup as skiff,path as skiffPath} from './skiff/study.js'
+import {setup as expectile,path as expectilePath} from './expectile/study.js'
 import {setup as knot,path as knotPath} from './knot/study.js'
 import {dataset as luff} from './luff/evaluate.js'
 import {dataset as tandem,score as replayTandem} from './tandem/evaluate.js'
@@ -87,6 +89,25 @@ export function buildStudies(){
     add('haven2','Haven 2 · alternate roster','sirocco','alternate+steady','Haven2','Windrose',
       'One alternate pilot per class across all 14 settings. Five starts per cell, both seats. The four settings with a regular two-tick camera are controls.',
       compact(spec,games))
+  }
+  for(const [stage,title,note] of [
+    ['train','delayed cameras','Gust under eight irregular camera settings. Align is a fixed timing correction.'],
+    ['trim','breaking a stalemate','Trim at speed five on four changed pilots.'],
+    ['knot','Spread Shot mirrors','Knot against six opponent builds. Both Clone and IQL left all commands unchanged.']
+  ]){
+    const spec=expectile(stage,'first'),rows=checkGust(spec,read(expectilePath(stage,'first')))
+    add('iql'+stage,'IQL · '+title,'expectile',stage+'-first','IQL','DoubleQ',
+      note+' All learners share the same data. Clone uses uniform weights, IQL weights by advantage, Ratio subtracts clone logits and Limited adds a fallback margin.',
+      compact(spec,rows))
+  }
+  for(const [id,title,note] of [
+    ['dev','four Factory pilots','The first four Factory pilots with fresh starts. Press, Chase and Dash are fixed steering rules.'],
+    ['transfer','ten unfamiliar Factory pilots','Speed five against ten different Factory pilots in five new settings.']
+  ]){
+    const spec=skiff('skiff',id),rows=checkGust(spec,read(skiffPath('skiff',id)))
+    add('skiff'+id,'Skiff · '+title,'skiff','skiff-'+id,'DoubleQ','Pilot',
+      note+' DoubleQ selects a movement rule every 32 ticks. Greedy removes its fallback margin. Guarded increases the margin.',
+      compact(spec,rows))
   }
   {
     const spec=knot('knot','dev'),rows=checkGust(spec,read(knotPath('knot','dev')))

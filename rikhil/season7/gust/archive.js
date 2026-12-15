@@ -44,7 +44,8 @@ export function auditManifest(stage,m,configure=config){
 export function audit(stage,q,variant='both',configure=config){
   const {manifest:m,fits}=q
   const counts=auditManifest(stage,m,configure)
-  const epochs={pilot:12,train:9,league:7,trimcheck:4,trim:12,trimlarge:9,knotcheck:4,knot:12,knotlarge:10,knotwide:8}[stage]
+  const epochs={pilot:12,train:9,league:7,trimcheck:4,trim:12,trimlarge:9,knotcheck:4,knot:12,knotlarge:10,knotwide:8,
+    skiffcheck:4,skiff:12,skiffscale:9}[stage]
   assert.ok(epochs&&['mlp','gru','attention','both'].includes(variant))
   assert.equal(fits.mc.length,fits.retrace.length)
   assert.ok(fits.mc.length>0&&fits.mc.length<=8)
@@ -68,7 +69,7 @@ export function audit(stage,q,variant='both',configure=config){
   }
   const MC=net('mc'),DoubleQ=net('retrace')
   for(const [i,f] of fits.mc.entries())assert.deepEqual(f.history.slice(0,3),fits.retrace[i].history.slice(0,3))
-  const arms=/^(?:trim|knot)/.test(stage)?{MC,DoubleQ}:alternatives(stage,MC,DoubleQ)
+  const arms=/^(?:trim|knot|skiff)/.test(stage)?{MC,DoubleQ}:alternatives(stage,MC,DoubleQ)
   return {counts,summary,arms}
 }
 export function results(stage,id,q,packet){
@@ -84,7 +85,7 @@ export function extract(stage,n,variant='both',configure=config){
     fits[method]=Array.from({length:n},(_,i)=>local([stage,variant,method,i].join('-')))
   const q={manifest:local(stage+'-manifest'),fits}
   audit(stage,q,variant,configure)
-  const dest=stage.startsWith('knot')?'knot':stage.startsWith('trim')?'trim':'gust'
+  const dest=stage.startsWith('skiff')?'skiff':stage.startsWith('knot')?'knot':stage.startsWith('trim')?'trim':'gust'
   save('season7/'+dest+'/'+stage+'-'+variant+'.json',q)
   return q
 }

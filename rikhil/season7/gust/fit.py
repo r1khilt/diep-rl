@@ -20,7 +20,8 @@ ROOT = Path("runs/s7")
 SEED = 1729900000
 RECIPE = dict(width=32, warmup=3, batch=24, rate=.002, trace=.7, penalty=.025, contrast=.12)
 EPOCHS = dict(smoke=4, pilot=12, train=9, league=7, trimcheck=4, trim=12, trimlarge=9,
-              knotcheck=4, knot=12, knotlarge=10, knotwide=8)
+              knotcheck=4, knot=12, knotlarge=10, knotwide=8,
+              skiffcheck=4, skiff=12, skiffscale=9)
 
 
 def read_groups(manifest):
@@ -189,6 +190,7 @@ def run(args):
     torch.use_deterministic_algorithms(True)
     stage = args.stage
     subprocess.run(["node", "--v8-pool-size=1", "--single-threaded-gc",
+                    "season7/skiff/data.js" if stage.startswith("skiff") else
                     "season7/knot/data.js" if stage.startswith("knot") else
                     "season7/trim/data.js" if stage.startswith("trim") else "season7/gust/data.js",
                     "verify", stage], check=True)

@@ -18,7 +18,12 @@ export function schedule(c){
   assert.ok(ids.length&&conditions.length&&new Set(conditions).size===conditions.length)
   assert.equal(new Set(Object.values(bench).map(digest)).size,ids.length)
   const end=seed+n*ids.length*conditions.length
-  if(c.adapter==='knot'){
+  if(c.adapter==='skiff'){
+    assert.ok(seed>=1981000000&&end<=1985000000)
+    assert.equal(c.pilot.build.tank,42)
+    assert.ok(!c.pilot.skiff&&c.stride===32&&c.exploreAnchor)
+    for(const w of Object.values(bench))assert.equal(w.build.tank,52)
+  }else if(c.adapter==='knot'){
     assert.ok(seed>=1970100000&&end<=1975000000)
     assert.equal(c.pilot.build.tank,42)
     assert.ok(!c.pilot.knot&&c.stride===112&&c.exploreAnchor)
@@ -154,7 +159,7 @@ export function expandKnot(wire,roster){
 }
 if(import.meta.main&&isMainThread){
   const [tag,src]=process.argv.slice(2)
-  assert.match(tag,/^gust-(?:[a-z]+-[0-9]+|test-(?:pilot|train|league|trim|trimlarge|knot|knotlarge|knotwide)-[a-z0-9]+)$/)
+  assert.match(tag,/^gust-(?:[a-z]+-[0-9]+|test-(?:pilot|train|league|trim|trimlarge|knot|knotlarge|knotwide|skiff|skiffscale)-[a-z0-9]+)$/)
   assert.equal(src,'runs/s7/'+tag+'-in.json')
   const cfg=read(src),dest='runs/s7/'+tag+'.json'
   if(tag.startsWith('gust-test-')){

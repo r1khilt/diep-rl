@@ -1,3 +1,4 @@
+import { createSkiff } from '../season7/skiff/index.js'
 import { createKnot } from '../season7/knot/index.js'
 import { createAuk } from '../season7/auk/index.js'
 import { createVolleyAuk } from '../season7/auk/volley-gate.js'
@@ -97,6 +98,11 @@ import { createCaptain } from '../season5/captain.js'
 
 // `random` is only passed while training, to sample and record a Commander.
 export function createAgent(weights, side, random) {
+  if (weights.skiff) {
+    if (weights.build?.tank!==42) throw Error('Skiff needs Spread Shot')
+    const {skiff,...pilot}=weights
+    return createSkiff(skiff,side,createAgent(pilot,side),weights.build.stats)
+  }
   if (weights.knot) {
     if (weights.build?.tank!==42) throw Error('Knot needs Spread Shot')
     const {knot,...pilot}=weights

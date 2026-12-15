@@ -201,6 +201,7 @@ export function status(){
   // All Gust estimators and architecture controls reuse the same collection.
   // The three short Knot perception probes have no match outcome and
   // stay outside this total. Count actual training and evaluation games.
+  archived('skiff-collection',read('season7/skiff/skiff-both.json').manifest.counts)
   archived('knot-collection',read('season7/knot/knot-both.json').manifest.counts)
   archived('luff-pilot',read('season7/luff/pilot.json').manifest.counts)
   archived('tandem-pilot',read('season7/tandem/pilot-both.json').manifest.counts)
@@ -240,6 +241,9 @@ export function status(){
     tiller:['transfer'],
     tandem:['dev','transfer'],
     auk:['volley-screen','volley-hard','volley-fixed','volley-other'],
+    // Expectile fits reuse Gust, Knot and Trim collection games.
+    expectile:['trim-first','train-first','knot-first'],
+    skiff:['smoke','first','second','fixture','skiff-dev','skiff-transfer'],
     knot:['fixture','knot-dev','knot-transfer'],
     luff:['fixture','dev','transfer'],
     trim:['trim-dev','trim-transfer'],
