@@ -183,8 +183,14 @@ export function status(){
   archived('updraft-pilot',read('season7/updraft/pilot.json').usage)
   archived('updraft-audit',read('season7/updraft/audit.json'))
   archived('leeward-audit',read('season7/leeward/audit.json'))
+  // Count both independent searches once, including component controls
+  // only when they required another simulation.
+  for(const [id,r] of Object.entries(read('season7/windrose/work.json')))archived(id,r)
   for(const [name,stages] of Object.entries({
     orrery:['ablation','observe','offset','regression','stress','transfer','alternate','field','changed','away'],
+    trellis:['screen','verify','controls','confirm'],
+    windrose:['smoke'],
+    halyard:['smoke'],
     leeward:['screen','pilot'],
     switchback:['training','verification'],
     mainsail:['screen','stats','online','confirm','retest']

@@ -1,3 +1,7 @@
+import { createPrismArc } from '../season7/prismarc/index.js'
+import { createStarling } from '../season7/starling/index.js'
+import { createTrellis } from '../season7/trellis/index.js'
+import { createUpdraft } from '../season7/updraft/index.js'
 import { createSwitchback } from '../season7/switchback/index.js'
 import { createLeeward } from '../season7/leeward/index.js'
 import { createBramble } from '../season7/bramble/index.js'
@@ -80,6 +84,22 @@ import { createCaptain } from '../season5/captain.js'
 // `random` is only passed while training, to sample and record a Commander.
 export function createAgent(weights, side, random) {
   // Rollout workers pull options from the outermost policy.
+  if (weights.prismarc) {
+    const {prismarc,...base}=weights
+    return createPrismArc(prismarc,side,createAgent(base,side),createAgent)
+  }
+  if (weights.starling) {
+    const {starling,...base}=weights
+    return createStarling(starling,side,createAgent(base,side))
+  }
+  if (weights.trellis) {
+    const {trellis,...base}=weights
+    return createTrellis(trellis,side,createAgent(base,side))
+  }
+  if (weights.updraft) {
+    const {updraft,...base}=weights
+    return createUpdraft(updraft,side,createAgent(base,side))
+  }
   if (weights.switchback) {
     const {switchback,...base}=weights
     if (base.turnstile) throw Error('Switchback already includes Turnstile')

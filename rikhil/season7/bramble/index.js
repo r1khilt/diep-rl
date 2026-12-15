@@ -54,7 +54,7 @@ export function detector(strictTri=false){
    }
  }
 }
-function associate(traps,old,dt,x,y){
+export function associate(traps,old,dt,x,y){
  for(const q of traps){
    let dist=(dt*33)**2,best
    for(const b of old){
@@ -68,7 +68,7 @@ function associate(traps,old,dt,x,y){
    }
  }
 }
-function steer(p,s,a,traps){
+export function steer(p,s,a,traps){
  const {x,y,ux,uy,edge,rx,ry,d,u,v,spin}=s
  const nx=rx/d,ny=ry/d
  const risk=new Float64Array(9)

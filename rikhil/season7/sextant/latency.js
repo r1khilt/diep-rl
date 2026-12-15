@@ -7,11 +7,15 @@ import assert from 'node:assert/strict'
 // architecture accumulates the same inputs. Only its readout may differ.
 export function latency(fit,data,pilot,rounds=7){
   const actors={OldGRU:pilot.actors.full,...fit.actors}
-  const ids=['OldGRU',...modes]
+  assert.deepEqual(Object.keys(actors),['OldGRU',...modes])
+  return measure(actors,data,rounds,compile)
+}
+export function measure(actors,data,rounds,compiler){
+  const ids=Object.keys(actors)
   const samples=data.history.filter(Boolean)
   const records={},functions={}
   for(const id of ids){
-    functions[id]=compile(actors[id])
+    functions[id]=compiler(actors[id])
     records[id]={hash:digest(actors[id]),cpu:[],wall:[],order:[],checksum:null}
   }
   const times=Object.fromEntries(ids.map(k=>[k,[]]))

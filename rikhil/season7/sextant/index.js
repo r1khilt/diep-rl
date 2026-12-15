@@ -2,13 +2,26 @@ import {lagFilter} from '../drift/filter.js'
 import {z} from '../builds.js'
 import {sensor,encode,depth} from './sense.js'
 import {actions,correct} from './options.js'
-import {selector} from './network.js'
+import {selector,best} from './network.js'
 import {pattern} from '../orrery/pattern.js'
+import {compileHalyard} from '../halyard/network.js'
+
+// The exported parameters are frozen during simulation. Reuse read-only
+// tensors across duels, while controllers keep all observations per game.
+const cached=new WeakMap()
+export function tactic(actor){
+  if(actor.mode!=='halyard')return selector(actor)
+  if(!cached.has(actor)){
+    const forward=compileHalyard(actor)
+    cached.set(actor,h=>best(forward(h)))
+  }
+  return cached.get(actor)
+}
 
 export function createSextant(weights,side,base){
   if(weights.build?.tank!==42||!weights.surgeTrap||!weights.haloaim)
     throw Error('Sextant requires the Equinox pilot')
-  return controller(side,base,selector(weights.sextant),weights.sextant.requireNarrow)
+  return controller(side,base,tactic(weights.sextant),weights.sextant.requireNarrow)
 }
 
 // The first choice happens entirely on a shared, unmodified pilot prefix.
