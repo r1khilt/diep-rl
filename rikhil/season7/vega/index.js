@@ -7,7 +7,7 @@ import {retime} from '../lumen/index.js'
 export const tune=(pilot,odd,even,choice='both')=>({
   build:pilot.build,pilot,vega:{odd,even,choice}
 })
-export function createVega({build,pilot,vega},side,create,self){
+export function createVega({build,pilot,vega},side,create,self,forecasts=service){
   if(!vega||Object.keys(vega).sort().join()!=='choice,even,odd'||!pilot||pilot.vega||pilot.kepler||pilot.lumen||
      build?.tank!==42||pilot.build?.tank!==42||build.stats?.join()!==pilot.build.stats?.join()||
      !Number.isFinite(side)||side<=0)throw Error('Invalid Vega configuration')
@@ -23,7 +23,7 @@ export function createVega({build,pilot,vega},side,create,self){
     }
     if(!model||Object.keys(model).sort().join()!=='mode,models'||model.mode!=='both'||model.models?.length!==2)
       throw Error('Vega expects two recurrent forecasts per phase')
-    return service({...model,risk},side)
+    return forecasts({...model,risk},side)
   }
   const narrow=choice==='full'||choice==='wide'
   const level=choice==='constant'?5:stats[4]

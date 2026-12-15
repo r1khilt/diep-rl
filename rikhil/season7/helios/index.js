@@ -12,7 +12,7 @@ import {caution} from './caution.js'
 export const equip=(pilot,{aim='Blend',mirror='guard',gaps=true,rim=true,net=null}={})=>
   ({build:pilot.build,pilot,helios:{aim,mirror,gaps,rim,net}})
 
-export function createHelios({build,pilot,helios:h},side,create){
+export function createHelios({build,pilot,helios:h},side,create,forecasts){
   const level=build?.stats?.[4]
   if(!h||Object.keys(h).sort().join()!=='aim,gaps,mirror,net,rim'||
      build?.tank!==42||!pilot?.aster||pilot.helios||pilot.build?.tank!==42||
@@ -26,14 +26,14 @@ export function createHelios({build,pilot,helios:h},side,create){
       throw Error('Invalid Helios tactical ensemble')
   }else if(h.net!==null)throw Error('Unexpected Helios ensemble')
 
-  const prior=createAster(pilot,side,create)
+  const prior=createAster(pilot,side,create,forecasts)
   const forecast=pilot.pilot.vega.even
   // Blend is eligible only on streams with a gap unless the full-rate
   // ablation is selected. Its own detector rejects mirror and Factory cues.
   const cautious=h.aim.startsWith('Watch')
   const rule=h.aim==='Watch'?'Blend':h.aim==='WatchTree'?'Tree':h.aim
   const aim=createAim(prior,side,menu[rule],forecast,null,{
-    level,pad:h.rim?padding:0,gaps:h.gaps,caution:cautious?caution():null
+    level,pad:h.rim?padding:0,gaps:h.gaps,caution:cautious?caution():null,forecasts
   })
   let out=aim,odd,irregular,close
   if(level===5){

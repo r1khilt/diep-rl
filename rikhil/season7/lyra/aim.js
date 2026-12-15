@@ -28,10 +28,10 @@ function distribution(s,fromTree){
   if(fromTree)return predict(tree.tree,s.context)
   return s.mass.slice(2)
 }
-export function createAim(base,side,p,model,selector,{level=5,pad=0,gaps=false,caution}={}){
+export function createAim(base,side,p,model,selector,{level=5,pad=0,gaps=false,caution,forecasts=service}={}){
   if(!p&&!selector)return base
   const edge=z*side/2+pad,timer=clock(),mirror=gate()
-  const motion=p?.net||selector?service(model,side):null
+  const motion=p?.net||selector?forecasts(model,side):null
   let last,out,target,changes=0,seen=0,wide=false,one=false,blocked=false
   const act=f=>{
     if(!f?.alive)return base(f)

@@ -23,6 +23,9 @@ import { playable as vega } from '../season7/vega/playable.js'
 import { playable as aster } from '../season7/aster/playable.js'
 import { playable as helios } from '../season7/helios/playable.js'
 import { playable as briar } from '../season7/briar/playable.js'
+import { playable as zenith } from '../season7/zenith/playable.js'
+import { accelerate } from '../season7/zenith/quick.js'
+import { playable as cinder } from '../season7/cinder/playable.js'
 import { preset, types } from '../season7/builds.js'
 import { playable as lyra } from '../season7/lyra/playable.js'
 import { equip as pulsar, options as approaches } from '../season7/pulsar/index.js'
@@ -76,6 +79,10 @@ const e = upstream.exports
 const relay = readModel('dashboard/relay.json')
 const bots = [
   ['haven2', 'Haven 2', load('models/haven2.json'), 'Series 07 · Spread Shot with adaptive aim and movement from camera history'],
+  ['cinderlearn', 'Cinder Learn', () => cinder('CinderLearn',readModel), 'Series 07 · play Gunner Trapper against a Spread Shot that learns from your visible movement. The bot receives alternate frames.', { player: { name:types[32].name, build:preset(32) }, stride:2, inputTicks:2 }],
+  ['cinderfull', 'Cinder Full', () => cinder('CinderFull',readModel), 'Series 07 · try Gunner Trapper against the full-rate version of the adaptive pilot.', { player: { name:types[32].name, build:preset(32) } }],
+  ['zenith', 'Zenith', () => accelerate(zenith('Zenith',readModel)), 'Series 07 · both sides use speed two. The bot adjusts movement when it sees a Spread Shot fan.', { mirror:true }],
+  ['zenithfive', 'Zenith Five', () => accelerate(zenith('ZenithFive',readModel)), 'Series 07 · both sides use speed five. The bot has a two-tick camera and five ticks of input delay.', { mirror:true, stride:2, inputTicks:5 }],
   ['briartrack', 'Briar Track', () => briar('BriarTrack',readModel), 'Series 07 · try Auto Trapper against a Spread Shot that adjusts its aim when it sees traps.', { player: { name:types[44].name, build:preset(44) } }],
   ['briar', 'Briar', () => briar('Briar',readModel), 'Series 07 · try Tri-Trapper against a Spread Shot that learned to choose among eleven tactics.', { player: { name:types[35].name, build:preset(35) } }],
   ['corona', 'Corona', load('season7/corona/model.json'), 'Series 07 · play a speed-five Spread Shot against a Factory that learns how to move with its escorts.', { fast: true }],
