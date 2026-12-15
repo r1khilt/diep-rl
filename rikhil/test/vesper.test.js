@@ -114,6 +114,19 @@ test('The 454-decision forest rebuilds and replays the two withheld pilots in bo
   assert.deepEqual([1,0,-1].map(v=>games.Vesper.filter(g=>g.result===v).length),[81,12,3])
 })
 
+test('The two forests and the timing rule play both seats on the same twelve new variants',()=>{
+  const spec=panels.compare,q=read('season7/vesper/compare.json'),g=check(spec,q)
+  const outcomes=rows=>[1,0,-1].map(n=>rows.filter(r=>r.result===n).length)
+  assert.deepEqual(outcomes(g.Linear),[466,104,6])
+  assert.deepEqual(outcomes(g.Camera),[514,53,9])
+  assert.deepEqual(outcomes(g.Vesper),[506,62,8])
+  for(const id of ['Vesper','Camera','Pilot']){
+    const j=g[id].findIndex((r,i)=>r.result!==g.Linear[i].result)
+    assert.ok(j>=0)
+    for(const i of [j&~1,j|1])assert.deepEqual(match(spec,g[id][i],id),q.records[id][i])
+  }
+})
+
 test('Both deployment paths reproduce the changed result from each side',()=>{
   const spec=panels.first,q=read('season7/vesper/first.json'),g=check(spec,q)
   for(const id of ['Vesper','Camera']){

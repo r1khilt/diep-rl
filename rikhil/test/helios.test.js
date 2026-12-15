@@ -115,6 +115,20 @@ test('The early warning preserves outcomes in the other-classes panel',()=>{
   assert.deepEqual(match(spec,g[key][i],key),q.records[key][i])
 })
 
+test('Helios replays the changed and full-rate panels on generated rivals',()=>{
+  for(const [key,id] of [['control','HeliosAlways'],['change','Helios']]){
+    const spec=panels[key],q=read('season7/helios/'+key+'.json'),g=check(spec,q)
+    assert.equal(new Set(g[id].map(r=>r.enemy)).size,48)
+    if(key==='control'){
+      assert.deepEqual(q.records.Helios,q.records.Strand)
+      assert.deepEqual(q.records.HeliosFive,q.records.Lumen)
+    }
+    const j=g[id].findIndex((r,i)=>r.result!==g.Strand[i].result)
+    assert.ok(j>=0)
+    for(const i of [j&~1,j|1])assert.deepEqual(match(spec,g[id][i],id),q.records[id][i])
+  }
+})
+
 test('Helios sibling trial checks starting hashes on both feeds and both seats',()=>{
   const keys=['Strand','HeliosPress','HeliosMonte','Helios','HeliosFive']
   for(const mode of ['native','settled']){

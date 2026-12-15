@@ -90,3 +90,14 @@ test('The two regeneration screens reproduce from the archived builds without po
   const j=forward.Four.findIndex(r=>r.result===1)
   for(const i of [j&~1,j|1])assert.deepEqual(match(panels.regen,forward.Four[i],'Four'),load('regen').records.Four[i])
 })
+
+test('The independent long-game comparison changes both early and late outcomes',()=>{
+  const packet=load('confirm'),spec=panels.confirm,g=audit(spec,packet)
+  assert.deepEqual(Object.values(g).map(record),[[1,7,112],[13,49,58],[21,50,49],[20,49,51]])
+  assert.deepEqual(record(g.Four.filter((_,j)=>g.Press[j].ticks>1500)),[13,34,28])
+  for(const late of [false,true]){
+    const i=g.Press.findIndex((r,j)=>(r.ticks>1500)===late&&r.result<0&&g.Four[j].result>0)
+    assert.ok(i>=0)
+    for(const j of [i&~1,i|1])assert.deepEqual(match(spec,g.Four[j],'Four'),packet.records.Four[j])
+  }
+})

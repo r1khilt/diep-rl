@@ -32,10 +32,21 @@ In the [first retest](corecheck.json), each pilot played 96 fresh games across s
 
 Play [Vesper Core](http://127.0.0.1:8090/play/vespercore/) as Auto Trapper with the same bot handicap as the original forest.
 
+The [larger comparison](compare.json) used twelve variants derived from the two withheld opponents, six settings and four starts in both seats per cell. Each arm played 576 games. Core improved on the pilot forest. The fixed timing rule retained a small lead over Core. A cautious policy gave up wins in exchange for fewer losses.
+
+| Policy | Wins | Draws | Losses | Score | Change from Linear with paired 95% interval |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Linear | 466 | 104 | 6 | 89.93% | Reference |
+| Pilot forest | 497 | 59 | 20 | 91.41% | +1.48 points [0.00, 2.86] |
+| Core | 506 | 62 | 8 | 93.23% | +3.30 [1.82, 4.77] |
+| Cautious Core | 476 | 95 | 5 | 90.89% | +0.95 [0.26, 1.74] |
+| Camera | 514 | 53 | 9 | 93.84% | +3.91 [2.86, 4.86] |
+| Juno Late | 509 | 37 | 30 | 91.58% | +1.65 [−0.09, 3.30] |
+
 ```sh
 node season7/vesper/fit.js verify vespercore
 node season7/vesper/fit.js runtime vespercore
-node season7/vesper/recipe.js report corecheck
+node season7/vesper/recipe.js report corecheck compare
 node season6/play.js 2008791001 AutoTrapper near 0 60 VesperCore
 ```
 

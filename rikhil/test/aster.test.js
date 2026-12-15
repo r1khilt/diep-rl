@@ -95,7 +95,7 @@ test('Aster errors use the same destinations for all controls on both frozen pil
 })
 
 test('The wider Aster panels keep both seats, fixed builds and exact control outputs',()=>{
-  for(const k of ['wall','map','neutral']){
+  for(const k of ['wall','map','neutral','follow']){
     const q=read('season7/aster/'+k+'.json'),g=check(panels[k],q)
     if(k==='neutral'){
       for(const [a,b] of [['VegaWide','AsterAim'],['VegaWide','AsterMap'],['Vega','AsterAimFive'],['Vega','AsterMapFive']])

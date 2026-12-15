@@ -10,6 +10,12 @@ In the [second simulator](../../dashboard/studies.html?study=heliosfieldnative) 
 
 Against [48 evolving training opponents](../../dashboard/studies.html?study=heliosleaguenative) on the second simulator, Press scored 88.54% against Strand's 86.89% over 576 games each. The paired gain was 1.65 points with a 95% interval from 0.43 to 2.87 points over starts. Five scored 88.72%. The [settled camera](../../dashboard/studies.html?study=heliosleaguesettled) produced scores of 88.28% for Press, 86.63% for Strand and 89.15% for Five. Both camera conventions use the same layouts, so these results share sources of variation.
 
+## Generated opponents and camera timing
+
+On [48 generated opponents](change.json) across ten timing and arena settings, Helios scored 95.86%. VegaWide scored 92.56% and Strand scored 72.77%. Each played 4,800 games. These settings include three handicaps that affect only the candidate. The 23.09-point lead over Strand has a paired 95% interval from 22.48 to 23.70 points.
+
+In the [full-rate control](control.json) Helios and Strand each won 2,759, drew 48 and lost 73. Applying the correction on every feed raised the score from 96.63% to 97.71%. The regular and mixed schedules use separate starts, so compare the pilots within each schedule.
+
 ## Play locally
 
 Run `npm run arena` from `rikhil/`. The [directory](http://127.0.0.1:8090/bots/) lists every local opponent.
@@ -82,7 +88,7 @@ Press won nine more games than Monte and lost eleven more, leaving the two one p
 Node 26.5 can load all models from this checkout. Run the last two commands in a clean checkout to repeat the games and timing.
 
 ```sh
-node season7/helios/recipe.js report aim cadence five pair other watch preview
+node season7/helios/recipe.js report aim cadence five pair other watch preview change control
 node season7/helios/away.js report trial Strand HeliosPress HeliosMonte Helios HeliosFive
 node season7/helios/away.js report field Strand HeliosPress HeliosMonte HeliosFive
 node season7/helios/away.js report league Strand HeliosPress HeliosMonte HeliosFive

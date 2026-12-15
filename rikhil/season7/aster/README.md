@@ -30,6 +30,10 @@ On a [48-class panel](http://127.0.0.1:8765/studies.html?study=asterwall), the f
 
 On [48 evolving opponents](http://127.0.0.1:8765/studies.html?study=astermap) with the two bot-only delays, AsterMap scored 64.32% against 62.24% for VegaWide over 384 games per pilot. The paired interval for the difference, −0.26 to +4.30 points, includes a tie. The corrections at speed five raised the score from 54.04% to 57.16%. The [four control settings](http://127.0.0.1:8765/studies.html?study=asterneutral) preserved every result, tick count and health record for both builds. None of these tests established a clear advantage for the combination over the target boundary alone.
 
+## One-sided delays against new pilots
+
+The [follow-up](follow.json) used 48 generated rivals across eight schedules that delayed only the candidate. Each pilot played 3,072 games. VegaWide won 2,489, drew 30 and lost 553 for 81.51%. Aster Aim scored 89.40% and Aster Map scored 89.53%. The gain over VegaWide for Map was 8.02 points with a 95% paired interval from 7.01 to 9.00. Resampling opponents gave a wider interval of 4.39 to 12.34 points. The 0.13-point difference between Map and Aim is small.
+
 ## What the online model learned
 
 [Recursive least squares](trajectory.js) predicts the correction to constant velocity. Its ten inputs per axis are velocity, velocity change, the previous firing direction and seven earlier movement commands. The two spatial axes share weights. Each predicted horizon has its own state, reset every game. A target is available only when the corresponding frame arrives. Missing frames discard the pending observation. The model is disabled on irregular and full-rate streams.
@@ -50,7 +54,7 @@ Node 26.5 is sufficient for the archived evaluations. Each report prints wins, l
 ```sh
 node season7/aster/measure.js report
 node season7/aster/measure.js report separate
-node season7/aster/recipe.js report first both edge pair wall map neutral
+node season7/aster/recipe.js report first both edge pair wall map neutral follow
 node --test --test-concurrency=1 test/aster.test.js
 npm run duel -- 2007307010 Triplet arenaFive 0 60 AsterAim
 npm run arena
@@ -63,6 +67,6 @@ mkdir -p runs/s7
 export S4_WORKERS=1 S4_MAX_WORKERS=1
 node season7/aster/measure.js run
 node season7/aster/measure.js run separate
-node season7/aster/recipe.js run first both edge pair wall map neutral
+node season7/aster/recipe.js run first both edge pair wall map neutral follow
 node season7/aster/recipe.js cost
 ```

@@ -29,12 +29,25 @@ The [health experiment](regen.json) changed only the last three stats of Press a
 
 All 20 draws with four regeneration points were timeouts. Six points produced more wins and more losses. Removing regeneration from Linear in the [reverse experiment](reverse.json) reduced its wins from 31 to 27 in 32 games against Press. It still scored 89.06%. Every stat distribution was fixed before spawning. These are small private-simulator studies. This allocation trades off three stats, so it cannot identify the effect of a single stat in isolation.
 
+## Fresh starts against Azimuth Linear
+
+The [larger test](confirm.json) gave each build 12 starts per setting in both seats with a 3,000-tick limit. It added a fifth setting with altered physics. These are independent starts against one known opponent. The estimates below compare each build with Press on the same layouts and seats.
+
+| Regeneration | Wins | Draws | Losses | Score | Change in points with 95% interval |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 0 | 1 | 7 | 112 | 3.75% | Reference |
+| 2 | 13 | 49 | 58 | 31.25% | +27.50 [21.25, 33.75] |
+| 4 | 21 | 50 | 49 | 38.33% | +34.58 [27.50, 41.67] |
+| 6 | 20 | 49 | 51 | 37.08% | +33.33 [26.67, 40.00] |
+
+The improvement held up, though even the best of these allocations still lost more than twice as often as it won. Four and six points finished just 1.25 points apart. On the 75 games where Press survived past the one-minute mark, Press drew seven and lost 68. Four won 13, drew 34 and lost 28 on those same starts.
+
 ## Reproduce
 
 From `rikhil/` use the following commands. To repeat the simulations in a clean checkout, replace `report` with `run` and set `S4_MAX_WORKERS=1`.
 
 ```sh
-node season7/overtime/recipe.js report control first regen reverse
+node season7/overtime/recipe.js report control first regen reverse confirm
 node --test --test-concurrency=1 test/overtime.test.js
 node season6/play.js 2029695100 AzimuthLinear arena 0 120 OvertimeFour
 npm run arena
