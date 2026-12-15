@@ -199,6 +199,8 @@ export function status(){
   archived('gust-collection-pilot',read('season7/gust/pilot-both.json').manifest.counts)
   for(const stage of ['smoke','pilot'])for(let i=0;i<6;i++)
     archived('gyre-'+stage+'-'+i,read('season7/gyre/'+stage+'-'+i+'.json').usage)
+  for(const [id,q] of Object.entries(read('season7/marlin/report.json')))
+    if(id!=='windrose')archived('marlin-'+id,{jobs:q.trials,ticks:q.ticks})
   archived('kitehawk-search',read('season7/kitehawk/work.json'))
   archived('arcade-opponents',read('season7/arcade/opponents.json'))
   for(const [name,stages] of Object.entries({
