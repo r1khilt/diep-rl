@@ -1,0 +1,1 @@
+{"build":{"tank":52,"stats":[1,7,7,7,7,2,2,0]},"citadel":{"pressure":0.05,"volley":10,"guard":0,"swarm":{"guard":440,"screen":1.6,"radius":100,"ram":0.26,"pulse":1,"phase":0,"minimum":1,"margin":0,"avoid":2,"gap":375,"drive":4,"orbit":1.2,"vision":3}}}

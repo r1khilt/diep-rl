@@ -32,3 +32,44 @@ These methods share matched rollouts and validation schedules. Their targets and
 `runs/s7/<name>.json` contains game and tick totals in `usage`, selections in `history`, the accepted policy in `model`, and one learned proposal per completed round in `archive`. A run can retain the original pilot. With `q`, `comparison` also holds the unmodified pilot and the last round's best validation margin for each learner. Each model works directly with `createAgent`.
 
 The last three arguments to `evaluate.js` are the first held-out seed, starts per opponent per distinct mode and the tick limit. The script checks for overlap with the run's training and validation range. Each start is played in both seats. Scores award one point for a win and half for a draw. The output records games, counts of options selected, games with at least one override, opponent and mode summaries, and paired differences with 95% bootstrap intervals resampling whole starts within each mode. Report these fresh comparisons separately from validation. The simulator and this fixed opponent pool limit what the results imply for other environments.
+
+## Local checks
+
+These checks used five modes with both seats, fresh start seeds and a 1,100-tick evaluation limit. The two experiments used different opponents and training budgets. Compare methods within each experiment.
+
+### Public pilot
+
+The one-round `pilot` run used Snow, 320 training starts and 3,300 games including replay branches and validation. Each method was evaluated on 120 new starts. The small run did not improve on Snow. The distilled policy stayed closest to the original score while intervening in 109 of 240 games.
+
+| Controller | Wins | Losses | Draws | Points | Difference from Snow, 95% paired interval |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Snow | 173 | 47 | 20 | 76.25% | — |
+| Paired regression | 162 | 57 | 21 | 71.88% | −4.38 pp [−8.54, −0.63] |
+| Double Q | 162 | 67 | 11 | 69.79% | −6.46 pp [−11.25, −1.67] |
+| Distilled student | 176 | 56 | 8 | 75.00% | −1.25 pp [−4.58, +2.08] |
+
+```sh
+node season7/oracle/config.js oracle-mini snow 497000000 pilot q public
+S4_MAX_WORKERS=4 node season7/oracle/train.js oracle-mini runs/s7/oracle-mini-in.json
+S4_MAX_WORKERS=4 node season7/oracle/evaluate.js oracle-mini-test runs/s7/oracle-mini.json runs/s7/oracle-mini-in.json 491000000 2 1100
+```
+
+### Internal league
+
+A two-round run used 1,800 training starts and 16,856 games including replay branches and validation. On the first 130 fresh starts, the last paired model scored 72.12% against Snow's 66.15%. Its 95% paired interval for the difference was 0.00 to +11.73 percentage points. This motivated a separate check on 650 more starts with the same model and evaluation rules.
+
+The second check found a smaller gain of **2.92 percentage points** with a 95% paired bootstrap interval of +0.12 to +5.77. The interval is for this fixed league and one trained network. It does not measure variation across independent training runs.
+
+| Controller | Wins | Losses | Draws | Points | Timeouts |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Snow | 839 | 365 | 96 | 68.23% | 95 |
+| Paired regression | 895 | 345 | 60 | 71.15% | 58 |
+
+The network selected an override in 1,274 of 1,300 games. Retreat was its most common intervention, chosen 1,744 times. The score rose in all five modes, with the largest observed change in open arenas (62.50% to 68.85%). The Striker matchup remained poor at 11% across 50 games. The internal roster includes two entries each for Bow and Prism, giving both extra weight.
+
+```sh
+node season7/oracle/config.js oracle-local S11 498000000 small paired internal
+S4_MAX_WORKERS=4 node season7/oracle/train.js oracle-local runs/s7/oracle-local-in.json
+S4_MAX_WORKERS=4 node season7/oracle/evaluate.js oracle-local-test runs/s7/oracle-local.json runs/s7/oracle-local-in.json 490000000 1 1100
+S4_MAX_WORKERS=4 node season7/oracle/evaluate.js oracle-local-recheck runs/s7/oracle-local.json runs/s7/oracle-local-in.json 492000000 5 1100
+```

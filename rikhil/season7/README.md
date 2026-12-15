@@ -42,3 +42,18 @@ python3 versus/export.py --ckpt ../danny/models/final_latest.pt --out runs/s7/fi
 ```
 
 All intermediate files under `runs/` stay local. Each deployable agent consists of its saved JSON and the tracked JavaScript code. No model switches tank class or stats during a game.
+
+## New league and learning methods
+
+[The architecture experiment](memory/README.md) compares the original JavaScript PPO optimizer, a residual network, attention over visible contacts, a GRU and a depth readout on the same schedules. [V-trace](vtrace/README.md) uses experience replay. [Student](student/README.md) learns to combine frozen specialists. [Citadel](citadel/README.md) controls Factory minions and [Flock](flock/README.md) works on drone formations.
+
+The [20-opponent league recipe](recipes/elite.json) includes all of its players and rival weights. Each candidate gets 3,200 games over five modes, 16 starts per mode in both seats and the same opponent list. Results are for development and selection. The league includes eight Overlord entries and several close relatives, so its mean depends heavily on performance against drones.
+
+```sh
+node season7/cross.js league-replay season7/recipes/elite.json 63710000 16 1500
+node season7/oracle/train.js oracle-replay season7/recipes/oracle.json
+node season7/oracle/evaluate.js oracle-check runs/s7/oracle-replay.json season7/recipes/oracle.json 492000000 5 1100
+npm run duel -- 65301909 Citadel standard 0 60 Dance
+```
+
+The exact [Oracle league](recipes/oracle.json) is embedded for the paired training comparison. See [the results](oracle/README.md) and [evaluation checks](audit/README.md). The sibling simulator scores every latest-Booster game with that network in its first slot, as required by its native learner interface. Its actor also has a different observation representation from the camera pilots. Native and primary scores are reported separately.

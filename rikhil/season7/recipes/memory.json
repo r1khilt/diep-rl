@@ -1,0 +1,9 @@
+{
+  "pilot": "sieve",
+  "breaker": true,
+  "rivals": ["sieve", "lake", "prism", "tempo", "talon", "snow", "pioneer", "orbit", "Factory", "Spike", "Ram", "Hybrid", "Overlord", "sieve", "lake", "Factory"],
+  "modes": ["standard", "standard", "arena", "open", "lag", "physics"],
+  "batch": 64, "updates": 128, "limit": 640, "stride": 16,
+  "seed": 600000000, "init": 1812, "hidden": 32,
+  "rate": 0.004, "epochs": 4, "prior": 1.6, "damage": 0.6, "entropy": 0.009, "drawCharge": 0.08
+}

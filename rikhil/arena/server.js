@@ -55,6 +55,11 @@ const e = upstream.exports
 
 const relay = load('dashboard/relay.json')
 const bots = [
+  ['dance', 'Dance', load('models/dance.json'), 'Series 07 · Spread Shot with late pressure'],
+  ['bolt', 'Bolt', load('models/bolt.json'), 'Series 07 · Factory-aware Spread Shot'],
+  ['citadel', 'Citadel', load('season7/citadel/adaptive.json'), 'Series 07 · Factory escort'],
+  ['oracle', 'Oracle', load('models/oracle.json'), 'Series 07 · Overlord with learned course corrections'],
+  ['student', 'Student', load('season7/student/local.json'), 'Series 07 · learned Spread Shot specialist selector'],
   ['talon', 'Talon', load('models/talon.json'), 'Series 07 · adaptive PPO Overlord'],
   ['lake', 'Lake', load('models/lake.json'), 'Series 07 · mobile Spread Shot'],
   ['sieve', 'Sieve', load('models/sieve.json'), 'Series 07 · Spread Shot interceptor'],

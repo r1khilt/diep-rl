@@ -17,10 +17,12 @@ For training, install Node 22 and run `./setup.sh` in this directory. This downl
 
 ## Series 07 · Open-class 1v1
 
-Start the [open league dashboard](http://127.0.0.1:8765/series7.html) with `npm run dashboard` or play in the [local arena](http://127.0.0.1:8090/) with `npm run arena`. A command-line duel takes the seed, opponent, format, seat, time limit in seconds and player. For example, `npm run duel -- 59810000 Tempo standard 0 60 Talon` runs a 60-second game against Tempo.
+Start the [open league dashboard](http://127.0.0.1:8765/series7.html) with `npm run dashboard` or play in the [local arena](http://127.0.0.1:8090/) with `npm run arena`. A command-line duel takes the seed, opponent, format, seat, time limit in seconds and player. For example, `npm run duel -- 59810000 Tempo standard 0 60 Dance` runs a 60-second game against Tempo.
 
 The league uses legal level-45 builds in the pinned simulator. Players observe their own rounded camera frames and the public map size. All claims here concern offline games. The public game and human win rates have not been measured.
 
+- **Dance** is the current Spread Shot development leader. In 3,200 paired league games it won 2,668, lost 197 and drew 335, scoring 88.6%. Its strongest counter in this panel was Sparrow. **Bolt** scored 87.3% and **Sieve** scored 78.1% on those same starts. The roster favors drone matchups. [Replay the league](season7/README.md#new-league-and-learning-methods).
+- **Oracle** learned when to override Snow by replaying alternative actions. It scored 71.15% against 68.23% for its frozen pilot on 650 new starts played in both seats. See [Oracle](season7/oracle/README.md) and the [attention and memory comparison](season7/memory/README.md).
 - **Pioneer**, **Talon** and **Snow** use learned PPO decisions with an Overlord controller. **Sieve** and **Lake** use a Spread Shot controller that can redirect staggered shots to intercept drones. **Orbit** and **Prism** are earlier search winners.
 - Across the first eight PPO runs, the best checkpoint by a separate selection panel for each run gained between 3.3 and 12.7 score points over its exact controller without a network. Pioneer went 349–67–4 against 15 opponents, compared with 307–112–1 for its frozen pilot. Each comparison uses the same 210 starts in both seats. Three of the eight 95% intervals include zero. See [the paired results](dashboard/s7-ppo.json).
 - See the [training guide](season7/README.md) for the portable PPO recipe, other challengers and the two simulator settings.

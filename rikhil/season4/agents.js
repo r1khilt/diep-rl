@@ -1,3 +1,7 @@
+import { createVTrace } from '../season7/vtrace/index.js'
+import { createMemory } from '../season7/memory/index.js'
+import { createCitadel } from '../season7/citadel/index.js'
+import { createStudent } from '../season7/student/index.js'
 import { createOracle } from '../season7/oracle/index.js'
 import { createFlock } from '../season7/flock/index.js'
 import { createStriker } from '../season7/striker/index.js'
@@ -15,6 +19,13 @@ import { createCaptain } from '../season5/captain.js'
 
 // `random` is only passed while training, to sample and record a Commander.
 export function createAgent(weights, side, random) {
+  if (weights.memory) {
+    const {memory,...base}=weights
+    return createMemory(weights,side,createAgent(base,side))
+  }
+  if (weights.citadel) return createCitadel(weights, side)
+  if (weights.vtrace) return createVTrace(weights, side)
+  if (weights.student) return createStudent(weights, side)
   if (weights.oracle) return createOracle(weights, side)
   if (weights.flock) return createFlock(weights, side)
   if (weights.striker) return createStriker(weights, side)
