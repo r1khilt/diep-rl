@@ -245,6 +245,7 @@ export function status(){
   // All six tactics fits share this collection. Exclude the smoke test.
   archived('quasar-collection-small',read('season7/quasar/quasarsmall-fit.json').manifest.counts)
   archived('briar-collection-small',read('season7/briar/briarpilot-fit.json').manifest.counts)
+  archived('rollout-collection-pilot',read('season7/rollout/rollpilot-fit.json').manifest.counts)
   // Corona's ledger includes the paired panels and the additional Estrel arm.
   archived('corona',coronaLedger())
   archived('ray',rayLedger())
@@ -329,18 +330,22 @@ export function status(){
     pulsar:['early','cover','other','harder','old','confirm'],
     quasar:['tactics','pilot','close','repeat','direct'],
     briar:['actions','first','varied','compare','widecheck','safety'],
+    rollout:['pilot','single','shift','repeat','switch','broader'],
+    cinder:['pilot','regular','change','shift','typical'],
+    zenith:['probe','newlines','branches','leading','automatic','reactions','timing'],
     helios:['aim','cadence','five','pair','other','watch','preview',
       ...['strand','heliospress','heliosmonte','helios','heliosfive'].map(k=>'trial-'+k),
-      ...['strand','heliospress','heliosmonte','heliosfive'].map(k=>'field-'+k)],
+      ...['strand','heliospress','heliosmonte','heliosfive'].flatMap(k=>['field-'+k,'league-'+k])],
     aster:['first','both','edge','pair','map','neutral','wall'],
     selene:['largerivals','largefield','largewings','largeduel','largeguard'],
-    vega:['first','choice','speed','peers','joint'],
+    vega:['first','choice','speed','peers','joint','broad'],
     lyra:['trial','matched','other'],
     undertow2:['pursuit','spacing','pressure'],
     strand:['factory','transfer','mirrors','other','first','standard','varied','half','general',...['vortex','strand','lagoon','halo','haven2'].map(k=>'challenge-'+k),...['vortex','haven2','one','two','lagoon','strand','halo','plover'].map(k=>'roster-'+k)],
-    kepler:['screen','blend','optical','routine','recheck','broader','unsampled','foreign','matches','others','delay','clean'],
+    kepler:['screen','blend','optical','routine','recheck','broader','unsampled','foreign','matches','others','delay','clean',
+      'field','lines','older','olderleague','regular','rivals','timing','standard'],
     lumen:['compare','field','first','adjust','peers','preview','broader','rivals','controls','transfer','mirrors'],
-    auriga:['start','target','counter','regular','gaps','half','offsets','changes','league','gunner',...['vortex','auriga','simple','strand','haven2','halo'].flatMap(k=>['field-'+k,'rivals-'+k])],
+    auriga:['start','target','counter','regular','gaps','half','offsets','changes','league','gunner','slow',...['vortex','auriga','simple','strand','haven2','halo'].flatMap(k=>['field-'+k,'rivals-'+k])],
     swash:['initial','check','change','durable','mobile','deployed'],
     towline:['small-0','small-1','newstarts-0','newactors-0','trial','two','cross','smoke-0','pilot-0','one','half'],
     plover:['shiftjoin','scout','confirm','fixed','simple','guard','refine','safety','join','watch',

@@ -12,6 +12,7 @@ Each opponent and each setting receive equal weight within a panel. The bot play
 | --- | ---: | ---: | ---: | ---: | ---: |
 | 12 selected opponents, four settings | 192 | 54.43% | 64.32% | 65.36% | 64.84% |
 | 48 evolved pilots, arena and clean | 384 | 87.37% | 90.36% | 89.45% | 88.28% |
+| 48 evolved pilots, two one-sided delays and shared jitter | 576 | 57.12% | 71.27% | 69.88% | 68.23% |
 
 All changed full-rate outcomes between Zenith and Helios Press came from the five Auto Trappers. Press won 36 and drew four. Zenith won 29 and drew eleven. The next tests isolate the trap response on fresh starts against these same pilots.
 
@@ -30,10 +31,10 @@ The arena and duel CLI share one camera encoder across the aim corrections and o
 From `rikhil/` use the commands below to verify the archived games, replay one game and rebuild the timing comparison.
 
 ```sh
-node season7/zenith/recipe.js report probe newlines automatic reactions timing
+node season7/zenith/recipe.js report probe newlines branches leading automatic reactions timing
 node --test --test-concurrency=1 test/zenith.test.js
 npm run duel -- 2008000000 Strand arena 0 60 Zenith
 node --single-threaded --single-threaded-gc season7/zenith/benchmark.js
 ```
 
-Reproduce the full schedules in a clean checkout with `S4_MAX_WORKERS=1 node season7/zenith/recipe.js run probe newlines automatic reactions timing`. The study runner uses the original, unshared reference implementation.
+Reproduce the full schedules in a clean checkout with `S4_MAX_WORKERS=1 node season7/zenith/recipe.js run probe newlines branches leading automatic reactions timing`. The study runner uses the original, unshared reference implementation.

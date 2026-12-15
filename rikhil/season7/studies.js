@@ -4,6 +4,9 @@ import {panels as ternionRooms} from './ternion/repeat.js'
 import {panels as quasar} from './quasar/recipe.js'
 import {study as coronaStudy} from './corona/comparison.js'
 import {panels as briar} from './briar/recipe.js'
+import {panels as zenith} from './zenith/recipe.js'
+import {panels as cinder} from './cinder/recipe.js'
+import {panels as rollout} from './rollout/recipe.js'
 import {panels as helios} from './helios/recipe.js'
 import {combine as heliosAway} from './helios/away.js'
 import {panels as aster} from './aster/recipe.js'
@@ -171,6 +174,49 @@ export function buildStudies(){
     const spec=panels[k],games=check(spec,read(path(family,k)))
     add(id,title,family,k,after,base,note,compact(spec,games))
   }
+  for(const [k,title,after,base,note] of [
+    ['shift','ten mutations of evolving Auto Trappers','Greedy','Range','The two source pilots were excluded from fitting. Range is a fixed action.'],
+    ['repeat','six settings on fresh starts','Flat','Range','The same two opponents from the pilot return. Two settings restrict only the candidate.'],
+    ['single','one intervention or many','Once','Joint','Once reverts to Strand after one change. First can change only the opening. Both use the same learned policy as Joint.'],
+    ['pilot','single-decision policy improvement','Joint','Strand','Seven fits share 702 training games. Only two opponents are in this first comparison.'],
+    ['switch','five evolving Auto Trappers','Late','Base','These eight fixed responses use the Zenith family. Late waits until tick 600 before closing on a recognized Auto Trapper.'],
+    ['broader','20 generated Trapper pilots','Late','Base','Five variants of each of four classes on three camera settings. This uses the same eight responses as the five-opponent screen.']
+  ])polar('rollout'+k,'Rollout · '+title,'rollout',k,rollout,after,base,note)
+  for(const [k,title,after,base,note] of [
+    ['typical','one Gunner Trapper on 21 settings','CinderLearn','CinderLinear','Every game uses the same stock opponent. Intervals measure variation over starts only.'],
+    ['shift','twelve additional Gunner Trappers','CinderLearn','Zenith','Each policy faces identical seats and starts on four kinds of delayed or interrupted streams.'],
+    ['change','when to correct aim','CinderHidden','CinderLearn','Four pilots on four settings. Hidden intervenes only when the target body is out of sight.'],
+    ['regular','full-rate control','CinderFull','Zenith','Each pilot plays both seats of 80 layouts with full-rate feedback.'],
+    ['pilot','online correction on four opponents','CinderLearn','Cinder','CinderLearn fits residual errors within each match. Cinder freezes the learned motion forecast.']
+  ])polar('cinder'+k,'Cinder · '+title,'cinder',k,cinder,after,base,note)
+  for(const [k,title] of [['leading','one-sided delay and jitter'],['newlines','regular cameras'],['probe','twelve familiar pilots'],['branches','forecast controls']])
+    polar('zenith'+k,'Zenith · '+title,'zenith',k,zenith,'Zenith','HeliosPress',
+      ['leading','newlines'].includes(k)?'The same 48 training lines with both seats on every start. Select individual camera settings to isolate timing effects.':
+      'Twelve development pilots including recent specialists. Both selected policies use the same speed-two Spread Shot build.')
+  for(const [k,title] of [['automatic','regular streams'],['reactions','shared delay and gaps'],['timing','candidate-only delay']])
+    polar('zenith'+k,'Zenith · Auto Trappers on '+title,'zenith',k,zenith,'Range','ZenithPlain',
+      'Five evolving Auto Trapper opponents on three layouts per setting in both seats. The fixed tactics change the response to recognized traps.')
+  for(const mode of ['native','settled']){
+    const {spec,games}=heliosAway('league',mode,['Strand','HeliosPress','HeliosMonte','HeliosFive'])
+    add('heliosleague'+mode,'Helios · 48 evolving opponents in the sibling simulator · '+mode,'helios','league','HeliosPress','Strand',
+      'Six starts per training line in both seats, up to 2,250 ticks. The companion camera test replays these layouts. Five also changes the build.',compact(spec,games))
+  }
+  for(const [k,title] of [['field','48 fixed classes'],['lines','40 evolving opponents']])
+    polar('kepler'+k,'Kepler · '+title+' on ten offsets','kepler',k,kepler,'Kepler','Lumen',
+      'Five layouts per cell with both seats. Compare Flat and Memory with Kepler to check the incremental effect of entity attention and recurrence.')
+  for(const [k,title,after,base] of [
+    ['regular','ordinary two-tick league control','Mixed','Lumen'],
+    ['rivals','seven even delays on 48 evolving opponents','Mixed','Linear'],
+    ['timing','seven even delays on 36 generated pilots','Extended','Bright'],
+    ['older','ten odd delays on 36 generated pilots','Mixed','Linear'],
+    ['olderleague','ten odd delays on 48 evolving opponents','Mixed','Linear'],
+    ['standard','nine common settings on the evolving league','Shield','Lumen']
+  ])polar('kepler'+k,'Kepler · '+title,'kepler',k,phaseStudy,after,base,
+    'Four layouts per cell in both seats. Mixed trains on two camera schedules. Extended changes its activation rule. Shield limits corrections to selected delays.')
+  polar('vegabroad','Vega · 48 classes on eight odd offsets','vega','broad',vega,'Vega','Shield',
+    'Each arm plays 3,840 games. VegaStrand and Strand provide a second pair with a different pilot.')
+  polar('aurigaslow','Auriga · twelve mirrors with interruptions','auriga','slow',auriga,'Auriga','Strand',
+    'Eight altered Spread Shot builds and four reference policies on five irregular camera settings, 24 starts in both seats per cell.')
   polar('heliospreview','Helios · 18 opponents on ten settings','helios','preview',helios,'Helios','Strand',
     'Twelve classes and six strong mirrors on the primary simulator. Three settings restrict the candidate alone. Separate the two groups using the opponent filter.')
   for(const mode of ['native','settled']){

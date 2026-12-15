@@ -64,6 +64,12 @@ Shield improved on Lumen against 42 pilots, tied six and fell behind none. The t
 
 In the [arena](http://127.0.0.1:8090/) choose **Shield 8**, **Solis 8** or **Lumen 8**. The number is the input delay in ticks. The bot sees every other camera frame. Human input uses the normal route.
 
+## Larger development panels
+
+On ten odd delays the [48 fixed classes](../../dashboard/studies.html?study=keplerfield) gave Kepler 93.92%, Flat 94.01%, Memory 93.96% and Lumen 93.39% in 4,800 games per pilot. On [40 evolving pilots](../../dashboard/studies.html?study=keplerlines) outside forecast training, Memory led at 87.83% over 4,000 games per pilot. Kepler scored 87.62%, Flat 87.75% and Lumen 87.22%. Combining attention and memory has no clear advantage over the simpler predictors in these comparisons.
+
+Activation timing matters more here. Against 48 evolving opponents [on seven even delays](../../dashboard/studies.html?study=keplerrivals), Linear reached 82.38% and Mixed 82.61%, up from Lumen's 43.81%. Both use the expanded timing rule. On [four ordinary feeds](../../dashboard/studies.html?study=keplerregular) Mixed fell to 87.66% against Lumen's 92.90%. Using a correction selectively is important. In a [nine-setting control](../../dashboard/studies.html?study=keplerstandard) Solis tied Lumen at 86.26% and Shield scored 86.23%.
+
 ## Reproduction
 
 Use the [parent setup](../../README.md#setup) and run these commands in `rikhil/`. The frozen comparisons and JavaScript model verification need no Python or raw trace archive.
@@ -71,8 +77,8 @@ Use the [parent setup](../../README.md#setup) and run these commands in `rikhil/
 ```sh
 node season7/kepler/fit.js verify
 node season7/kepler/fit.js verify mixed
-node season7/kepler/recipe.js report screen blend recheck foreign
-node season7/kepler/phase.js report optical routine broader unsampled
+node season7/kepler/recipe.js report screen blend recheck foreign field lines
+node season7/kepler/phase.js report optical routine broader unsampled regular rivals older olderleague timing standard
 node season7/kepler/audit.js recheck broader unsampled foreign
 node --test --test-concurrency=1 test/kepler.test.js test/lumen.test.js
 ```

@@ -27,6 +27,10 @@ The same two evolving opponents excluded from fitting appear in both comparisons
 
 On ten additional mutations of those two opponents, with 120 games per bot, Range won 116, drew two and lost two. Strand won 78, drew two and lost 40. Greedy scored 75.83%, the highest of the learned policies in that smaller lineup. On a different base pilot, Zenith Plain, applying a closing move after tick 600 scored 96.33% against five evolved opponents compared with 94.00% for no intervention. Early gains on a single panel are unreliable. The pilot study does not establish a new general-purpose default.
 
+## Transfer across Trapper classes
+
+The [wider comparison](../../dashboard/studies.html?study=rolloutbroader) used five generated pilots per class for Auto Trapper, Tri-Trapper, Trapper and Overtrapper. Each arm played 240 games on the same starts across three timing settings. Balance won 234, drew six and lost none. Track won 234, drew five and lost one. The unmodified Zenith Plain won 217, drew eight and lost 15. Balance's gain of 6.67 points over Plain had a 95% interval of 5.00 to 8.33 points over starts and 1.67 to 12.92 points over opponents. The half-point total difference between Balance and Track gives little reason to prefer one to the other on this panel. These are fixed responses and do not use the seven learned value functions.
+
 ## Reproduction
 
 Use Node 26.5 and Python with NumPy and CPU PyTorch from `rikhil/`. Raw trajectories remain local. The portable archive records hashes, training histories, exported networks and parity probes.
@@ -36,7 +40,7 @@ export S4_WORKERS=1 S4_MAX_WORKERS=1
 node season7/rollout/data.js run rollpilot
 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python3 -B season7/rollout/learn.py rollpilot
 node season7/rollout/archive.js verify rollpilot
-node season7/rollout/recipe.js report pilot repeat single shift switch
+node season7/rollout/recipe.js report pilot repeat single shift switch broader
 npm run duel -- 2008300000 Snare arena 0 15 RolloutFlat
 node --test --test-concurrency=1 test/rollout.test.js
 ```

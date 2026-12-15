@@ -8,6 +8,8 @@ The primary simulator's [18-opponent screen](../../dashboard/studies.html?study=
 
 In the [second simulator](../../dashboard/studies.html?study=heliosfieldnative) each controller played 576 games against 48 fixed classes per camera convention. Press and Strand both lost 25 native and 26 settled games. Press converted three additional draws on each feed. That is a 0.26-point difference on the same layouts, too small to establish a clear advantage. Monte won four fewer games than Press on each feed. A draw is worth half a win.
 
+Against [48 evolving training opponents](../../dashboard/studies.html?study=heliosleaguenative) on the second simulator, Press scored 88.54% against Strand's 86.89% over 576 games each. The paired gain was 1.65 points with a 95% interval from 0.43 to 2.87 points over starts. Five scored 88.72%. The [settled camera](../../dashboard/studies.html?study=heliosleaguesettled) produced scores of 88.28% for Press, 86.63% for Strand and 89.15% for Five. Both camera conventions use the same layouts, so these results share sources of variation.
+
 ## Play locally
 
 Run `npm run arena` from `rikhil/`. The [directory](http://127.0.0.1:8090/bots/) lists every local opponent.
@@ -70,6 +72,7 @@ Node 26.5 can load all models from this checkout. Run the last two commands in a
 node season7/helios/recipe.js report aim cadence five pair other watch preview
 node season7/helios/away.js report trial Strand HeliosPress HeliosMonte Helios HeliosFive
 node season7/helios/away.js report field Strand HeliosPress HeliosMonte HeliosFive
+node season7/helios/away.js report league Strand HeliosPress HeliosMonte HeliosFive
 node --test --test-concurrency=1 test/helios.test.js
 export S4_WORKERS=1 S4_MAX_WORKERS=1
 node season7/helios/recipe.js run aim cadence five pair other watch preview
