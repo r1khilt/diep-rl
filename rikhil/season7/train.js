@@ -68,11 +68,12 @@ await withPool(async(play,usage)=>{
     if(iter%10===0)frozen.push(policy(theta.slice()))
     const last=iter===iterations||Boolean(spec.seconds&&(Date.now()-started)/1000>spec.seconds)
     if(iter%Math.ceil(iterations/(spec.keep??5))===0||last)archive.push(snapshot())
-    if(iter%10===0||iter===1||last){
+    const stop=iter===Number(process.env.S7_STOP_AT)
+    if(iter%10===0||iter===1||last||stop){
       const {w,l,d}=count(rows)
       console.log(iter,usage.jobs,usage.ticks,Math.round(usage.ms/1000),w,l,d,'entropy',train.entropy.toFixed(3),'kl',train.kl.toFixed(4),samples)
       save('runs/s7/'+name+'.json',{seed,usage,history:spec.compact?history.filter(x=>x.iter%10===0||x.iter===iter):history,archive,samples,iter,ms:Date.now()-started,model:archive.length&&last?undefined:snapshot()})
     }
-    if(last||iter===Number(process.env.S7_STOP_AT))break
+    if(last||stop)break
   }
 },Number(process.env.S4_MAX_WORKERS||5))

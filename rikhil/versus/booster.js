@@ -90,7 +90,6 @@ const MOVES = [[0, 0], ...Array.from({ length: 8 }, (_, k) => [Math.cos(k * Math
 // `limit` is the match length in ticks; 0 means no clock, as on his live server.
 // `delay` holds each decision back that many ticks, like the latency in his env.
 export function createBooster(net, { e, game, client, limit = 0, delay = 0 }) {
-  for (const id of net.meta.mask_class_ids) e.maskedClassIds.add(id) // Penta Shot shows only its descriptor
   const tank = client.camera.cameraData.values.player
   const alive = () => client.camera?.cameraData.values.player === tank && tank.hash !== 0 && !tank.deletionAnimation && tank.healthData.values.health > 0
   const player = { tank, camera: client.camera, isAlive: alive }
@@ -102,10 +101,18 @@ export function createBooster(net, { e, game, client, limit = 0, delay = 0 }) {
     const call = calls++
     if (call % net.meta.frame_skip === 0) {
       const angle = aim / net.meta.n_aim * 2 * Math.PI
-      e.writeObservation(game, e.snapshotWorld(game), player, noise, {
-        lastMove: move, lastAimCos: Math.cos(angle), lastAimSin: Math.sin(angle), lastFire: fire,
-        timeLeftFrac: limit ? 1 - (game.tick - start) / limit : 1
-      }, obs, 0)
+      // The observation encoder's mask belongs to the imported module.
+      // Apply this checkpoint's mask only while encoding its own view.
+      e.maskedClassIds.clear()
+      for (const id of net.meta.mask_class_ids) e.maskedClassIds.add(id)
+      try {
+        e.writeObservation(game, e.snapshotWorld(game), player, noise, {
+          lastMove: move, lastAimCos: Math.cos(angle), lastAimSin: Math.sin(angle), lastFire: fire,
+          timeLeftFrac: limit ? 1 - (game.tick - start) / limit : 1
+        }, obs, 0)
+      } finally {
+        e.maskedClassIds.clear()
+      }
       ;[move, aim, fire] = net.act(obs)
       queue.push([call + delay, move, aim, fire])
     }

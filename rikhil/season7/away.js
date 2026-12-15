@@ -57,6 +57,7 @@ export function referee(source){
     // cameras past the transient needsDelete bit. Normal matches keep it.
     if(settle)for(const slot of inst.slots)slot.player.camera.entityState&=~4
     const side=Math.round(game.arena.arenaData.values.rightX-game.arena.arenaData.values.leftX)
+    let alternateDropped=0
     if(!reference){
       const stats=Array.from(me.player.camera.cameraData.values.statLevels.values)
       if(me.player.tank.currentTank!==player.tank||stats.join()!==player.stats.join())throw Error('Away build mismatch '+stats)
@@ -68,6 +69,7 @@ export function referee(source){
       me.brain={decide(){
         const view=captureFor(game,me.player,game.tick-inst.startTick)
         const action=act(view.frame)
+        if(action?.alternate)alternateDropped++
         inspect?.(view.frame,action)
         return toInputs(view,action)
       }}
@@ -80,7 +82,8 @@ export function referee(source){
         env.step(actions)
         if(env.done[0]){
           const sign=latest?-1:1
-          return {seed,side,enemy,fast,mode,delay,settle,result:sign*env.info[0]||0,ticks:env.info[5],timeout:env.info[0]===0&&env.info[5]>=limit,...(stride?{trace}:{})}
+          return {seed,side,enemy,fast,mode,delay,settle,result:sign*env.info[0]||0,ticks:env.info[5],timeout:env.info[0]===0&&env.info[5]>=limit,
+            ...(alternateDropped?{alternateDropped}:{}),...(stride?{trace}:{})}
         }
       }
       throw Error('HeadlessEnv failed to terminate')

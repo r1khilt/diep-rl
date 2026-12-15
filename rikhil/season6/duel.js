@@ -38,7 +38,8 @@ export function duel({seed, condition='standard', seat=0, policies, limit=1500, 
   bots.forEach((bot,i)=>{
     if (bot) return
     const {e,clients}=sim.server()
-    bots[i]=createBooster(net(policies[seat ? 1-i : i]),{e,game:e.game,client:clients[i],limit})
+    bots[i]=createBooster(net(policies[seat ? 1-i : i]),{e,game:e.game,client:clients[i],limit,
+      delay:condition==='arrival'?2:0})
   })
   const order=a=>seat ? [a[1],a[0]] : a
   const finish=sim.watchDamage()
@@ -50,9 +51,13 @@ export function duel({seed, condition='standard', seat=0, policies, limit=1500, 
       a.objects.filter(o=>o[2]===0||o[2]===1).map(([x,y,k,r])=>[x,y,k^seat,r])])
   }
   if (stride) take()
-  let held
+  const held=[null,null]
   while (t<limit && state[0].health>0 && state[1].health>0) {
-    if(condition!=='arrival'||t%2===0)held=[bots[0](f[0]),bots[1](f[1])]
+    // A direct-input Booster returns null and manages its own sampling
+    // and delay. Camera policies hold their last command between frames.
+    for(let i=0;i<2;i++){
+      if(condition!=='arrival'||t%2===0||held[i]===null)held[i]=bots[i](f[i])
+    }
     f=sim.step(held)
     const pilot=bots[seat]
     // Training rewards are computed here, outside both controllers.

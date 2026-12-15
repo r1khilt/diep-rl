@@ -47,3 +47,16 @@ test('Danny against Tempo is reproducible in both formats',()=>{
   assert.deepEqual([a.result,a.ticks,a.hp,a.hurt],[b.result,b.ticks,b.hp,b.hurt])
  }
 })
+
+test('Class masks are local to one observation even when different checkpoints share an engine',()=>{
+ const make=duelWorker(),spec={seed:17000000,side:3000}
+ const {e,clients}=make(spec,'center',[boosterBuild(net)]).server()
+ const player=m=>createBooster(m,{e,game:e.game,client:clients[0]})
+ const masked=player(net),shown=player({...net,meta:{...net.meta,mask_class_ids:[]}})
+ masked()
+ assert.equal(masked.last().obs[95+17+PENTA],0)
+ assert.equal(e.maskedClassIds.size,0)
+ shown()
+ assert.equal(shown.last().obs[95+17+PENTA],1)
+ assert.equal(make(spec).server().e.maskedClassIds.size,0)
+})

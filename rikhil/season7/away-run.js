@@ -39,7 +39,9 @@ if(!isMainThread){
       const by=subset.map(t=>({tank:t,...count(panel.filter(r=>r.enemy===t))}))
       const mean=key=>by.reduce((s,r)=>s+(r.games?r[key]/r.games:0),0)/by.length
       const head=count(out.filter(r=>r.mode==='final'))
-      results[id]={w:mean('w'),l:mean('l'),d:mean('d'),by,total:count(panel),head}
+      const alternateDropped=out.reduce((a,r)=>a+(r.alternateDropped??0),0)
+      if(alternateDropped)console.warn(id,alternateDropped,'alternate inputs unsupported by native simulator')
+      results[id]={w:mean('w'),l:mean('l'),d:mean('d'),by,total:count(panel),head,alternateDropped}
       console.log(id,'class mean',mean('w').toFixed(4),mean('l').toFixed(4),mean('d').toFixed(4),'vs latest',head.w,head.l,head.d,usage.jobs,usage.ticks)
       save('runs/s7/'+run+'.json',{seed,per,versus,delay,settle,usage,results,rows})
     }
