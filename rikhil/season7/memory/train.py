@@ -91,6 +91,11 @@ def run(args):
         base = json.loads(Path('models/'+base+'.json').read_text())
     if spec.get('breaker'):
         base['striker']['breaker'] = {}
+    def export():
+        net = learner.export(spec['stride'])
+        if 'scheme' in spec:
+            net['scheme'] = spec['scheme']
+        return net
     path = Path('runs/s7/'+args.name+'.json')
     path.parent.mkdir(exist_ok=True,parents=True)
     config_path = path.with_suffix('.config.json')
@@ -105,7 +110,7 @@ def run(args):
             for i in range(spec['updates']):
                 if Path('runs/s7/STOP').exists():
                     break
-                out = dict(update=i,network=learner.export(spec['stride']))
+                out = dict(update=i,network=export())
                 print(json.dumps(out,allow_nan=False,separators=(',',':')),file=pool.stdin,flush=True)
                 line = pool.stdout.readline()
                 if not line:
@@ -122,7 +127,7 @@ def run(args):
                 last=current==spec['updates'] or time.monotonic()-start>args.seconds
                 keep = current % math.ceil(spec['updates']/4)==0 or last
                 if keep or current==1 or current%8==0:
-                    model = dict(**base,memory=learner.export(spec['stride']))
+                    model = dict(**base,memory=export())
                     if keep:
                         archive.append(model)
                     result=dict(spec=spec,variant=args.variant,torch=torch.__version__,device=args.device,

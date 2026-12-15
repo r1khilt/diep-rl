@@ -1,3 +1,4 @@
+import {pulse} from '../pulse/index.js'
 import {original} from './legacy.js'
 import {compile,sample} from './network.js'
 import {tracker,correct} from './observe.js'
@@ -5,6 +6,8 @@ import {rng} from '../../sim/engine.js'
 export function createMemory({memory,build},side,pilot){
   const act=memory.legacy?original(memory):compile(memory)
   const track=tracker(build.tank,side)
+  const tactical=memory.scheme==='pulse'?pulse(build,side):null
+  if(memory.scheme&&!tactical)throw Error('Unknown option scheme')
   const random=memory.explore===undefined?null:rng(memory.explore)
   let last,next=-Infinity,held,code=0,report
   const controller=f=>{
@@ -20,7 +23,7 @@ export function createMemory({memory,build},side,pilot){
       if(random)report={x,value,...choice}
       next=f.tick+(memory.stride||16)
     }
-    return held=correct(base,code,state)
+    return held=tactical?tactical(f,base,code):correct(base,code,state)
   }
   if(random)controller.pull=()=>{const v=report;report=undefined;return v}
   return controller

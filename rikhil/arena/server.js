@@ -55,6 +55,11 @@ const e = upstream.exports
 
 const relay = load('dashboard/relay.json')
 const bots = [
+  ['kestrel', 'Kestrel', load('models/kestrel.json'), 'Series 07 · Spread Shot with adaptive timing and anti-trap movement'],
+  ['snare', 'Snare', load('season7/exploiters/snare.json'), 'Series 07 · Auto Trapper challenger'],
+  ['echo', 'Echo', load('models/echo.json'), 'Series 07 · object attention and recurrent PPO'],
+  ['vtrace', 'VTrace', load('season7/vtrace/local.json'), 'Series 07 · off-policy Spread Shot'],
+  ['cross', 'Cross', load('season7/vtrace/cross.json'), 'Series 07 · fixed timing from VTrace'],
   ['dance', 'Dance', load('models/dance.json'), 'Series 07 · Spread Shot with late pressure'],
   ['bolt', 'Bolt', load('models/bolt.json'), 'Series 07 · Factory-aware Spread Shot'],
   ['citadel', 'Citadel', load('season7/citadel/adaptive.json'), 'Series 07 · Factory escort'],

@@ -1,0 +1,16 @@
+{
+  "seed": 957100000,
+  "count": 2,
+  "limit": 1500,
+  "conditions": ["standard", "danny"],
+  "profiles": {
+    "clean": {},
+    "input": {"inputTicks": 2},
+    "view": {"viewTicks": 2},
+    "fixed": {"inputTicks": 2, "viewTicks": 2},
+    "jitter": {"inputTicks": 2, "viewTicks": 2, "jitterTicks": 2},
+    "loss": {"inputTicks": 2, "viewTicks": 2, "drop": 0.2},
+    "burst": {"inputTicks": 2, "viewTicks": 2, "drop": 0.2, "burst": 4},
+    "combined": {"inputTicks": 2, "viewTicks": 2, "jitterTicks": 2, "drop": 0.2, "burst": 4}
+  }
+}

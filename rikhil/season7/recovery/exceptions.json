@@ -1,0 +1,69 @@
+{
+  "rows": [
+    {
+      "seed": 76070003,
+      "side": 7252,
+      "enemy": 35,
+      "fast": false,
+      "mode": "script",
+      "delay": 2,
+      "settle": false,
+      "result": 0,
+      "ticks": 2250,
+      "timeout": true,
+      "id": "Kestrel"
+    },
+    {
+      "seed": 76110010,
+      "side": 6046,
+      "enemy": 55,
+      "fast": false,
+      "mode": "script",
+      "delay": 2,
+      "settle": false,
+      "result": -1,
+      "ticks": 272,
+      "timeout": false,
+      "id": "Kestrel"
+    },
+    {
+      "seed": 76098016,
+      "side": 5688,
+      "enemy": 49,
+      "fast": false,
+      "mode": "script",
+      "delay": 2,
+      "settle": false,
+      "result": -1,
+      "ticks": 1098,
+      "timeout": false,
+      "id": "Kestrel"
+    },
+    {
+      "seed": 76067026,
+      "side": 7034,
+      "enemy": 33,
+      "fast": true,
+      "mode": "script",
+      "delay": 2,
+      "settle": false,
+      "result": 0,
+      "ticks": 2250,
+      "timeout": true,
+      "id": "Kestrel"
+    },
+    {
+      "seed": 76021037,
+      "side": 7681,
+      "enemy": 10,
+      "fast": true,
+      "mode": "script",
+      "delay": 2,
+      "settle": false,
+      "result": 0,
+      "ticks": 2250,
+      "timeout": true,
+      "id": "Kestrel"
+    }
+  ]
+}

@@ -1,3 +1,10 @@
+import { createRecovery } from '../season7/recovery/index.js'
+import {createWild} from '../season7/wild/index.js'
+import { createRegret } from '../season7/regret/index.js'
+import { createSnare } from '../season7/exploiters/snare.js'
+import { createNettle } from '../season7/nettle/index.js'
+import { createTransfer } from '../season7/transfer/index.js'
+import { createPhase } from '../season7/phase/index.js'
 import { createCrush } from '../season7/crush/index.js'
 import { createSight } from '../season7/sight/index.js'
 import { createVTrace } from '../season7/vtrace/index.js'
@@ -21,21 +28,46 @@ import { createCaptain } from '../season5/captain.js'
 
 // `random` is only passed while training, to sample and record a Commander.
 export function createAgent(weights, side, random) {
+  if (weights.recovery) {
+    const {recovery,...base}=weights
+    return createRecovery(weights,side,createAgent(base,side))
+  }
+  if (weights.regret) {
+    const {regret,...base}=weights
+    return createRegret(weights,side,createAgent(base,side))
+  }
+  if (weights.memory) {
+    const {memory,...base}=weights
+    return createMemory(weights,side,createAgent(base,side))
+  }
+  if (weights.snare) {
+    const {snare,...base}=weights
+    return createSnare(weights,side,createAgent(base,side))
+  }
+  if (weights.nettle) {
+    const {nettle,...base}=weights
+    return createNettle(weights,side,createAgent(base,side))
+  }
+  if (weights.transfer) {
+    const {transfer,...base}=weights
+    return createTransfer(weights,side,createAgent(base,side))
+  }
+  if (weights.phase) {
+    const {phase,...base}=weights
+    return createPhase(weights,side,createAgent(base,side))
+  }
   if (weights.crush) {
     const {crush,...base}=weights
     return createCrush(weights,side,createAgent(base,side))
   }
   if (weights.sight) return createSight(weights,side)
-  if (weights.memory) {
-    const {memory,...base}=weights
-    return createMemory(weights,side,createAgent(base,side))
-  }
   if (weights.citadel) return createCitadel(weights, side)
   if (weights.vtrace) return createVTrace(weights, side)
   if (weights.student) return createStudent(weights, side)
   if (weights.oracle) return createOracle(weights, side)
   if (weights.flock) return createFlock(weights, side)
   if (weights.striker) return createStriker(weights, side)
+  if (weights.wild) return createWild(weights,side)
   if (weights.pilot) return createPilot(weights, side)
   if (weights.tempo) return createTempo(weights, side)
   if (weights.captain) return createCaptain(weights, side, random)

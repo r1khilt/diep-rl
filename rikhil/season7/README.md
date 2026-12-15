@@ -58,6 +58,10 @@ npm run duel -- 65301909 Citadel standard 0 60 Dance
 
 The exact [Oracle league](recipes/oracle.json) is embedded for the paired training comparison. See [the results](oracle/README.md) and [evaluation checks](audit/README.md). The initial sibling simulator evaluation put the latest Booster in its first slot. The additional role-reversal test maps the same native PPO observation and action queues to the other slot and checks both placements. Its actor also has a different observation representation from the camera pilots. Native and primary scores are reported separately.
 
+## New challengers
+
+[Play Kestrel](nettle/README.md) or try its [Auto Trapper adversary](exploiters/README.md). [Phase](phase/README.md) estimates fan timing from visible projectiles. [Transfer](transfer/README.md) adds targeting and recovery when opponents stay offscreen. [Sync](transfer/latency/README.md) is an experimental extension for fixed latency and packet loss. [Pulse](pulse/README.md) trains recurrent tactical choices, while [Regret](regret/README.md) fits action values from paired simulations that check every prefix.
+
 ## Measuring counterplay
 
 [Cross and V-trace](vtrace/README.md) scored 66.13% and 65.13% against five Spread Shot policies, compared with 50.63% for Bolt. Each used 200 fresh starts in both seats. The fixed Cross tactic came from inspecting the learned actions. Its one-point lead over the network is inconclusive. [Rally](sight/README.md) traded fewer draws for more losses. [Crush](crush/README.md) is a separate response to Factory opponents, scoring 83.5% to Dance's 64.5% in a paired 400-game comparison per policy. These specialist scores refer to different opponents.
@@ -66,6 +70,7 @@ To compare the latest Booster in both slots, export its checkpoint as above. The
 
 ```sh
 node season7/audit/roles.js
+node season7/audit/role-report.js prepare
 node season7/away-run.js role runs/s7/role-in.json
 ```
 

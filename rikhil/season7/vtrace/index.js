@@ -15,7 +15,7 @@ export const inputs=48
 export const policyLayout=hidden=>layout(inputs,hidden,movements.length+aims.length,[movements.length,aims.length])
 const clamp=(v,r=1)=>Math.max(-r,Math.min(v,r))
 const rot=(x,y)=>Math.round(Math.atan2(y,x)*4/Math.PI)*Math.PI/4
-function observe(edge){
+export function observe(edge){
   let prev,target,vx=0,vy=0,damage=0,hit=0,fan=-Infinity,other=-Infinity
   const clock=fanClock()
   return (f,t,base)=>{
@@ -92,7 +92,7 @@ function observe(edge){
     return {x,y,nx,ny,ux,uy,vx,vy,rx,ry,d,t,group,lag,features}
   }
 }
-function steer(s,move,aim,base,edge,speed,refine){
+export function steer(s,move,aim,base,edge,speed,refine){
   const {x,y,nx,ny,ux,uy,vx,vy,rx,ry,d,t,group,lag}=s
   const result={...base}
   if(!refine&&move){

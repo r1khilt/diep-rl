@@ -26,7 +26,17 @@ export function status(){
     'vtrace-confirm','vtrace-pilot','sight-confirm','sight-final','crush-confirm','role','synthesis',
     'sight-lanes','sight-main','student-scale','student-duel','crush-main','crush-lag','crush-stock',
     'citadel-shooters','citadel-mixed','citadel-swarm','citadel-escort','vtrace-plate','vtrace-crossfit',
-    'vtrace-bolt','vtrace-runner','vtrace-crossbolt']
+    'vtrace-bolt','vtrace-runner','vtrace-crossbolt',
+    'nettle1','nettle2','nettle3','allies','thorns','kestrel-away','field','fieldref','crest','crest-away',
+    ...['pilot','eval','smoke','main','large','aim','move'].map(k=>'regret-'+k),
+    ...['control','both','gru','mlp'].map(k=>'pulse-'+k),'torch-probe',
+    ...['hold','trap','probe','class','pilot','confirm','smoke','frontier-check','snare-pilot','main','spread','traps','frontier','snare','snare2'].map(k=>'exploiter7-'+k),
+    ...['timing','verify','stable','press','path','late','curve','cover','local','final','rush','burst','fresh','screen','screening','swerve','fleet'].map(k=>'phase7-'+k),
+    ...['target','confirm','control','extended','home','latency','recover','round','select','stress','swarm','sync-check','wide','pulse-cloud'].map(k=>'transfer7-'+k),
+    ...['a','b','c','q','qt','qc'].map(k=>'oracle-'+k+'-check'),
+    ...Array.from({length:45},(_,i)=>'atlas'+String(i+3).padStart(2,'0')),'atlas-first',
+    ...Array.from({length:14},(_,i)=>'wild7-fleet-'+i)]
+  if(new Set(jobs).size!==jobs.length)throw Error('Duplicate run in ledger')
   const runs=[]
   for(const id of jobs){
     const r=get(id)

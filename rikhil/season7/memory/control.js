@@ -16,7 +16,7 @@ const {hidden,stride,init:seed,updates,rate,entropy,epochs,damage,drawCharge}=sp
 const L=controlLayout(hidden),random=rng(seed),theta=init(L,random),adam=optimizer(L)
 theta[L.bp]=spec.prior
 const history=[],archive=[],start=Date.now()
-const memory={legacy:true,hidden,stride,weights:theta}
+const memory={legacy:true,hidden,stride,weights:theta,...(spec.scheme?{scheme:spec.scheme}:{})}
 let decisions=0
 await withPool(async(play,usage)=>{
   for(let i=0;i<updates;i++){
