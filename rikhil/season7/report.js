@@ -15,7 +15,10 @@ export function status(){
     'pioneer2','bolt2','breeze2','comet2','wing2','forge2','halo2','flare2',
     'north','west','south','east','wind','earth','ice','fire','ppoeval','away2','home2','curve','fit',
     'talon','frost','ember','grove','sun','ocean','snow','moon',
-    'kite','curl','echo','wave','boltair','cliff','bloom','spire']
+    'kite','curl','echo','wave','boltair','cliff','bloom','spire','third','away3','armor','shell',
+    'escape','esc-away','cut','kite-away','team-test','ring-test','heavy','mix','voyage','duofit','elite','elite-away',
+    'nebula','reef','crane','dawn','rainbow','mist','spruce','beech','drake','heron','striker-scale','striker-wide',
+    'flock-mirror','flock-wall','flock-mixed','oracle-a','oracle-b','oracle-c','atlas00','atlas01','atlas02']
   const runs=[]
   for(const id of jobs){
     const r=get(id)

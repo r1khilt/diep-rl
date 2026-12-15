@@ -15,9 +15,19 @@ Open [Penta Lab](http://127.0.0.1:8765/) for the synchronized route replay, matc
 
 For training, install Node 22 and run `./setup.sh` in this directory. This downloads [the exact upstream revision](https://github.com/abcxff/diepcustom/tree/fabf3af46b18d203a2eed724e699b5bf9b3447e1), installs its locked dependencies and runs the tests. The nested checkout stays outside the parent Git history. Temporary run logs and intermediate encodings stay local. The published checkpoints, data and MP4s are included.
 
-## Danny vs Rikhil · Booster against Tempo
+## Series 07 · Open-class 1v1
 
-**Tempo won all 256 games against Danny's best checkpoint.** Danny's agent is the PPO self-play Booster in `danny/`. Its best saved checkpoint is [fix3 update 2650](../danny/models/fix3_2650.pt) after 108.5 million steps, with build 0/2/3/0/7/7/7/7. Rikhil's best level-45 player is [Tempo](models/tempo.json), a Penta Shot with 7/7/7/7/5/0/0/0. Play Danny's bot yourself in [the local arena](#play-the-bots-yourself).
+Start the [open league dashboard](http://127.0.0.1:8765/series7.html) with `npm run dashboard` or play in the [local arena](http://127.0.0.1:8090/) with `npm run arena`. A command-line duel takes the seed, opponent, format, seat, time limit in seconds and player. For example, `npm run duel -- 59810000 Tempo standard 0 60 Talon` runs a 60-second game against Tempo.
+
+The league uses legal level-45 builds in the pinned simulator. Players observe their own rounded camera frames and the public map size. All claims here concern offline games. The public game and human win rates have not been measured.
+
+- **Pioneer**, **Talon** and **Snow** use learned PPO decisions with an Overlord controller. **Sieve** and **Lake** use a Spread Shot controller that can redirect staggered shots to intercept drones. **Orbit** and **Prism** are earlier search winners.
+- Across the first eight PPO runs, the best checkpoint by a separate selection panel for each run gained between 3.3 and 12.7 score points over its exact controller without a network. Pioneer went 349–67–4 against 15 opponents, compared with 307–112–1 for its frozen pilot. Each comparison uses the same 210 starts in both seats. Three of the eight 95% intervals include zero. See [the paired results](dashboard/s7-ppo.json).
+- See the [training guide](season7/README.md) for the portable PPO recipe, other challengers and the two simulator settings.
+
+## Earlier comparison · Booster against Tempo
+
+**Tempo won all 256 games in this earlier comparison against fix3.** Danny's agent is the PPO self-play Booster in `danny/`. The snapshot used here is [fix3 update 2650](../danny/models/fix3_2650.pt) after 108.5 million steps, with build 0/2/3/0/7/7/7/7. The Series 06 representative is [Tempo](models/tempo.json), a Penta Shot with 7/7/7/7/5/0/0/0. Play Danny's bot yourself in [the local arena](#play-the-bots-yourself).
 
 [The port](versus/booster.js) runs the exported actor ([weights](models/danny-fix3-2650.json), 963,619 floats) in plain JS with argmax actions, as in his live play and held-out validation. His [Observation.ts and Tanks.ts](versus/headless.js) are compiled unchanged into the pinned upstream engine. With his physics multipliers at their default of 1, his vendored server matches that engine. As in his env, the bot decides every two ticks, picks one of 8 move directions, aims at a point 400 units out and holds fire. Penta Shot is a held-out class in his training, so its identity is hidden and only its class descriptor shows.
 

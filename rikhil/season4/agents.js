@@ -1,3 +1,6 @@
+import { createOracle } from '../season7/oracle/index.js'
+import { createFlock } from '../season7/flock/index.js'
+import { createStriker } from '../season7/striker/index.js'
 import { createPilot } from '../season7/pilot.js'
 import { createTempo } from '../season6/tempo.js'
 // One place that turns saved weights into a controller. A controller only ever
@@ -12,6 +15,9 @@ import { createCaptain } from '../season5/captain.js'
 
 // `random` is only passed while training, to sample and record a Commander.
 export function createAgent(weights, side, random) {
+  if (weights.oracle) return createOracle(weights, side)
+  if (weights.flock) return createFlock(weights, side)
+  if (weights.striker) return createStriker(weights, side)
   if (weights.pilot) return createPilot(weights, side)
   if (weights.tempo) return createTempo(weights, side)
   if (weights.captain) return createCaptain(weights, side, random)

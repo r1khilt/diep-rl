@@ -55,6 +55,10 @@ const e = upstream.exports
 
 const relay = load('dashboard/relay.json')
 const bots = [
+  ['talon', 'Talon', load('models/talon.json'), 'Series 07 · adaptive PPO Overlord'],
+  ['lake', 'Lake', load('models/lake.json'), 'Series 07 · mobile Spread Shot'],
+  ['sieve', 'Sieve', load('models/sieve.json'), 'Series 07 · Spread Shot interceptor'],
+  ['snow', 'Snow', load('models/snow.json'), 'Series 07 · PPO Overlord'],
   ['pioneer', 'Pioneer', load('models/pioneer.json'), 'Series 07 · PPO Overlord'],
   ['orbit', 'Orbit', load('models/orbit.json'), 'Series 07 · Annihilator'],
   ['prism', 'Prism', load('models/prism.json'), 'Series 07 · Spread Shot'],
