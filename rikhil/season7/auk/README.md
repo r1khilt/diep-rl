@@ -2,6 +2,10 @@
 
 The local checkpoint is [Momentum](local.json), a Hunter and Predator aim correction for the frozen Haven2 Spread Shot policy. The pilot receives a rounded camera and public field side. No opponent identifier, transport label, hidden clock, seed, seat or true health enters it. The scorer reads true health separately at the end of each game.
 
+## Two-volley guard
+
+The [guarded follow-up](VOLLEY.md) uses the same Momentum weights. It changed a single game against 46 unrelated classes in 920 trials, with no change to the result. It gained 6.42 points on the selected hard panel. Use `{...read('models/haven2.json'),auk:{...read('season7/auk/local.json'),volley:true}}` with `createAgent` to replay this variant. The default arena bot stays unchanged.
+
 ## Local evidence
 
 **Keep Haven2 as the general default.** Auk beat the eight changed and alternative pilots by 7.20 percentage points, but its score against the two original pilots was indistinguishable from Haven2's. The detector sometimes changed aim against unrelated classes, which cost points across each wider panel. A narrower detector is needed before considering general use.

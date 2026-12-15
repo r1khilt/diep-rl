@@ -236,6 +236,7 @@ export function status(){
     gust:['eval-pilot-pilot','eval-train-dev','eval-train-verify','eval-train-shift','eval-train-other','eval-train-anatomy','probe','fresh','alt','controls','mirrors'],
     tiller:['transfer'],
     tandem:['dev','transfer'],
+    auk:['volley-screen','volley-hard','volley-fixed','volley-other'],
     knot:['fixture','knot-dev'],
     luff:['fixture','dev','transfer'],
     trim:['trim-dev','trim-transfer'],

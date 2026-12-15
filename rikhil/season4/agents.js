@@ -1,5 +1,6 @@
 import { createKnot } from '../season7/knot/index.js'
 import { createAuk } from '../season7/auk/index.js'
+import { createVolleyAuk } from '../season7/auk/volley-gate.js'
 import { createLuff } from '../season7/luff/index.js'
 import { createTandem } from '../season7/tandem/index.js'
 import { createSextile } from '../season7/sextile/index.js'
@@ -103,7 +104,8 @@ export function createAgent(weights, side, random) {
   }
   if (weights.auk) {
     const {auk,...pilot}=weights
-    return createAuk(auk,side,createAgent(pilot,side))
+    const wrap=auk.volley?createVolleyAuk:createAuk
+    return wrap(auk,side,createAgent(pilot,side))
   }
   if (weights.luff) {
     const {luff,...pilot}=weights

@@ -33,3 +33,18 @@ test('Independent search verifies ranks, participants, seeds and counters',()=>{
     assert.throws(()=>verify('smoke',q))
   }
 })
+
+test('Two-volley activation replays both tested seats in the standard registry',()=>{
+  const p=load('volley-fixed'),Auk={...baseline,auk:{...load('local'),volley:true}}
+  for(const seat of [0,1]){
+    const i=p.rows.Auk.findIndex((r,k)=>k%2===seat&&r[4]>0)
+    assert.ok(i>=0&&i<2*p.config.n)
+    const [result,ticks,a,b]=p.rows.Auk[i]
+    const task={condition:'center',seat,seed:p.config.seed+Math.floor(i/2),enemy:'Hunter'}
+    assert.deepEqual(match({players:{Auk},bench:targets,limit:1500},task,'Auk'),
+      [result,ticks,+(a>0&&b>0),a,b])
+  }
+  const stages=['volley-screen','volley-fixed','volley-other','volley-hard']
+  assert.deepEqual(['jobs','ticks'].map(k=>stages.reduce((s,id)=>s+load(id).usage[k],0)),
+    [5576,1631951])
+})
