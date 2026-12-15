@@ -205,6 +205,8 @@ export function buildStudies(){
     'Screening ten builds on twelve opponents at five settings. The controller is fixed. Each opponent gets equal weight. Move1 was selected on these starts.')
   polar('trimfield','Trim · broader transfer','ballast','transfer',crossover,'Hybrid5','Haven5',
     'On a 48-class roster, unrestricted Trim at speed 5 gives up points to the same build without intervention. Haven2 uses its original speed 7.')
+  polar('fendercheck','Trim · 36 new pilots','ballast','fendercheck',fender,'Rapid','Haven5',
+    'The same speed-5 controller on eight settings. Rapid waits for a recurring stream and suppresses the correction against large circles. Wait delays until tick 240. Hybrid5 has no extra gate.')
   polar('fade','Trim · fading circles','ballast','fade',fender,'Rapid','Haven5',
     'When circles disappear they can briefly grow. Rapid ignores those transitional sizes and requires sustained evidence of a stream. All players use speed 5.')
   polar('fender','Trim · inactive filter','ballast','fender',fender,'Stream','Haven5',

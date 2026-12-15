@@ -75,3 +75,21 @@ test('Selection and rematch use disjoint starts and identical controls',()=>{
     assert.deepEqual(c.players.Speed5.build.stats,[0,7,7,7,5,4,3,0])
   }
 })
+
+test('The independent 36-opponent filter trial keeps the equipped build fixed and counts conversions',()=>{
+  const c=panels.fendercheck,q=data('fendercheck'),r=check(c,q)
+  assert.deepEqual([q.usage.jobs,q.usage.ticks],[17280,7653465])
+  assert.equal(Object.keys(c.bench).length,36)
+  for(const w of Object.values(c.players))assert.deepEqual(w.build,c.players.Haven5.build)
+  assert.equal(new Set([...plan(c),...plan(panels.fade),...plan(panels.fender)]
+    .filter(q=>!q.seat).map(q=>q.seed)).size,1728+180+120)
+  const paired=table(r.Rapid,r.Haven5,c.seed,false)
+  assert.deepEqual(paired.grid,[[78,0,32],[14,28,215],[30,4,3055]])
+  assert.ok(paired.delta.lo>.023&&paired.delta.hi<.035)
+  const tasks=plan(c)
+  for(const seat of [0,1]){
+    const index=r.Rapid.findIndex((v,i)=>v.seat===seat&&v.result!==r.Haven5[i].result)
+    assert.ok(index>=0)
+    assert.deepEqual(match(c,tasks[index],'Rapid'),q.records.Rapid[index])
+  }
+})

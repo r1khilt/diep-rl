@@ -243,7 +243,7 @@ export function status(){
     knot:['fixture','knot-dev','knot-transfer'],
     luff:['fixture','dev','transfer'],
     trim:['trim-dev','trim-transfer'],
-    ballast:['smoke','screen','scout','durable','overall','crossover','transfer','scoutelite','rematchelite','fender','fade'],
+    ballast:['smoke','screen','scout','durable','overall','crossover','transfer','scoutelite','rematchelite','fender','fade','fendercheck'],
     gyre:['pilot','gaptest','trainregular'],
     halyard:['smoke','main','shift','repeat'],
     capstan:['isolate','timing','scale','stress','cross','field'],

@@ -107,3 +107,19 @@ node season7/ballast/recipe.js report durable overall
 # In a clean results directory
 S4_MAX_WORKERS=2 node season7/ballast/recipe.js run durable overall
 ```
+
+## Repeating the narrow-stream filter on 36 changed opponents
+
+[The larger comparison](http://127.0.0.1:8765/studies.html?study=fendercheck) uses 17,280 games with the same equipped speed-5 Haven 2. Three new pilots from each of 12 classes played six paired starts per setting with both seats, eight settings and a 1,500-tick cap. These opponents include seven classes that caused long draws and five classes that exposed the original intervention’s weaknesses. Scores give an equal weight to every opponent. All intervals compare with Haven5 on the same starts.
+
+| Policy | Wins / losses / draws | Score | Change in points with 95% interval |
+|---|---:|---:|---:|
+| Haven5 | 3,089 / 110 / 257 | 93.10% | Reference |
+| Hybrid5 | 3,171 / 268 / 17 | 92.00% | −1.10 [−1.82, −0.35] |
+| Large | 3,302 / 122 / 32 | 96.01% | +2.91 [+2.37, +3.44] |
+| Rapid | 3,302 / 122 / 32 | 96.01% | +2.91 [+2.37, +3.44] |
+| Wait | 3,297 / 122 / 37 | 95.93% | +2.84 [+2.33, +3.36] |
+
+Rapid converted 215 of the original 257 draws to wins and 14 to losses. It also converted 32 losses to wins, while 30 original wins became losses and four became draws. The largest gains were on Flank Guard (+10.24 points) and Twin (+6.08). The five other classes with an improvement were Twin Flank, Penta Shot, Triple Twin, Machine Gun and Triplet. Differences depend on camera and layout. The gain on open starts was 9.49 points and the gain at half rate was 0.12 points. These controls isolate the stream rule on the slower build. The standard speed-7 bot is outside this comparison.
+
+Run `node --test test/fender.test.js` to audit the archived outcomes. To replay, use `S4_MAX_WORKERS=2 node season7/ballast/fender.js run fendercheck` with a clean results directory.
