@@ -19,10 +19,10 @@ export const Finish={...Reference,turnstile}
 export const Both={...Reference,bramble,turnstile}
 export const traps=['TriTrapper','MegaTrapper'],timing=['Twin','Triplet']
 export const targets=[...traps,...timing]
-export function rivals(keys,seed,n=1,original=false){
+export function rivals(keys,seed,n=1,original=false,source=roster){
   const bench={}
   for(const [i,key] of keys.entries()){
-    const base=roster[key]
+    const base=source[key]
     assert.ok(base&&base.wild,key)
     if(original)bench[key]=base
     for(let j=0;j<n;j++){

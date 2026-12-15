@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Penta Lab · Policy comparisons</title>
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="studies.css">
+</head>
+<body>
+<header><nav>
+<a class="brand" href="index.html"><i class="logo"></i>Penta Lab</a>
+<a class="back" href="series7.html">← Open league</a>
+<a href="population.html">Adversarial league</a>
+<a href="http://127.0.0.1:8090/">Play the bots ↗</a>
+<span class="status mono">Offline · level 45</span>
+</nav></header>
+<main>
+<div class="row heading"><div><small>Series 07 &nbsp; / &nbsp; Matched 1v1 duels</small><h1>Policy comparisons</h1></div>
+<div class="links"><button id="clear">Reset filters</button><button id="download" class="dark">↓ Export games</button></div></div>
+<p id="message" role="status">Loading the paired records…</p>
+<div id="app" hidden>
+<section class="controls panel" aria-label="Test selection">
+<label>Experiment<select id="study"></select></label>
+<label>Candidate<select id="candidate"></select></label>
+<button id="swap" title="Swap candidate and baseline" aria-label="Swap candidate and baseline">⇄</button>
+<label>Baseline<select id="reference"></select></label>
+<label>Opponent<select id="enemy"></select></label>
+<label>Setting<select id="condition"></select></label>
+</section>
+<section class="summary" aria-live="polite">
+<div class="lead">
+<div id="sample" class="mono"></div>
+<strong id="lead"></strong>
+<div id="interval"></div>
+<p id="interpret"></p>
+</div>
+<div class="bars">
+<div id="scores"></div>
+<div class="key"><span>Win</span><span>Draw</span><span>Loss</span><span class="definition">Score = wins + half of draws</span></div>
+</div>
+</section>
+<div class="columns">
+<section class="panel chart">
+<div class="row"><div><small id="scope">By setting</small><h2>Score change</h2></div>
+<div class="switch"><button id="byCondition" aria-pressed="true">Settings</button><button id="byEnemy" aria-pressed="false">Opponents</button></div></div>
+<p id="hint">Choose a row to filter the comparison.</p>
+<div id="plotHead" class="gridRow mono"><span id="axisLabel">Setting</span><span id="negative"></span><span id="positive"></span><span>Change</span></div>
+<div id="plotRows"></div>
+</section>
+<div class="aside">
+<section class="panel">
+<small>Same seat · same start</small>
+<h2>Outcome changes</h2>
+<p id="conversions"></p>
+<div id="matrix" role="group" aria-label="Compare outcomes for a paired game"></div>
+<div id="examples"><span id="pairTitle"></span><div id="matches"></div></div>
+</section>
+<section class="panel details">
+<small>About this test</small>
+<p id="note"></p>
+<p id="seats"></p>
+<details><summary>How the interval works</summary>
+<p>We resample starts 4,000 times within each opponent and setting. Both seats and both policies stay together. All cells have the same number of games. The interval describes variation across starts in this selection.</p>
+<p>A narrow interval after filtering can come from a very small sample. Treat individual rows as exploratory. Training randomness and transfer to live matches remain unmeasured here.</p></details>
+<div class="links sources"><a href="studies.json" download>↓ All outcomes</a><a id="studySource">Read the study ↗</a></div>
+</section>
+</div></div>
+</div></main>
+<script type="module" src="studies.js"></script>
+</body></html>

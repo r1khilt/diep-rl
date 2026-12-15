@@ -78,3 +78,9 @@ A [new comparison](transfer.json) varied delivery and layout over all 14 Windros
 Kitehawk won 105 of 192 center games, 103 of 192 open games and 142 of 192 clean large-map games. With observation loss it lost all 192. It won just five jitter games and one uneven-delivery game. Windrose remains the general-purpose player. Kitehawk supplies a harder opponent for Factory practice.
 
 Run `node season7/kitehawk/transfer.js report transfer` to check the paired records, or `S4_MAX_WORKERS=1 node season7/kitehawk/transfer.js run transfer` to reproduce this panel in a clean run directory.
+
+## Broader roster
+
+The [48-class comparison](general.json) covered eight settings with six fresh starts per rival and setting. Each player contested both seats of 2,304 starts. Kitehawk won 3,932 games, lost 653 and drew 23 for 85.58%. Osprey won 3,848, lost 728 and drew 32 for 83.85%. The advantage was **1.73 points** [1.29, 2.17]. Several other experiments include more delivery settings. This panel supports comparing the two Factory pilots with each other.
+
+Use the [paired comparison tool](http://127.0.0.1:8765/studies.html?study=factory) or run `node season7/kitehawk/transfer.js report general`. Substitute `run` for `report` in a clean output directory for fresh simulation.

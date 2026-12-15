@@ -1,0 +1,103 @@
+nav .brand{color:white}
+main{max-width:1280px;margin-bottom:56px}
+.heading .links{gap:10px}
+.heading button{font:600 14px -apple-system,BlinkMacSystemFont,Arial,sans-serif;padding:13px 16px}
+#message{padding:24px}
+.controls{display:grid;grid-template-columns:minmax(205px,1.65fr) minmax(115px,.95fr) 38px minmax(115px,.95fr) minmax(130px,1.1fr) minmax(125px,1.1fr);gap:14px;align-items:end;padding:21px 24px}
+label{display:grid;gap:7px;font-size:13px;font-weight:600;color:#48645f;min-width:0}
+select{width:100%;min-width:0;padding:10px 24px 10px 11px;font:500 14px -apple-system,BlinkMacSystemFont,Arial,sans-serif;text-overflow:ellipsis;height:41px;letter-spacing:0}
+#swap{height:41px;font:600 22px Arial;padding:0;color:#185850;background:#ecf4f1;border-color:#ecf4f1}
+#swap:hover{background:#d1ece2}
+.summary{margin:18px 0;padding:26px 30px 28px;border-radius:16px;background:#0e2c30;color:white;display:grid;grid-template-columns:minmax(310px, .8fr) 1.2fr;align-items:center;gap:32px}
+#sample{color:#c1d8d0;font-weight:500}
+#lead{display:block;font-size:clamp(38px,4.1vw,61px);letter-spacing:-.05em;line-height:1.22;margin:5px 0}
+#lead.gain{color:#92f4bf}
+#lead.loss{color:#ffaf92}
+#interval{font-size:14px;font-weight:600}
+#interpret{color:#bad2cf;max-width:400px;font-size:13px}
+.bars{padding-left:30px;border-left:1px solid #35575a}
+#scores{display:grid;gap:20px}
+.score{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
+.score b{font-size:19px;font-weight:600;letter-spacing:-.025em}
+.score span{font-size:12px;color:#c7d9d5;font-variant-numeric:tabular-nums}
+.score strong{font-size:24px;letter-spacing:-.035em;margin-left:auto}
+.bar{display:flex;height:11px;overflow:hidden;border-radius:3px;margin-top:6px}
+.bar i:nth-child(1),.key span:first-child:before{background:#80e9b0}
+.bar i:nth-child(2),.key span:nth-child(2):before{background:#b0cdd9}
+.bar i:nth-child(3),.key span:nth-child(3):before{background:#ff966e}
+.key{display:flex;gap:16px;color:#c1d8d5;font-size:12px;margin-top:18px;flex-wrap:wrap}
+.key span:not(.definition):before{content:'';display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}
+.definition{margin-left:auto}
+.columns{display:grid;grid-template-columns:minmax(0,1.48fr) minmax(340px,1fr);align-items:start;gap:18px}
+.aside{display:grid;gap:18px;min-width:0}
+.panel{min-width:0;padding:24px}
+.chart{margin-top:0}
+h2{margin-top:5px}
+.switch{display:flex;border:1px solid #d4dfda;border-radius:9px;padding:3px;gap:3px;background:#f2f5f1}
+.switch button{font:600 13px -apple-system,BlinkMacSystemFont,Arial,sans-serif;border:0;background:transparent;padding:8px 12px}
+.switch [aria-pressed=true]{background:#173b3a;color:#fff;border-radius:6px}
+.gridRow{display:grid;align-items:center;grid-template-columns:minmax(115px,1.05fr) 1.25fr 1.25fr 78px;text-align:left}
+#plotHead{color:#506d68;border-bottom:1px solid #dee7e2;font-size:11px;padding:17px 8px 10px}
+.gridRow>:last-child,.gridRow>:nth-child(3){text-align:right}
+#negative,#positive{font-weight:400;letter-spacing:0}
+#plotRows{max-height:596px;overflow:auto;scrollbar-width:thin}
+#plotRows button{border:0;border-bottom:1px solid #edf1ed;border-radius:0;padding:8px;width:100%;height:42px;font:500 13px -apple-system,BlinkMacSystemFont,Arial,sans-serif;letter-spacing:0}
+#plotRows button:hover,#plotRows [aria-pressed=true]{background:#edf6f1}
+#plotRows button:focus-visible{outline-offset:-3px}
+#plotRows button>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:8px}
+#plotRows button strong{font:600 12px ui-monospace,monospace}
+.track{position:relative;height:26px}
+.track.left{border-right:1px solid #bdccc6}
+.track i{position:absolute;top:7px;height:12px;border-radius:0 4px 4px 0;background:#218b69;left:0}
+.track.left i{right:0;left:auto;border-radius:4px 0 0 4px;background:#cb653f}
+.gain{color:#137457}
+.loss{color:#ad4424}
+#matrix{margin-top:16px;display:grid;grid-template-columns:1fr repeat(3,1.2fr);gap:4px;align-items:center;text-align:center;font-size:12px;color:#536e6a}
+#matrix>span{padding:5px 0}
+#matrix>span:nth-child(4n+1){text-align:left;line-height:1.4}
+#matrix button{border:0;background:#edf2ef;padding:12px 3px;font-size:14px}
+#matrix button.gain{background:#d9f3e6}
+#matrix button.loss{background:#ffe3d7}
+#matrix button:disabled{cursor:default;opacity:.6}
+#matrix [aria-pressed=true]{box-shadow:inset 0 0 0 2px #153d3b}
+#examples{margin-top:17px;font-size:13px}
+#pairTitle{font-weight:600}
+#matches{margin-top:9px;font:12px ui-monospace,monospace;color:#4c6968}
+#matches div{display:flex;gap:6px;justify-content:space-between;align-items:baseline;margin-top:5px}
+#matches div span:last-child{font:13px -apple-system,BlinkMacSystemFont,Arial,sans-serif;text-align:right}
+.details p{margin-top:10px}
+details{font-size:13px;margin:14px 0;color:#415f59}
+summary{cursor:pointer;font-weight:600}
+.sources{font-size:13px;color:#136a53;font-weight:600;justify-content:space-between;flex-wrap:wrap}
+.sources a:hover{text-decoration:underline}
+@media(max-width:990px){
+ .controls{grid-template-columns:minmax(0,1fr) 38px minmax(0,1fr)}
+ .controls label:first-child{grid-column:1/-1}
+ .controls label:last-child{grid-column:3}
+ .columns{grid-template-columns:1fr}
+ .summary{grid-template-columns:1fr;gap:20px}
+ .bars{padding:20px 0 0;border:0;border-top:1px solid #35575a}
+ .aside{grid-template-columns:1.2fr 1fr;align-items:start}
+}
+@media(max-width:680px){
+ nav .back{display:inline;color:white;font-size:13px;margin-left:auto}
+ nav .status{display:none}
+ .heading{margin-top:22px}
+ .panel,.summary{padding:17px}
+ .aside{grid-template-columns:1fr}
+ .controls{gap:9px}
+ select{font-size:13px;padding:9px 3px 9px 7px}
+ .definition{margin-left:0;width:100%}
+ .score{gap:8px}
+ .score b{font-size:17px}
+ .score strong{font-size:20px}
+ .score span{order:3;width:100%}
+ .chart .row{align-items:flex-start;gap:14px;flex-wrap:wrap}
+ .gridRow{grid-template-columns:minmax(80px,1.45fr) 1fr 1fr 60px}
+ #plotHead,#plotRows button{padding-left:0;padding-right:0}
+ #negative,#positive{font-size:10px}
+ #plotRows button strong,#plotRows button{font-size:11px}
+ #matrix button{font-size:13px}
+ #lead{font-size:43px}
+ #sample{font-size:11px}
+}

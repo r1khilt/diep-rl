@@ -34,7 +34,8 @@ export function plan(spec){
   assert.ok((seed>=1340000000&&end<=1350000000)||(seed>=1440000000&&end<=1450000000)||
     (seed>=1510000000&&end<=1520000000)||(seed>=1570000000&&end<=1580000000)||
     (seed>=1660000000&&end<=1670000000)||(seed>=1680000000&&end<=1690000000)||
-    (seed>=1710000000&&end<=1720000000))
+    (seed>=1710000000&&end<=1720000000)||
+    (seed>=1730000000&&end<=1740000000))
   for(const items of [bench,players]){
     const names=Object.keys(items)
     assert.equal(new Set(Object.values(items).map(digest)).size,names.length)
@@ -129,6 +130,6 @@ export async function run(spec,path){
 }
 if(isMainThread&&import.meta.main){
   const [tag,path]=process.argv.slice(2)
-  assert.match(tag,/^(?:polar|solstice|facets|lodestar|equinox|sextant|orrery|capstan|trellis|halyard|windrose)-[a-z0-9-]+$/)
+  assert.match(tag,/^(?:polar|solstice|facets|lodestar|equinox|sextant|orrery|capstan|trellis|halyard|windrose|zephyr)-[a-z0-9-]+$/)
   await run(read(path),'runs/s7/'+tag+'.json')
 }

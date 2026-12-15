@@ -1,0 +1,89 @@
+// Public comparisons expose only paired outcomes and schedule metadata.
+// No server, optimizer checkpoints or raw training records are needed.
+import assert from 'node:assert/strict'
+import {read,save} from '../season6/common.js'
+import {digest} from './matched.js'
+import {check} from './polar/bench.js'
+import {panels as wind} from './windrose/recipe.js'
+import {panels as depth} from './halyard/recipe.js'
+import {panels as kite} from './kitehawk/transfer.js'
+import {panels as forecast} from './zephyr/recipe.js'
+import {load,competitors} from './tiller/archive.js'
+import {design,verify} from './tiller/panel.js'
+
+const path=(family,k)=>'season7/'+family+'/'+k+'.json'
+export function compact(spec,games){
+  const players=Object.keys(spec.players)
+  assert.deepEqual(Object.keys(games),players)
+  const cells=[],seen=new Set(),keys=new Set()
+  const ref=games[players[0]]
+  const n=spec.n*2
+  assert.equal(ref.length,n*Object.keys(spec.bench).length*spec.conditions.length)
+  assert.ok(n>=4)
+  for(let start=0;start<ref.length;start+=n){
+    const {enemy,condition,seed}=ref[start],key=enemy+'/'+condition
+    assert.ok(!keys.has(key)&&spec.conditions.includes(condition)&&Object.hasOwn(spec.bench,enemy))
+    keys.add(key)
+    const values=[]
+    for(const actor of players){
+      const rows=games[actor]
+      assert.equal(rows.length,ref.length)
+      let outcomes=''
+      for(let i=0;i<n;i++){
+        const q=rows[start+i]
+        assert.ok(q.seed===seed+(i>>1)&&q.seat===(i&1)&&q.condition===condition&&q.enemy===enemy)
+        assert.ok([-1,0,1].includes(q.result))
+        outcomes+='LDW'[q.result+1]
+      }
+      values.push(outcomes)
+    }
+    for(let i=0;i<spec.n;i++){
+      assert.ok(!seen.has(seed+i))
+      seen.add(seed+i)
+    }
+    cells.push({enemy,condition,seed,values})
+  }
+  return {hash:digest(spec),seed:spec.seed,n:spec.n,players,cells}
+}
+export function buildStudies(){
+  const studies={}
+  function add(id,title,family,k,after,base,note,packet){
+    assert.ok(!(id in studies)&&after!==base)
+    assert.ok([after,base].every(p=>packet.players.includes(p)))
+    studies[id]={title,family,k,after,base,note,...packet}
+  }
+  function polar(id,title,family,k,panels,after,base,note){
+    const spec=panels[k],games=check(spec,read(path(family,k)))
+    add(id,title,family,k,after,base,note,compact(spec,games))
+  }
+  polar('windrose','Windrose · 48 classes','windrose','full',wind,'Windrose','Orrery',
+    'One rival per legal class. This measures performance against the fixed simulator roster.')
+  polar('mirrors','Windrose · 9 mirrors','windrose','mirror',wind,'Windrose','Orrery',
+    'Nine Spread Shot pilots, all using the same class. Several share controller components.')
+  polar('variants','Windrose · changed rivals','windrose','variants',wind,'Windrose','Orrery',
+    'Three altered rivals per targeted class. Each has the same weight in this comparison.')
+  polar('selector','Windrose · tactical network','windrose','mixed',wind,'Renewal','Windrose',
+    'Renewal changes the tactical selector while keeping the five Windrose responses.')
+  for(const k of ['scale','pilot']){
+    const q=load(k),spec=design(k,competitors(q)),games=verify(spec,q.evaluation)
+    const count=q.ppo.usage.jobs.toLocaleString('en-US')
+    add('tiller'+k,'Tiller · '+count+' training games','tiller',k,'Group','PPO',
+      'Group uses a leave-one-out baseline. PPO learns a value function. Both trained for '+count+
+      ' games against six Factory rivals. Pilot is frozen Sextant GRU.',compact(spec,games))
+  }
+  polar('kitehawk','Kitehawk · 4 Spread Shot rivals','kitehawk','transfer',kite,'Kitehawk','Gate',
+    'Factory specialists on a common build. Gate is the playable Osprey checkpoint.')
+  polar('factory','Kitehawk · 48 classes','kitehawk','general',kite,'Kitehawk','Gate',
+    'Two Factory pilots against the same 48 classes in eight settings. Gate is Osprey.')
+  polar('zephyr','Zephyr · forecast controls','zephyr','mirror',forecast,'Zephyr','Windrose',
+    'Full-rate mirrors. Single removes the handoff. Swap changes the specialist that takes over.')
+  for(const [k,label] of [['main','fresh starts'],['shift','changed settings'],['repeat','new opponents']])
+    polar('depth'+k,'Halyard · '+label,'halyard',k,depth,'Depth','GRU',
+      'Depth learns to combine earlier layer outputs. GRU uses ordinary residual connections and recurrent memory.')
+  return studies
+}
+if(import.meta.main){
+  const data=buildStudies()
+  save('dashboard/studies.json',data)
+  console.log(Object.keys(data).length,'matched studies')
+}

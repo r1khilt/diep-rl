@@ -129,3 +129,20 @@ within each rival and setting measures uncertainty over starts only.
 S4_MAX_WORKERS=1 node season7/halyard/recipe.js run main
 node season7/halyard/report.js main
 ```
+
+## New conditions and opponents
+
+We tested the same frozen models on [six other settings](shift.json), then on [42 changed opponents](repeat.json) across all 14 settings. Each paired interval compares Depth with the GRU within a single experiment. The GRU remains our choice for this selector.
+
+| Test | Games per controller | Depth W / L / D | GRU W / L / D | Depth | GRU | Difference in points |
+| --- | ---: | --- | --- | ---: | ---: | ---: |
+| New settings | 5,040 | 4,791 / 182 / 67 | 4,784 / 188 / 68 | 95.72% | 95.60% | +0.13 [−0.20, +0.45] |
+| New opponents | 11,760 | 11,163 / 438 / 159 | 11,175 / 423 / 162 | 95.60% | 95.71% | −0.11 [−0.33, +0.10] |
+
+Inspect [the paired results](http://127.0.0.1:8765/studies.html?study=depthrepeat) by opponent, setting or seat. Run the following to reproduce both panels from a clean output directory.
+
+```sh
+S4_MAX_WORKERS=1 node season7/halyard/recipe.js run shift repeat
+node season7/halyard/report.js main shift repeat
+node season7/studies.js
+```
