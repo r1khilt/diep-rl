@@ -1,4 +1,6 @@
 import { createCurrent } from '../season7/current/index.js'
+import { createFlank } from '../season7/flank/index.js'
+import { createBreakwater } from '../season7/breakwater/index.js'
 import { createLee } from '../season7/lee/index.js'
 import { createUndertow } from '../season7/undertow/index.js'
 import { createContrast } from '../season7/contrast/index.js'
@@ -47,6 +49,10 @@ export function createAgent(weights, side, random) {
   if (weights.current) {
     const {current,...base}=weights
     return createCurrent(weights,side,createAgent(base,side))
+  }
+  if (weights.breakwater) {
+    const {breakwater,...base}=weights
+    return createBreakwater(weights,side,createAgent(base,side))
   }
   if (weights.memory) {
     const {memory,...base}=weights
@@ -124,6 +130,7 @@ export function createAgent(weights, side, random) {
     const {crush,...base}=weights
     return createCrush(weights,side,createAgent(base,side))
   }
+  if (weights.flank) return createFlank(weights,side)
   if (weights.sight) return createSight(weights,side)
   if (weights.quay) return createQuay(weights,side)
   if (weights.formation) return createFormation(weights,side)
