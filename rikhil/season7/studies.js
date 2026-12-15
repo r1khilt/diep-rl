@@ -1,3 +1,4 @@
+import {comparison as argosStudy} from './argos/comparison.js'
 import {comparison as estrelStudy} from './estrel/comparison.js'
 import {panels as kepler} from './kepler/recipe.js'
 import {panels as phaseStudy} from './kepler/phase.js'
@@ -153,6 +154,21 @@ export function buildStudies(){
     const spec=panels[k],games=check(spec,read(path(family,k)))
     add(id,title,family,k,after,base,note,compact(spec,games))
   }
+  polar('strandmirrors','Strand · five Spread Shot rivals','strand','mirrors',strand,'Strand','Vortex',
+    'Twelve paired starts on each of fourteen settings. Two has the same stats as Strand without the movement and tracking changes. Compare them to separate build and control effects.')
+  polar('strandother','Strand · 48 evolving opponents','strand','other',strand,'Strand','Vortex',
+    'Five paired starts for each opponent and setting. The roster comes from the training league. Strand and Lagoon had identical win, loss and draw counts.')
+  {
+    const {spec,games,step}=argosStudy()
+    add('argos','Argos · closing against Spread Shot','argos','test','Argos','Lumen',
+      'Two of the six opponents appeared in training. A and B mark the two standard positions in the four-setting schedule. Each paired start appears once. Timing replays and redundant controls are excluded.',compact(spec,games,step))
+  }
+  polar('foilbalance','Foil · familiar opponents on new starts','foil','balance',foil,'Forest','Gyre5',
+    'Twenty-two paired starts per opponent and setting. Speed uses the estimated opposing speed. Forest selects an opening from camera features.')
+  polar('vortexsteady','Vortex · full-rate follow-up','gannet','steady',fullrate,'Forest','Vortex',
+    'Five full-rate settings and four opponents. Each player faces the same twenty-four paired starts per cell.')
+  polar('vortexlong','Vortex · two-minute matches','gannet','long',vortex,'Vortex','Rapid5',
+    'The time limit doubles to 3,000 ticks. All five opponents and fourteen settings have ten paired starts each. Dual5 matches the Vortex aggregate here.')
   polar('keplerunsampled','Shield · 48 evolving opponents','kepler','unsampled',phaseStudy,'Shield','Lumen',
     'Three other delayed settings against evolving league pilots. Shield applies an uncertainty-weighted forecast only at longer even offsets. Solis uses the same gate without weighting.')
   polar('keplerforeign','Kepler · 40 evolving opponents','kepler','foreign',kepler,'Kepler','Lumen',

@@ -69,3 +69,9 @@ The three additional panels contain 64,512 games across six policies. Each uses 
 | [Two-tick](http://127.0.0.1:8765/studies.html?study=strandhalf) | 3,072 | 95.00% | 96.70% | 96.63% | 96.44% | 96.86% | 97.12% |
 
 On irregular feeds, One lost 107 games versus 210 for Vortex. Its advantage of 1.82 percentage points [1.11, 2.53] reversed on the full-rate panel, where it scored 1.43 points lower [−2.11, −0.77]. The tank build stays fixed for the whole match. One cannot switch builds after observing the camera. At half rate, tracking helped Strand gain 0.26 points over Lagoon [0.03, 0.49]. The 0.42-point gain over Vortex remains uncertain [−0.24, 1.07]. Recheck with `node season7/strand/study.js report standard varied half`.
+
+## Evolving roster and direct mirrors
+
+The [five-rival comparison](http://127.0.0.1:8765/studies.html?study=strandmirrors) includes Vortex, Two, One, Haven 2 and Lagoon. Across fourteen settings with twelve paired layouts each, Strand went 345 wins, 191 losses and 1,144 draws. Vortex went 344, 369 and 967. With draws worth half the gain was 5.33 percentage points [3.81, 6.88]. Simply switching to Two yielded 5.18 points [3.63, 6.73]. The gain came mostly from preventing losses. Two and Lagoon both appear on the opposing side.
+
+On the [48 evolving pilots](http://127.0.0.1:8765/studies.html?study=strandother) with 6,720 games each, Vortex won 5,722 and lost 425. Strand won 5,570 and lost 255. The score difference narrowed to 0.13 points [−0.50, 0.77]. Lagoon beat Two by 2.11 points [1.64, 2.57] on this broader panel. These intervals pair the two seats and condition on this roster. Use `node season7/strand/study.js report mirrors other` to reproduce the comparison.

@@ -31,3 +31,9 @@ node --test test/foil.test.js
 ## Larger tests of the learned switch
 
 Against eight [unfamiliar mirror builds](http://127.0.0.1:8765/studies.html?study=foilseparate), Gyre 5 scored 51.33% in 1,280 games. Base 5 scored 48.63%. All four learned switches scored between 50.94% and 51.17%. On [14 evolving mirrors](http://127.0.0.1:8765/studies.html?study=foiladapted), Forest scored 88.99% over 1,680 games versus 88.90% for Gyre 5. The paired interval for the difference spans −0.15 to +0.33 points. These results support retaining Gyre 5. Linear and Base 5 had the same outcomes on 432 off-rate controls. Verify using `node season7/foil/recipe.js report separate adapted unchanged`.
+
+## Larger comparison against familiar rivals
+
+On [22 fresh starts per opponent and setting](http://127.0.0.1:8765/studies.html?study=foilbalance), Forest scored 51.04% and Gyre5 scored 50.40%. The paired gain was 0.64 percentage points [0.21, 1.08]. The speed threshold scored 51.10%. All six policies played 2,640 games each. The opponents were used to fit the decision rule.
+
+A separate [full-rate trial on top of Vortex](http://127.0.0.1:8765/studies.html?study=vortexsteady) gave Forest 48.49% versus 48.70% for Vortex. The difference was −0.21 points [−0.68, 0.26] in 960 games each. Use `node season7/foil/recipe.js report balance` and `node season7/gannet/fullrate.js report steady` for the two comparisons.

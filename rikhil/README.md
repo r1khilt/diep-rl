@@ -17,6 +17,8 @@ For training, use Node 26.5.0 for the Series 07 experiments and run `./setup.sh`
 
 ## Series 07 · Open-class 1v1
 
+- [Strand against five Spread Shot rivals](http://127.0.0.1:8765/studies.html?study=strandmirrors) lost 191 of 1,680 games, compared with 369 for Vortex. It won just one more game. Over [48 evolving opponents](http://127.0.0.1:8765/studies.html?study=strandother) the scores were 89.55% and 89.41%.
+- [Argos](season7/argos/README.md) tried to turn draws into wins. Its 125 wins and 13 losses versus Lumen's 115 and 11 came from a large improvement against one opponent. The overall advantage remains uncertain. [Inspect the six matchups](http://127.0.0.1:8765/studies.html?study=argos).
 - [Shield 8 and Solis 8](http://127.0.0.1:8090/) use the same two-tick camera and eight-tick input delay as Lumen 8. Across [three other delayed feeds](http://127.0.0.1:8765/studies.html?study=keplerunsampled) against 48 evolving opponents, Shield scored 83.59% and Lumen scored 36.72%. Both players get the same feed in the simulator comparisons. Only the bot has extra delay in the arena.
 - [Strand](season7/strand/README.md#altered-opponents) scored 96.69% against 48 altered opponents across fourteen settings. In the [second simulator](http://127.0.0.1:8765/studies.html?study=aurigarivalsnative), Haven 2 had the highest score against the evolving roster, with uncertainty about the ordering.
 - [Estrel](season7/estrel/README.md) tried to improve Factory in 21,780 games. The [fresh comparison](http://127.0.0.1:8765/studies.html?study=estrelleaders) against three Spread Shot leaders favored School by 0.60 points with a paired interval crossing zero. School remains the Factory reference.
