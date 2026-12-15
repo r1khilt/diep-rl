@@ -80,12 +80,25 @@ Run `npm run arena` from `rikhil/` and choose a matchup.
 | [Juno Linear](http://127.0.0.1:8090/play/junolinear/) | Gunner Trapper | Alternate frames, two ticks of input delay |
 | [Juno Hidden](http://127.0.0.1:8090/play/junohidden/) | Gunner Trapper | Alternate frames, two ticks of input delay |
 
+## How far the improvement travels
+
+The scores below use fresh paired starts, with opponents weighted equally. The last column is the paired change in percentage points with a 95% interval from resampling starts within each opponent and setting.
+
+| Schedule | Games per pilot | Press | Juno | Juno wins / draws / losses | Change |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [48 stock classes, nine settings](open.json) | 5,184 | 94.07% | 94.50% | 4,832 / 134 / 218 | +0.43 [0.28, 0.61] |
+| [48 evolved pilots, five full-rate settings](league.json) | 3,840 | 92.90% | 92.94% | 3,403 / 332 / 105 | +0.04 [−0.13, 0.21] |
+| [48 generated pilots, nine settings](altered.json) | 5,184 | 95.40% | 97.07% | 4,978 / 108 / 98 | +1.67 [1.39, 1.96] |
+
+The gain depends on the roster. Five of the twelve generated classes are Trappers. On [6,912 additional games per arm](control.json) against those variants, the trap response alone gained 1.13 points over Press and the aim forecast alone gained 0.31. Combined they gained 1.44 points. Against the evolved pilots, Press and Juno are too close to distinguish.
+
 ## Reproduction
 
 From `rikhil/`, use Node 26.5 and the checked-in models. Run these commands to verify the panels and play a short simulated mirror.
 
 ```sh
 node season7/juno/recipe.js report components heavy sight evolved late
+node season7/juno/recipe.js report open league altered control
 node season7/juno/away.js report trial HeliosPress Juno JunoLate JunoLinear JunoHidden
 node season7/juno/away.js report replay HeliosPress Juno JunoLate
 node season6/play.js 2009602300 HeliosPress arena 0 15 Juno

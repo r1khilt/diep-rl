@@ -121,7 +121,7 @@ test('Forecast receipts reconstruct from camera frames and reject corrupt metada
 })
 
 test('Replaying changed decisions in both seats matches the published outcomes',()=>{
-  for(const key of ['first','repeat','paired','uneven','control','confirm']){
+  for(const key of ['first','repeat','paired','uneven','control','confirm','league','replication','queue','both']){
     const p=panels[key],data=read('season7/cassini/'+key+'.json'),games=check(p,data)
     const candidate=['uneven','confirm'].includes(key)?'GapsOuter':'Cassini'
     const rows=games[candidate],base=games.HeliosPress??games.Plain

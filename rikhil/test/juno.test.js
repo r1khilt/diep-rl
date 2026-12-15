@@ -76,6 +76,17 @@ test('Juno changes four of the 48 stock classes and keeps all 44 other terminal 
   assert.deepEqual(changed('Zenith'),['AutoTrapper'])
   assert.deepEqual([1,0,-1].map(v=>g.Juno.filter(x=>x.result===v).length),[3608,130,102])
 })
+test('Juno outcomes stay paired on stock, evolving and generated schedules',()=>{
+  for(const [key,counts] of [['open',[4832,134,218]],['league',[3403,332,105]],
+    ['altered',[4978,108,98]],['control',[6649,131,132]]]){
+    const p=panels[key],packet=read('season7/juno/'+key+'.json')
+    const {Juno,HeliosPress}=check(p,packet)
+    assert.deepEqual([1,0,-1].map(v=>Juno.filter(x=>x.result===v).length),counts)
+    const i=Juno.findIndex((r,j)=>r.result!==HeliosPress[j].result)
+    assert.ok(i>=0)
+    for(const j of [i&~1,i|1])assert.deepEqual(match(p,Juno[j],'Juno'),packet.records.Juno[j])
+  }
+})
 test('The sibling simulator pairs both seats and rejects inconsistent starting layouts',()=>{
   const keys=['HeliosPress','Juno','JunoLate','JunoLinear','JunoHidden']
   for(const mode of ['native','settled']){

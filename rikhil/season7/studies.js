@@ -14,6 +14,9 @@ import {panels as parhelion} from './parhelion/recipe.js'
 import {combine as parhelionAway} from './parhelion/away.js'
 import {comparison as eddylineStudy} from './eddyline/comparison.js'
 import {panels as caldera} from './caldera/recipe.js'
+import {panels as overtime} from './overtime/recipe.js'
+import {panels as metagame} from './metagame/recipe.js'
+import {panels as mosaic} from './mosaic/recipe.js'
 import {panels as vesper} from './vesper/recipe.js'
 import {panels as cassini} from './cassini/recipe.js'
 import {panels as juno} from './juno/recipe.js'
@@ -187,6 +190,19 @@ export function buildStudies(){
     add(id,title,family,k,after,base,note,compact(spec,games))
   }
   for(const [k,title,after,base,note] of [
+    ['regen','durability against the faster build','Four','Press','Compare five reallocations of body, health and regeneration across 32 long games each against Azimuth Linear. Inspect draw and loss counts as well as score.'],
+    ['reverse','durability on the faster build','Zero','Linear','Press is the fixed opponent. Zero removes regeneration from Azimuth Linear. The speed and controller stay fixed.'],
+    ['first','extending the mirror tactic','Full','Press','Both policies play Azimuth Linear for up to 3,000 ticks. Full keeps the original correction on for the full game.'],
+    ['control','the first 1,500 ticks','Full','Control','A short replay checks that extending the duration preserves behavior before the original cutoff.']
+  ])polar('overtime'+k,'Overtime · '+title,'overtime',k,overtime,after,base,note)
+  polar('mosaicscreen','Mosaic · build selection against three opponents','mosaic','screen',mosaic,'Solid','Parhelion',
+    'This training screen gives each rival equal weight. The separate Mosaic training report weights the same records by the fitted opponent probabilities.')
+  for(const [k,title] of [['fit','training matrix'],['repeat','fixed pilots on fresh starts']])
+    polar('metagame'+k,'Eight pilots · '+title,'metagame',k,metagame,'Parhelion','Press',
+      'The eight fixed pilots play every opponent in both seats. The separate mixed-strategy report combines their scores using probabilities frozen on the training matrix.')
+  polar('calderaconfirm','Caldera · Auto Trapper rematch','caldera','confirm',caldera,'CalderaRank','Juno',
+    'Five evolving opponents. All variants play both seats across seven arena and timing settings, including two candidate-only delays.')
+  for(const [k,title,after,base,note] of [
     ['first','Factory opening over Juno','EddylineJuno','Juno','Two reference Factory pilots. The same opening over Juno Linear gives the same outcomes here.'],
     ['other','evolving Factory opponents','Caldera','Juno','Five evolving Factory pilots with four combinations of arena and camera timing.'],
     ['counter','seven Factory opponents','CalderaRank','Juno','Six starts per condition and opponent. Both seats play the five schedules, including delay applied to the candidate alone.'],
@@ -232,6 +248,10 @@ export function buildStudies(){
   polar('briarmainscan','Briar · ranking after 19,200 training games','briar','mainscan',briar,'Rank','Strand',
     'Three initializations per architecture. Each model sees eight Trapper variants and three conditions. Compare Rank with MemoryRank, PlainRank, Range and Track for simpler controls.')
   for(const [k,title,after,note] of [
+    ['open','48 stock classes across nine settings','Juno','Six paired starts per class and setting, including two schedules that delay the candidate alone.'],
+    ['league','48 evolving opponents at full rate','Juno','Eight paired starts per rival on each of five layouts and physics settings. Each opponent gets the same weight.'],
+    ['altered','48 generated variants','Juno','Four new variants of each of twelve classes, including five Trapper classes. Six paired starts per condition and opponent.'],
+    ['control','movement and aim ablations','Juno','The generated opponents return on separate starts. Compare JunoTraps and JunoAim with the combined response and Press.'],
     ['classic','48 stock classes at full rate','Juno','Eight starts per class and setting. Five layouts and physics profiles, with both seats played.'],
     ['duel','five evolving Auto Trappers','Juno','Each strategy plays 2,640 games across 22 settings. Compare Late and Juno for the trade between wins and losses.'],
     ['traps','24 Trapper variants','Juno','Four classes, six variants per class and nine camera and arena combinations.'],
@@ -295,6 +315,10 @@ export function buildStudies(){
       'All 33 rules select measured continuations from the same game trees. Unprefixed learned policies use attention and GRU memory. Careful requires a larger predicted gain before changing movement. Count each simulated branch once.',compact(spec,games,step))
   }
   for(const [k,title,after,base,note] of [
+    ['league','six one-sided delays','Cassini','HeliosPress','Fourteen evolving mirror pilots use ordinary controls. Control disables the Press response. Eight paired starts per cell.'],
+    ['replication','six shared delays','Cassini','HeliosPress','The same fourteen mirror opponents play with symmetric timing. Compare the base and the movement alternatives on six paired starts per cell.'],
+    ['queue','input replay under one-sided delay','Cassini','HeliosPress','Ten paired starts at each of six candidate-only delays. Raw removes the learned movement correction.'],
+    ['both','input replay under shared delay','Cassini','HeliosPress','Ten paired starts per cell on six schedules. Both players face the same timing conditions.'],
     ['confirm','irregular feedback on nine other mirrors','GapsOuter','HeliosPress','Three delays affect the candidate alone. Burst affects both sides. Compare with Strand to check whether the gain over Press holds against an earlier pilot.'],
     ['uneven','interrupted camera pilot','GapsOuter','HeliosPress','Five evolving mirrors, three settings. GapsOuter plans a wider separation than Gaps.'],
     ['repeat','eight ticks of one-sided delay','Cassini','HeliosPress','Nine evolving mirrors outside the initial screen. The opponent gets full-rate feedback. Control removes the Press response.'],

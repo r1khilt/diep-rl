@@ -24,6 +24,19 @@ The first test used five of the evolving mirrors with delay applied only to the 
 
 Across five timed passes over 4,292 frames, median CPU cost was 342 µs for the base controller and 387 µs for Cassini. The forecasts and timing replays are excluded from the match totals.
 
+## Larger tests of the input queue
+
+Fourteen evolving mirror opponents played six delays in both seats. A draw counts as half a win. Intervals resample starts with both seats paired. Each row uses separate starts.
+
+| Timing | Games per arm | Press | Cassini | Change in points with 95% interval |
+| --- | ---: | ---: | ---: | ---: |
+| [Candidate alone](league.json) | 1,344 | 10.90% | 8.26% | −2.64 [−3.98, −1.34] |
+| [Both players](replication.json) | 1,008 | 96.87% | 94.35% | −2.53 [−3.57, −1.54] |
+| [Candidate alone, follow-up](queue.json) | 1,680 | 11.01% | 7.44% | −3.57 [−4.82, −2.35] |
+| [Both players, follow-up](both.json) | 1,680 | 96.93% | 94.35% | −2.59 [−3.30, −1.88] |
+
+On the first one-sided schedule, the simpler Control scored 15.55% with 60 wins, 298 draws and 986 losses. Press had 71 wins, 151 draws and 1,122 losses. The large effect of equalizing the players' timing makes it important to keep the two schedules separate. The standard Cassini planner loses ground in all four comparisons.
+
 ## Reproduction
 
 From `rikhil/` with Node 26.5, use the following commands to check the committed measurements.
@@ -31,6 +44,7 @@ From `rikhil/` with Node 26.5, use the following commands to check the committed
 ```sh
 node season7/cassini/measure.js report mirrors varied
 node season7/cassini/recipe.js report first repeat paired uneven confirm control
+node season7/cassini/recipe.js report league replication queue both
 node --test --test-concurrency=1 test/cassini.test.js
 ```
 
