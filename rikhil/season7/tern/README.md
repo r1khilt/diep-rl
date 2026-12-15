@@ -55,3 +55,16 @@ In the [transfer test](http://127.0.0.1:8765/studies.html?study=terntransfer), T
 ## Additional camera delays and new classes
 
 Against [16 variants with delayed camera delivery](http://127.0.0.1:8765/studies.html?study=terndownlink), Tern scored 70.83% versus 22.92% for Vortex, 66.35% for Frozen and 49.38% for Petrel in 960 games each. Tern gained 47.92 percentage points [45.21, 50.68] against Vortex. On [eight other classes](http://127.0.0.1:8765/studies.html?study=ternwide) with three variants each and ten settings, the gain fell to 15.73 points [14.56, 16.90]. In 1,920 games each, Tern scored 65.94%, Frozen 65.39%, Petrel 58.70% and Vortex 50.21%. These intervals retain both seats of each layout within every opponent and setting. Use `node season7/tern/panel.js report Vortex downlink wide` to inspect all four players.
+
+## Delayed cameras on broader fields
+
+Each player faced four starts per opponent and transport in both seats. The five command delays and five mixed delivery settings give 3,840 games per controller on each field. Both seats play with the same transport. These panels use different layouts and opponent distributions.
+
+| Policy | [48 fixed classes](http://127.0.0.1:8765/studies.html?study=ternfield) | [48 evolving pilots](http://127.0.0.1:8765/studies.html?study=ternlines) |
+| --- | ---: | ---: |
+| Vortex | 51.98% | 42.08% |
+| Frozen | 62.33% | 42.68% |
+| Petrel | 60.73% | 42.68% |
+| Tern | 63.82% | 42.68% |
+
+Tern gained 11.84 percentage points [11.13, 12.58] over Vortex across the fixed field. The gain shrank to 0.60 [0.42, 0.79] on the evolving league. All of the latter gain came from Booster. Among the other eight classes, Tern and Vortex had identical scores. In particular, the league mirrors scored only 33.5% from Tern's perspective. The camera test in [narrow.js](../kittiwake/narrow.js) excludes many mixed silhouettes. Run `node season7/tern/panel.js report Vortex field lines` to reproduce both panels.

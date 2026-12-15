@@ -138,3 +138,14 @@ node season7/gannet/fusion.js report generalize
 node season7/gannet/recipe.js report delayed sampled
 node --test --test-concurrency=1 test/gannet.test.js
 ```
+
+## Further transfer checks
+
+Against 36 changed pilots across twelve classes, Neural scored 91.72% against 91.41% for Rapid 5. The paired change of +0.32 points [−0.26, +0.90] covered a tie in 3,456 games per option. On the separate panel of 34 evolving non-mirror opponents, the same comparison was −0.03 [−0.21, +0.15] in 5,712 games each. Pair had the same terminal score as Rapid 5 on that panel.
+
+In the four-arm comparison against [34 evolving non-mirror pilots](http://127.0.0.1:8765/studies.html?study=vortexoutsiders), Vortex scored 89.61%, Rapid 5 and Arc each 89.60%, and Haven 2 88.67%. Each arm played 4,760 games. Against [14 evolving mirror opponents](http://127.0.0.1:8765/studies.html?study=vortexinsiders), Vortex scored 88.04%, Rapid 5 and Arc each 86.97%, and Haven 2 88.90% over 3,136 games per option. This gives Vortex +1.07 points [0.30, 1.85] against Rapid 5 in the mirror group. The two panels use different numbers of starts per opponent. Keep them separate when interpreting the overall result.
+
+```sh
+node season7/gannet/recipe.js report hard league
+node season7/gannet/fusion.js report outsiders insiders
+```

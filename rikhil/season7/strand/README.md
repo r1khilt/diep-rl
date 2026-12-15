@@ -37,3 +37,17 @@ node season7/strand/away.js report roster Halo Strand
 node season7/strand/away.js report roster Lagoon Strand
 node --test --test-concurrency=1 test/strand.test.js
 ```
+
+## Evolving opponents on the second simulator
+
+The separate [48-pilot comparison](http://127.0.0.1:8765/studies.html?study=strandchallengenative) uses nine classes from the development league. There are eight layouts per opponent with both seats, giving 768 games per view for each policy. Native and settled replay the same layouts. Spread Shot receives more weight in this panel than in the 48-class test.
+
+| Pilot | Native W/L/D | Native score | Settled W/L/D | Settled score |
+| --- | ---: | ---: | ---: | ---: |
+| Haven 2 | 695/54/19 | 91.73% | 693/56/19 | 91.47% |
+| Vortex | 681/48/39 | 91.21% | 673/51/44 | 90.49% |
+| Halo | 680/49/39 | 91.08% | 672/52/44 | 90.36% |
+| Strand | 620/39/109 | 87.83% | 626/37/105 | 88.35% |
+| Lagoon | 620/39/109 | 87.83% | 628/35/105 | 88.61% |
+
+Strand lost nine fewer native games than Vortex but also won 61 fewer. Its paired change was −3.39 percentage points [−5.34, −1.43] on native and −2.15 [−4.04, −0.20] on settled. Haven 2's native lead over Vortex was only +0.52 [−1.56, 2.54]. Run `node season7/strand/away.js report challenge Vortex Strand Lagoon Halo Haven2` to check the public starts and reconstruct the results.

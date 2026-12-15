@@ -1,6 +1,7 @@
 import {comparison as undertowStudy} from './undertow2/comparison.js'
 import {comparison as spindriftStudy} from './spindrift/comparison.js'
-import {combination as swashStudy} from './swash/study.js'
+import {comparison as towlineFit} from './towline/score.js'
+import {combination as swashStudy,panels as swash} from './swash/study.js'
 // Public comparisons expose only paired outcomes and schedule metadata.
 // No server, optimizer checkpoints or raw training records are needed.
 import assert from 'node:assert/strict'
@@ -144,6 +145,31 @@ export function buildStudies(){
     const spec=panels[k],games=check(spec,read(path(family,k)))
     add(id,title,family,k,after,base,note,compact(spec,games))
   }
+  for(const [k,title] of [['newactors','different opponents and settings'],['newstarts','new starts']]){
+    const {spec,games,step}=towlineFit(k)
+    add('towline'+k,'Towline · '+title,'towline',k,'Towline','Keep',
+      'Six choices at two turns. Each result comes from the complete simulation of the selected path. Labels combine our build and the Factory rival. Flat is a network without individual escort inputs. Early and Late apply the recurrent policy at one turn only.',
+      compact(spec,games,step))
+  }
+  for(const k of ['field','lines'])
+    polar('tern'+k,'Tern · '+(k==='field'?'48 classes':'48 evolving opponents'),'tern',k,tern,'Tern','Vortex',
+      'Both players see one camera frame every two ticks. The ten settings have different delays between observation and execution. Vortex, Frozen, Petrel and Tern all use the same build.')
+  for(const mode of ['native','settled']){
+    const {spec,games}=strandAway('challenge',mode,['Vortex','Strand','Lagoon','Halo','Haven2'])
+    add('strandchallenge'+mode,'Strand · evolving opponents · '+mode,'strand','challenge','Strand','Vortex',
+      'The second engine uses 48 pilots across nine classes from the development league. Eight layouts per pilot, both seats. Compare with the 48-class test separately. The two camera modes reuse the same starts.',
+      compact(spec,games))
+  }
+  for(const [k,title] of [['outsiders','34 other league pilots'],['insiders','14 league mirrors']])
+    polar('vortex'+k,'Vortex · '+title,'gannet',k,vortex,'Vortex','Haven2',
+      'Fourteen delivery settings per opponent. The opponents come from the original 48 development lines following the second epoch. Each pilot gets equal weight.')
+  for(const [k,title] of [['hard','36 changed pilots'],['league','34 evolving opponents']])
+    polar('gannet'+k,'Neural · '+title,'gannet',k,gannet,'Neural','Pair',
+      'Compare the learned late adjustment with the same fixed build. Each row uses both seats of a matched layout. The league panel excludes Spread Shot mirrors.')
+  polar('swashinitial','Swash · five changed opponents','swash','initial',swash,'Swash','Dual5',
+    'Three starts per opponent and two-tick setting in both seats. This small screen runs each complete frozen policy in the simulator.')
+  polar('swashcheck','Swash · full-rate and irregular controls','swash','check',swash,'Swash','Vortex',
+    'Direct deployment inside Vortex. These delivery settings test for unintended changes outside the two-tick gate.')
   for(const [k,title] of [['unseen','two new feeds'],['confirm','nine held-out Gunner Trappers']]){
     const {spec,games,step}=undertowStudy(k)
     add('undertowtwo'+k,'Echo · '+title,'undertow2',k,'Echo','Vortex',

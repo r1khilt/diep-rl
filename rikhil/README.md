@@ -27,6 +27,8 @@ The league uses legal level-45 builds in the pinned simulator. Players observe t
 
 **[Play the latest candidates](http://127.0.0.1:8090/)** in the local arena. Lagoon and One use durable builds on a full-rate camera. Exact and Monsoon each give the bot a two-tick camera and five ticks of input delay. Haven 2 remains the default.
 
+- [Towline](season7/towline/README.md#learning-an-opening-and-a-follow-up) learned to choose two actions against Factory from 11,239 training games. The simple network scored best on both small tests. The attention and GRU combination did not establish a gain.
+- [Tern](season7/tern/README.md#delayed-cameras-on-broader-fields) scored 63.82% across 48 classes but 42.68% against 48 evolving pilots with delayed inputs. The [second simulator](season7/strand/README.md#evolving-opponents-on-the-second-simulator) also shows why Strand's fixed-field result does not settle the choice of build.
 - [Echo](season7/undertow2/README.md) gained 14.35 percentage points over Vortex in 324 games against Gunner Trappers on six delayed feeds. The extra 3.24 points over a linear forecast remain uncertain. [Inspect the new feeds](http://127.0.0.1:8765/studies.html?study=undertowtwounseen).
 - [Swash](season7/swash/README.md) used a recurrent selector on 1,152 two-tick mirror games. It lost 20 fewer and won six fewer than Dual 5. [Compare with attention alone](http://127.0.0.1:8765/studies.html?study=swashnexthalf).
 - [Spindrift](season7/spindrift/README.md) found a slow mirror that scored 69.38% against Vortex with irregular frames. Its defensive response [gained 4.58 points against six variants](http://127.0.0.1:8765/studies.html?study=spindriftfresh) and still scored only 40.56%.

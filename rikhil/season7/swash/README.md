@@ -55,3 +55,7 @@ node --test --test-concurrency=1 test/swash.test.js
 ```
 
 The [new-opponent panels](study.js) run the exported policies directly. Use `node season7/swash/study.js run initial check` for a small full-game replication in an empty run directory. The other four panels cover durable and mobile opponents, deployment within Vortex and a league replication. The [timing record](cost.json) includes stream seeds and controller order is rotated over seven measured rounds.
+
+## Full-policy replays
+
+On the [new five-opponent screen](http://127.0.0.1:8765/studies.html?study=swashinitial), Swash finished 34/11/75 in win/loss/draw order. That is 59.58% against 56.67% for Dual 5, a paired change of +2.92 percentage points [0.83, 5.42]. Attention scored 60.00% and Memory 59.58%. With 120 games each, the difference between architectures is small. All 96 [full-rate and irregular controls](http://127.0.0.1:8765/studies.html?study=swashcheck) had unchanged outcomes inside Vortex. These two studies ran 912 complete simulations.

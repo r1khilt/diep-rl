@@ -35,3 +35,44 @@ node season7/towline/plan.js run pilot
 ```
 
 For a fresh larger collection run `node season7/towline/plan.js run small 0 2` for both starter shards or `node season7/towline/plan.js run train 0 12` for the 12 training shards. Each observation tree stays within one shard and both seats stay together. `node season7/towline/plan.js pack train 0 6 272` builds a local standalone package for the first six shards. Packaging starts no machines and requires no credentials.
+
+## Learning an opening and a follow-up
+
+The small collection contains 11,239 simulated games from 324 opening seats. Some first choices end the match before a second choice becomes available. Of 1,944 possible first branches, 1,859 reached a second decision. At least two terminal outcomes occurred on 309 of the 324 openings. The two controls are the original pilot and the fixed Screen rule.
+
+For each late decision the training targets are the centered terminal scores of all six options. The first decision uses a fitted continuation value. We withhold one Factory opponent at a time, fit the late controller on the other two, and look up the actual return of its selected continuation for each first branch. All starts, seats and builds for the withheld opponent stay together. An opening has no access to the best possible continuation in hindsight. Direct uses an unmodified follow-up when making its opening targets, then deploys the ordinary late predictor. Clone learns the tied best actions by cross-entropy.
+
+The neural controllers use 32 hidden units, two independent initializations, AdamW and twelve epochs. The late network can remember the first observation through a GRU. Attention scores up to six visible escorts from the current summary and adds their weighted representation to the summary. Mean replaces attention by an average. Memory averages the entities and adds recurrence. Flat only receives the 32 summary features. Each action-value model retains the pilot unless a predicted improvement exceeds 0.035. Inputs are reflected together with both lateral actions during training. The exporter checks 308 output vectors against PyTorch.
+
+| Controller | [Fresh starts](http://127.0.0.1:8765/studies.html?study=towlinenewstarts), 162 games | [Different pilots and settings](http://127.0.0.1:8765/studies.html?study=towlinenewactors), 108 games |
+| --- | ---: | ---: |
+| Keep | 63.58% | 66.20% |
+| Screen | 67.28% | 62.96% |
+| Flat | 69.75% | 68.52% |
+| Mean | 61.73% | 66.67% |
+| Attention | 62.35% | 64.81% |
+| Memory | 66.05% | 62.96% |
+| Towline | 62.96% | 66.67% |
+| Direct | 62.35% | 63.89% |
+| Clone | 63.58% | 65.74% |
+| Towline at first choice only | 64.81% | 68.06% |
+| Towline at second choice only | 61.73% | 65.74% |
+
+**Flat had the highest observed score on both panels.** Its paired differences against Keep were +6.17 [0.00, 12.35] and +2.31 [−3.70, 8.33] percentage points. The two combined-model differences were −0.62 [−3.70, 2.47] and +0.46 [−3.70, 5.09]. The sample leaves a wide range of plausible effects for both models. Each row selected a path from the same 5,622 and 3,633 full simulations. Replaying alternate selectors adds no games to the dashboard. The tests separately execute full matches for both seats. They check the outcome, duration and number of changed commands.
+
+The [timing sample](cost-small.json) contains 2,165 delivered frames against the three different Factory pilots. Median CPU cost was 40.0 µs per frame for the frozen Vortex pilot, 42.3 for Flat and 42.1 for Towline. The two decisions amortize inference over the full match. Construction is excluded.
+
+### Reproducing the fit
+
+Run with CPU PyTorch and NumPy available. The first command reads the archived training data. Only small, train, more and varied are eligible training partitions. The evaluation arms use check and shift for the larger comparison. No evaluation tree is used to fit a model.
+
+```sh
+mkdir -p runs/s7
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+node season7/towline/data.js prepare small
+python3 -B season7/towline/train.py small
+node season7/towline/fit.js export small
+node season7/towline/score.js newstarts newactors
+python3 -B season7/towline/test_train.py
+node --test --test-concurrency=1 test/towline.test.js test/towline-fit.test.js
+```
