@@ -87,7 +87,7 @@ export function status(){
     ...['fixed','combined','clean','view','input','short','sampled','jitter','loss','uneven'].map(k=>'transfer7-squall-'+k),
     ...['balanced','drive','aim','quiet','short','reach'].map(k=>'current-'+k),
     ...['safe','short','clear','mixed','aim','sweep'].map(k=>'breakwater-'+k),
-    ...Array.from({length:16},(_,i)=>'cohort-3-'+String(i).padStart(2,'0')),
+    ...Array.from({length:16},(_,i)=>'cohort-4-'+String(i).padStart(2,'0')),
     'quay-balanced-fit','quay-balanced-large',
     'quay-fit','quay-large','harbor-fit','chorus-sample',...Array.from({length:8},(_,i)=>'chorus-part'+i),
     ...['pilot','control','both','gru','mlp'].map(k=>'pulse-test-'+k),
@@ -275,7 +275,7 @@ export function status(){
     if(id!=='windrose')archived('marlin-'+id,{jobs:q.trials,ticks:q.ticks})
   // Completed training epochs have a portable archive. Keep the original
   // shard identifiers while replacing private counters, once per island.
-  for(const epoch of [2]){
+  for(const epoch of [2,3]){
     const p=read('season7/cohort/epoch-'+epoch+'.json')
     for(const [i,{jobs,ticks,workers,ms}] of p.parts.entries())
       archived('cohort-'+epoch+'-'+String(i).padStart(2,'0'),{jobs,ticks,workers,ms})

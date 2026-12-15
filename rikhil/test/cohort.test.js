@@ -180,3 +180,31 @@ test('The published second epoch regenerates every migration and the next traini
   }
   assert.throws(()=>restore(c,{...p,checksum:'wrong'}))
 })
+
+test('The third archive reconstructs the delayed league and reproduces both seats of each sampled role',async()=>{
+  const {source,restore}=await import('../season7/cohort/archive.js')
+  const {read}=await import('../season6/common.js')
+  const {simulate}=await import('../season7/cohort/transport.js')
+  const c=source(3),p=read('season7/cohort/epoch-3.json')
+  const {result,next}=restore(c,p)
+  assert.equal(digest(next),'efffd4ad1d032d093121194436c6514f632f888fae173a0ba0ee9905e075ec28')
+  assert.deepEqual(result.use,{jobs:723456,ticks:418254413,maxGames:723456})
+  assert.equal(result.stats.overall.delta.starts,4608)
+  assert.equal(p.advance.length,29)
+  assert.equal(result.lines.length,48)
+  assert.ok(result.lines.every(l=>l.rounds===34))
+  assert.equal(next.bank.archive.length,80)
+  assert.equal(Object.keys(next.bank.anchors).length,33)
+  const group=groups(c.bank)
+  for(const [i,l] of result.lines.entries())
+    assert.equal(digest(next.bank.lines[i].actor),l.advance?l.hash:digest(c.bank.lines[i].actor))
+  for(const i of [1,10,19,28]){
+    const row=c.bank.lines[i],line=result.lines[i]
+    const [first]=planCheck(row,group,c.seed+i*20000+16000,c.confirm)
+    for(const [slot,actor] of [row.actor,line.actor].entries())for(const seat of [0,1]){
+      const replay=simulate({...first,seat,limit:c.cap},actor,group.rivals[first.enemy])
+      assert.equal(replay.result,line.check.records[slot][seat])
+    }
+  }
+  assert.throws(()=>restore(c,{...p,advance:p.advance.slice(1)}))
+})

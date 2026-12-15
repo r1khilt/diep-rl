@@ -134,10 +134,32 @@ node --test test/cohort.test.js
 
 The second command reconstructs the next training recipe under `runs/s7/` with SHA-256 `505793dfed9482f5f6044062fd23e9007e7136829851f331d80a91c3d3c3f19d`. It checks any existing file before using it. To make a new archive from your own complete set of shards, run `node season7/cohort/merge.js 2 full` and `node season7/cohort/archive.js export 2` in a scratch checkout with a fresh output path.
 
+## Epoch 3 results
+
+The [third archive](epoch-3.json) covers all 16 islands, 723,456 additional games and 418,254,413 ticks. Each line completed 34 rounds. The 48 parents and challengers played both sides of 4,608 confirmation starts. Of the 9,216 games per arm, the parents won 3,997, drew 1,429 and lost 3,790. The challengers won 3,981, drew 1,661 and lost 3,574. The score improved by 1.09 points, mainly from fewer losses. These are comparisons within the training league. The opponent distribution changed since epoch 2.
+
+| Role | Parent | Challenger | Difference in percentage points with paired 95% interval |
+| --- | ---: | ---: | ---: |
+| Generalist | 57.16% | 58.29% | +1.13 [−0.48, 2.71] |
+| Champion hunter | 34.81% | 37.07% | +2.26 [0.78, 3.71] |
+| League hunter | 54.86% | 55.34% | +0.48 [−1.06, 1.98] |
+| Class specialist | 57.66% | 58.14% | +0.48 [−1.09, 2.06] |
+| All lines | 51.12% | 52.21% | +1.09 [0.30, 1.84] |
+
+Twenty-nine challengers advanced. The next bank includes 48 active lines, 80 archived policies and 33 frozen anchors. These commands check both migrations and reconstruct the fourth training input without cloud access.
+
+```sh
+node season7/cohort/archive.js verify 3
+node season7/cohort/archive.js prepare 3
+node --test --test-concurrency=1 test/cohort.test.js test/cohort-transport.test.js
+```
+
+The fourth input has SHA-256 `efffd4ad1d032d093121194436c6514f632f888fae173a0ba0ee9905e075ec28`.
+
 ## Opponents and camera delivery for epoch 4
 
 After epoch 3 the merger adds six frozen policies to the opponent bank. Vortex, Halo, Strand, Tortoise, Auriga and Lumen join the earlier anchors. They cannot displace any of the 48 mutable lineages. Champion hunters draw from a pool including these policies, Breakwater, Direct, Flank, School and Haven 2 on 65% of draws that reach their role-specific branch. Broad class coverage and loss-prioritized sampling remain in place.
 
 The original six simulation settings remain available. Epoch 4 adds half, near, lag3, lag7, thin, burst, loss and uneven delivery. Workers receive immutable opponents once per island and use indices during ranking, avoiding a copy of each large model for each game. The paired confirmation schedule uses the same new settings as the ranking rounds. Earlier schedules remain reproducible.
 
-Run `node --test --test-concurrency=1 test/cohort.test.js test/cohort-transport.test.js` to check the old archive, parity with the original simulator and both seats on all 14 feeds. With all 16 third-epoch outputs available, run the epoch 3 merger and export its archive before preparing the epoch 4 packages.
+The two tests above check the archives, parity with the original simulator and both seats on all 14 feeds. To run locally after preparing the fourth input, substitute epoch number 4 for 2 in the full recipe above.
