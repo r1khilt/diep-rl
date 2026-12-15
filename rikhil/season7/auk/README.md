@@ -99,7 +99,7 @@ for stage in guard-study guard-cost pair-study; do auk_stage "$stage" || exit 1;
 auk_stage guard-cost --pair
 ```
 
-Searches numbered 1–14 use disjoint seeds. A separate combined study can run after all 15 search packets are present by invoking choose.js, verify.js and cost.js in order with `--merge`. Those outputs have the `auk-merge-` prefix and use new seeds. They are outside the evidence reported here.
+Searches numbered 1–14 use disjoint seeds. The combined study below reads the 15 published search packets and uses new seeds for selection and measurement.
 
 ## Recovery and extended search
 
@@ -116,3 +116,25 @@ node season7/wild/auk-search.js unpack main
 ```
 
 If a complete local shard exists after a coordinator failure, `node season7/wild/auk-search.js recover main 9` verifies and appends shard nine to an incomplete local bundle. This requires an unchanged verified download in `runs/s7/wild7-auk-main-partial.json`. A partial or previously counted shard is rejected.
+
+## Combining 15 searches
+
+One leader per search joined four reference pilots in a 19-way screen. Nine variants competed in the second round. The best challenger was [S10G5A5](merge-local.json) from the tenth numbered search. A separate screen used Haven 2 alone to find six difficult Hunter and Predator opponents, then added one alternate opponent of each class. The audit verifies that all eight are distinct from the opponents used in the search and selection rounds.
+
+| Opponents | Games per player | Haven 2 wins / losses / draws | Auk wins / losses / draws | Change in points with paired 95% interval |
+| --- | ---: | ---: | ---: | ---: |
+| [Fixed Hunter and Predator](merge-fixed.json) | 896 | 783 / 112 / 1 | 757 / 118 / 21 | −1.79 [−4.07, 0.56] |
+| [Eight difficult opponents](merge-hard.json) | 896 | 749 / 147 / 0 | 792 / 86 / 18 | +5.80 [3.68, 7.87] |
+| [Other 46 classes](merge-other.json) | 368 | 342 / 21 / 5 | 332 / 27 / 9 | −2.17 |
+
+The improvement on difficult opponents did not carry over to the fixed pair. The model also intervened in 19 games outside its intended matchups. The last row uses one layout per opponent and setting, so resampling layouts within a cell gives no uncertainty estimate. We kept this model out of the arena. Median time on 10,914 shared frames rose from 33.0 to 39.5 µs. The combined selection, screen and evaluations add 10,704 games and 4,179,613 ticks to the ledger. Training games already in the archive count once.
+
+From `rikhil/`, verify the committed comparison with `node season7/auk/merge.js verify` or replay the new rounds in a clean results directory.
+
+```sh
+node season7/auk/choose.js --merge
+node season7/auk/verify.js --merge
+node season7/auk/cost.js --merge
+node season7/auk/merge.js save
+node --test --test-concurrency=1 test/auk-merge.test.js test/auk-bridge.test.js test/auk.test.js
+```

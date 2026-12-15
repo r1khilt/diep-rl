@@ -27,6 +27,10 @@ The league uses legal level-45 builds in the pinned simulator. Players observe t
 
 Run `npm run duel -- 2140500036 Haven2 sampled 0 60 Vortex` to watch the outcome in the terminal. Vortex wins in 36.20 seconds. Substitute `Rapid5` for the same start and the game ends in a loss after 55.04 seconds.
 
+- [Vortex against 50 opponents](http://127.0.0.1:8765/studies.html?study=gannetexpandednative) confirmed a smaller advantage on fresh starts. Vortex scored 91.08%, Rapid 5 scored 89.71% and Haven 2 scored 88.13% in 1,200 games each. This measures the second simulator with its two-tick camera.
+- [Dual 5 against eight mirror pilots](http://127.0.0.1:8765/studies.html?study=gannetmirrorsnative) gained 17.81 points over Rapid 5 on 320 games each. Against [fourteen evolved pilots](http://127.0.0.1:8765/studies.html?study=gannetevolvednative) the same change broke even.
+- [Auk](season7/auk/README.md#combining-15-searches) combined 15 searches. The selected player gained 5.80 points on eight difficult Hunter and Predator opponents but lost ground across the other 46 classes.
+
 **[Dual 5](season7/gyre/README.md)** is available in the [local arena](http://127.0.0.1:8090/). Choose Dual 5 to play a Spread Shot mirror with identical builds. The bot observes every other tick. In the [two-tick trial](http://127.0.0.1:8765/studies.html?study=gyrehalves) Dual 5 won 91 games against Rapid 5's 34 over 160 games each, scoring 72.19% versus 51.56%. A [small second-simulator trial](http://127.0.0.1:8765/studies.html?study=gannetscoutnative) also favored Dual 5.
 
 Run `npm run duel -- 1768100022 Haven2 sampled 0 60 Dual5` for a recorded starting position, then replace `Dual5` with `Rapid5` for the paired baseline. The command-line player accepts the [camera settings](season7/polar/bench.js) used in the studies, including `sampled`, `half`, `near`, `far` and `burst`.

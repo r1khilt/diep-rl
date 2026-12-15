@@ -14,6 +14,14 @@
 | Same five pilots | Dual 7 | 85 / 47 / 28 | 61.88% | +7.50 [0.31, 14.69] |
 | [Second simulator](http://127.0.0.1:8765/studies.html?study=gannetscoutnative) | Rapid 5 | 9 / 8 / 31 | 51.04% | Reference |
 | Eight mirror pilots, three layouts each | Dual 5 | 25 / 8 / 15 | 67.71% | +16.67 [6.25, 26.04] |
+| [Eight pilots, twenty new layouts each](http://127.0.0.1:8765/studies.html?study=gannetmirrorsnative) | Rapid 5 | 75 / 80 / 165 | 49.22% | Reference at five |
+| Larger second-simulator trial | Dual 5 | 173 / 64 / 83 | 67.03% | +17.81 [12.34, 23.13] |
+| Same layouts, speed seven | Rapid 7 | 124 / 137 / 59 | 47.97% | Reference at seven |
+| Larger second-simulator trial | Dual 7 | 151 / 106 / 63 | 57.03% | +9.06 [3.13, 15.31] |
+| [Fourteen evolved pilots](http://127.0.0.1:8765/studies.html?study=gannetevolvednative) | Rapid 5 | 384 / 43 / 21 | 88.06% | Reference |
+| Same sixteen layouts per pilot | Dual 5 | 390 / 49 / 9 | 88.06% | 0.00 |
+
+The gain against familiar mirror pilots repeated at speed five. At speed seven the small pilot was inconclusive and the larger trial favored Dual 7. The evolved opponents exposed an important limit. Dual 5 traded twelve draws for six wins and six losses, leaving the score unchanged.
 
 Qualification selected the highest conservative rank on the training roster. Fixed0 uses evolved parameters with no neural correction. The first transfer panel covers Haven 2, Rapid 5, Gyre and two other builds under half, sampled, near and far. It uses four layouts per opponent and setting with both seats. All intervals keep both seats of each start together and resample within each pilot and mode. The second simulator replays each layout with a settled camera as a diagnostic. Its 48 native games per arm offer an early check. Each comparison is specific to regular two-tick mirrors.
 
@@ -31,7 +39,10 @@ export S4_MAX_WORKERS=1 S4_WORKERS=1
 node season7/gyre/selection.js run trainhalf
 node season7/gyre/paired.js run halves
 node season7/gyre/paired.js report halves
-node season7/gannet/away.js run scout Rapid5 Dual5
+node season7/gannet/away.js run scout Rapid5 Dual5 Rapid7 Dual7
+node season7/gannet/away.js run mirrors Rapid5 Dual5 Rapid7 Dual7
+node season7/gannet/away.js report mirrors Rapid7 Dual7
+node season7/gannet/away.js run evolved Rapid5 Dual5
 node season7/gyre/release.js verify
 ```
 

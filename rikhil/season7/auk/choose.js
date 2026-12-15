@@ -50,9 +50,19 @@ export function qualify(data){
  }
  return players
 }
+// The local result and the 14 completed islands are published separately.
+// Use their stored order, independent of which remote worker finished first.
+export function published(){
+ const first=read('season7/auk/search-0.json'),bundle=read('season7/auk/islands.json')
+ assert.equal(first.shard,0)
+ assert.ok(bundle.done&&Object.keys(bundle.shards).length===14)
+ const collection=[first,...Array.from({length:14},(_,i)=>bundle.shards[i+1])]
+ collection.forEach((item,id)=>assert.equal(item.shard,id))
+ return collection
+}
 export function choose(extended=false){
  const seed=extended?1948000000:1945000000,tag=extended?'merge-':''
- const collection=Array.from({length:extended?15:1},(_,i)=>read(file('search-'+i)))
+ const collection=extended?published():[read(file('search-0'))]
  const initial=selectPool(collection,extended?read('season7/auk/local.json'):null)
  const data=run(tag+'short',initial,bench(seed+10000),seed,firstModes,3)
  const players=qualify(data)

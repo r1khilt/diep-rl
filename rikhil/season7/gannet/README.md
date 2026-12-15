@@ -10,7 +10,19 @@ In the [combined trial](http://127.0.0.1:8765/studies.html?study=vortex), Vortex
 
 The [second simulator](http://127.0.0.1:8765/studies.html?study=gannetsiblingnative) used the same development layouts as the earlier Gannet comparison. Vortex gained **3.17 points [1.88, 4.45]** against Rapid 5 by opponent. Results vary with the opponent pool. In a [separate test of the two-tick component](http://127.0.0.1:8765/studies.html?study=gannetevolvednative) against fourteen evolved Spread Shots, Dual 5 and Rapid 5 tied at 88.06% over 448 games each. Dual 5 had six more wins and six more losses. The faster build also failed to improve in the small [eight-opponent pilot](http://127.0.0.1:8765/studies.html?study=gannetscoutnative).
 
-## Results
+## Fifty-opponent replication
+
+[This larger replication](http://127.0.0.1:8765/studies.html?study=gannetexpandednative) uses 48 new variants of sixteen classes plus School and Haven 2, with twelve fresh layouts per opponent in both seats. The two singletons have three times the weight of a variant in the class average. The earlier 26-opponent study and this one both use the second simulator.
+
+| Player | Wins / losses / draws | Score by opponent | Score by class |
+| --- | ---: | ---: | ---: |
+| Haven 2 | 1,057 / 142 / 1 | 88.13% | 85.30% |
+| Rapid 5 | 1,068 / 115 / 17 | 89.71% | 86.61% |
+| Vortex | 1,089 / 103 / 8 | 91.08% | 88.89% |
+
+Vortex gained **1.38 points [0.42, 2.29]** over Rapid 5 and **2.96 [1.17, 4.75]** over Haven 2 by opponent. By class these gains were 2.28 [0.50, 3.86] and 3.59 [0.93, 6.13]. Vortex turned twenty Rapid 5 losses into wins and nine wins into losses. A further ten draws became wins and one loss became a draw. The [settled camera](http://127.0.0.1:8765/studies.html?study=gannetexpandedsettled) diagnostics used the same starts. They are excluded from these estimates.
+
+## Initial results
 
 The [initial primary trial](http://127.0.0.1:8765/studies.html?study=gannetfirst) used twelve altered rivals in four settings, 192 games per policy. Rapid 5 scored 85.42%, Pair 86.46%, Gannet 85.16% and Neural 86.98%. Neural's gain over Rapid 5 was +1.56 percentage points with an interval of [−1.04, 4.17]. A [separate mirror check](http://127.0.0.1:8765/studies.html?study=gannetpeer) gave every arm six wins, six losses and 60 draws. Pair and Gannet matched in all terminal values.
 
@@ -46,6 +58,10 @@ node season7/gannet/away.js report sibling Rapid5 Pair Gannet Neural Vortex
 node season7/gannet/away.js report sibling Pair Neural
 node season7/gannet/away.js run scout Rapid5 Dual5 Rapid7 Dual7
 node season7/gannet/away.js run evolved Rapid5 Dual5
+node season7/gannet/away.js run mirrors Rapid5 Dual5 Rapid7 Dual7
+node season7/gannet/away.js run expanded Rapid5 Haven2 Vortex
+node season7/gannet/away.js report expanded Rapid5 Vortex
+node season7/gannet/away.js report expanded Haven2 Vortex
 node season7/gannet/release.js verify
 node season7/gannet/cost.js
 node --test --test-concurrency=1 test/gannet.test.js test/dual.test.js test/vortex.test.js
