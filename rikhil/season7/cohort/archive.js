@@ -5,12 +5,11 @@ import {existsSync} from 'node:fs'
 import {file,read,save} from '../../season6/common.js'
 import {digest} from '../matched.js'
 import {config,initial,tag} from './config.js'
-import {merge,migrate,reinforcements} from './merge.js'
+import {merge,migrate,additions} from './merge.js'
 import {groups,validate} from './train.js'
 
 const path=epoch=>'season7/cohort/epoch-'+epoch+'.json'
 export const base=()=>config(initial(read('season7/population/cycle1.json')))
-const additions=c=>c.epoch===2?reinforcements():{}
 
 export function encode(c,shards){
   const result=merge(c,shards),next=migrate(c,result,additions(c))

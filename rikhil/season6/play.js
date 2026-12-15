@@ -1,3 +1,4 @@
+import {deploy,names} from '../season7/lumen/playable.js'
 import {duel} from './duel.js'
 import {stress} from '../season7/transfer/stress.js'
 import {modes} from '../season7/polar/bench.js'
@@ -27,6 +28,7 @@ for(const id of ['Halo','Plover','Cirrus']){
   }
 }
 for(const id of new Set([player,opponent])){
+  if(names.includes(id)){weights[id]=deploy(id,read);continue}
   if(!['Exact','Monsoon','Lagoon','Strand','One','Two'].includes(id))continue
   const v=read('models/vortex.json')
   if(id==='Exact')weights[id]=exact(v)

@@ -301,6 +301,8 @@ export function status(){
     tern:['field','lines','timing','opener','turning','transfer','wide','downlink'],
     monsoon:['first','transfer','outside','control','replay','matched','repeat'],
     strand:['first',...['vortex','strand','lagoon','halo','haven2'].map(k=>'challenge-'+k),...['vortex','haven2','one','two','lagoon','strand','halo','plover'].map(k=>'roster-'+k)],
+    lumen:['first','adjust','peers','preview','broader'],
+    auriga:['start','target','counter',...['vortex','auriga','simple','strand','haven2','halo'].map(k=>'field-'+k)],
     swash:['initial','check'],
     towline:['small-0','small-1','newstarts-0','newactors-0','trial','two','cross','smoke-0','pilot-0','one','half'],
     plover:['scout','confirm','fixed','simple','guard','refine','safety','join',

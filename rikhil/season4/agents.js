@@ -1,3 +1,6 @@
+import { createSeleneAgent } from '../season7/selene/index.js'
+import { createLumen } from '../season7/lumen/index.js'
+import { createAuriga } from '../season7/auriga/index.js'
 import { createTack } from '../season7/tack/index.js'
 import { createDelayed } from '../season7/tern/index.js'
 import { createStrand } from '../season7/strand/index.js'
@@ -108,6 +111,9 @@ import { createCaptain } from '../season5/captain.js'
 
 // `random` is only passed while training, to sample and record a Commander.
 export function createAgent(weights, side, random) {
+  if (weights.selene) return createSeleneAgent(weights, side, createAgent)
+  if (weights.lumen) return createLumen(weights, side, createAgent)
+  if (weights.auriga) return createAuriga(weights, side, createAgent)
   if (weights.undertow2) return createUndertow2(weights, side, createAgent)
   if (weights.towline) return createTowline(weights, side, createAgent)
   if (weights.petrel) {

@@ -133,3 +133,11 @@ node --test test/cohort.test.js
 ```
 
 The second command reconstructs the next training recipe under `runs/s7/` with SHA-256 `505793dfed9482f5f6044062fd23e9007e7136829851f331d80a91c3d3c3f19d`. It checks any existing file before using it. To make a new archive from your own complete set of shards, run `node season7/cohort/merge.js 2 full` and `node season7/cohort/archive.js export 2` in a scratch checkout with a fresh output path.
+
+## Opponents and camera delivery for epoch 4
+
+After epoch 3 the merger adds six frozen policies to the opponent bank. Vortex, Halo, Strand, Tortoise, Auriga and Lumen join the earlier anchors. They cannot displace any of the 48 mutable lineages. Champion hunters draw from a pool including these policies, Breakwater, Direct, Flank, School and Haven 2 on 65% of draws that reach their role-specific branch. Broad class coverage and loss-prioritized sampling remain in place.
+
+The original six simulation settings remain available. Epoch 4 adds half, near, lag3, lag7, thin, burst, loss and uneven delivery. Workers receive immutable opponents once per island and use indices during ranking, avoiding a copy of each large model for each game. The paired confirmation schedule uses the same new settings as the ranking rounds. Earlier schedules remain reproducible.
+
+Run `node --test --test-concurrency=1 test/cohort.test.js test/cohort-transport.test.js` to check the old archive, parity with the original simulator and both seats on all 14 feeds. With all 16 third-epoch outputs available, run the epoch 3 merger and export its archive before preparing the epoch 4 packages.

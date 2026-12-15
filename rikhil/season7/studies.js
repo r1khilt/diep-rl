@@ -1,3 +1,6 @@
+import {panels as lumen} from './lumen/recipe.js'
+import {panels as auriga} from './auriga/recipe.js'
+import {combine as aurigaAway} from './auriga/away.js'
 import {comparison as undertowStudy} from './undertow2/comparison.js'
 import {comparison as spindriftStudy} from './spindrift/comparison.js'
 import {comparison as towlineFit} from './towline/score.js'
@@ -144,6 +147,22 @@ export function buildStudies(){
   function polar(id,title,family,k,panels,after,base,note){
     const spec=panels[k],games=check(spec,read(path(family,k)))
     add(id,title,family,k,after,base,note,compact(spec,games))
+  }
+  for(const [k,title] of [['preview','48 evolving pilots'],['broader','48 fixed classes']])
+    polar('lumen'+k,'Lumen · '+title,'lumen',k,lumen,'Lumen','Auriga',
+      'Four delayed two-tick settings. Each opponent gets two starts per setting and both seats. The interval here resamples starts within each cell. See the Lumen notes for the wider interval from resampling entire opponents.')
+  polar('lumenpeers','Lumen · four evolving mirrors','lumen','peers',lumen,'Lumen','Auriga',
+    'Three delayed settings against four training pilots. Straight uses the same extended correction with a linear forecast. This early screen helped choose the controller.')
+  for(const [k,title] of [['first','opening screen'],['adjust','timing and displacement']])
+    polar('lumen'+k,'Lumen · '+title,'lumen',k,lumen,'Wide','Adjust',
+      'Twelve selected classes and three odd delays. Wide extends the timing correction with a linear forecast. Motion adds learned displacement. Both keep the speed-five build.')
+  for(const [k,title] of [['start','seven opponents'],['target','Gunner Trapper'],['counter','slow mirror defense']])
+    polar('auriga'+k,'Auriga · '+title,'auriga',k,auriga,'Auriga','Vortex',
+      'One speed-five build. Each controller uses only its own camera. The slow mirror panel uses irregular delivery. Dodge isolates the defensive response and Simple substitutes linear forecasts.')
+  for(const mode of ['native','settled']){
+    const {spec,games}=aurigaAway('field',mode,['Vortex','Auriga','Simple','Strand','Haven2','Halo'])
+    add('aurigafield'+mode,'Auriga · 48 fixed classes · '+mode,'auriga','field','Auriga','Vortex',
+      'Second simulator with eight starts per opponent in both seats. Native and settled cameras replay the same layouts. The result in one view cannot count as an independent replication in the other.',compact(spec,games))
   }
   for(const [k,title] of [['newactors','different opponents and settings'],['newstarts','new starts']]){
     const {spec,games,step}=towlineFit(k)

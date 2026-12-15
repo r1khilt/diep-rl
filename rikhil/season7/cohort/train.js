@@ -2,6 +2,7 @@
 // live challengers. Only the training opponent pool can migrate between epochs.
 import assert from 'node:assert/strict'
 import {existsSync} from 'node:fs'
+import {withBank,trainingFeeds} from './transport.js'
 import {withPool} from '../../season4/pool.js'
 import {read,save} from '../../season6/common.js'
 import {rng} from '../../sim/engine.js'
@@ -31,11 +32,15 @@ export function groups(bank){
   for(const k of ['archive','threats'])for(const [i,w] of bank[k].entries())entries.push([k+i,w])
   const rivals=Object.fromEntries(entries)
   assert.equal(Object.keys(rivals).length,entries.length)
+  const expanded=Object.hasOwn(bank.anchors,'Lumen')
+  const recent=expanded?['Vortex','Halo','Strand','Tortoise','Auriga','Lumen','Breakwater','Direct','Flank','School','Haven2']:[]
+  for(const k of recent)assert.ok(Object.hasOwn(bank.anchors,k))
+  const feeds=expanded?[...conditions,...trainingFeeds]:conditions
   const field={},champions=['Tidal','Squall','Tempest','Flow','Helm',
       ...['Beacon','Forecast','Safe','Still','Flip','Intercept','Current','Meridian','Windrose','Haven2','Plain0','Kitehawk','School'].filter(k=>Object.hasOwn(bank.anchors,k))],
     league=entries.filter(([k])=>k.startsWith('League-')||k.startsWith('threats')).map(([k])=>k)
   for(const [id,p] of entries)(field[p.build.tank]??=[]).push(id)
-  return {rivals,classes:Object.values(field),field,champions,league,ids:Object.keys(rivals)}
+  return {rivals,classes:Object.values(field),field,champions,league,ids:Object.keys(rivals),feeds,recent}
 }
 
 function weighted(draw,ids,weights){
@@ -53,7 +58,7 @@ export function opponent(line,group,draw,ratings){
     const pool=ids.filter(key=>key!==line.id)
     return weighted(draw,pool,pool.map(key=>.08+(1-(ratings[key]??.5))**2))
   }
-  if(line.role==='Champion hunter')return pick(draw,champions)
+  if(line.role==='Champion hunter')return pick(draw,group.recent.length&&draw()<.65?group.recent:champions)
   if(line.role==='League hunter')return pick(draw,league)
   if(line.role==='Class specialist'){
     const peers=field[line.actor.build.tank].filter(id=>id!==line.id)
@@ -63,7 +68,7 @@ export function opponent(line,group,draw,ratings){
 }
 function layout(line,group,draw,ratings,seed,n){
   return Array.from({length:n},(_,j)=>({enemy:opponent(line,group,draw,ratings),seed:seed+j,
-    condition:pick(draw,conditions)}))
+    condition:pick(draw,group.feeds)}))
 }
 export function grade(actor,games,plan,group,shape){
   assert.equal(games.length,plan.length*2)
@@ -120,7 +125,8 @@ export async function train(name,c,part,workers=14,write=save){
   const path='runs/s7/'+name+'.json'
   const budget=Math.min(c.seconds,Number(process.env.S7_SECONDS||c.seconds))*1000
   const stop=()=>{if(existsSync('runs/s7/STOP'))throw Error('Training stopped')}
-  return withPool(async(play,usage)=>{
+  const runPool=group.recent.length?withBank:withPool
+  return runPool(async(play,usage)=>{
     const savePoint=phase=>write(path,{epoch:c.epoch,source,part,phase,usage,lines:states.map(s=>({
       index:s.index,id:s.line.id,actor:s.parents[0],ratings:s.ratings,history:s.history,check:s.check}))})
     for(let k=0;k<c.rounds;k++){
@@ -159,7 +165,7 @@ export async function train(name,c,part,workers=14,write=save){
     assert.ok(usage.jobs<=total(c))
     savePoint('complete')
     console.log('complete',usage.jobs,usage.ticks,Math.round(usage.ms))
-  },workers)
+  },workers,group.rivals)
 }
 export {planCheck}
 if(import.meta.main){

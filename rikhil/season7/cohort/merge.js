@@ -7,6 +7,9 @@ import {digest} from '../matched.js'
 import {interval} from '../stats.js'
 import {groups,planCheck,total,validate} from './train.js'
 import {config,roles,tag} from './config.js'
+import {deploy} from '../lumen/playable.js'
+import {lagoon,slower} from '../strand/playable.js'
+import {changeTracking} from '../plover/playable.js'
 import {player,allocation} from '../ballast/recipe.js'
 
 const unit=v=>Number.isFinite(v)&&v>=0&&v<=1
@@ -139,6 +142,17 @@ export const reinforcements=()=>({
   Plain0:player(allocation(0)),Kitehawk:read('season7/kitehawk/local.json'),
   School:read('season7/school/local.json')
 })
+// Keep migrations deterministic for all preceding epochs. These controllers
+// are immutable opponents, separate from the 48 mutable lines of descent.
+export function additions(c){
+  if(c.epoch===2)return reinforcements()
+  if(c.epoch!==3)return {}
+  const Vortex=read('models/vortex.json')
+  return {Vortex,Halo:changeTracking(Vortex,{cadence:false}),
+    Strand:lagoon(Vortex,read('season7/lagoon/local.json'),true),
+    Tortoise:slower(Vortex,0),Auriga:deploy('Auriga',read),Lumen:deploy('Lumen',read)}
+}
+
 if(import.meta.main){
   const [epoch='2',size='full']=process.argv.slice(2)
   assert.ok(/^([2-9]|[12][0-9]|30)$/.test(epoch)&&['full','pilot','smoke'].includes(size))
@@ -146,7 +160,7 @@ if(import.meta.main){
   const c=read(name+'-in.json')
   assert.deepEqual([c.epoch,c.size],[+epoch,size])
   const result=merge(c,Array.from({length:16},(_,i)=>read('runs/s7/'+tag(c.epoch,i)+'.json')))
-  const next=migrate(c,result,c.epoch===2?reinforcements():{})
+  const next=migrate(c,result,additions(c))
   save(name+'-report.json',result)
   save('runs/s7/cohort-'+next.epoch+'-'+size+'-in.json',next)
   console.log(result.use,result.stats.overall,result.lines.filter(l=>l.advance).length,'advanced')

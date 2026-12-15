@@ -17,6 +17,7 @@ import { delayedPilot } from '../season7/tern/index.js'
 import { cirrus } from '../season7/plover/playable.js'
 import { exact, monsoon } from '../season7/monsoon/playable.js'
 import { lagoon, slower } from '../season7/strand/playable.js'
+import { deploy } from '../season7/lumen/playable.js'
 import { cameraLink } from './link.js'
 import { dannyExports, dannyPlugin } from '../versus/headless.js'
 import { loadNet, createBooster, boosterBuild } from '../versus/booster.js'
@@ -63,6 +64,12 @@ const e = upstream.exports
 const relay = readModel('dashboard/relay.json')
 const bots = [
   ['haven2', 'Haven 2', load('models/haven2.json'), 'Series 07 · Spread Shot with adaptive aim and movement from camera history'],
+  ['lumen', 'Lumen', () => deploy('Lumen',readModel), 'Series 07 · combined Spread Shot controller on the normal camera'],
+  ['lumen5', 'Lumen 5', () => deploy('Lumen',readModel), 'Series 07 · Lumen with a two-tick camera and five ticks of bot input delay', { stride: 2, inputTicks: 5 }],
+  ['auriga5', 'Auriga 5', () => deploy('Auriga',readModel), 'Series 07 · comparison for Lumen 5 on the same delayed camera', { stride: 2, inputTicks: 5 }],
+  ['auriga', 'Auriga', () => deploy('Auriga',readModel), 'Series 07 · Vortex with tracking, timing, Gunner Trapper and mirror responses'],
+  ['simple', 'Simple', () => deploy('Simple',readModel), 'Series 07 · linear forecast and position correction with the original two-tick mirror choice'],
+  ['strand', 'Strand', () => lagoon(readModel('models/vortex.json'), readModel('season7/lagoon/local.json'), true), 'Series 07 · durable build with Lagoon and Halo tracking'],
   ['vortex', 'Vortex', load('models/vortex.json'), 'Series 07 · Dual 5 with Rocketeer tracking and a neural late-game policy'],
   ['lagoon', 'Lagoon', () => lagoon(readModel('models/vortex.json'), readModel('season7/lagoon/local.json')), 'Series 07 · durable Spread Shot with adaptive tracking on full-rate frames'],
   ['one', 'One', () => slower(readModel('models/vortex.json'), 1), 'Series 07 · Vortex with one projectile speed point, extra health and body damage'],
