@@ -95,3 +95,16 @@ test('Helix local repeat preserves both controls and every start',()=>{
  assert.deepEqual(repeat.all.Helix.wdl,[34,88,38])
  assert.deepEqual(repeat.all.Shuffled.wdl,[32,90,38])
 })
+
+test('Helix reconstructs the cloud fit and independent mirror test',()=>{
+ const c=config('cloud'),data=read(path+'cloud.json'),fit=read(path+'fit-cloud.json')
+ const rows=valid(data,c)
+ assert.equal(rows.length,3336)
+ assert.deepEqual({stage:'cloud',...train(rows)},fit)
+ const testData=read(path+'test-cloud.json'),summary=analyze(testData,fit)
+ assert.deepEqual(summary.all.Helix.wdl,[83,62,47])
+ assert.equal(summary.all.Solstice.delta.starts,96)
+ assert.equal(summary.all.Shuffled.delta.starts,96)
+ assert.equal(summary.all.Helix.changes,378)
+ for(const enemy of ['Orbitals','Breakwater'])assert.ok(!Object.hasOwn(c.bench,enemy))
+})

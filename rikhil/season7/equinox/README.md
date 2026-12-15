@@ -79,6 +79,21 @@ new layouts was inconclusive. Sidereal changed 42 outcomes across 2,752
 matched games. Both players together used 5,504 simulations. The largest
 class changes were gains against Booster and Triplet and a loss against Twin.
 
+## Further comparisons
+
+Three later primary studies repeat the comparison with Solstice on
+different starts. These scores remain separate from the first panels.
+
+| Opponents | Starts | Equinox | Solstice | Gain in points, 95% interval |
+| --- | ---: | ---: | ---: | ---: |
+| [43 Wild classes](field.json) | 2,752 | 87.92% | 85.40% | +2.52 [2.17, 2.88] |
+| [12 more variants of the four targets](repeat.json) | 2,304 | 86.23% | 64.80% | +21.43 [20.17, 22.69] |
+| [Four original targets under six extra conditions](harder.json) | 384 | 88.93% | 59.11% | +29.82 [26.89, 32.62] |
+
+The 43-class group covers a much broader mix than the four selected
+classes. The three panels used 21,760 additional games. The Orrery
+dashboard builder checks every archive against its recipe.
+
 ## Reproduce
 
 Run from `rikhil/` after [setup](../../README.md#setup). The test reconstructs
@@ -99,10 +114,11 @@ inputs do not enter the first four-class snapshot.
 ```sh
 export S4_MAX_WORKERS=2
 node season7/equinox/recipe.js
-for panel in ablation changes
+for panel in ablation changes field repeat harder
 do
   node season7/polar/bench.js equinox-$panel runs/s7/equinox-$panel-in.json
 done
+node season7/equinox/report.js field repeat harder
 node season7/equinox/away.js run
 node season7/equinox/cost.js
 node season7/equinox/publish.js

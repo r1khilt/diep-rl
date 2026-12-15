@@ -96,6 +96,36 @@ versus Solstice was −0.63 points (−4.38 to +3.44). Keep Solstice.
 All local work through this repeat totaled 2,560 games and 1,785,498
 ticks, including the smoke check.
 
+## Larger fit and withheld opponents
+
+The [cloud shard](cloud.json) contains 18,432 simulations, 3,612,669
+ticks and four paired outcomes for each of 4,608 seat-specific starts.
+The [larger critic](fit-cloud.json) used 2,654 eligible decisions for
+fitting and 682 for diagnostics. The mean shaped advantage on the latter
+was +0.18 (95% interval −0.23 to +0.58), versus +0.14 (−0.41 to +0.65)
+with shuffled labels. Stepping inward on every occasion lost 3.06
+(−3.99 to −2.23). This provides stronger evidence against unconditional
+closing than for any of the positive predictions.
+
+The [withheld test](test-cloud.json) used the previously selected 35%
+health gate, 16-tick decision spacing, both seats of 96 fresh starts and
+a 1,500-tick limit. Both opponents were absent from Helix fitting and
+selection. Solstice itself shares code with these opponents. The test
+added 576 games and 642,928 ticks. It is separate from the cloud shard.
+
+| Actor | Wins / draws / losses | Score | Helix gain in points (95% interval) |
+| --- | ---: | ---: | ---: |
+| Solstice | 79 / 62 / 51 | 57.29% | +2.08 (−1.82 to +5.99) |
+| Shuffled labels | 79 / 65 / 48 | 58.07% | +1.30 (−2.34 to +4.95) |
+| Helix | 83 / 62 / 47 | 59.38% | Reference |
+
+The entire net gain came from Breakwater (68.23% versus 64.06%).
+Orbitals scored an identical 50.52% for each of Solstice and Helix.
+The critic intervened in 75 of 1,578 eligible windows, changing 378
+commands. Uncertainty still includes no benefit against either reference.
+Do not promote this checkpoint on these results. Across pilot, larger
+fit and held-out matches, the total is 21,568 games and 6,041,095 ticks.
+
 ## Reproduce from rikhil/
 
 ```sh

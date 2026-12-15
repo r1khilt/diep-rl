@@ -1,0 +1,1 @@
+{"tactics":{"Triplet":{"seek":0,"delay":300,"period":40,"on":40,"gap":350,"slide":0.8,"inertia":0.25,"lead":null,"flip":true},"Twin":{"seek":0,"delay":120,"period":40,"on":40,"gap":420,"slide":0.8,"inertia":0.8,"lead":null,"flip":true}},"extra":440,"rules":{"Twin-regular":1,"Triplet-regular":2,"Twin-irregular":0,"Triplet-irregular":0,"Twin-sampled":0,"Triplet-sampled":2}}

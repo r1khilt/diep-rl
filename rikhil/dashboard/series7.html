@@ -35,6 +35,31 @@
 </div>
 </div>
 </section>
+<section class="panel sub" id="orrery">
+<div class="row">
+<div><small>Orrery &nbsp; / &nbsp; Matched duels</small><h2>What changed in the rematch?</h2></div>
+<div class="links"><select id="orStudy" aria-label="Choose an Orrery experiment"></select>
+<select id="orPrior" aria-label="Choose a baseline"></select>
+<select id="orSlice" aria-label="Filter by rival class or condition"></select></div>
+</div>
+<div class="or-sides">
+<div aria-live="polite">
+<p id="orDesign"></p>
+<div class="eq-lead"><strong id="orLead"></strong><span id="orInterval"></span></div>
+<div id="orScores"></div><p id="orSummary"></p>
+</div>
+<div>
+<table id="orTable"><caption id="orAlong"></caption>
+<thead><tr><th scope="col" id="orFrom"></th><th scope="col">Lost</th><th scope="col">Drew</th><th scope="col">Won</th></tr></thead>
+<tbody id="orGrid"></tbody></table>
+<p id="orDetail" aria-live="polite"></p>
+</div>
+</div>
+<details><summary>Why did the bot mistake Spread Shot for Sprayer?</summary>
+<p id="orDetector"></p>
+<p>Each cell counts games. Each rival class has equal weight in the score, and a draw earns half a point. The 95% interval resamples starts within each rival and condition, keeping the two seats together. These intervals describe the tested opponents. Scanning individual slices can turn up chance differences.</p>
+</details>
+</section>
 <section class="panel sub" id="sextant">
 <div class="row sx-heading"><div><small>Policy comparison &nbsp; / &nbsp; Seven tactics</small><h2 id="sxHeader">Sextant against Equinox</h2></div>
 <div class="links"><select id="sxStudy" aria-label="Sextant evaluation"></select>
@@ -211,4 +236,4 @@
 <p>Eight starts in both seats per build. These are early controller tests. Builds use the in-game display order, from regen to movement speed.</p><div id="trials" class="wrap"></div></section>
 <section class="panel sub"><small>Experiment log</small><h2>Simulation batches</h2><p>Counts include saved checkpoints only. The page refreshes the totals automatically.</p><div class="wrap" id="log"></div></section>
 <footer>25 ticks per second · 60-second opening tournament · Offline DiepCustom simulator · Live-game performance unverified</footer>
-</main><script type="module" src="s7.js"></script><script type="module" src="s7-cameras.js"></script><script type="module" src="s7-classes.js"></script><script type="module" src="s7-equinox.js"></script><script type="module" src="s7-sextant.js"></script></body></html>
+</main><script type="module" src="s7.js"></script><script type="module" src="s7-cameras.js"></script><script type="module" src="s7-classes.js"></script><script type="module" src="s7-equinox.js"></script><script type="module" src="s7-sextant.js"></script><script type="module" src="s7-orrery.js"></script></body></html>

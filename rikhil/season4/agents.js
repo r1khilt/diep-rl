@@ -1,3 +1,5 @@
+import { createSwitchback } from '../season7/switchback/index.js'
+import { createLeeward } from '../season7/leeward/index.js'
 import { createBramble } from '../season7/bramble/index.js'
 import { createTurnstile } from '../season7/turnstile/index.js'
 import { createSextant } from '../season7/sextant/index.js'
@@ -78,6 +80,15 @@ import { createCaptain } from '../season5/captain.js'
 // `random` is only passed while training, to sample and record a Commander.
 export function createAgent(weights, side, random) {
   // Rollout workers pull options from the outermost policy.
+  if (weights.switchback) {
+    const {switchback,...base}=weights
+    if (base.turnstile) throw Error('Switchback already includes Turnstile')
+    return createSwitchback(switchback,side,createAgent(base,side))
+  }
+  if (weights.leeward) {
+    const {leeward,...base}=weights
+    return createLeeward(leeward,side,createAgent(base,side))
+  }
   if (weights.bramble) {
     const {bramble,...base}=weights
     return createBramble(bramble,side,createAgent(base,side))

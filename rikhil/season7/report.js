@@ -115,7 +115,7 @@ export function status(){
     corral:['base','clock','confirm','contact','follow','late','maple','probe','search','wide'],
     facets:['screen','retest'],
     closeout:['confirm','finish','screen','second'],
-    helixmove:['pilot','probe','dev-pilot','off-pilot','repeat-pilot','rescue-pilot','smoke'],
+    helixmove:['pilot','probe','dev-pilot','off-pilot','repeat-pilot','rescue-pilot','smoke','cloud','test-cloud'],
     glint:['screen','ranger','source','development','confirmation','known','near','repeat',
       'scaled-confirm','scaled-known','scaled-near'],
     sonar:['pilot','sonar-scale-training'],
@@ -166,11 +166,21 @@ export function status(){
   archived('surge-fit',{jobs:256,ticks:surge.trainTicks})
   for(const arm of ['control','candidate'])archived('surge-'+arm,surge[arm])
   for(const [k,p] of Object.entries(read('season7/equinox/first.json')))archived('equinox-'+k,p.usage)
-  for(const tag of ['away','sidereal','general'])archived('equinox-'+tag,read('season7/equinox/'+tag+'.json').usage)
+  for(const tag of ['away','sidereal','general','field','repeat','harder'])archived('equinox-'+tag,read('season7/equinox/'+tag+'.json').usage)
   for(const tag of ['screen','training','verification'])archived('outlier-'+tag,read('season7/outlier/'+tag+'.json').usage)
   for(const [id,r] of Object.entries(read('season7/orrery/work.json')))archived(id,r)
   for(const tag of ['guard','returns','counter','fresh','full','away','away-gru'])
     archived('sextant-'+tag,read('season7/sextant/'+tag+'.json').usage)
+  // The earlier baseline rows in the regression and the old screen used
+  // to design Switchback are already counted in their original archives.
+  archived('leeward-audit',read('season7/leeward/audit.json'))
+  for(const [name,stages] of Object.entries({
+    orrery:['ablation','observe','offset','regression','stress','transfer','alternate'],
+    leeward:['screen','pilot'],
+    switchback:['training','verification'],
+    mainsail:['screen','stats','online','confirm','retest']
+  }))for(const stage of stages)
+    archived(name+'-'+stage,read('season7/'+name+'/'+stage+'.json').usage)
   const orbitals=read('season7/orbitals/pilot.json')
   const venture=read('season7/venture/pilot.json')
   const {games:lensGames,ticks:lensTicks}=read('season7/lens/training.json').usage
