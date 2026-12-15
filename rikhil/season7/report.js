@@ -209,6 +209,7 @@ export function status(){
   for(const [name,stages] of Object.entries({
     orrery:['ablation','observe','offset','regression','stress','transfer','alternate','field','changed','mirror','away'],
     trellis:['screen','verify','controls','confirm'],
+    sirocco:['smoke','quick','shelter','hold','away','sample','alternate','steady'],
     windrose:['smoke','short','full','variants','novel','mixed','mirror','away'],
     arcade:['training','verification','rematch','challenge'],
     kitehawk:['transfer','general'],

@@ -1,0 +1,56 @@
+# Haven 2
+
+Haven 2 is a playable Spread Shot policy. It keeps [Windrose](../windrose/README.md) as its base, including its recurrent tactic selection. [Compass](../compass/README.md) chooses a forecast when the aim commands first disagree. [Align](../gust/README.md) adjusts aim on uneven feeds. [Rudder](../rudder/README.md) changes movement when it sees a particular pattern of incoming shots. All three see only the delivered frames and the public arena size.
+
+Run `npm run duel -- 1791400000 Hunter standard 0 60 Haven2` from `rikhil/` to replay a loss to Hunter. Run `npm run arena` to play against **Haven 2**. The [comparison tool](http://127.0.0.1:8765/studies.html?study=haven2) displays every paired outcome.
+
+## What changed
+
+The first version, Sirocco, enabled all three components. A complete 2 × 2 × 2 experiment used 256 games per combination against Triplet, Twin, Penta Shot and Factory. Sirocco scored 86.52% against Windrose's 78.32%. Compass and Align helped less together than the sum of their individual effects. The estimated interaction was −5.27 percentage points, with a paired 95% interval of −8.98 to −1.66.
+
+Two failures shaped the released policy.
+
+* Against seven other Spread Shot pilots under irregular delivery, Sirocco scored 52.95% versus Windrose's 61.88%. Haven stops applying Align after a visible fan pattern, retaining the earlier specialist even if sight is lost. It scored 62.68%, a difference of +0.80 points from Windrose with an interval of −0.98 to +2.63. These seven pilots were separate from the four used to design the check.
+* On the sibling simulator's native camera, Sirocco scored 83.33% versus 85.31%, averaging each of ten classes equally. That camera delivers a frame every two ticks. Haven 2 keeps the previous aim and movement for histories consistent with that cadence. On twelve different pilots and two camera protocols all 480 paired game records, including duration, matched Windrose exactly. This protects the old behavior without demonstrating a gain on the sibling engine.
+
+## Alternate roster
+
+One policy per legal class, using Wild opening 2 except for Facets in the Spread Shot mirror. Five starts per opponent and setting, both seats, 1,500 ticks per game. The runs share the policies and opponents and have disjoint seeds. Scores count wins plus half of draws. The intervals resample paired starts within each opponent and setting 4,000 times. They quantify uncertainty over starts for these particular rivals.
+
+| Camera and environment | Games per bot | Windrose | Haven 2 | Difference |
+| --- | ---: | ---: | ---: | ---: |
+| Five irregular feeds | 2,400 | 82.10% | 92.31% | +10.21 pp |
+| Five full-rate settings | 2,400 | 94.13% | 94.56% | +0.44 pp |
+| Four regular two-tick feeds | 1,920 | 93.41% | 93.41% | 0 pp |
+| All 14 settings | 6,720 | 89.63% | **93.43%** | **+3.80 pp** |
+
+Haven 2 won 6,217, lost 380 and drew 123. Windrose won 5,952, lost 626 and drew 142. The paired 95% interval was +3.39 to +4.24 points. Haven 2 converted 291 losses to wins and turned 50 wins into losses. The weakest matchup was Facets with a 50.71% score for both controllers. Skimmer, Destroyer, Sniper and Overlord each slipped by one or two score points out of 140.
+
+The [timing run](cost.json) replays 7,848 frames seven times on arm64 macOS. Median CPU cost was 81.83 microseconds per frame for Haven 2 and 77.86 for Windrose. The 99th percentile wall time for Haven 2 was 433.58 microseconds. Hardware and concurrent load affect these measurements.
+
+## Reproduce
+
+From `rikhil/`, check the stored measurements, reconstruct [the checkpoint](../../models/haven2.json) and replay both seats of changed games.
+
+```sh
+node season7/sirocco/analyze.js quick
+node season7/sirocco/analyze.js hold
+node season7/sirocco/away.js report
+node season7/sirocco/sample.js report
+node season7/sirocco/release.js export
+node --test test/sirocco.test.js test/studies.test.js
+```
+
+For a new run in a checkout without matching raw outputs in `runs/s7/`, run
+
+```sh
+export S4_MAX_WORKERS=2 S4_WORKERS=2
+node season7/sirocco/recipe.js run smoke quick shelter hold
+node season7/sirocco/away.js run
+node season7/sirocco/sample.js run
+node season7/sirocco/recipe.js run alternate steady
+node season7/sirocco/cost.js
+node season7/sirocco/release.js export
+```
+
+The eight panels account for 26,496 simulator games. Timing passes and replay checks are excluded. These development measurements do not predict results against live players.

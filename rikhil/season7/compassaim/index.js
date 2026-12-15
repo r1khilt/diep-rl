@@ -65,6 +65,9 @@ export function choose(model,x){
  // Keep the learned Glint arm on uninterrupted or regularly sampled
  // histories. These indicators come only from delivered frame gaps.
  if(model.irregularOnly&&(!x[6]||(!x[7]&&x[8])))return 0
+ // An unbroken sequence of two-tick intervals can make velocity
+ // estimates particularly misleading. A single frame is also ambiguous.
+ if(model.keepHalf&&x[8]&&!x[7])return 0
  const values=[0,...model.weights.map(w=>w.reduce((s,v,i)=>s+v*x[i],0)-model.margin)]
  return values.indexOf(Math.max(...values))
 }

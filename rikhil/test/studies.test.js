@@ -5,6 +5,7 @@ import {buildStudies,compact} from '../season7/studies.js'
 import {read} from '../season6/common.js'
 import {digest} from '../season7/matched.js'
 import {panels,analyze} from '../season7/kitehawk/transfer.js'
+import {report as haven} from '../season7/sirocco/release.js'
 import {check} from '../season7/polar/bench.js'
 const studies=read('dashboard/studies.json')
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-10,a+' vs '+b)
@@ -27,6 +28,7 @@ test('Comparison page reconstructs exactly from the committed game records',()=>
 })
 
 test('Browser scorer reproduces paired intervals across multiple protocols',()=>{
+  checkDelta(studies.haven2,haven().whole.delta)
   for(const [k,id] of Object.entries({windrose:'full',mirrors:'mirror',variants:'variants'}))
     checkDelta(studies[k],read('dashboard/s7-windrose.json')[id].whole.delta)
   checkDelta(studies.selector,read('dashboard/s7-windrose.json').mixed.renewal.whole.delta)

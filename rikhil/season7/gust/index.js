@@ -1,6 +1,7 @@
 // A policy makes repeated decisions on irregular camera feeds. Its exposed
 // inputs are a causal history of the visible world and our own commands.
 import {z} from '../builds.js'
+import {fan} from '../prismarc/index.js'
 import {sensor} from '../sextant/sense.js'
 import {correct} from '../sextant/options.js'
 import {steer} from '../haloaim/track.js'
@@ -122,12 +123,21 @@ export function createGust(cfg,side,base,policy){
   if(!Number.isInteger(stride)||stride<12||stride>240)throw Error('Invalid Gust interval')
   const choose=policy??(cfg.constant===undefined?predictor(cfg):()=>cfg.constant)
   const lag=lagFilter(),watch=sensor(side*z/2)
+  // Optional. Once a Spread Shot pattern appears, preserve the specialist
+  // already selected inside the frozen pilot for the remainder of the duel.
+  const detect=cfg.keepMirror?fan():null
+  let defer=false
   let prev,result,choice=0,visits=0,changes=0,next=28,maxGap=0,health=1,heat=0
   const apply=f=>{
     if(!f?.alive)return base(f)
     if(f.tick===prev)return result
     prev=f.tick
-    const a=base(f),l=lag.observe(f),s=watch(f,l)
+    const a=base(f)
+    if(detect&&(defer||detect(f))){
+      defer=true
+      return result=a
+    }
+    const l=lag.observe(f),s=watch(f,l)
     heat=heat*.95**l.dt+Math.max(0,health-f.healthFraction)
     health=f.healthFraction
     maxGap=Math.max(maxGap,l.dt)

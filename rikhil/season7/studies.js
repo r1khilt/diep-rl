@@ -4,6 +4,8 @@ import assert from 'node:assert/strict'
 import {read,save} from '../season6/common.js'
 import {digest} from './matched.js'
 import {check} from './polar/bench.js'
+import {combined as haven} from './sirocco/release.js'
+import {panels as sirocco} from './sirocco/recipe.js'
 import {panels as wind} from './windrose/recipe.js'
 import {panels as depth} from './halyard/recipe.js'
 import {panels as kite} from './kitehawk/transfer.js'
@@ -68,6 +70,16 @@ export function buildStudies(){
     const spec=panels[k],games=check(spec,read(path(family,k)))
     add(id,title,family,k,after,base,note,compact(spec,games))
   }
+  {
+    const {spec,games}=haven()
+    add('haven2','Haven 2 · alternate roster','sirocco','alternate+steady','Haven2','Windrose',
+      'One alternate pilot per class across all 14 settings. Five starts per cell, both seats. The four settings with a regular two-tick camera are controls.',
+      compact(spec,games))
+  }
+  polar('siroccoquick','Sirocco · three components','sirocco','quick',sirocco,'Sirocco','Windrose',
+    'Eight combinations of Compass, Align and Rudder. Forecast pairs the first two, Navigation pairs Compass and Rudder, and Tailwind pairs Align and Rudder.')
+  polar('siroccohold','Haven · seven Spread Shot pilots','sirocco','hold',sirocco,'Haven','Sirocco',
+    'The first combination regressed in mirrors. Haven keeps the previous aim after it recognizes a fan. These seven opponents were separate from the four used to develop this check.')
   polar('windrose','Windrose · 48 classes','windrose','full',wind,'Windrose','Orrery',
     'One rival per legal class. This measures performance against the fixed simulator roster.')
   polar('mirrors','Windrose · 9 mirrors','windrose','mirror',wind,'Windrose','Orrery',

@@ -55,6 +55,7 @@ const e = upstream.exports
 
 const relay = load('dashboard/relay.json')
 const bots = [
+  ['haven2', 'Haven 2', load('models/haven2.json'), 'Series 07 · Spread Shot with adaptive aim and movement from camera history'],
   ['windrose', 'Windrose', load('models/windrose.json'), 'Series 07 · Spread Shot with recurrent tactics and five camera-based responses'],
   ['orrery', 'Orrery', load('models/orrery.json'), 'Series 07 · Sextant GRU with pattern checks and two learned responses'],
   ['sextant', 'Sextant', load('models/sextant.json'), 'Series 07 · picks a tactic from visible motion and shot patterns'],
