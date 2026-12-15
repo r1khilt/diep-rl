@@ -1,4 +1,8 @@
+import { createPincer } from '../season7/pincer/index.js'
+import { createResponse } from '../season7/response/index.js'
+import { createDrift } from '../season7/drift/index.js'
 import { createContact } from '../season7/contact/index.js'
+import { createFanSelect } from '../season7/fanselect/index.js'
 import { createMeridian } from '../season7/meridian/index.js'
 import { createIntercept } from '../season7/intercept/index.js'
 import { createAdapt } from '../season7/adapt/index.js'
@@ -52,9 +56,17 @@ import { createCaptain } from '../season5/captain.js'
 // `random` is only passed while training, to sample and record a Commander.
 export function createAgent(weights, side, random) {
   // Rollout workers pull options from the outermost policy.
+  if (weights.drift) {
+    const {drift,...base}=weights
+    return createDrift(weights,side,createAgent(base,side))
+  }
   if (weights.meridian) {
     const {meridian,...base}=weights
     return createMeridian(weights,side,createAgent(base,side))
+  }
+  if (weights.response) {
+    const {response,...base}=weights
+    return createResponse(weights,side,createAgent(base,side))
   }
   if (weights.contact) {
     const {contact,...base}=weights
@@ -162,8 +174,10 @@ export function createAgent(weights, side, random) {
     const {crush,...base}=weights
     return createCrush(weights,side,createAgent(base,side))
   }
+  if (weights.fanselect) return createFanSelect(weights,side)
   if (weights.flank) return createFlank(weights,side)
   if (weights.sight) return createSight(weights,side)
+  if (weights.pincer) return createPincer(weights,side)
   if (weights.quay) return createQuay(weights,side)
   if (weights.formation) return createFormation(weights,side)
   if (weights.citadel) return createCitadel(weights, side)

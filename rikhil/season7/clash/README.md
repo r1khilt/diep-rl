@@ -1,5 +1,15 @@
 # Challengers league
 
+[Aurora](../../models/aurora.json) topped the 19-player development panel at
+**93.70%**, including 91.70% outright wins. The three leaders are close.
+Aurora gained 0.175 points over [Intercept](../intercept/README.md) with a
+paired 95% interval of −0.60 to +0.95. [Northstar](../north/README.md)
+finished 0.025 points below Intercept. These margins do not establish
+a clear winner. The larger gap from Intercept to Tidal was +6.60 points
+[+5.98, +7.21]. All 544 outcome changes came in Spread Shot matchups
+outside the lag setting. The [separate forecast study](../intercept/README.md)
+isolates the contribution of the learned network.
+
 [Beacon](../../models/beacon.json) scored **89.24%** on the 4,000-game
 challenger schedule. It won 3,440 games outright (86.00%), lost 301
 and drew 259. Eight Spread Shot opponents accounted for all 559 changes
@@ -22,6 +32,9 @@ Paired intervals condition on the frozen controllers and this roster.
 
 | Player | Wins | Losses | Draws | Score | Equal classes | Spread Shot W–L–D |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Aurora | 3,668 | 172 | 160 | 93.70% | 96.35% | 1,398–109–93 |
+| Intercept | 3,660 | 178 | 162 | 93.53% | 96.29% | 1,390–115–95 |
+| Northstar | 3,659 | 179 | 162 | 93.50% | 96.29% | 1,389–116–95 |
 | Beacon | 3,440 | 301 | 259 | 89.24% | 94.95% | 1,170–238–192 |
 | Tidal | 3,263 | 309 | 428 | 86.93% | 94.23% | 993–246–361 |
 | Ribbon | 3,227 | 345 | 428 | 86.03% | 93.48% | 993–246–361 |
@@ -82,20 +95,34 @@ and matched the saved local health exactly. Cross-platform numerical
 differences can accumulate over a long duel. Treat these comparisons as
 paired by schedule and allow for environment differences.
 
+[Independent repeats](repeat.json) ran Tidal and Beacon on both platforms.
+Across 4,000 games per actor, Tidal's results and durations agreed exactly,
+with seven final health pairs differing by more than 0.00001. For Beacon,
+two results, three durations and eight health pairs differed. Comparing
+Apple runs alone, Intercept gained 4.33 points over Beacon [3.39, 5.20],
+compared with 4.29 [3.35, 5.16] against the original Linux run. Replicates
+measure numerical sensitivity and add no independent starts.
+
 ## Reproduce from rikhil/
 
 ```sh
 node season7/clash/recipe.js
 node season7/clash/tidal.js
 node season7/clash/follow.js
-for id in kestrel summit duelist shadow helm ribbon tidal candidates apex beacon
+for id in kestrel summit duelist shadow helm ribbon tidal candidates apex beacon intercept northstar aurora
 do
   S4_MAX_WORKERS=5 node season7/cross.js clash-$id runs/s7/clash-$id-in.json 632000000 20 1500
 done
 node season7/clash/report.js
 node season7/clash/platform.js
-npm run duel -- 632000000 Helm standard 0 60 Tidal
+npm run duel -- 632000000 Helm standard 0 60 Aurora
 ```
 
 On a single architecture the platform diagnostic can find no discrepancies.
 Retain the original cross-platform audit if you regenerate the panel locally.
+
+
+For the platform check, run the Tidal input on Linux x64 again with
+output name `clash-tidal-linux` and the Beacon input on Apple Silicon
+with output name `clash-beacon-mac`. Keep the same schedule arguments.
+Run `node season7/clash/repeat.js` after collecting both.

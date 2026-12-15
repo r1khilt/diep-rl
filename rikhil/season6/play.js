@@ -2,10 +2,10 @@ import {duel} from './duel.js'
 import {fixed,read} from './common.js'
 const [seed='8300000',opponent='Vanguard',condition='standard',seat='0',seconds='60',player='Tempo']=process.argv.slice(2)
 const weights={...fixed,Tempo:read('models/tempo.json'),Base:read('models/tempo-base.json'),Danny:{booster:'models/danny-fix3-2650'}}
-for(const name of ['Jetty','Beacon','Forecast','Squall','Tempest','Tidal','Summit','Atlas','Maple','Pulse','Kestrel','Echo','Dance','Bolt','Breach','Oracle','Talon','Lake','Sieve','Snow','Pioneer','Orbit','Prism','Press','Trap','Rally','Commit','Hunt','Pivot','Inside','Corner','Fusion']){
+for(const name of ['Northstar','Aurora','Jetty','Beacon','Forecast','Squall','Tempest','Tidal','Summit','Atlas','Maple','Pulse','Kestrel','Echo','Dance','Bolt','Breach','Oracle','Talon','Lake','Sieve','Snow','Pioneer','Orbit','Prism','Press','Trap','Rally','Commit','Hunt','Pivot','Inside','Corner','Fusion']){
   if(player===name||opponent===name)weights[name]=read('models/'+name.toLowerCase()+'.json')
 }
-for(const [name,model] of [['Intercept','intercept/local'],['Flip','adapt/flip'],
+for(const [name,model] of [['Pincer','pincer/early'],['Coastline','drift/coastline'],['Intercept','intercept/local'],['Flip','adapt/flip'],
   ['Safe','breakwater/safe'],['SafeStill','breakwater/safe-still'],['Current','current/local'],
   ['Flank','flank/local'],['Direct','flank/direct'],['Flow','undertow/flow'],['Quay','quay/balanced'],['Ribbon','swell/ribbon'],['Harbor','harbor/strict'],['Chorus','chorus/local'],['Helm','ripple/helm'],['Duelist','duelist/local'],['Surge','duelist/surge'],['Formation','formation/local'],['Sail','typhoon/sail'],['Sweep','wild/guard/sweep'],['Gale','wild/gale'],['Snare','exploiters/snare'],['Phase','phase/phase'],['VTrace','vtrace/local'],['Cross','vtrace/cross'],['Citadel','citadel/adaptive'],['Student','student/local'],['Flock','flock/local']]){
   if(player===name||opponent===name)weights[name]=read('season7/'+model+'.json')

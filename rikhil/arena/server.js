@@ -55,8 +55,11 @@ const e = upstream.exports
 
 const relay = load('dashboard/relay.json')
 const bots = [
-  ['tidal', 'Tidal', load('models/tidal.json'), 'Series 07 · Spread Shot with timed mirror and Factory responses'],
+  ['aurora', 'Aurora', load('models/aurora.json'), 'Series 07 · experimental adaptive timing and learned movement forecasts'],
   ['intercept', 'Intercept', load('season7/intercept/local.json'), 'Series 07 · learned movement forecasts in Spread Shot duels'],
+  ['northstar', 'Northstar', load('models/northstar.json'), 'Series 07 · learned movement forecasts and variable-delay tracking'],
+  ['pincer', 'Pincer', load('season7/pincer/early.json'), 'Series 07 · Factory with early escape movement'],
+  ['tidal', 'Tidal', load('models/tidal.json'), 'Series 07 · Spread Shot with timed mirror and Factory responses'],
   ['flip', 'Flip', load('season7/adapt/flip.json'), 'Series 07 · estimates changes in Spread Shot timing'],
   ['jetty', 'Jetty', load('models/jetty.json'), 'Series 07 · rule-based spacing and timing for Spread Shot matchups'],
   ['beacon', 'Beacon', load('models/beacon.json'), 'Series 07 · experimental combined Spread Shot controller'],

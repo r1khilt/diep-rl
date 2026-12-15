@@ -106,3 +106,42 @@ node season7/intercept/challenge.js intercept-challenge-report runs/s7/intercept
 
 
 The variant selected epoch 17 and a temperature of 1.10. On the reused forecast split its negative log likelihood improved slightly from 2.333 to 2.326 and its Brier score went from 0.8895 to 0.8888. Its top-class calibration error rose from 1.99% to 2.78% and geometric overlap slipped from 65.36% to 65.07%. These mixed diagnostics give no reason to replace the original pilot. The four-way comparison packet was prepared but those games are outside the local pilot. The [additional report](additional.json) retains linear returns and variant diagnostics. Rebuild it after the pilot, linear comparison and variant fit with `node season7/intercept/extra.js`.
+
+## Independent repeat on 1,024 fresh starts
+
+The original trained actor was frozen before the larger comparison.
+It faced eight Spread Shot opponents under four conditions, with 32 starts per
+opponent and condition and both seats. Across the three controllers this was
+6,144 games and 6,141,160 ticks. We resampled whole starts within each
+condition 4,000 times. The 95% intervals condition on the trained model and
+chosen opponents. They do not measure training variation.
+
+| Controller | Wins | Losses | Draws | Score |
+| --- | ---: | ---: | ---: | ---: |
+| SafeStill | 978 | 526 | 544 | 61.04% |
+| Coast | 1,074 | 794 | 180 | 56.84% |
+| Intercept | 1,522 | 204 | 322 | 82.18% |
+
+Intercept gained **21.14 points** over SafeStill [19.14, 23.27] and
+25.34 over Coast [23.02, 27.78]. Against the four opponents excluded
+from the motion data it gained 19.48 [16.50, 22.36] over SafeStill.
+The gains by mode were 18.65 for center, 17.09 for off-center, 13.28 for
+open and 35.55 for altered physics. The open decline seen in the tiny
+pilot did not repeat. Of 526 SafeStill losses, 361 became wins. Of 978
+wins, 76 became losses. This is a targeted simulator result against one
+tank class. The development board and the reserved final are separate.
+
+After reproducing the pilot, run
+
+```sh
+node season7/intercept/evaluate.js intercept-replica runs/s7/intercept-pilot-in.json runs/s7/intercept-fit.json 1188200000 32
+S4_MAX_WORKERS=8 node season7/intercept/evaluate.js intercept-replica runs/s7/intercept-replica-in.json
+node season7/intercept/replication.js
+node --test test/intercept-replication.test.js
+```
+
+The [public record](../../dashboard/s7-intercept.json) stores every outcome
+and duration. The [paired replays](../../dashboard/s7-paired.json) take
+the median combined duration for a recovery, a resolved draw and a
+regression in the selected matchups. We checked the six trajectories
+against the stored game data. No training or evaluation uses those clips.

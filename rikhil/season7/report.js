@@ -52,6 +52,11 @@ export function status(){
     ...Array.from({length:16},(_,i)=>'intercept-s'+String(i).padStart(2,'0')),
     ...['signal','compass','meridian'].flatMap(k=>['beacon-'+k,'clash-'+k,'meridian-'+k]),
     'meridian-beacon','clash-followup','clash-beacon-mac','clash-tidal-linux',
+    ...['intercept','northstar','aurora'].flatMap(k=>['clash-'+k,'beacon-'+k]),
+    ...['tidal','beacon','intercept','signal','northstar','aurora'].map(k=>'north-'+k),
+    ...['baseline','classes','confirm','controls','lag','nav','paired','pilot','queue','repeat','screen','smoke',
+      'fan','stream','mixed'].map(k=>'drift-'+k),
+    'response-check','intercept-full-check',
     'contact-pilot','contact-confirm','contact-replica','contact-full-check',
     ...Array.from({length:24},(_,i)=>'contact-s'+String(i).padStart(2,'0')),
     'lookout-pilot','lookout-native','lookout-control','transfer7-lookout','throughput-linux',
@@ -81,6 +86,21 @@ export function status(){
     if(!Number.isSafeInteger(r.usage?.jobs)||!Number.isFinite(r.usage?.ticks))throw Error('Unknown run counters: '+id)
     runs.push({id,g:r.g??r.iter,classes:r.tanks?.map(t=>types[t].name),...r.usage})
   }
+  // These small runners save the original per-stage counters alongside
+  // the published artifacts. Do not count their local raw caches again.
+  for(const [folder,stages] of Object.entries({
+    pincer:['survey','strip','choice','train','launch','aligned','arm','confirm'],
+    fanselect:['start','fixed','train','paired','second','target','blend','confirm'],
+    response:['pilot']
+  })){
+    for(const name of stages){
+      const record=read('season7/'+folder+'/'+name+'.json')
+      const usage=folder==='response'?record.confirmation.usage:record.usage
+      if(!Number.isSafeInteger(usage.jobs)||!Number.isSafeInteger(usage.ticks))throw Error('Missing archived counters')
+      runs.push({id:folder+'-'+name,...usage})
+    }
+  }
+  if(new Set(runs.map(r=>r.id)).size!==runs.length)throw Error('Duplicate archive')
   const games=runs.reduce((s,r)=>s+r.jobs,0),ticks=runs.reduce((s,r)=>s+r.ticks,0)
   save('dashboard/s7-progress.json',{runs,games,ticks})
 }

@@ -1,0 +1,5 @@
+# Follow-up before fitting the aim correction
+
+The first paired panel was inconclusive. The aim label uses a fixed trajectory recorded against Squall, not a simulated hit or damage label. Use 48 starts, both seats. Pick a ridge penalty by validation absolute residual on every fifth start and refit on all starts. On a separate eight-start panel compare five learned variants against the same fixed alternating control. Select the learned variant with the highest score plus 0.17 times the difference in remaining health fractions.
+
+Confirm this one selection against alternating control using Squall on 48 new starts (1210700000), standard, 1,500 ticks, both seats. Apply the original primary bar to this confirmation only. Every other comparison is exploratory. Run the same two players at stride two plus two ticks of input delay against Squall on the first 24 confirmation starts to isolate cadence sensitivity. Check transfer to the league's scripted mobile Spread Shot on 16 additional starts (1210800000). Do not tune on any of these confirmations.

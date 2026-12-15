@@ -1,0 +1,1 @@
+{"build":{"tank":52,"stats":[5,7,7,7,7,0,0,0]},"quay":{"crossfire":true,"depth":208,"flank":178,"split":30,"pulse":140,"brake":7,"avoid":2,"timing":{"delay":4,"window":1}},"pincer":{"until":30,"axis":"y","shove":5}}

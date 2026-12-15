@@ -31,6 +31,38 @@
 </div>
 </div>
 </section>
+<section class="panel sub" id="forecastStudy">
+<div class="row"><div><small>Learned aim &nbsp; / &nbsp; 6,144 games</small><h2>Can the bot predict a turn?</h2></div>
+<div class="links"><select id="icRival" aria-label="Choose forecast opponents"></select>
+<select id="icMode" aria-label="Choose forecast conditions"><option value="all">All conditions</option><option value="standard">Center</option><option value="arena">Off-center</option><option value="open">Open</option><option value="physics">Altered physics</option></select></div></div>
+<p>Intercept predicts where a rival will move, then adjusts its aim. SafeStill is its frozen pilot. Coast uses the same timing and defense as Intercept with a simpler motion estimate. All eight rivals play Spread Shot.</p>
+<div class="forecast-grid">
+<div><div class="wrap" id="icTable"></div>
+<p id="icNote" aria-live="polite"></p>
+<div class="outcome"><div><strong id="icGain"></strong><small>vs SafeStill</small></div>
+<div><strong id="icRecovery"></strong><small>Losses turned into wins</small></div>
+<div><strong id="icBackfire"></strong><small>Wins turned into losses</small></div></div>
+<p id="icCI"></p>
+<p class="ic-links"><a href="s7-intercept.json" download>Download results ↓</a> · <a href="#icDemo">Watch paired replays ↓</a></p>
+</div>
+<div class="against"><small>Same starts &nbsp; / &nbsp; both seats</small><h3>How outcomes changed</h3>
+<p>Read across from SafeStill to Intercept.</p><div id="icMatrix"></div></div>
+</div>
+<div class="paired" id="icDemo">
+<div class="row"><div><small>Paired replay</small><h3>One start, two controllers</h3></div>
+<select id="icExample" aria-label="Choose a paired replay"></select></div>
+<div class="paired-screens">
+<div><div class="row"><b>SafeStill</b><span id="icSafeStill"></span></div><canvas width="660" height="486" id="icBefore" aria-label="SafeStill trajectory"></canvas></div>
+<div><div class="row"><b>Intercept</b><span id="icIntercept"></span></div><canvas width="660" height="486" id="icAfter" aria-label="Intercept trajectory"></canvas></div>
+</div>
+<div class="controls"><button id="icPlay" type="button">Play</button>
+<input id="icTime" aria-label="Shared replay time" type="range" min="0" value="0" step="1">
+<span class="mono" id="icStamp"></span><select id="icRate" aria-label="Paired replay speed"><option value="0.5">½×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="5">5×</option></select></div>
+<div class="row"><p id="icSource"></p><p class="ic-colors"><span>Player</span> <span id="icEnemy"></span></p></div>
+<p>Three selected examples show a recovery, a broken stalemate and a regression. The filters above apply to the full study. The replay clock stops each game at its own end.</p>
+</div>
+</section>
+<script type="module" src="intercept.js"></script>
 <section class="panel sub" id="trapStudy">
 <div class="row"><div><small>Counterplay study &nbsp; / &nbsp; 12,240 games</small><h2>Breaking a trap defense</h2></div>
 <select id="trapFilter" aria-label="Select a trap opponent"><option value="">All 34 entries</option></select></div>
