@@ -1,5 +1,6 @@
 import { createKitehawk } from '../season7/kitehawk/index.js'
 import { createOsprey } from '../season7/osprey/index.js'
+import { createGust } from '../season7/gust/index.js'
 import { createPrismArc } from '../season7/prismarc/index.js'
 import { createStarling } from '../season7/starling/index.js'
 import { createTrellis } from '../season7/trellis/index.js'
@@ -88,6 +89,10 @@ export function createAgent(weights, side, random) {
   if (weights.kitehawk) return createKitehawk(weights, side)
   if (weights.osprey) return createOsprey(weights, side)
   // Rollout workers pull options from the outermost policy.
+  if (weights.gust) {
+    const {gust,...base}=weights
+    return createGust(gust,side,createAgent(base,side))
+  }
   if (weights.prismarc) {
     const {prismarc,...base}=weights
     return createPrismArc(prismarc,side,createAgent(base,side),createAgent)

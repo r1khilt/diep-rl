@@ -10,6 +10,11 @@ import {panels as kite} from './kitehawk/transfer.js'
 import {panels as forecast} from './zephyr/recipe.js'
 import {load,competitors} from './tiller/archive.js'
 import {design,verify} from './tiller/panel.js'
+import {panels as compass} from './compassaim/bench.js'
+import {archive,audit,path as gustPath} from './gust/archive.js'
+import {panel as gustPanel} from './gust/panel.js'
+import {verify as checkGust} from './gust/evaluate.js'
+import {fields} from './gust/field.js'
 
 const path=(family,k)=>'season7/'+family+'/'+k+'.json'
 export function compact(spec,games){
@@ -70,6 +75,22 @@ export function buildStudies(){
     add('tiller'+k,'Tiller · '+count+' training games','tiller',k,'Group','PPO',
       'Group uses a leave-one-out baseline. PPO learns a value function. Both trained for '+count+
       ' games against six Factory rivals. Pilot is frozen Sextant GRU.',compact(spec,games))
+  }
+  polar('align','Align · 48 classes','gust','fresh',fields,'Align','Windrose',
+    'A timing correction is available on irregular feeds. The other nine settings are negative controls.')
+  for(const [k,label] of [['field','48 classes'],['transfer','45 changed rivals'],['interaction','with Align']]){
+    const layered=k==='interaction'
+    polar('compass'+k,'Compass · '+label,'compass',k,compass,
+      layered?'Combined':'Compass',layered?'Align':'Windrose',layered?
+        'Does Compass still help when Align is already running? Five settings vary delay and missing frames.':
+        'The forecast selector makes one choice when the aim commands first disagree. Frame chooses again on every frame.')
+  }
+  {
+    const spec=gustPanel('pilot',audit('pilot',archive('pilot')).arms)
+    const rows=checkGust(spec,read(gustPath('pilot','pilot')))
+    add('gustpilot','Gust · recurrent Double Q','gust','pilot','DoubleQ','Align',
+      'Pilot is frozen Windrose. Align applies a timing rule. MC and DoubleQ use the same 2,280 training duels on irregular feeds.',
+      compact(spec,rows))
   }
   polar('kitehawk','Kitehawk · 4 Spread Shot rivals','kitehawk','transfer',kite,'Kitehawk','Gate',
     'Factory specialists on a common build. Gate is the playable Osprey checkpoint.')

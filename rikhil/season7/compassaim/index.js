@@ -62,6 +62,9 @@ export function observe(side){
 export function choose(model,x){
  if(!x)return 0
  if(typeof model==='number')return model
+ // Keep the learned Glint arm on uninterrupted or regularly sampled
+ // histories. These indicators come only from delivered frame gaps.
+ if(model.irregularOnly&&(!x[6]||(!x[7]&&x[8])))return 0
  const values=[0,...model.weights.map(w=>w.reduce((s,v,i)=>s+v*x[i],0)-model.margin)]
  return values.indexOf(Math.max(...values))
 }

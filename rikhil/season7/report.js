@@ -195,6 +195,8 @@ export function status(){
   for(const [id,r] of Object.entries(read('season7/windrose/work.json')))archived(id,r)
   archived('tiller-screen',read('season7/tiller/screen.json').usage)
   for(const stage of ['pilot','scale'])archived('tiller-'+stage,read('season7/tiller/'+stage+'.json').total)
+  // All Gust estimators and architecture controls reuse the same collection.
+  archived('gust-collection-pilot',read('season7/gust/pilot-both.json').manifest.counts)
   archived('kitehawk-search',read('season7/kitehawk/work.json'))
   archived('arcade-opponents',read('season7/arcade/opponents.json'))
   for(const [name,stages] of Object.entries({
@@ -204,6 +206,8 @@ export function status(){
     arcade:['training','verification','rematch','challenge'],
     kitehawk:['transfer','general'],
     zephyr:['smoke','field','variants','mirror','timing'],
+    compass:['smoke','preflight','transfer','field','interaction'],
+    gust:['eval-pilot-pilot','probe','fresh'],
     halyard:['smoke','main','shift','repeat'],
     capstan:['isolate','timing','scale','stress','cross','field'],
     leeward:['screen','pilot'],

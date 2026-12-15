@@ -1,0 +1,76 @@
+# Gust · learning when to change course
+
+On irregular camera feeds, an eleven-action recurrent Double Q controller improved on Windrose by **10.59 score points**. A single timing rule called Align did better. A successful residual policy needs to clear that stronger benchmark.
+
+## Frozen pilot comparison
+
+Each row uses 144 new starts, two seats per start and 12 mutated opponents under four delivery patterns. Two patterns were absent from training. A win earns one point, a draw half and a loss zero. Intervals resample starts within opponent and setting with seats kept together. They describe this fixed panel of simulator policies. A timeout at 1,500 ticks counts as a draw regardless of health.
+
+| Policy | W / L / D | Score | Change from Align in percentage points with 95% interval |
+|---|---:|---:|---:|
+| Windrose | 193 / 87 / 8 | 68.40% | −15.97 [−19.97, −11.98] |
+| Monte Carlo | 206 / 75 / 7 | 72.74% | −11.63 [−15.28, −8.16] |
+| Double Q with traces | 225 / 58 / 5 | 78.99% | −5.38 [−9.38, −1.56] |
+| Double Q, larger margin | 193 / 87 / 8 | 68.40% | −15.97 [−19.97, −11.98] |
+| Align | 240 / 42 / 6 | 84.38% | Reference |
+
+[Inspect every result](http://127.0.0.1:8765/studies.html) by selecting Gust. The policy called Pilot on this page is Windrose. The paired comparison with Windrose puts the Double Q improvement at [6.94, 14.06] points. Multiple settings were explored and the intervals are unadjusted. No conclusion about human or public-server play follows.
+
+## Training and deployment
+
+The collector ran 2,280 games and logged 9,484 decisions. For each eligible seat it replayed a frozen pilot and three exploratory trajectories. Each shared exactly the same camera history and potential up to the first choice. There were 568 active groups, 308 of which contained different terminal outcomes. Eight additional seat starts never reached a choice and required only the pilot. Each exploratory trajectory starts with a distinct option, then has a 25% chance of returning to the pilot at the next choice.
+
+Every policy keeps the underlying controller running. The first intervention requires at least three gaps, two full-rate observations and one gap of at least three ticks, along with a recent target and a firing command. Decisions are separated by at least 56 observed game ticks. Align corrects the estimated fan orientation using the delivery history. Other choices include retaining the original control, anticipating a different motion, changing movement or changing both controls.
+
+The network receives 40 scalar features including the previous choice. Two attention heads read up to 16 tracked objects, masking padding and allowing an empty view. The result is added to the main stream. A residual feed-forward layer and a 32-unit GRU produce a value and eleven advantages. At inference, averaging two seeds and comparing the leading advantage to a fallback suffices. Each duel starts with fresh memory. Nothing passes the opponent name, transport configuration or hidden match state to the learner at inference.
+
+Training uses the terminal result in [−1, 1] and changes in a potential equal to 0.45 times the difference of normalized remaining health. The trainer sets the final potential to zero. Total shaped reward from a decision is the outcome minus that decision's potential. Health of the opponent is used only inside the reward calculation. Both estimators train for twelve epochs, with identical initializations, grouped minibatches and the same three Monte Carlo warmup epochs. Thereafter Double Q selects actions with the live network and evaluates them with a copy taken at the epoch boundary. A 0.7 trace continues only across sampled greedy actions. Bootstrap estimates are clipped to the terminal score range after undoing the potential shift. Both losses add a conservative log-sum-exp penalty and a paired first-decision error. This is a small offline estimator with partial action coverage. The comparison measures the entire training rule.
+
+The archive checks both seeds, same warmup, schedule hashes, counts, valid weights, and 216 frame-by-frame comparisons with PyTorch. The largest absolute export error was below 0.0000002 and every greedy action matched.
+
+## Replay
+
+Run from `rikhil/` with the [project setup](../../README.md#setup). Inspect the portable weights and outcomes with Node alone.
+
+```sh
+node season7/gust/archive.js verify pilot
+node season7/gust/archive.js report pilot pilot
+node --test --test-concurrency=1 test/gust.test.js test/compass-field.test.js
+```
+
+To fit from scratch, use a fresh checkout with NumPy and PyTorch installed. The recorded fit used PyTorch 2.15.0 on CPU. Local collection writes raw trajectories below `runs/s7/`. The manifest hashes file bytes including runtime counters, so a repeat will have a different manifest hash. Fit into the new manifest. Keep the archival copies in place for comparisons.
+
+```sh
+export S4_MAX_WORKERS=2 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+node season7/gust/recipe.js pilot
+node season7/gust/shard.js gust-pilot-0 runs/s7/gust-pilot-0-in.json
+python3 -B season7/gust/test_fit.py
+python3 -B season7/gust/fit.py pilot --count 2
+node season7/gust/panel.js run pilot pilot 2
+```
+
+In a disposable checkout, `node season7/gust/archive.js export pilot both 2` and `node season7/gust/archive.js save pilot pilot` replace the published copies. To compare architecture choices on one training collection, select `--variant mlp`, `--variant attention`, `--variant gru` or `--variant both` during fitting. The `train` recipe also allows initial deferral on exploratory branches and adds two training settings. The larger comparison includes residuals with Align as fallback.
+
+## Research references
+
+- [Double Q learning with deep networks](https://arxiv.org/abs/1509.06461) separates action choice from evaluation.
+- [Safe and Efficient Off-Policy Reinforcement Learning](https://arxiv.org/abs/1606.02647) derives Retrace. A deterministic greedy target makes its clipped importance coefficient binary on the sampled action.
+- [Dueling Network Architectures](https://arxiv.org/abs/1511.06581) separates value from centered advantages.
+- [Conservative Q-Learning](https://arxiv.org/abs/2006.04779) motivates the penalty for high action values away from observed choices.
+- [Deep Recurrent Q-Learning](https://arxiv.org/abs/1507.06527) motivates maintaining state across incomplete observations.
+
+## Independent 48-class test of Align
+
+An additional 6,720 starts covered the full fixed roster under all 14 settings. Windrose scored 92.95% with 12,349 wins, 804 losses and 287 draws. Align scored **94.01%** with 12,508 wins, 677 losses and 255 draws. The paired gain was 1.06 percentage points [0.83, 1.31]. The learner was excluded from this test. Only the faster fixed correction and the frozen pilot played.
+
+| Delivery | Change in points | Paired 95% interval |
+|---|---:|---:|
+| Burst losses and jitter | +5.5 | [3.3, 7.7] |
+| Jitter | +4.5 | [2.7, 6.3] |
+| Independent drops | +2.6 | [1.3, 3.9] |
+| Uneven delivery | +2.2 | [1.1, 3.3] |
+| Short delay | +0.2 | [−0.9, 1.2] |
+
+All 8,640 regular delivery games per player had identical outcomes, health and duration. The aggregate hides regressions, including a 1.1-point drop on the single Spread Shot opponent. The five changes above are exploratory breakdowns. The data support using this correction as the default comparison for the next learner.
+
+Run `node season7/gust/field.js show` to see the schedule or `node season7/gust/field.js run fresh` to repeat the panel locally in a fresh checkout. To attach the fixed correction to a new actor, set `gust: {stride: 56, constant: 1}` on a copy of the Windrose weights and pass the resulting object to `createAgent`.
