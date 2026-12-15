@@ -1,3 +1,5 @@
+import {comparison as coveStudy} from './cove/comparison.js'
+import {comparison as seleneStudy} from './selene/comparison.js'
 import {panels as lumen} from './lumen/recipe.js'
 import {panels as auriga} from './auriga/recipe.js'
 import {combine as aurigaAway} from './auriga/away.js'
@@ -151,6 +153,28 @@ export function buildStudies(){
   for(const [k,title] of [['preview','48 evolving pilots'],['broader','48 fixed classes']])
     polar('lumen'+k,'Lumen · '+title,'lumen',k,lumen,'Lumen','Auriga',
       'Four delayed two-tick settings. Each opponent gets two starts per setting and both seats. The interval here resamples starts within each cell. See the Lumen notes for the wider interval from resampling entire opponents.')
+  {
+    const {spec,games,step}=seleneStudy()
+    add('seleneduel','Selene · direct games against Lumen','selene','duel','Layer','Selene',
+      'A small direct contest with two starts per setting and both seats. Selene changes aim over Vortex. Layer makes the same change over Lumen. Press adds pressure movement to Selene. Each plays against Lumen.',compact(spec,games,step))
+  }
+  for(const [key,title] of [['repeat','new starts'],['transfer','four other Factories'],['lighter','speed one']]){
+    const {base,spec,games,step}=coveStudy(key)
+    add('cove'+key,'Cove · '+title,'cove',key,'Cove',base,
+      'Cove learns from recent progress while chasing Factory. Forecast changes aim instead. All players use the same fixed build within each comparison. The three tests use separate starts.',compact(spec,games,step))
+  }
+  for(const [key,title] of [['standard','ordinary feed'],['varied','irregular delivery'],['half','two-tick feed']])
+    polar('strand'+key,'Strand · 48 classes · '+title,'strand',key,strand,'Strand','Vortex',
+      'Eight paired layouts for each fixed opponent and setting. Strand combines the speed-two build and Lagoon movement with Halo tracking. Compare against Lagoon to isolate tracking or against Two to isolate the combined changes.')
+  for(const [key,title] of [['changed','48 altered pilots'],['leaguepeers','14 evolving mirrors'],['mirrors','eight fixed mirrors']])
+    polar('gannet'+key,'Gannet · '+title,'gannet',key,gannet,'Neural','Rapid5',
+      'The changed pilots cover twelve classes. The evolving mirrors play on fourteen feeds. The fixed mirrors play on five regular feeds. Neural includes a late movement decision while Pair leaves it out.')
+  for(const [key,title] of [['control','even delay control'],['ordinary','ordinary control']])
+    polar('tern'+key,'Tern · '+title,'tern',key,tern,'Tern','Vortex',
+      'Outside its odd-delay gate Tern should leave Vortex alone. The even-delay panel includes Frozen, which can also change actions under even delays.')
+  for(const [key,title] of [['separate','eight new builds'],['adapted','14 evolving mirrors'],['unchanged','other feeds']])
+    polar('foil'+key,'Foil · '+title,'foil',key,foil,key==='unchanged'?'Linear':'Forest',key==='unchanged'?'Base5':'Gyre5',
+      'Fixed speed-five build. Foil chooses between Base5 and Gyre5 using an early camera sequence. The irregular and two-tick comparison checks whether Linear leaves Base5 unchanged.')
   polar('lumenpeers','Lumen · four evolving mirrors','lumen','peers',lumen,'Lumen','Auriga',
     'Three delayed settings against four training pilots. Straight uses the same extended correction with a linear forecast. This early screen helped choose the controller.')
   for(const [k,title] of [['first','opening screen'],['adjust','timing and displacement']])

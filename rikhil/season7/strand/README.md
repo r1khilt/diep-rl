@@ -51,3 +51,15 @@ The separate [48-pilot comparison](http://127.0.0.1:8765/studies.html?study=stra
 | Lagoon | 620/39/109 | 87.83% | 628/35/105 | 88.61% |
 
 Strand lost nine fewer native games than Vortex but also won 61 fewer. Its paired change was −3.39 percentage points [−5.34, −1.43] on native and −2.15 [−4.04, −0.20] on settled. Haven 2's native lead over Vortex was only +0.52 [−1.56, 2.54]. Run `node season7/strand/away.js report challenge Vortex Strand Lagoon Halo Haven2` to check the public starts and reconstruct the results.
+
+## Full 48-class comparison on the training simulator
+
+The three additional panels contain 64,512 games across six policies. Each uses eight layouts per opponent and setting with both seats. Opponents are fixed, including School and Haven 2.
+
+| Feed | Games per arm | Haven 2 | Vortex | Two | One | Lagoon | Strand |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| [Full rate](http://127.0.0.1:8765/studies.html?study=strandstandard) | 3,840 | 93.87% | 94.40% | 94.10% | 92.97% | 94.57% | 94.57% |
+| [Irregular](http://127.0.0.1:8765/studies.html?study=strandvaried) | 3,840 | 92.99% | 94.21% | 95.96% | 96.03% | 95.81% | 95.81% |
+| [Two-tick](http://127.0.0.1:8765/studies.html?study=strandhalf) | 3,072 | 95.00% | 96.70% | 96.63% | 96.44% | 96.86% | 97.12% |
+
+On irregular feeds, One lost 107 games versus 210 for Vortex. Its advantage of 1.82 percentage points [1.11, 2.53] reversed on the full-rate panel, where it scored 1.43 points lower [−2.11, −0.77]. The tank build stays fixed for the whole match. One cannot switch builds after observing the camera. At half rate, tracking helped Strand gain 0.26 points over Lagoon [0.03, 0.49]. The 0.42-point gain over Vortex remains uncertain [−0.24, 1.07]. Recheck with `node season7/strand/study.js report standard varied half`.

@@ -1,3 +1,4 @@
+import {ledger as seleneLedger} from './selene/comparison.js'
 // Compact public summaries. Raw evaluations and provisional weights stay under runs.
 import {existsSync} from 'node:fs'
 import {read,save,file} from '../season6/common.js'
@@ -230,6 +231,8 @@ export function status(){
   archived('keelson',read('season7/keelson/ledger.json'))
   archived('spindrift',read('season7/spindrift/audit.json'))
   for(const [k,q] of Object.entries(undertowLedger()))archived('undertow2-'+k,q)
+  for(const [k,q] of Object.entries(seleneLedger()))archived('selene-'+k,q)
+  archived('cove',read('season7/cove/ledger.json'))
   archived('lagoon',read('season7/lagoon/ledger.json'))
   for(const [id,q] of Object.entries(read('season7/monsoon/manifest.json')))archived('monsoon-camera-'+id,q)
   // Sounder recorded two single-arm collections and an additional centroid
@@ -298,9 +301,9 @@ export function status(){
     relay:['smoke','dev-0','risk-0'],
     tandem:['dev','transfer'],
     refraction:['first','second','rapid','stout','gated'],
-    tern:['field','lines','timing','opener','turning','transfer','wide','downlink'],
+    tern:['control','ordinary','field','lines','timing','opener','turning','transfer','wide','downlink'],
     monsoon:['first','transfer','outside','control','replay','matched','repeat'],
-    strand:['first',...['vortex','strand','lagoon','halo','haven2'].map(k=>'challenge-'+k),...['vortex','haven2','one','two','lagoon','strand','halo','plover'].map(k=>'roster-'+k)],
+    strand:['first','standard','varied','half',...['vortex','strand','lagoon','halo','haven2'].map(k=>'challenge-'+k),...['vortex','haven2','one','two','lagoon','strand','halo','plover'].map(k=>'roster-'+k)],
     lumen:['first','adjust','peers','preview','broader'],
     auriga:['start','target','counter',...['vortex','auriga','simple','strand','haven2','halo'].map(k=>'field-'+k)],
     swash:['initial','check'],
@@ -333,8 +336,8 @@ export function status(){
     veer:['pilot','pilothold'],
     gyre:['rivalhalf','trainedhalf','nexthalf','pairedcontrol','pilot','gaptest','trainregular','trainhalf','traingaps','trainconfirm','halves','regulargear','offclass','interval','gearpool'],
     // Foil cross-validation selects already counted gearpool games.
-    foil:['first'],
-    gannet:['hard','league','insiders','outsiders','first','peer','combined','direct','regular','protected','larger','components','likelihood','quill','quill-vortex','quill-ratio','scout-rapid5','scout-dual5','scout-rapid7','scout-dual7','showdown','challenge',
+    foil:['first','unchanged','separate','adapted'],
+    gannet:['changed','leaguepeers','mirrors','hard','league','insiders','outsiders','first','peer','combined','direct','regular','protected','larger','components','likelihood','quill','quill-vortex','quill-ratio','scout-rapid5','scout-dual5','scout-rapid7','scout-dual7','showdown','challenge',
       'evolved-rapid5','evolved-dual5',
       ...['rapid5','dual5','rapid7','dual7'].map(k=>'mirrors-'+k),
       ...['rapid5','haven2','vortex'].map(k=>'expanded-'+k),

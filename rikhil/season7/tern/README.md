@@ -68,3 +68,7 @@ Each player faced four starts per opponent and transport in both seats. The five
 | Tern | 63.82% | 42.68% |
 
 Tern gained 11.84 percentage points [11.13, 12.58] over Vortex across the fixed field. The gain shrank to 0.60 [0.42, 0.79] on the evolving league. All of the latter gain came from Booster. Among the other eight classes, Tern and Vortex had identical scores. In particular, the league mirrors scored only 33.5% from Tern's perspective. The camera test in [narrow.js](../kittiwake/narrow.js) excludes many mixed silhouettes. Run `node season7/tern/panel.js report Vortex field lines` to reproduce both panels.
+
+## Even delays and ordinary delivery
+
+Petrel and Tern exactly reproduced the Vortex outcomes on 2,688 ordinary comparison games each (95.26%) and 864 even-delay control games each (66.72%). Frozen, an older timing correction without the odd-offset restriction, scored 77.31% on the second panel, a gain of 10.59 points [9.26, 11.86]. A broader correction for even delays deserves a separate comparison. [Inspect the controls](http://127.0.0.1:8765/studies.html?study=terncontrol) or run `node season7/tern/panel.js report Vortex control ordinary`.

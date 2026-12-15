@@ -149,3 +149,11 @@ In the four-arm comparison against [34 evolving non-mirror pilots](http://127.0.
 node season7/gannet/recipe.js report hard league
 node season7/gannet/fusion.js report outsiders insiders
 ```
+
+## Altered opponents and fixed mirrors
+
+[Against 48 altered pilots](http://127.0.0.1:8765/studies.html?study=gannetchanged), Neural won 7,539, lost 434 and drew 91 across fourteen settings. Rapid 5 went 7,455 / 457 / 152. This corresponds to 94.05% versus 93.39%, a gain of 0.66 points [0.33, 0.99]. This comparison includes the combined controller changes. Four opponents were drawn per class for twelve classes.
+
+On [eight fixed mirror builds](http://127.0.0.1:8765/studies.html?study=gannetmirrors), Pair won 201 games, lost 156 and drew 1,563. Rapid 5 went 200 / 211 / 1,509. Preventing losses drove practically the whole 1.46-point gain [0.16, 2.84]. Each of the three extra late movement variants had the same terminal counts as Pair. On 14 evolving mirrors the score rose from 86.35% to 86.81% [−0.08, 1.04 points]. The latter comparison includes irregular and two-tick feeds.
+
+Run `node season7/gannet/recipe.js report changed leaguepeers mirrors` to reproduce these results.
