@@ -31,6 +31,15 @@ The [recipe](recipe.js) and test pin the model and matchup digests. Twenty oppon
 
 A separate local-only check pairs both controllers on 384 starts against 12 opponents in a second simulator, capped at 2,250 ticks. Its native and settled camera variants share starting coordinates. Analyze them separately. The 640-game packaging check uses a shortened 150-tick horizon. It verifies deployment only. This development panel, the historical leaderboard and the reserved final all have distinct purposes.
 
+## Results
+
+On the [20,480-game primary comparison](paired.json), Polar scored 72.43%
+to Aurora’s 68.90%, a gain of 3.53 points [3.25, 3.80]. Its gain on the
+[separate simulator](../solstice/README.md) was 7.86 points [6.28, 9.46]
+with the native camera. Swapping in the larger [Lens forecast](../lens/paired.json)
+gave only +0.28 points [−0.82, 1.37] against Streamliners, so Polar keeps
+the original Lens weights.
+
 ## Cost
 
 We generated 16 Aurora camera streams against Intercept, a wide-view Streamliner, Quay and Auto 5. Each controller replayed the same 3,807 frames in six timed passes after one warm-up. [Recorded CPU time](cost.json) per frame was about 116 microseconds for Polar and 79 for Aurora at the upper median pass. The 95th percentile of elapsed time per frame was 332 microseconds for Polar and 188 for Aurora. These are local observations under load. Construction and simulation were outside the timer. The frames are generated off-policy, so they do not measure end-to-end network latency.

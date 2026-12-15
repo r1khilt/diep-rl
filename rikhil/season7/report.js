@@ -60,6 +60,12 @@ export function status(){
     ...[1,2].flatMap(w=>Array.from({length:12},(_,i)=>'orbitals-s'+w+'-'+String(i).padStart(2,'0'))),
     ...Array.from({length:8},(_,i)=>'squint-full-'+String(512*i)),'squint-full-confirm',
     ...Array.from({length:8},(_,i)=>'lens-full-'+String(512*i)),'lens-full-confirm','lens-full-known',
+    'atlas-trial-pilot','atlas-trial-confirm','clash-facets','clash-solstice','polar-lens',
+    'focus-medium','cascade-pilot-check','sonar-data','posterior-0',
+    ...Array.from({length:6},(_,i)=>'posterior-'+(i+1)),
+    ...Array.from({length:6},(_,i)=>'lodestar-'+(i+1)),
+    ...Array.from({length:4},(_,i)=>'sonar-scale-'+i),
+    ...Array.from({length:4},(_,i)=>'cascade-r0'+i).flatMap(s=>[s+'-s000',s+'-s001',s+'-check']),
     'polar-gap','polar-smoke','clash-polar',...Array.from({length:4},(_,i)=>'polar-wave-'+i),
     'contact-pilot','contact-confirm','contact-replica','contact-full-check',
     ...Array.from({length:24},(_,i)=>'contact-s'+String(i).padStart(2,'0')),
@@ -85,8 +91,14 @@ export function status(){
   if(new Set(jobs).size!==jobs.length)throw Error('Duplicate run in ledger')
   const runs=[]
   for(const id of jobs){
-    const r=get(id)
+    // One ledger entry per experiment. A completed replacement supersedes
+    // an earlier saved prefix, even if both are present on disk.
+    const r=get(id)??(id==='wild7-fleet-8'?get(id+'-partial'):null)
     if(!r)continue
+    if(id.startsWith('wild7-fleet-')&&r.name!==id)throw Error('Wrong Wild worker')
+    if(id.startsWith('posterior-')&&!r.complete)continue
+    if((id.startsWith('lodestar-')||id.startsWith('cascade-'))&&!r.done)continue
+    if(id.startsWith('sonar-scale-')&&r.usage.jobs!==6144)continue
     if(!Number.isSafeInteger(r.usage?.jobs)||!Number.isFinite(r.usage?.ticks))throw Error('Unknown run counters: '+id)
     runs.push({id,g:r.g??r.iter,classes:r.tanks?.map(t=>types[t].name),...r.usage})
   }
@@ -99,6 +111,11 @@ export function status(){
     bastion:['base','probe','check','range','select','confirm','ablate'],
     lens:['screen','controls','confirmation','known','fallback','guarded','turrets','replay','verify','tight'],
     corral:['base','clock','confirm','contact','follow','late','maple','probe','search','wide'],
+    facets:['screen','retest'],
+    glint:['screen','ranger','source','development','confirmation','known','near','repeat',
+      'scaled-confirm','scaled-known','scaled-near'],
+    sonar:['pilot','sonar-scale-training'],
+    lodestar:['pilot'],
     response:['pilot']
   })){
     for(const name of stages){
@@ -108,6 +125,24 @@ export function status(){
       runs.push({id:folder+'-'+name,...usage})
     }
   }
+  for(const stage of ['training','scaled']){
+    const {games,ticks}=read('season7/glint/'+stage+'.json').usage
+    runs.push({id:'glint-'+stage,jobs:games,ticks})
+  }
+  for(const stage of ['training','confirmation']){
+    const {jobs,ticks}=read('season7/cascade/pilot.json')[stage].usage
+    runs.push({id:'cascade-pilot-'+stage,jobs,ticks})
+  }
+  // These packets passed full schedule reconstruction. One primary study
+  // file had a lost completion response. Count the verified export once.
+  for(const [i,wave] of read('season7/solstice/primary.json').entries())
+    runs.push({id:'solstice-test-'+i,...wave.usage})
+  for(const [tag,panel] of Object.entries(read('season7/solstice/paired.json')))
+    runs.push({id:tag.toLowerCase()+'-away',...panel.usage})
+  for(const stage of ['transfer','replica']){
+    const path='season7/solstice/'+stage+'.json'
+    if(existsSync(file(path)))runs.push({id:'solstice-'+stage,...read(path).usage})
+  }
   const orbitals=read('season7/orbitals/pilot.json')
   const venture=read('season7/venture/pilot.json')
   const {games:lensGames,ticks:lensTicks}=read('season7/lens/training.json').usage
@@ -116,9 +151,6 @@ export function status(){
     const records=read('season7/garrison/'+name+'.json')
     runs.push({id:'garrison-'+name,jobs:records.length,ticks:records.reduce((s,q)=>s+q[1],0)})
   }
-  const away=get('polar-away')
-  if(away&&away.records.Aurora.length===1536&&away.records.Polar.length===1536)
-    runs.push({id:'polar-away',...away.usage})
   for(const phase of ['training','confirmation'])runs.push({id:'venture-'+phase,...venture[phase].usage})
   const negative=Object.values(read('season7/bastion/negative.json').summary)
   runs.push({id:'bastion-negative',jobs:negative.reduce((s,q)=>s+q.games,0),ticks:negative.reduce((s,q)=>s+q.ticks,0)})
@@ -130,6 +162,8 @@ export function status(){
   const {games:collected,ticks:recorded}=read('season7/squint/training.json').usage
   runs.push({id:'squint-collected',jobs:collected,ticks:recorded})
   if(new Set(runs.map(r=>r.id)).size!==runs.length)throw Error('Duplicate archive')
+  for(const r of runs)if(!Number.isSafeInteger(r.jobs)||r.jobs<=0||!Number.isSafeInteger(r.ticks)||r.ticks<r.jobs)
+    throw Error('Invalid usage for '+r.id)
   const games=runs.reduce((s,r)=>s+r.jobs,0),ticks=runs.reduce((s,r)=>s+r.ticks,0)
   save('dashboard/s7-progress.json',{runs,games,ticks})
 }

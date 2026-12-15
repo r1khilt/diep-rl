@@ -1,6 +1,14 @@
 # Challengers league
 
-[Aurora](../../models/aurora.json) topped the 19-player development panel at
+[Polar](../polar/README.md), [Solstice and Facets](../solstice/README.md)
+tied at **93.875%** in the 22-player historical development league.
+Each went 3,671–161–168 and every corresponding outcome agreed.
+Their gain over Aurora was +0.175 percentage points with a paired 95%
+interval of −0.675 to +1.025. The wider 43-class study covers many
+opponents missing from this panel. The two studies use different layouts,
+rosters and weighting and should be interpreted separately.
+
+[Aurora](../../models/aurora.json) topped the earlier 19-player development panel at
 **93.70%**, including 91.70% outright wins. The three leaders are close.
 Aurora gained 0.175 points over [Intercept](../intercept/README.md) with a
 paired 95% interval of −0.60 to +0.95. [Northstar](../north/README.md)
@@ -32,6 +40,7 @@ Paired intervals condition on the frozen controllers and this roster.
 
 | Player | Wins | Losses | Draws | Score | Equal classes | Spread Shot W–L–D |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Polar, Solstice, Facets (each) | 3,671 | 161 | 168 | 93.875% | 96.36% | 1,404–95–101 |
 | Aurora | 3,668 | 172 | 160 | 93.70% | 96.35% | 1,398–109–93 |
 | Intercept | 3,660 | 178 | 162 | 93.53% | 96.29% | 1,390–115–95 |
 | Northstar | 3,659 | 179 | 162 | 93.50% | 96.29% | 1,389–116–95 |
@@ -109,7 +118,7 @@ measure numerical sensitivity and add no independent starts.
 node season7/clash/recipe.js
 node season7/clash/tidal.js
 node season7/clash/follow.js
-for id in kestrel summit duelist shadow helm ribbon tidal candidates apex beacon intercept northstar aurora
+for id in kestrel summit duelist shadow helm ribbon tidal candidates apex beacon intercept northstar aurora polar solstice facets
 do
   S4_MAX_WORKERS=5 node season7/cross.js clash-$id runs/s7/clash-$id-in.json 632000000 20 1500
 done

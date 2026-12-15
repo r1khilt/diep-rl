@@ -30,7 +30,8 @@ export function plan(spec){
   assert.ok([seed,n,limit].every(Number.isSafeInteger)&&n>0&&n<=512&&limit>0&&limit<=3000)
   assert.ok(ids.length>0&&enemies.length>0&&conditions.length>0)
   assert.equal(new Set(conditions).size,conditions.length)
-  assert.ok(seed>=1340000000&&seed+n*enemies.length*conditions.length<=1350000000)
+  const end=seed+n*enemies.length*conditions.length
+  assert.ok((seed>=1340000000&&end<=1350000000)||(seed>=1440000000&&end<=1450000000))
   for(const items of [bench,players]){
     const names=Object.keys(items)
     assert.equal(new Set(Object.values(items).map(digest)).size,names.length)
@@ -125,6 +126,6 @@ export async function run(spec,path){
 }
 if(isMainThread&&import.meta.main){
   const [tag,path]=process.argv.slice(2)
-  assert.match(tag,/^polar-[a-z0-9-]+$/)
+  assert.match(tag,/^(?:polar|solstice|facets|lodestar)-[a-z0-9-]+$/)
   await run(read(path),'runs/s7/'+tag+'.json')
 }

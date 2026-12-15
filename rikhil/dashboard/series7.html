@@ -31,6 +31,33 @@
 </div>
 </div>
 </section>
+<section class="panel sub" id="classes">
+<div class="row"><div><small>Primary simulator &nbsp; / &nbsp; 35,712 games</small><h2>Which matchups changed?</h2></div>
+<div class="links"><select id="classMode" aria-label="Delivery and layout"></select>
+<select id="classOrder" aria-label="Order classes"><option value="impact">Biggest changes</option><option value="weak">Lowest Solstice scores</option><option value="name">Class name</option></select></div></div>
+<div class="classgrid">
+<div><p>All three policies use the same Spread Shot build. Polar is the baseline. Solstice uses Glint’s learned forecast when its tracker has a target. Facets waits for an extra visual cue.</p>
+<div id="classRank" aria-live="polite"></div><p id="classSummary"></p><p id="classDetail"></p>
+<p>Each of the 43 rival classes counts equally. A draw is half a win. The 95% interval keeps both seats together on every start. The first 14 classes also faced a simpler motion forecast.</p>
+</div>
+<div class="wrap" id="classRows"><table><thead><tr><th>Rival</th><th>Polar</th><th>Facets</th><th>Solstice</th><th>Gain</th></tr></thead><tbody id="classBody"></tbody></table></div>
+</div></section>
+<section class="panel sub" id="cameras">
+<div class="row"><div><small>Second simulator &nbsp; / &nbsp; 9,216 games</small><h2>When should the bot switch aim?</h2></div>
+<div class="links"><select id="cameraPair" aria-label="Select a camera comparison">
+<option value="Facets">Facets vs Polar</option><option value="Solstice">Solstice vs Polar</option><option value="Polar">Polar vs Aurora</option>
+</select><select id="cameraMode" aria-label="Initial camera setting"><option value="native">Native camera</option><option value="settled">Settled camera</option></select></div></div>
+<div class="camera-grid">
+<div aria-live="polite">
+<p id="cameraNote"></p>
+<div class="camera-result"><small>Class-weighted change</small><strong id="cameraLead"></strong><p id="cameraRange"></p></div>
+<div id="cameraScores"></div>
+<p id="cameraN"></p><p>Each comparison has its own starts and opponents. Both seats play each start. Draws earn half a point. Native and settled cameras reuse the same positions, so their results stay separate.</p>
+</div>
+<div><div class="row"><small>Score change by opponent</small><small>Percentage points</small></div>
+<div id="cameraChart"></div><div class="camera-key"><span>−50</span><span>0</span><span>+50</span></div></div>
+</div>
+</section>
 <section class="panel sub" id="forecastStudy">
 <div class="row"><div><small>Learned aim &nbsp; / &nbsp; 6,144 games</small><h2>Can the bot predict a turn?</h2></div>
 <div class="links"><select id="icRival" aria-label="Choose forecast opponents"></select>
@@ -150,4 +177,4 @@
 <p>Eight starts in both seats per build. These are early controller tests. Builds use the in-game display order, from regen to movement speed.</p><div id="trials" class="wrap"></div></section>
 <section class="panel sub"><small>Experiment log</small><h2>Simulation batches</h2><p>Counts include saved checkpoints only. The page refreshes the totals automatically.</p><div class="wrap" id="log"></div></section>
 <footer>25 ticks per second · 60-second opening tournament · Offline DiepCustom simulator · Live-game performance unverified</footer>
-</main><script type="module" src="s7.js"></script></body></html>
+</main><script type="module" src="s7.js"></script><script type="module" src="s7-cameras.js"></script><script type="module" src="s7-classes.js"></script></body></html>

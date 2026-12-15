@@ -1,4 +1,13 @@
+import { createLodestar } from '../season7/lodestar/index.js'
+import { createKeel } from '../season7/keel/index.js'
+import { createSonar } from '../season7/sonar/index.js'
+import { createHarrier } from '../season7/harrier/index.js'
+import { createPosterior } from '../season7/posterior/index.js'
+import { createFacets } from '../season7/facets/index.js'
+import { createBulwark } from '../season7/bulwark/index.js'
+import { createGlint } from '../season7/glint/index.js'
 import { createBastion } from '../season7/bastion/index.js'
+import { createCascade } from '../season7/cascade/index.js'
 import { createGuardedLens } from '../season7/lens/guard.js'
 import { createVenture } from '../season7/venture/index.js'
 import { createSquint } from '../season7/squint/index.js'
@@ -63,6 +72,30 @@ import { createCaptain } from '../season5/captain.js'
 // `random` is only passed while training, to sample and record a Commander.
 export function createAgent(weights, side, random) {
   // Rollout workers pull options from the outermost policy.
+  if (weights.sonar) {
+    const {sonar,glint,...base}=weights
+    return createSonar(weights,side,createAgent(base,side))
+  }
+  if (weights.harrier) {
+    const {harrier,...base}=weights
+    return createHarrier(weights,side,createAgent(base,side))
+  }
+  if (weights.facets) {
+    const {facets,glint,...base}=weights
+    return createFacets(weights,side,createAgent(base,side))
+  }
+  if (weights.glint) {
+    const {glint,...base}=weights
+    return createGlint(weights,side,createAgent(base,side))
+  }
+  if (weights.keel) {
+    const {keel,...base}=weights
+    return createKeel(weights,side,createAgent(base,side))
+  }
+  if (weights.bulwark) {
+    const {bulwark,bastion,...base}=weights
+    return createBulwark(weights,side,createAgent(base,side))
+  }
   if (weights.bastion) {
     const {bastion,...base}=weights
     return createBastion(weights,side,createAgent(base,side))
@@ -79,6 +112,10 @@ export function createAgent(weights, side, random) {
     const {drift,...base}=weights
     return createDrift(weights,side,createAgent(base,side))
   }
+  if (weights.lodestar) {
+    const {lodestar,meridian,...base}=weights
+    return createLodestar(weights,side,createAgent(base,side))
+  }
   if (weights.meridian) {
     const {meridian,...base}=weights
     return createMeridian(weights,side,createAgent(base,side))
@@ -90,6 +127,14 @@ export function createAgent(weights, side, random) {
   if (weights.contact) {
     const {contact,...base}=weights
     return createContact(weights,side,createAgent(base,side))
+  }
+  if (weights.cascade) {
+    const {cascade,...base}=weights
+    return createCascade(weights,side,createAgent(base,side))
+  }
+  if (weights.posterior) {
+    const {posterior,orbitals,intercept,...base}=weights
+    return createPosterior(weights,side,createAgent(base,side))
   }
   if (weights.orbitals) {
     const {orbitals,...base}=weights

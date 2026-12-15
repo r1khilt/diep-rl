@@ -21,16 +21,18 @@ export function tasks(c){
 export function analyze(q,c=config){
   assert.equal(q.hash,digest(c))
   const games=tasks(c)
-  assert.equal(q.usage.jobs,games.length*2)
+  const ids=Object.keys(c.players)
+  assert.deepEqual(Object.keys(q.records),ids)
+  assert.equal(q.usage.jobs,games.length*ids.length)
   const results={},by={}
   let ticks=0
-  for(const id of ['Aurora','Polar']){
+  for(const id of ids){
     assert.equal(q.records[id].length,games.length)
     by[id]=games.map((g,i)=>{
       const [result,t,timeout,start]=q.records[id][i]
       assert.ok([-1,0,1].includes(result)&&t>0&&t<=g.limit&&t%2===0)
       assert.equal(timeout,Number(!result&&t>=g.limit))
-      assert.equal(start,q.records.Aurora[i-i%4][3])
+      assert.equal(start,q.records[ids[0]][i-i%4][3])
       assert.match(start,/^[0-9a-f]{16}$/)
       ticks+=t
       return {...g,tank:c.bench[g.enemy].build.tank,result}
@@ -39,13 +41,15 @@ export function analyze(q,c=config){
   assert.equal(ticks,q.usage.ticks)
   for(const mode of conditions){
     const rows=Object.fromEntries(Object.entries(by).map(([k,v])=>[k,v.filter(g=>g.condition===mode)]))
-    results[mode]=compare(rows,'Aurora','Polar',c.seed)
+    results[mode]=compare(rows,ids[0],ids[1],c.seed)
   }
   for(const id in by)results[id]=q.records[id].filter((row,i)=>i%4<2&&row.some((v,j)=>v!==q.records[id][i+2][j])).length
   return results
 }
-async function run(c,name){
-  const jobs=tasks(c),output={hash:digest(c),records:{Aurora:[],Polar:[]}}
+export async function run(c,name){
+  assert.match(name,/^[a-z0-9-]+$/)
+  assert.equal(Object.keys(c.players).length,2)
+  const jobs=tasks(c),output={hash:digest(c),records:Object.fromEntries(Object.keys(c.players).map(k=>[k,[]]))}
   await pool(c.bench,conditions,async(play,usage)=>{
     const nameList=Object.keys(c.players)
     for(let i=0;i<jobs.length;i+=48){

@@ -9,10 +9,10 @@ import {receiver} from '../transfer/stress.js'
 import {Aurora,Polar,Full} from './recipe.js'
 import {modes} from './bench.js'
 
-export function streams(){
+export function streams(enemies=['Intercept','Wide','Quay','AutoFive'],first=1340400000){
   const make=duelWorker(),out=[]
-  for(const enemy of ['Intercept','Wide','Quay','AutoFive'])for(const mode of ['center','near','short','burst']){
-    const seed=1340400000+out.length,foe=Full[enemy]
+  for(const enemy of enemies)for(const mode of ['center','near','short','burst']){
+    const seed=first+out.length,foe=Full[enemy]
     const {condition,transport={}}=modes[mode]
     const {inputTicks=0,viewTicks=0,jitterTicks=0}=transport
     const opts={...options(seed,condition),inputTicks,viewTicks,jitterTicks}
