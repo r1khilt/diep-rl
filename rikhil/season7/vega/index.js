@@ -7,7 +7,7 @@ import {retime} from '../lumen/index.js'
 export const tune=(pilot,odd,even,choice='both')=>({
   build:pilot.build,pilot,vega:{odd,even,choice}
 })
-export function createVega({build,pilot,vega},side,create){
+export function createVega({build,pilot,vega},side,create,self){
   if(!vega||Object.keys(vega).sort().join()!=='choice,even,odd'||!pilot||pilot.vega||pilot.kepler||pilot.lumen||
      build?.tank!==42||pilot.build?.tank!==42||build.stats?.join()!==pilot.build.stats?.join()||
      !Number.isFinite(side)||side<=0)throw Error('Invalid Vega configuration')
@@ -28,8 +28,10 @@ export function createVega({build,pilot,vega},side,create){
   const narrow=choice==='full'||choice==='wide'
   const level=choice==='constant'?5:stats[4]
   const base=create(pilot,side)
-  const first=retime(base,side,{narrow},motion(odd,choice==='reserve'?.8:0),level)
-  const second=retime(first,side,{parity:'even',from:choice==='full'?2:6,until:12,narrow:true},motion(even,.8),level)
+  // Both stages see the same delivered frame. A shared self forecaster
+  // caches its result by source tick, before either correction is applied.
+  const first=retime(base,side,{narrow},motion(odd,choice==='reserve'?.8:0),level,self)
+  const second=retime(first,side,{parity:'even',from:choice==='full'?2:6,until:12,narrow:true},motion(even,.8),level,self)
   const last=second.report
   second.report=()=>({odd:first.report(),even:last()})
   return second

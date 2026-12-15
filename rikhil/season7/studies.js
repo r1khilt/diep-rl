@@ -2,6 +2,8 @@ import {comparison as closingStudy} from './argos/closing/comparison.js'
 import {comparison as ternionStudy} from './ternion/comparison.js'
 import {panels as ternionRooms} from './ternion/repeat.js'
 import {panels as quasar} from './quasar/recipe.js'
+import {panels as aster} from './aster/recipe.js'
+import {expanded as seleneWide} from './selene/scale.js'
 import {panels as orion} from './orion/recipe.js'
 import {panels as vega} from './vega/recipe.js'
 import {panels as pulsar} from './pulsar/recipe.js'
@@ -164,6 +166,22 @@ export function buildStudies(){
     const spec=panels[k],games=check(spec,read(path(family,k)))
     add(id,title,family,k,after,base,note,compact(spec,games))
   }
+  polar('asteredge','Aster · aiming near the map edge','aster','edge',aster,'AsterAim','VegaWide',
+    'Three arena settings delay only the candidate. Both sides get the lag5 feed. Aim changes the target boundary alone, Rim changes the self forecast alone and Map changes both.')
+  polar('asterpair','Aster · both builds with shared delays','aster','pair',aster,'AsterMap','VegaWide',
+    'Compare the Five variants with Vega and the other variants with VegaWide. Both pilots receive the same delayed feeds against eight opponents.')
+  polar('asterfirst','Aster · predicting movement during delay','aster','first',aster,'Aster','VegaWide',
+    'The rival gets every frame. All corrections use the nominal wall. History removes command history and Damped replaces online learning with a fixed slowdown.')
+  polar('asterboth','Aster · shared camera delay','aster','both',aster,'Aster','VegaWide',
+    'Both players experience the same timing. Compare AsterFive with Vega at speed five and Aster with VegaWide at speed two.')
+  polar('selenerivals','Selene · 14 evolving mirrors','selene','largerivals',seleneWide,'Selene','Lumen',
+    'Twelve paired starts per opponent and setting. Selene uses Vortex as its pilot. Layer uses Lumen instead. The pressure variants also change movement.')
+  polar('selenebroad','Selene · 48 evolving opponents','selene','largefield',seleneWide,'Layer','Lumen',
+    'Four paired starts per opponent and timing. Layer preserves the Lumen response against non-mirrors. Compare the separate mirror-only study before interpreting the overall score.')
+  polar('quasarclose','Quasar · ten tactics against twelve other pilots','quasar','close',quasar,'Press','Strand',
+    'Compare single actions at the same decision points. Six games per seat and rival cover regular, half-rate and irregular feeds. These opponents are outside the Quasar training roster.')
+  polar('aurigaoffsets','Auriga · ten delays on 48 classes','auriga','offsets',auriga,'Auriga','Vortex',
+    'Four matched starts in both seats per class and delay. Simple uses the linear forecast. Locked uses the calibrated launch timing.')
   polar('pulsarconfirm','Guard · four fast opponents','pulsar','confirm',pulsar,'Guard','Strand',
     'Fourteen fresh paired starts for each rival and camera setting. In the first three settings both players get every frame. The largest gains come from sampled and half.')
   polar('quasarpilot','Quasar · six learned policies','quasar','pilot',quasar,'Monte','Guard',

@@ -22,7 +22,7 @@ export function createLumen({build,pilot,lumen:p},side,create,external){
 }
 // The shared tracker also serves slower legal Spread Shot builds. A Vega
 // stage can cover offset two, which the original Lumen configuration forbids.
-export function retime(base,side,p,external,level){
+export function retime(base,side,p,external,level,self){
   const {stable=6,lead=.4,shift=true,hidden=18,from=3,until=11,warm=36,
     mirror=true,narrow=false,kind='all',stay=.13,decay=.68,parity='odd'}=p
   if(![stable,hidden,from,until,warm].every(Number.isSafeInteger)||stable<1||hidden<0||warm<0||
@@ -43,6 +43,7 @@ export function retime(base,side,p,external,level){
     const a=out=base(f)
     if(stats.irregular)return out
     const s=timer.observe(f),offset=s.c.offset
+    const projected=self?.observe(s,a)??s
     const finish=v=>out=timer.remember(s,v)
     motion?.observe(f)
     if(!mirrorSeen&&peer(f))mirrorSeen=true
@@ -62,7 +63,7 @@ export function retime(base,side,p,external,level){
     stats.offset=offset
     weights.fill(0)
     weights[offset-2]=weights[offset-1]=1
-    const bAim=optimize(rule,s,target,a,edge,weights,motion?.proposal(offset)??{shift},level)
+    const bAim=optimize(rule,projected,target,a,self?.targetEdge??edge,weights,motion?.proposal(offset)??{shift},level)
     if(bAim!==a){
       stats.changes++
       if(stats.at<0)stats.at=s.t

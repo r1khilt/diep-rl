@@ -20,6 +20,7 @@ import { lagoon, slower } from '../season7/strand/playable.js'
 import { playable as ternion } from '../season7/ternion/playable.js'
 import { playable as quasar } from '../season7/quasar/playable.js'
 import { playable as vega } from '../season7/vega/playable.js'
+import { playable as aster } from '../season7/aster/playable.js'
 import { playable as lyra } from '../season7/lyra/playable.js'
 import { equip as pulsar, options as approaches } from '../season7/pulsar/index.js'
 import { lossMask } from '../season7/transfer/stress.js'
@@ -80,6 +81,9 @@ const bots = [
   ['pulsar', 'Pulsar', () => pulsar(lagoon(readModel('models/vortex.json'), readModel('season7/lagoon/local.json'), true), approaches.Nudge), 'Series 07 · both use speed two. The pressure rule requires a fast fan.', { mirror: true }],
   ['vega5', 'Vega 5', () => vega('Vega',readModel), 'Series 07 · two-tick camera and five ticks of delay on the bot', { stride: 2, inputTicks: 5 }],
   ['vegawide8', 'Vega Wide 8', () => vega('VegaWide',readModel), 'Series 07 · durable build with a two-tick camera and eight ticks of bot input delay', { stride: 2, inputTicks: 8 }],
+  ['aster8', 'Aster 8', () => aster('AsterMap',readModel), 'Series 07 · learns its own movement and predicts targets near the wall. The bot receives alternate frames and eight ticks of input delay.', { stride: 2, inputTicks: 8 }],
+  ['asteraim8', 'Aster Aim 8', () => aster('AsterAim',readModel), 'Series 07 · corrects the target boundary alone. The bot receives alternate frames and eight ticks of input delay.', { stride: 2, inputTicks: 8 }],
+  ['aster5', 'Aster 5', () => aster('AsterMapFive',readModel), 'Series 07 · speed five with both corrections. The bot receives alternate frames and five ticks of input delay.', { stride: 2, inputTicks: 5 }],
   ['lyra', 'Lyra', () => lyra('Lyra',readModel), 'Series 07 · learned aim decisions, 20% dropped bot frames and four ticks of bot input delay', { inputTicks: 4, drop: .2 }],
   ['lyrablend', 'Lyra Blend', () => lyra('LyraBlend',readModel), 'Series 07 · fixed aim blend, 20% dropped bot frames and four ticks of bot input delay', { inputTicks: 4, drop: .2 }],
   ['bearing', 'Bearing', () => ternion('Bearing',readModel), 'Series 07 · fixed timing correction against your speed-two Spread Shot. The bot loses 20% of frames.', { mirror: true, slow: true, inputTicks: 4, drop: .2 }],
