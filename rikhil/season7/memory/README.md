@@ -55,3 +55,21 @@ The first [Echo checkpoint](../../models/echo.json) is the final `both` model fr
 ```sh
 npm run duel -- 65490111 Dance arena 0 60 Echo
 ```
+
+## Final checkpoints on the matched schedule
+
+The six learners used 49,152 training games in total. The comparison below uses 22,400 separate evaluation games. Each row averages 3,200, including 1,600 against opponents excluded from the training roster. The original PPO column in the [interactive comparison](../../dashboard/series7.html#memory) uses the same action menu as every other model in this study.
+
+|Controller|Wins|Losses|Draws|Score|Unseen score|Mean µs|p95 µs|
+|---|---:|---:|---:|---:|---:|---:|---:|
+|Frozen pilot|2,105|246|849|79.05%|75.06%|3.60|7.08|
+|Original PPO|2,109|319|772|77.97%|72.81%|4.63|14.46|
+|Residual MLP|2,169|277|754|79.56%|74.88%|4.71|13.96|
+|Object attention|2,111|288|801|78.48%|73.31%|5.76|29.58|
+|GRU|2,122|220|858|79.72%|75.22%|4.98|19.08|
+|Echo|2,146|242|812|79.75%|74.88%|6.03|34.04|
+|Echo with depth readout|2,129|294|777|78.67%|73.78%|5.94|34.50|
+
+Echo gained 1.78 percentage points over the original PPO optimizer and network, with a paired 95% interval of +0.88 to +2.69. Against the frozen pilot its gain was 0.70 points (−0.03 to +1.45). Against the residual MLP it was 0.19 points (−0.69 to +1.06). The latter two comparisons leave the direction uncertain. The GRU alone had the highest score on excluded opponents and lower latency than Echo. The depth readout provided no evidence of a gain in this small model.
+
+Timing covers 45,087 warmed JavaScript calls per arm on an Apple Silicon Mac. A decision happens every 16 ticks. Most frames only update tracking and apply an existing choice. Latency includes the pilot, and system load can affect the measurements. [Full results](../../dashboard/s7-memory.json) include training ticks, decision counts, performance by opponent, interval estimates, timing tails and the share of frames changed.

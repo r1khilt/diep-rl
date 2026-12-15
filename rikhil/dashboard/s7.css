@@ -46,3 +46,13 @@ tr.active td{background:#e2f8eb}td .bar{display:inline-block;min-width:58px}th{p
 #transfer .against h3{margin-top:6px}#log{max-height:500px}
 #replays select{max-width:100%}#replays .row{flex-wrap:wrap}
 @media(max-width:740px){#devInfo{padding:12px}#development h2{font-size:19px}.layout{grid-template-columns:minmax(0,1fr)}}
+#memory .row,#memory .links{flex-wrap:wrap;gap:10px}
+#memory .learn{margin-top:12px}#memory .against h3{margin:8px 0 18px}
+#memory .against a{font-size:13px;font-weight:650;display:inline-block;margin-top:14px;color:#076b51}
+#memCost{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+#memCost span{padding:10px;background:#e6efdf;border-radius:8px;color:#536965;font-size:12px}
+#memCost b{display:block;font:600 17px ui-monospace,monospace;margin-top:4px;color:#0b5143}
+#memTable button{font:600 14px -apple-system,BlinkMacSystemFont,Arial,sans-serif;padding:0;border:0;background:none;color:#153838;letter-spacing:0}
+#memTable tbody tr{cursor:pointer}#memTable tbody tr:hover{background:#eef5e9}
+#memTable .active td{background:#d5f3df}#memTable td{padding:10px 6px}
+@media(max-width:650px){#memTable button{font-size:12px}#memory .links{gap:6px}#memory select{font-size:12px;max-width:100%}}

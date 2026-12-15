@@ -46,3 +46,18 @@ right-click requests. A policy relying on repel cannot use that action in
 the independent interface. The native PPO receives richer observations,
 including exact visible velocities, tank class, health and time remaining.
 Only the outside policy receives the rounded camera interface.
+
+### Swapping roles
+
+The first evaluation used the Booster's default first slot. The optional `bothSeats` setting adds a second game for each seed and routes PPO to the second slot using its own observation row, native queue and loadout. `node season7/audit/roles.js` checks positions and controller assignments in both orders. `node season7/away-run.js role runs/s7/role-in.json` runs the comparison. Each output keeps the two records separate as `head` and `reversed`. The script panel is disabled in that job, so use only those head-to-head records.
+
+Run `node season7/audit/role-report.js prepare` before the role comparison to write its exact inputs, then `node season7/audit/role-report.js` after it to validate the schedule and produce the [compact report](../../dashboard/s7-roles.json). All four candidates faced update 4,882 of the sibling PPO Booster in 200 starts, once in each slot. The two seats share their initial draw. Results below are from the candidate’s perspective, with wins, losses and draws in that order.
+
+|Player|First slot|Second slot|Combined|
+|---|---:|---:|---:|
+|Dance|200–0–0|200–0–0|400–0–0|
+|VTrace|199–0–1|200–0–0|399–0–1|
+|Cross|199–0–1|200–0–0|399–0–1|
+|Echo|200–0–0|199–0–1|399–0–1|
+
+This panel is nearly saturated and does little to distinguish the four controllers. It tests only one external checkpoint. The samples do not support a general claim about other opponents or public games.

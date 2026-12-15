@@ -196,3 +196,47 @@ el('devRival').onchange=contenders
 contenders()
 el('devAway').innerHTML=table(['Player','Class mean','Pooled W–L–D','vs Booster'],dev.map(([id,p])=>[
   id,pct(p.away.mean),rec(p.away.total),rec(p.away.head)]))
+
+const [{summary:memory},{results:roles}]=await Promise.all(['memory','roles'].map(id=>fetch('s7-'+id+'.json').then(r=>r.json())))
+const wld=r=>[r.w,r.l,r.d].join('–')
+el('roleTable').innerHTML=table(['Player','First slot','Second slot','All games'],Object.entries(roles).map(([id,{first:f,second:s}])=>
+ [id,wld(f),wld(s),wld({w:f.w+s.w,l:f.l+s.l,d:f.d+s.d})]))
+const armNames={pilot:'Frozen pilot',control:'Original PPO',mlp:'Residual MLP',attention:'Object attention',
+ gru:'GRU',both:'Echo · attention + GRU',depth:'Echo + depth attention'}
+const hints={pilot:'The same pilot runs every frame in all seven tests.',control:'Two tanh layers use the same scalar features and corrections as the other models.',
+ mlp:'A feed-forward residual network uses 40 features, with no object or recurrent layers.',
+ attention:'Two attention heads read a changing set of up to 16 visible objects.',
+ gru:'The recurrent state carries information from earlier decisions and resets each game.',
+ both:'Two attention heads read visible objects. A GRU remembers earlier decisions.',
+ depth:'The model also learns to weight four intermediate representations across layers.'}
+const pp=n=>(n>0?'+':'')+(100*n).toFixed(2)
+let memChoice='both'
+function architecture(){
+ const ref=el('memRef').value,split=el('memSplit').value
+ const sorted=Object.entries(memory).sort((a,b)=>b[1].stats[split].score.mean-a[1].stats[split].score.mean)
+ el('memTable').innerHTML=table(['Model','W–L–D','Score','Change','95% interval'],sorted.map(([id,s])=>{
+   const r=s.stats[split],ci=r[ref],baseline=id===({delta:'control',pilot:'pilot',mlp:'mlp'})[ref]
+   return ['<button type="button">'+armNames[id]+'</button>',wld(r),'<b>'+(100*r.score.mean).toFixed(2)+'%</b>',
+    baseline?'Base':pp(ci.mean),baseline?'—':pp(ci.lo)+' to '+pp(ci.hi)]
+ }))
+ const rows=el('memTable').querySelectorAll('tbody tr')
+ const select=i=>{
+   memChoice=sorted[i][0]
+   rows.forEach((r,j)=>{
+     r.classList.toggle('active',i===j)
+     r.querySelector('button').setAttribute('aria-pressed',i===j)
+   })
+   const {latency:t,size,decisions,usage}=memory[memChoice]
+   el('memName').textContent=armNames[memChoice]
+   el('memCost').innerHTML=[['Mean',t.mean],['Median',t.p50],['95th',t.p95],['99th',t.p99]].map(([label,v])=>
+     '<span>'+label+'<b>'+v.toFixed(1)+' µs</b></span>').join('')
+   el('memStats').textContent=fmt(t.calls)+' timed frames · '+fmt(size)+' parameters · '+pct(t.changed)+' of frames changed.'+
+     (usage?' Training used '+fmt(usage.ticks)+' ticks and '+fmt(decisions)+' decisions.':'')
+   el('memHint').textContent=hints[memChoice]
+ }
+ rows.forEach((r,i)=>r.onclick=()=>select(i))
+ select(sorted.findIndex(([id])=>id===memChoice))
+}
+el('memRef').onchange=architecture
+el('memSplit').onchange=architecture
+architecture()

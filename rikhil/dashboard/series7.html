@@ -5,7 +5,7 @@
 <link rel="stylesheet" href="base.css"><link rel="stylesheet" href="s7.css">
 </head>
 <body><header><nav><a class="brand" href="index.html"><i class="logo"></i>Penta Lab</a>
-<a href="#replays">Leaders</a><a href="#ppo">Learning</a><a href="#league">Round robin</a><a href="#screen">Class trials</a><a href="series6.html">Series 06 ↗</a><span class="status mono" id="status">OFFLINE DUELS</span></nav></header>
+<a href="#replays">Leaders</a><a href="#memory">Learning</a><a href="#league">Round robin</a><a href="#screen">Class trials</a><a href="series6.html">Series 06 ↗</a><span class="status mono" id="status">OFFLINE DUELS</span></nav></header>
 <main>
 <div class="heading row"><div><small>Series 07 &nbsp; / &nbsp; Level 45 &nbsp; / &nbsp; 1v1</small><h1>Open league</h1></div>
 <div class="links"><a class="btn" href="s7-development.json" download>↓ League results</a><a class="btn dark" href="http://127.0.0.1:8090/">Play the bots ↗</a></div></div>
@@ -35,11 +35,27 @@
 <div class="learn"><div>
 <p>Each player faced 59 builds at full strength. Class mean weights each of 32 classes equally. The next column pools all 1,298 scripted games. The last column shows 100 separate games against the latest PPO Booster.</p>
 <div class="wrap" id="devAway"></div>
-<p>Both controllers use native two-tick decision and delay queues. The Booster always occupied the first slot in this screen. Observations differ. These results apply to the offline simulator.</p></div>
+<p>Both controllers use native two-tick decision and delay queues. The Booster always occupied the first slot in this screen. Observations differ. These results apply to the offline simulator.</p>
+<details open><summary>Booster rematch · 200 fresh starts in both slots</summary>
+<div class="wrap" id="roleTable"></div>
+<p>Wins, losses and draws from the named player’s perspective. All four faced the same Booster checkpoint, trained for about 200 million steps. One opponent and 200 starts per slot cannot establish performance against new players.</p></details></div>
 <div class="against"><small>Earlier 9,600-game screen</small><h3>First finalists</h3>
 <p>Choose an opponent to compare the opening group, before the league expanded.</p>
 <select id="enemy" aria-label="Opening opponent"></select><div class="wrap" id="records"></div>
 <details><summary>Earlier simulator transfer results</summary><p>Class means over 1,180 games plus 64 games against the latest Booster.</p><div class="wrap" id="away"></div></details></div></div>
+</section>
+<section id="memory" class="panel sub">
+<div class="row"><div><small>Architecture study &nbsp; / &nbsp; 22,400 test games</small><h2>Does memory help?</h2></div>
+<div class="links"><select id="memSplit" aria-label="Choose opponent group">
+<option value="overall">All 16 opponents</option><option value="held">8 unseen opponents</option><option value="seen">8 training opponents</option></select>
+<select id="memRef" aria-label="Select baseline"><option value="delta">vs original PPO</option><option value="pilot">vs frozen pilot</option><option value="mlp">vs residual MLP</option></select></div></div>
+<p>Six models learned corrections to the same pilot over 8,192 games each. Each final checkpoint and the unchanged pilot played the same 100 fresh starts in both seats against each opponent. Select a model to inspect its timing and behavior.</p>
+<div class="learn"><div><div class="wrap" id="memTable"></div>
+<p>Scores give draws half credit. Differences are in percentage points with 95% intervals from resampling starts. One training run per model leaves uncertainty about retraining.</p>
+<p><b>The result so far</b> · Echo beat the original PPO. Against the eight opponents excluded from training, Echo and the simpler MLP tied. Adding attention across layers did not improve the result.</p>
+</div>
+<div class="against" aria-live="polite"><small>Inference on the Mac &nbsp; / &nbsp; JavaScript</small>
+<h3 id="memName"></h3><div id="memCost"></div><p id="memStats"></p><p id="memHint"></p><a href="s7-memory.json" download>Download full comparison ↓</a></div></div>
 </section>
 <section id="ppo" class="panel">
 <div class="row"><div><small>First PPO training runs</small><h2>What did the network add?</h2></div><select id="actor" aria-label="Select learned policy for breakdown"></select></div>
