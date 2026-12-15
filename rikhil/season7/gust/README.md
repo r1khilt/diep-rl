@@ -78,3 +78,59 @@ On a different roster with one opponent per class, the five irregular settings p
 On 36 more mutated opponents, each of four controllers played 2,160 games. Windrose scored 88.36%. Align reached 94.28% [+4.86, +7.06 points relative to Windrose], Cushion reached 93.22% [+3.63, +6.04] and the longer anticipation in Lead scored 86.78% [−2.96, −0.16].
 
 Run `node season7/gust/field.js show` to see the schedule or `node season7/gust/field.js run fresh` to repeat the panel locally in a fresh checkout. To attach the fixed correction to a new actor, set `gust: {stride: 56, constant: 1}` on a copy of the Windrose weights and pass the resulting object to `createAgent`.
+
+## Scaled comparison
+
+The second collection used 72,618 simulated games, 20,693,484 ticks and 282,303 decisions across twelve shards. Of 18,062 groups that reached a choice, 9,275 contained different outcomes. The 18 target classes each provided four rivals for training. Each class contributed one changed rival for the following development comparison. There are four irregular delivery settings and five fresh starts in both seats for every rival and setting.
+
+| Controller | Wins | Losses | Draws | Score | Difference from Align in points |
+|---|---:|---:|---:|---:|---:|
+| Windrose | 554 | 159 | 7 | 77.43% | −5.76 [−7.99, −3.54] |
+| Align | 594 | 116 | 10 | 83.19% | Reference |
+| MC | 555 | 159 | 6 | 77.50% | −5.69 [−7.99, −3.47] |
+| Double Q | 580 | 137 | 3 | 80.76% | −2.43 [−4.65, −0.14] |
+| Cautious | 553 | 160 | 7 | 77.29% | −5.90 [−8.13, −3.75] |
+| Residual | 589 | 124 | 7 | 82.29% | −0.90 [−2.22, +0.56] |
+| Residual MC | 557 | 157 | 6 | 77.78% | −5.42 [−7.57, −3.26] |
+| Greedy | 595 | 121 | 4 | 82.92% | −0.28 [−2.50, +1.94] |
+
+All learned arms in this [development comparison](eval-train-dev.json) use [attention and a GRU](train-both.json). The basic threshold is 0.045 over the pilot. Cautious uses 0.16 and Greedy uses zero. Residual keeps Align unless the action advantage exceeds Align by 0.045. The best learned score is 5.49 points ahead of Windrose [2.99, 7.99]. It remains statistically tied with Align. The 95% intervals resample 360 starts with both seats paired. They exclude model selection and retraining uncertainty.
+
+### Network cost and controls
+
+We trained a [feed-forward network](train-mlp.json), [attention](train-attention.json), [GRU](train-gru.json) and [both components](train-both.json) for nine epochs each, reusing all simulator data. Each design has two independent fits for each target. All four archives pass 244 frame-by-frame Python to JavaScript comparisons per design. The largest absolute error across the designs is less than 0.0000004.
+
+The [timing file](cost.json) uses the same 8,398 delivered frames in seven passes for each complete controller. CPU time includes the pilot. An additional test replays the same 100 choices across 18 observation sequences, resetting memory every sequence, with 48 repetitions in each of nine passes. This isolates the two-network inference call. Values are median CPU microseconds on the machine used here.
+
+| Double Q design | Full controller per frame | Ensemble per decision |
+|---|---:|---:|
+| Windrose | 51.07 | — |
+| Align | 56.10 | — |
+| Feed-forward | 56.09 | 6.68 |
+| Entity attention | 55.78 | 30.20 |
+| GRU | 57.12 | 18.65 |
+| Attention and GRU | 57.39 | 40.46 |
+
+Most frames do not request a decision. Tiny differences in complete controller time include run-to-run noise. The cost comparison holds the observed frames fixed. It cannot tell which controller wins more often.
+
+### Reproduce the scaled run
+
+These commands work from a fresh disposable checkout with the same dependencies as the pilot. The first two only check the portable results. The rest regenerate the training collection and replace the exported development files in that checkout.
+
+```sh
+node season7/gust/study.js report train dev
+node --test --test-concurrency=1 test/gust.test.js
+export S4_MAX_WORKERS=2 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 MKL_NUM_THREADS=1
+node season7/gust/recipe.js train
+for i in $(seq 0 11)
+do
+  node season7/gust/shard.js "gust-train-$i" "runs/s7/gust-train-$i-in.json" || exit 1
+done
+for variant in mlp attention gru both
+do
+  python3 -B season7/gust/fit.py train --count 2 --variant "$variant" || exit 1
+  node season7/gust/archive.js export train "$variant" 2 || exit 1
+done
+node season7/gust/study.js run train dev
+node season7/gust/cost.js
+```

@@ -7,6 +7,7 @@ import {receiver,profile} from '../transfer/stress.js'
 import {attach} from '../throughput/view.js'
 import {modes} from '../polar/bench.js'
 import {createGust,actions} from './index.js'
+import {createTrim} from '../trim/index.js'
 
 const types={
   fog:{condition:'open',transport:{inputTicks:2,viewTicks:2,jitterTicks:2,drop:.15,burst:3}},
@@ -58,7 +59,11 @@ export function play(spec,task,{replica=0,policy,view='stock',record=false}={}){
     rows.push([t,code,Math.round(1e5*phi),Buffer.from(packed.buffer).toString('base64')])
     return code
   }
-  const main=createGust(policy??{stride,constant:0},p.side,createAgent(pilot,p.side),record?recorder:undefined)
+  const optionsForActor=policy??{stride,constant:0},base=createAgent(pilot,p.side)
+  const sampler=record?recorder:undefined
+  const main=spec.adapter==='trim'
+    ?createTrim(optionsForActor,p.side,base,pilot.build.stats[4],sampler)
+    :createGust(optionsForActor,p.side,base,sampler)
   const actors=ordered([main,createAgent(foe,p.side)])
   const peers=mode.transport&&actors.map((f,i)=>receiver(f,seed,i,mode.transport))
   while(ticks<limit&&state.every(q=>q.health>0)){

@@ -12,12 +12,12 @@ import {compare,verify} from './evaluate.js'
 
 export const archive=(stage,k='both')=>read('season7/gust/'+stage+'-'+k+'.json')
 const local=k=>read('runs/s7/gust-'+k+'.json')
-export function auditManifest(stage,m){
-  const {parts,pilot,group,stride}=config(stage)
+export function auditManifest(stage,m,configure=config){
+  const {parts,pilot,group,stride}=configure(stage)
   assert.deepEqual([m.stage,m.pilot,m.group,m.stride,m.shards.length],[stage,digest(pilot),group,stride,parts])
   const seen=new Set(),sum={jobs:0,ticks:0,decisions:0,active:0,informative:0}
   for(const [i,v] of m.shards.entries()){
-    const c=config(stage,i),tasks=schedule(c)
+    const c=configure(stage,i),tasks=schedule(c)
     assert.equal(v.name,'gust-'+stage+'-'+i)
     assert.equal(v.hash,digest(c))
     assert.match(v.sha256,/^[a-f0-9]{64}$/)
@@ -36,15 +36,15 @@ export function auditManifest(stage,m){
       seen.add(key)
     }
   }
-  const c=config(stage)
+  const c=configure(stage)
   assert.equal(seen.size,c.n*Object.keys(c.bench).length*c.conditions.length*2)
   assert.deepEqual(sum,m.counts)
   return sum
 }
-export function audit(stage,q,variant='both'){
+export function audit(stage,q,variant='both',configure=config){
   const {manifest:m,fits}=q
-  const counts=auditManifest(stage,m)
-  const epochs={pilot:12,train:9,league:7}[stage]
+  const counts=auditManifest(stage,m,configure)
+  const epochs={pilot:12,train:9,league:7,trimcheck:4,trim:12,trimlarge:9}[stage]
   assert.ok(epochs&&['mlp','gru','attention','both'].includes(variant))
   assert.equal(fits.mc.length,fits.retrace.length)
   assert.ok(fits.mc.length>0&&fits.mc.length<=8)
@@ -68,7 +68,7 @@ export function audit(stage,q,variant='both'){
   }
   const MC=net('mc'),DoubleQ=net('retrace')
   for(const [i,f] of fits.mc.entries())assert.deepEqual(f.history.slice(0,3),fits.retrace[i].history.slice(0,3))
-  const arms=alternatives(stage,MC,DoubleQ)
+  const arms=stage.startsWith('trim')?{MC,DoubleQ}:alternatives(stage,MC,DoubleQ)
   return {counts,summary,arms}
 }
 export function results(stage,id,q,packet){
@@ -78,13 +78,14 @@ export function results(stage,id,q,packet){
   for(const [k,g] of Object.entries(rows))if(k!=='Align')vsAlign[k]=table(g,rows.Align,spec.seed)
   return {comparisons,vsAlign,usage:packet.usage}
 }
-export function extract(stage,n,variant='both'){
+export function extract(stage,n,variant='both',configure=config){
   const fits={}
   for(const method of ['mc','retrace'])
     fits[method]=Array.from({length:n},(_,i)=>local([stage,variant,method,i].join('-')))
   const q={manifest:local(stage+'-manifest'),fits}
-  audit(stage,q,variant)
-  save('season7/gust/'+stage+'-'+variant+'.json',q)
+  audit(stage,q,variant,configure)
+  const dest=stage.startsWith('trim')?'trim':'gust'
+  save('season7/'+dest+'/'+stage+'-'+variant+'.json',q)
   return q
 }
 export const path=(stage,id)=>'season7/gust/eval-'+stage+'-'+id+'.json'

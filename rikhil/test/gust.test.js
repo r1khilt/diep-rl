@@ -8,6 +8,7 @@ import {schedule,verify} from '../season7/gust/shard.js'
 import {behavior,collect} from '../season7/gust/game.js'
 import {config,stages} from '../season7/gust/recipe.js'
 import {panel} from '../season7/gust/panel.js'
+import {variants,candidates,spec,report} from '../season7/gust/study.js'
 import {trial,plan} from '../season7/gust/evaluate.js'
 import {FEATURES,WIDTH} from '../season7/memory/observe.js'
 
@@ -100,4 +101,61 @@ test('The pilot replay compares learned actions with both the frozen baseline an
   for(const id of Object.keys(spec.players))for(const i of [0,1])
     assert.deepEqual(trial(spec,tasks[i],id),data.records[id][i])
   assert.throws(()=>plan({...spec,seed:1720025000}))
+})
+
+test('All four network designs use the same 72,618 games and matched fit seeds',()=>{
+  const m=archive('train').manifest
+  assert.deepEqual(m.counts,{jobs:72618,ticks:20693484,decisions:282303,active:18062,informative:9275})
+  for(const v of Object.values(variants)){
+    const q=archive('train',v)
+    assert.deepEqual(q.manifest,m)
+    assert.equal(audit('train',q,v).summary.count,244)
+    assert.equal(q.fits.mc.length,2)
+    assert.equal(q.fits.retrace.length,2)
+  }
+  assert.throws(()=>candidates('train',(k,v)=>v==='mlp'?archive('pilot'):archive(k,v)))
+  const arms=candidates('train')
+  assert.equal(Object.keys(arms).length,9)
+  for(const [k,w] of Object.entries(arms))if(k!=='Align'){
+    assert.equal(w.nets.length,2)
+    assert.equal(w.margin,.045)
+    assert.equal(w.fallback,1)
+  }
+})
+
+test('Scaled development results replay with all fallback choices and two seats',()=>{
+  const c=spec('train','dev'),p=read(path('train','dev'))
+  const {Pilot,Greedy,Residual}=report(c,p)
+  assert.equal(Pilot.base.w,594)
+  assert.ok(Pilot.delta.hi<0)
+  for(const q of [Greedy,Residual]){
+    assert.equal(q.delta.starts,360)
+    assert.ok(q.delta.lo<0&&q.delta.hi>0)
+  }
+  const tasks=plan(c)
+  for(const id of Object.keys(c.players))for(const i of [0,1])
+    assert.deepEqual(trial(c,tasks[i],id),p.records[id][i])
+  const seen=new Set()
+  for(const id of ['dev','shift','verify','other','anatomy'])
+    for(const t of plan(spec('train',id)))if(!t.seat){
+      assert.ok(!seen.has(t.seed))
+      seen.add(t.seed)
+    }
+  assert.throws(()=>plan({...c,adapter:'trim'}))
+})
+
+test('Gust inference cost records have matched frame and decision denominators',()=>{
+  const {full,decisions,models}=read('season7/gust/cost.json')
+  assert.equal(models,digest(candidates('train')))
+  assert.equal(full.frames,full.streams.reduce((n,s)=>n+s.n,0))
+  assert.equal(decisions.choices,100)
+  assert.equal(decisions.sequences,18)
+  assert.equal(Object.keys(decisions.costs).length,8)
+  for(const [set,n] of [[full.results,full.rounds],[decisions.costs,decisions.rounds]]){
+    for(const r of Object.values(set)){
+      assert.equal(r.cpu.length,n)
+      assert.ok(r.cpu.every(x=>x>0))
+      assert.equal(r.medianCPU,r.cpu.toSorted((a,b)=>a-b)[n>>1])
+    }
+  }
 })

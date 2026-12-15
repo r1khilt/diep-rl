@@ -38,7 +38,13 @@ export function plan(spec){
     for(const enemy of names)for(let i=0;i<n;i++,next++)for(const seat of [0,1])
       jobs.push({seed:next,enemy,condition,seat,tank:bench[enemy].build.tank})
   }
-  assert.ok(seed>=1725000000&&next<=1727900000)
+  if(spec.adapter==='trim'){
+    assert.ok(seed>=1786000000&&next<=1788000000)
+    assert.ok(spec.pilot.ballast&&spec.pilot.build.tank===42&&stride===96)
+  }else{
+    assert.equal(spec.adapter,undefined)
+    assert.ok(seed>=1725000000&&next<=1727900000)
+  }
   return jobs
 }
 export function trial(spec,q,id){

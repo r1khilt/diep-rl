@@ -196,7 +196,7 @@ export function status(){
   archived('tiller-screen',read('season7/tiller/screen.json').usage)
   for(const stage of ['pilot','scale','repeat'])archived('tiller-'+stage,read('season7/tiller/'+stage+'.json').total)
   // All Gust estimators and architecture controls reuse the same collection.
-  archived('gust-collection-pilot',read('season7/gust/pilot-both.json').manifest.counts)
+  for(const stage of ['pilot','train'])archived('gust-collection-'+stage,read('season7/gust/'+stage+'-both.json').manifest.counts)
   for(const stage of ['smoke','pilot'])for(let i=0;i<6;i++)
     archived('gyre-'+stage+'-'+i,read('season7/gyre/'+stage+'-'+i+'.json').usage)
   for(const [id,q] of Object.entries(read('season7/marlin/report.json')))
@@ -211,7 +211,7 @@ export function status(){
     kitehawk:['transfer','general'],
     zephyr:['smoke','field','variants','mirror','timing'],
     compass:['smoke','preflight','transfer','field','interaction'],
-    gust:['eval-pilot-pilot','probe','fresh','alt','controls'],
+    gust:['eval-pilot-pilot','eval-train-dev','probe','fresh','alt','controls'],
     ballast:['smoke','screen','scout'],
     gyre:['pilot','gaptest'],
     halyard:['smoke','main','shift','repeat'],

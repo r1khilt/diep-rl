@@ -19,7 +19,7 @@ from model import Pilot, WIDTH, FEATURES, DIM, ACTIONS
 ROOT = Path("runs/s7")
 SEED = 1729900000
 RECIPE = dict(width=32, warmup=3, batch=24, rate=.002, trace=.7, penalty=.025, contrast=.12)
-EPOCHS = dict(smoke=4, pilot=12, train=9, league=7)
+EPOCHS = dict(smoke=4, pilot=12, train=9, league=7, trimcheck=4, trim=12, trimlarge=9)
 
 
 def read_groups(manifest):
@@ -188,7 +188,8 @@ def run(args):
     torch.use_deterministic_algorithms(True)
     stage = args.stage
     subprocess.run(["node", "--v8-pool-size=1", "--single-threaded-gc",
-                    "season7/gust/data.js", "verify", stage], check=True)
+                    "season7/trim/data.js" if stage.startswith("trim") else "season7/gust/data.js",
+                    "verify", stage], check=True)
     raw = (ROOT / ("gust-"+stage+"-manifest.json")).read_bytes()
     m = json.loads(raw)
     groups = read_groups(m)

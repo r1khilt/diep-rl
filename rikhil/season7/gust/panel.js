@@ -46,6 +46,8 @@ const seen=['burst','jitter'],newModes=['gust','wake','crest','haze']
 export const studies={
   screen:study(1725010000,2,rivals(focus,1728400000),seen,1120),
   pilot:study(1725050000,3,rivals(focus,1728500000),[...seen,'gust','wake']),
+  anatomy:study(1725600000,8,rivals([...focus,...extra],1728950000,2),[...seen,'fog','storm',...newModes]),
+  trial:study(1725700000,1,rivals(['Triplet','Twin'],1728960000),['burst','wake'],520),
   dev:study(1725100000,5,rivals([...focus,...extra],1728600000),[...seen,'fog','storm']),
   shift:study(1725200000,8,rivals([...focus,...extra],1728700000,2),newModes),
   other:study(1725300000,10,rivals(transfer,1728800000,3),[...seen,...newModes]),

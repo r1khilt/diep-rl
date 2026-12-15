@@ -17,7 +17,16 @@ export function schedule(c){
   assert.ok(group>1&&group<=11&&stride>=12&&stride<=240&&['stock','silent'].includes(c.view))
   assert.ok(ids.length&&conditions.length&&new Set(conditions).size===conditions.length)
   assert.equal(new Set(Object.values(bench).map(digest)).size,ids.length)
-  assert.ok(seed>=1720000000&&seed+n*ids.length*conditions.length<=1725000000)
+  const end=seed+n*ids.length*conditions.length
+  if(c.adapter==='trim'){
+    assert.ok(seed>=1781000000&&end<=1786000000)
+    assert.equal(c.pilot.build.tank,42)
+    assert.equal(c.stride,96)
+    assert.ok(c.pilot.ballast)
+  }else{
+    assert.equal(c.adapter,undefined)
+    assert.ok(seed>=1720000000&&end<=1725000000)
+  }
   for(const w of [c.pilot,...Object.values(bench)])assert.deepEqual(w.build,build(w.build.tank,w.build.stats))
   for(const key of conditions)assert.ok(Object.hasOwn(variants,key))
   const jobs=[]
@@ -131,7 +140,11 @@ export async function run(c,path,stopAfter=Infinity){
 }
 if(import.meta.main&&isMainThread){
   const [tag,src]=process.argv.slice(2)
-  assert.match(tag,/^gust-[a-z]+-[0-9]+$/)
+  assert.match(tag,/^gust-(?:[a-z]+-[0-9]+|test-(?:pilot|train|league|trim|trimlarge)-[a-z0-9]+)$/)
   assert.equal(src,'runs/s7/'+tag+'-in.json')
-  await run(read(src),'runs/s7/'+tag+'.json')
+  const cfg=read(src),dest='runs/s7/'+tag+'.json'
+  if(tag.startsWith('gust-test-')){
+    const {evaluate}=await import('./evaluate.js')
+    await evaluate(cfg,dest)
+  }else await run(cfg,dest)
 }

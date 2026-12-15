@@ -13,6 +13,7 @@ import {design,verify} from './tiller/panel.js'
 import {panels as compass} from './compassaim/bench.js'
 import {archive,audit,path as gustPath} from './gust/archive.js'
 import {panel as gustPanel} from './gust/panel.js'
+import {spec as gustStudy} from './gust/study.js'
 import {verify as checkGust} from './gust/evaluate.js'
 import {fields} from './gust/field.js'
 import {spec as gyre} from './gyre/selection.js'
@@ -107,6 +108,13 @@ export function buildStudies(){
     const rows=checkGust(spec,read(gustPath('pilot','pilot')))
     add('gustpilot','Gust · recurrent Double Q','gust','pilot','DoubleQ','Align',
       'Pilot is frozen Windrose. Align applies a timing rule. MC and DoubleQ use the same 2,280 training duels on irregular feeds.',
+      compact(spec,rows))
+  }
+  {
+    const spec=gustStudy('train','dev')
+    const rows=checkGust(spec,read(gustPath('train','dev')))
+    add('gustdev','Gust · scaled Double Q','gust','dev','Greedy','Align',
+      'All learned arms use the same 72,618 games. Greedy uses no margin. Residual falls back to Align. Pilot is Windrose. These are development starts.',
       compact(spec,rows))
   }
   polar('kitehawk','Kitehawk · 4 Spread Shot rivals','kitehawk','transfer',kite,'Kitehawk','Gate',
