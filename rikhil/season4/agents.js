@@ -1,3 +1,6 @@
+import { createHarbor } from '../season7/harbor/index.js'
+import { createSwell } from '../season7/swell/index.js'
+import { createChorus } from '../season7/chorus/index.js'
 import { createRipple } from '../season7/ripple/index.js'
 import { createDuelist } from '../season7/duelist/index.js'
 import { createFormation } from '../season7/formation/index.js'
@@ -38,6 +41,14 @@ export function createAgent(weights, side, random) {
     const {memory,...base}=weights
     return createMemory(weights,side,createAgent(base,side))
   }
+  if (weights.chorus) {
+    const {chorus,...base}=weights
+    return createChorus(weights,side,createAgent(base,side))
+  }
+  if (weights.swell) {
+    const {swell,...base}=weights
+    return createSwell(weights,side,createAgent(base,side))
+  }
   if (weights.ripple) {
     const {ripple,...base}=weights
     return createRipple(weights,side,createAgent(base,side))
@@ -45,6 +56,10 @@ export function createAgent(weights, side, random) {
   if (weights.duelist) {
     const {duelist,...base}=weights
     return createDuelist(weights,side,createAgent(base,side))
+  }
+  if (weights.harbor) {
+    const {harbor,...base}=weights
+    return createHarbor(weights,side,createAgent(base,side))
   }
   if (weights.guard) {
     const {guard,...base}=weights
