@@ -227,6 +227,8 @@ export function status(){
   for(const [key,usage] of Object.entries(read('season7/weir/ledger.json').ledger))
     if(!/streams$/i.test(key))archived('weir-'+key,usage)
   archived('reef-local',reefLedger().total)
+  for(const [id,{games,ticks}] of Object.entries(read('season7/tidepool/report.json').ledger))
+    archived('tidepool-'+id,{jobs:games,ticks})
   archived('council-local',read('season7/council/audit.json'))
   archived('eddy-local',read('season7/eddy/audit.json'))
   archived('yawl-local',read('season7/yawl/audit.json'))
@@ -247,14 +249,14 @@ export function status(){
     compass:['smoke','preflight','transfer','field','interaction','breadth','shift'],
     gust:['eval-pilot-pilot','eval-train-dev','eval-train-verify','eval-train-shift','eval-train-other','eval-train-anatomy','probe','fresh','alt','controls','mirrors'],
     tiller:['transfer'],
-    school:['rematch','trained','players','held'],
+    school:['rematch','trained','players','held','breadth','wide'],
     relay:['smoke','dev-0','risk-0'],
     tandem:['dev','transfer'],
     auk:['volley-screen','volley-hard','volley-fixed','volley-other'],
     estuary:['first'],
     sundial:['regular','uneven','two','short','speed','isolation','demo-haven2','demo-rapid5','demo-rapid7',
       'sibling-haven2','sibling-rapid5','sibling-rapid7','rematch',
-      'crossed-haven2','crossed-rapid5','crossed-rapid7','exchange'],
+      'crossed-haven2','crossed-rapid5','crossed-rapid7','exchange','factories'],
     yawl:['repeat','field'],
     // Expectile fits reuse Gust, Knot and Trim collection games.
     expectile:['trim-first','train-first','knot-first'],

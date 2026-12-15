@@ -54,6 +54,20 @@ The paired 95% interval for School versus Pursuit was +2.39 to +4.27 points. Eac
 
 Inspect the records with `node season7/school/rematch.js players`. Regenerate them in a clean results directory with `S4_MAX_WORKERS=1 S4_WORKERS=1 node season7/school/independent.js run players held`.
 
+## Across all 48 classes
+
+School scored **86.96%** on the [48-class roster](http://127.0.0.1:8765/studies.html?study=schoolbreadth). It led Kitehawk on 36 opponents, tied on four and fell behind on eight. Each controller played both seats of 12 fresh layouts for every opponent and setting, for 48,384 games and 13,716,490 ticks in total.
+
+| Factory controller | Wins | Losses | Draws | Score | Gain over Kitehawk in points |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Kitehawk | 13,464 | 2,558 | 106 | 83.81% | Reference |
+| Pursuit | 13,852 | 2,141 | 135 | 86.31% | +2.50 [1.99, 3.02] |
+| School | 13,957 | 2,035 | 136 | 86.96% | +3.15 [2.63, 3.67] |
+
+The fitted controller gained 0.65 points [0.16, 1.13] over Pursuit. Its weakest matchup was Ranger with 103 of 336 possible points, down from Kitehawk's 133. Against Spread Shot, it gained 39 points, reaching 155.5 of 336. The broader roster includes one pilot per class. It gives Spread Shot one forty-eighth of the weight.
+
+Run `node season7/school/rematch.js breadth` to reconstruct the comparison, or `S4_MAX_WORKERS=1 S4_WORKERS=1 node season7/school/independent.js run breadth wide` for a new simulation in a clean results directory.
+
 ## How it works
 
 Kitehawk still moves the Factory and controls the formation between volleys. A separate camera tracker associates visible friendly minions and estimates each release phase from nearby newly observed pellets. Gaps in delivered ticks broaden the timing window. Minions close to firing vote on a common cursor, with more weight on closer and more precisely timed releases.

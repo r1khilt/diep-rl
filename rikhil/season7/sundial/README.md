@@ -30,6 +30,19 @@ S4_MAX_WORKERS=1 S4_WORKERS=1 node season7/sundial/rapid.js run regular uneven t
 
 The priority is a better fixed controller on varied opponents. Score gives a win one point, a draw half and a loss zero. All candidates can see their own equipped stats and the same delivered camera frames. The evaluator keeps opponent identity, connection settings, layout seeds and game outcomes out of policy inputs.
 
+## Six Factory opponents
+
+[This development panel](http://127.0.0.1:8765/studies.html?study=rapidfactories) uses the five Factory lines available after the second epoch of league training and School. Each of the five controllers played 16 layouts in both seats for all six opponents and 14 settings. The 13,440 games took 3,236,193 ticks. Each opponent and setting counts equally.
+
+| Controllers with identical terminal records | Wins | Losses | Draws | Score |
+| --- | ---: | ---: | ---: | ---: |
+| Haven 2 and Rapid 7 | 2,221 | 466 | 1 | 82.65% |
+| Five, Rapid 5 and Stout | 2,313 | 372 | 3 | 86.10% |
+
+Five changes only the stat allocation on Haven 2. This accounts for the entire **+3.46 points [+2.18, +4.76]** on this panel. The slower build gained against each of the six opponents. School accounted for 47 of the 93 extra points, scoring 172 of 448 possible points against Rapid 5. Even a precise estimate on these related pilots can change with a different roster.
+
+Reproduce from a clean results directory with `S4_MAX_WORKERS=1 S4_WORKERS=1 node season7/sundial/pressure.js run factories` and check the equalities with `node --test test/sundial.test.js`.
+
 ## Keep the build fixed
 
 On the original speed-seven build, Variable adds the timing gate for Rocketeer. Volley adds the two-volley Hunter and Predator response. Gyre instead replaces Variable's full-rate Spread Shot response with the winner of the earlier qualification. Sundial uses both. The first mixed check has only three starts per condition and opponent, and 288 games per controller.

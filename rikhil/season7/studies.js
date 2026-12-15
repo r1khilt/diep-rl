@@ -10,6 +10,8 @@ import {panels as cadence} from './sirocco/cadence.js'
 import {panels as extension} from './sirocco/extension.js'
 import {unpack as transport} from './sundial/transport.js'
 import {combine as rapidField} from './sundial/field.js'
+import {panels as pressure} from './sundial/pressure.js'
+import {panel as tidepool} from './tidepool/compare.js'
 import {compare as eddy} from './eddy/compare.js'
 import {panels as sundial} from './sundial/recipe.js'
 import {compare as relay} from './relay/contrast.js'
@@ -111,6 +113,15 @@ export function buildStudies(){
       'One alternate pilot per class across all 14 settings. Five starts per cell, both seats. The four settings with a regular two-tick camera are controls.',
       compact(spec,games))
   }
+  polar('rapidfactories','Rapid 5 · six Factory opponents','sundial','factories',pressure,'Rapid5','Haven2',
+    'Five opponents come from the training league after epoch two. The sixth is School. Five changes only the stat allocation of Haven2. Every setting uses both seats on 16 fresh layouts.')
+  for(const [k,label] of [['burst','burst delivery'],['shift','eight other timings'],['off','other classes']])
+    for(const id of ['rapid','variable']){
+      const {spec,games}=tidepool(id,k)
+      add('tidepool'+id+k,'Tidepool · '+spec.base+' · '+label,'tidepool',id+'-'+k,'Tidepool',spec.base,
+        'Reef uses every timing correction it proposes. Tidepool checks observed release times before accepting a change. Each comparison uses the same pilot and build for all three policies. The viewer resamples starts within each timing and opponent.',
+        compact(spec,games))
+    }
   for(const [k,title,detail] of [
     ['dev','when to change course','Eight changed pilots on four settings.'],
     ['risk','Penta Shot rematch','Two Penta Shot policies crossed with two builds, eight new starts per setting and both seats.']
@@ -122,7 +133,8 @@ export function buildStudies(){
   }
   for(const [k,arm,title,details] of [
     ['rematch','trained','independent replication','The same four familiar Spread Shot rivals on 40 new layouts per setting.'],
-    ['players','held','14 other Spread Shot pilots','Fourteen pilots outside the four-opponent fit. Each played both seats of 28 new layouts per setting.']
+    ['players','held','14 other Spread Shot pilots','Fourteen pilots outside the four-opponent fit. Each played both seats of 28 new layouts per setting.'],
+    ['breadth','wide','48-class roster','One opponent per class, 12 fresh starts per setting, in both seats. The 14 settings count equally.']
   ]){
     const {spec,games}=rematch(k)
     add('school'+k,'School · '+title,'school',k+'+'+arm,'School','Kitehawk',

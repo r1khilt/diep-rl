@@ -75,6 +75,22 @@ import {score as viewer} from '../dashboard/study-score.js'
 import {compare} from '../season7/school/compare.js'
 import {match} from '../season7/polar/bench.js'
 import {merge} from '../season7/school/rematch.js'
+test('The School field uses the same 48-class schedule for the fitted and two reference players',()=>{
+  const {spec,games,packet}=merge('breadth')
+  assert.equal(new Set(Object.values(spec.bench).map(w=>w.build.tank)).size,48)
+  assert.deepEqual(packet.usage,{jobs:48384,ticks:13716490})
+  const study=read('dashboard/studies.json').schoolbreadth
+  const gain=viewer(study,'School','Kitehawk')
+  assert.equal(gain.starts,8064)
+  assert.deepEqual(gain.after,[2035,136,13957])
+  assert.ok(gain.lo>.026&&gain.hi<.037)
+  assert.ok(viewer(study,'School','Pursuit').lo>0)
+  const pts=(k,e)=>games[k].filter(r=>r.enemy===e).reduce((n,r)=>n+(1+r.result)/2,0)
+  const diff=Object.keys(spec.bench).map(k=>Math.sign(pts('School',k)-pts('Kitehawk',k)))
+  assert.deepEqual([1,0,-1].map(v=>diff.filter(d=>d===v).length),[36,4,8])
+  assert.equal(pts('School','Ranger'),103)
+  assert.equal(pts('School','SpreadShot'),155.5)
+})
 test('The School fit transfers to 14 separate Spread Shot pilots with both seats paired',()=>{
   const {spec,games,packet}=merge('players')
   const old=new Set(Object.values(train).map(digest))

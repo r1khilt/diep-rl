@@ -45,6 +45,25 @@ test('All experiments reserve distinct layout seeds and keep both starting seats
   assert.equal(league.lines.n,league.peers.n)
   assert.equal(digest(league.lines.players),digest(league.peers.players))
 })
+test('The six Factory rivals distinguish the new stat allocation from the steering change',()=>{
+  const spec=league.factories,q=read('season7/sundial/factories.json')
+  const games=check(spec,q)
+  assert.equal(q.usage.jobs,13440)
+  assert.equal(q.usage.ticks,3236193)
+  assert.deepEqual(q.records.Rapid7,q.records.Haven2)
+  assert.deepEqual(q.records.Stout,q.records.Five)
+  assert.deepEqual(q.records.Rapid5,q.records.Five)
+  const score=(k,e)=>games[k].filter(g=>!e||e===g.enemy).reduce((a,r)=>a+(1+r.result)/2,0)
+  assert.equal(score('Rapid5'),2314.5)
+  assert.equal(score('Haven2'),2221.5)
+  assert.equal(score('Rapid5','School')-score('Haven2','School'),47)
+  for(const e of Object.keys(spec.bench))assert.ok(score('Rapid5',e)>score('Haven2',e))
+  for(const seat of [0,1]){
+    const i=games.Rapid5.findIndex((g,j)=>g.enemy==='School'&&g.seat===seat&&g.result!==games.Haven2[j].result)
+    assert.ok(i>=0)
+    assert.deepEqual(match(spec,games.Rapid5[i],'Rapid5'),q.records.Rapid5[i])
+  }
+})
 test('Two-seat registry play agrees with the first mixed arm comparisons',()=>{
   for(const [id,spec,k,enemy,n] of [['short',tactics.short,'Sundial','Hunter',1440],
     ['speed',builds.speed,'Rapid5','TwinV0',2880]]){
