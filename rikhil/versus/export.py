@@ -16,11 +16,11 @@ import numpy as np
 import torch
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT.parent / "danny"))
+sys.path.insert(0, str(ROOT.parent / "danny/booster"))
 from diep_rl.model import Policy, upgrade_checkpoint  # noqa: E402
 
 p = argparse.ArgumentParser()
-p.add_argument("--ckpt", default=str(ROOT.parent / "danny/models/fix3_2650.pt"))
+p.add_argument("--ckpt", default=str(ROOT.parent / "danny/booster/models/fix3_2650.pt"))
 p.add_argument("--out", default=str(ROOT / "models/danny-fix3-2650"))
 p.add_argument("--check", help="JSON list of observation vectors; prints Danny's logits for each")
 a = p.parse_args()
@@ -42,7 +42,7 @@ keep = [k for k in ck["model"] if k.startswith("actor.") or k.split(".")[0] in (
 tensors = [(k, list(ck["model"][k].shape)) for k in keep]
 blob = np.concatenate([ck["model"][k].float().numpy().ravel() for k in keep]).astype("<f4")
 meta = {
-    "source": "danny/models/fix3_2650.pt (update %d, %d steps)" % (ck["update"], ck["global_step"]),
+    "source": "danny/booster/models/fix3_2650.pt (update %d, %d steps)" % (ck["update"], ck["global_step"]),
     "layout": ck["layout"], "n_move": ck["n_move"], "n_aim": ck["n_aim"], "hidden": ck["hidden"],
     "pool_fix": bool(ck.get("pool_fix")), "obs_version": ck.get("obs_version", 1),
     "frame_skip": ck["env"]["frame_skip"], "build": ck["env"]["agent_build"], "path": ck["env"]["agent_path"],

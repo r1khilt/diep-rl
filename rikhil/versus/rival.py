@@ -1,9 +1,9 @@
 """Cross-check from Danny's side: his simulator, his PyTorch Booster and his own adapter for Tempo
-(danny/sim/src/Headless/External.ts, added in aeb0de7). Same settings as his evaluate.py: his duel
+(danny/booster/sim/src/Headless/External.ts, added in aeb0de7). Same settings as his evaluate.py: his duel
 arena format, stock physics, no observation noise, argmax actions, 90 seconds.
 
     python versus/rival.py [--episodes 200] [--latency 0]      # from rikhil/, needs torch, numpy
-                                                               # and a built danny/sim (npx tsup)
+                                                               # and a built danny/booster/sim (npx tsup)
 """
 
 import argparse
@@ -16,13 +16,13 @@ import numpy as np
 import torch
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT.parent / "danny"))
+sys.path.insert(0, str(ROOT.parent / "danny/booster"))
 from diep_rl.configs import HOLDOUT_TANKS  # noqa: E402
 from diep_rl.evaluate import load  # noqa: E402
 from diep_rl.vecenv import DiepVecEnv  # noqa: E402
 
 p = argparse.ArgumentParser()
-p.add_argument("--ckpt", default=str(ROOT.parent / "danny/models/fix3_2650.pt"))
+p.add_argument("--ckpt", default=str(ROOT.parent / "danny/booster/models/fix3_2650.pt"))
 p.add_argument("--rival", default="tempo")
 p.add_argument("--episodes", type=int, default=200)
 p.add_argument("--latency", type=int, default=0, help="ticks of action delay for Danny's agent (his evaluate.py uses 2)")
