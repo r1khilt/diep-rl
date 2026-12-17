@@ -8,7 +8,7 @@ node season7/parity/study.js
 node season7/parity/native.js
 ```
 
-The final command also needs the adjacent `danny/sim/src` checkout. These are offline checks. They neither listen on a port nor connect to a game. The optional sibling probe compiles its source into memory and writes no changes to it.
+The final command also needs the adjacent `danny/booster/sim/src` checkout. These are offline checks. They neither listen on a port nor connect to a game. The optional sibling probe compiles its source into memory and writes no changes to it.
 
 ## Local replay
 

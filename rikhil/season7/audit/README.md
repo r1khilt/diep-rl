@@ -31,11 +31,11 @@ First export the local checkpoint as described in the Series 7 guide.
 Use the following commands with PyTorch and NumPy available.
 
 ```sh
-python3 -B versus/export.py --ckpt ../danny/models/final_latest.pt --out runs/s7/audit-latest
+python3 -B versus/export.py --ckpt ../danny/booster/models/final_latest.pt --out runs/s7/audit-latest
 cmp runs/s7/final-boost.f32 runs/s7/audit-latest.f32
 cmp runs/s7/final-boost.json runs/s7/audit-latest.json
 node season7/audit/away.js
-python3 -B versus/export.py --ckpt ../danny/models/final_latest.pt --check runs/s7/audit-observations.json > runs/s7/audit-logits.json
+python3 -B versus/export.py --ckpt ../danny/booster/models/final_latest.pt --check runs/s7/audit-observations.json > runs/s7/audit-logits.json
 node season7/audit/logits.js
 ```
 

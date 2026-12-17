@@ -1,4 +1,4 @@
-// Danny's PPO Booster (danny/diep_rl/model.py, checkpoint fix3 update 2650)
+// Danny's PPO Booster (danny/booster/diep_rl/model.py, checkpoint fix3 update 2650)
 // running in plain JS. Only the actor runs here, with argmax actions as in his
 // live play and held-out validation. Weights come from versus/export.py.
 import { readFileSync } from 'node:fs'

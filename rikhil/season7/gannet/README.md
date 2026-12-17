@@ -64,7 +64,7 @@ The dashboard weights all opponents equally. Class weighting instead gives each 
 
 ## Reproduction
 
-Run the following from `rikhil/` in a clean results directory. The second simulator requires the sibling checkout under `danny/sim/`. Each run checks that the starting positions agree before comparing the outcomes.
+Run the following from `rikhil/` in a clean results directory. The second simulator requires the sibling checkout under `danny/booster/sim/`. Each run checks that the starting positions agree before comparing the outcomes.
 
 ```sh
 export S4_MAX_WORKERS=1 S4_WORKERS=1

@@ -176,7 +176,7 @@ Run `npm run duel -- 1768100022 Haven2 sampled 0 60 Dual5` for a recorded starti
 
 ## Earlier comparison · Booster against Tempo
 
-**Tempo won all 256 games in this earlier comparison against fix3.** Danny's agent is the PPO self-play Booster in `danny/`. The snapshot used here is [fix3 update 2650](../danny/models/fix3_2650.pt) after 108.5 million steps, with build 0/2/3/0/7/7/7/7. The Series 06 representative is [Tempo](models/tempo.json), a Penta Shot with 7/7/7/7/5/0/0/0. Play Danny's bot yourself in [the local arena](#play-the-bots-yourself).
+**Tempo won all 256 games in this earlier comparison against fix3.** Danny's agent is the PPO self-play Booster in `danny/booster/`. The snapshot used here is [fix3 update 2650](../danny/booster/models/fix3_2650.pt) after 108.5 million steps, with build 0/2/3/0/7/7/7/7. The Series 06 representative is [Tempo](models/tempo.json), a Penta Shot with 7/7/7/7/5/0/0/0. Play Danny's bot yourself in [the local arena](#play-the-bots-yourself).
 
 [The port](versus/booster.js) runs the exported actor ([weights](models/danny-fix3-2650.json), 963,619 floats) in plain JS with argmax actions, as in his live play and held-out validation. His [Observation.ts and Tanks.ts](versus/headless.js) are compiled unchanged into the pinned upstream engine. With his physics multipliers at their default of 1, his vendored server matches that engine. As in his env, the bot decides every two ticks, picks one of 8 move directions, aims at a point 400 units out and holds fire. Penta Shot is a held-out class in his training, so its identity is hidden and only its class descriptor shows.
 
@@ -201,7 +201,7 @@ Danny's observation is the exact server state of everything on his screen, as hi
 ```sh
 node versus/panel.js                                    # replaces dashboard/versus.json
 node versus/check.js                                    # port check against his scripted Penta Shot
-python versus/rival.py --latency 2                      # his simulator and Tempo adapter (needs torch, built danny/sim)
+python versus/rival.py --latency 2                      # his simulator and Tempo adapter (needs torch, built danny/booster/sim)
 npm run duel -- 17000000 Tempo standard 0 60 Danny      # one game
 python versus/export.py                                 # re-export the weights (needs torch)
 ```

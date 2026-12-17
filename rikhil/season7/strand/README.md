@@ -33,7 +33,7 @@ On the [first simulator's ten-opponent screen](http://127.0.0.1:8765/studies.htm
 
 ## Reproduction
 
-Run from `rikhil/`. Use `report` to reconstruct from the published measurements. In a separate clean checkout replace `report` with `run` to simulate again. The second simulator needs the sibling `danny/sim/` checkout. Matching public starting coordinates are checked separately for every arm.
+Run from `rikhil/`. Use `report` to reconstruct from the published measurements. In a separate clean checkout replace `report` with `run` to simulate again. The second simulator needs the sibling `danny/booster/sim/` checkout. Matching public starting coordinates are checked separately for every arm.
 
 ```sh
 export S4_WORKERS=1 S4_MAX_WORKERS=1

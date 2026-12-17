@@ -52,7 +52,7 @@ The main engine is the pinned upstream checkout. `standard` uses centered starts
 The sibling's final PPO Booster is a separate test from the older fix3 benchmark. The primary simulator sends packet inputs for camera controllers and writes direct inputs for Booster. Their movement timing can differ by a tick even in the arrival stress case. In the sibling simulator both follow native queues. Its input format lacks the alternate button. The evaluator reports any dropped alternate inputs for policies that use it. To run the optional head-to-head check, use a Python environment with PyTorch and NumPy to export the supplied checkpoint.
 
 ```sh
-python3 versus/export.py --ckpt ../danny/models/final_latest.pt --out runs/s7/final-boost
+python3 versus/export.py --ckpt ../danny/booster/models/final_latest.pt --out runs/s7/final-boost
 ```
 
 All intermediate files under `runs/` stay local. Each deployable agent consists of its saved JSON and the tracked JavaScript code. No model switches tank class or stats during a game.

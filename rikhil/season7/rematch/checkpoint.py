@@ -7,7 +7,7 @@ from pathlib import Path
 
 meta = json.loads(Path('runs/s7/final-boost.json').read_text())
 blob = Path('runs/s7/final-boost.f32').read_bytes()
-with zipfile.ZipFile('../danny/models/final_latest.pt') as z:
+with zipfile.ZipFile('../danny/booster/models/final_latest.pt') as z:
     entries = [path for path in z.namelist() if path.endswith('/data.pkl')]
     assert len(entries) == 1
     prefix = entries[0][:-len('data.pkl')]

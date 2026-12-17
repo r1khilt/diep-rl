@@ -42,7 +42,7 @@ const usage = await withPool(async play => {
     ticks: g.ticks, timeout: g.timeout, hp: g.hp.map(Math.round), hurt: g.hurt.map(Math.round) }))
   const byFormat = Object.fromEntries(Object.keys(formats).map(c => [c, summary(rows.filter(r => r.condition === c))]))
   save('dashboard/versus.json', { updated: Date.now(), elapsedSeconds: Math.round((Date.now() - start) / 1000),
-    danny: 'models/danny-fix3-2650 (danny/models/fix3_2650.pt)', rikhil: 'models/tempo.json',
+    danny: 'models/danny-fix3-2650 (danny/booster/models/fix3_2650.pt)', rikhil: 'models/tempo.json',
     seeds: Object.fromEntries(Object.entries(formats).map(([c, f]) => [c, [f.first, f.first + starts - 1]])),
     overall: summary(rows), byFormat, rows })
   console.table({ ...byFormat, overall: summary(rows) })

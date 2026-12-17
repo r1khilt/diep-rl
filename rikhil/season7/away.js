@@ -6,7 +6,7 @@ import {createAgent} from '../season4/agents.js'
 import {loadNet} from '../versus/booster.js'
 import {build,route} from './builds.js'
 const require=createRequire(new URL('../diepcustom/package.json',import.meta.url))
-const src=fileURLToPath(new URL('../../danny/sim/src/',import.meta.url))
+const src=fileURLToPath(new URL('../../danny/booster/sim/src/',import.meta.url))
 export function compileAway(){
   const {buildSync}=require('esbuild')
   const result=buildSync({stdin:{loader:'ts',resolveDir:src,contents:`

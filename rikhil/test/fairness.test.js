@@ -9,7 +9,7 @@ import {instrument} from '../season7/fairness/native.js'
 import {schedule,roster,report,runner} from '../season7/fairness/round.js'
 import {compare} from '../season7/fairness/compare.js'
 import {cameras,delay,withoutScore} from '../season7/fairness/camera.js'
-const sibling=existsSync(new URL('../../danny/sim/src/Headless/Env.ts',import.meta.url))
+const sibling=existsSync(new URL('../../danny/booster/sim/src/Headless/Env.ts',import.meta.url))
 const optional={skip:!sibling&&'Needs the optional sibling simulator'}
 const field=roster(16)
 let source

@@ -12,7 +12,7 @@ This optional controller wraps an existing full-reload Spread Shot pilot. The ba
 
 ## Reproduction
 
-Run from `rikhil`. The sibling evaluation requires the existing adjacent `danny/sim` checkout. It uses the usual unmodified scripted opponents, two-tick input delay, two-tick samples, default spawn behavior and a 2,250-tick cap. Each class includes ordinary and fast builds when supported. Class means give each opponent class the same weight regardless of how many builds are available.
+Run from `rikhil`. The sibling evaluation requires the existing adjacent `danny/booster/sim` checkout. It uses the usual unmodified scripted opponents, two-tick input delay, two-tick samples, default spawn behavior and a 2,250-tick cap. Each class includes ordinary and fast builds when supported. Class means give each opponent class the same weight regardless of how many builds are available.
 
 ```sh
 export S4_MAX_WORKERS=2
